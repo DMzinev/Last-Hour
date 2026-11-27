@@ -201,3 +201,126 @@ comparison of repairs moves entirely to Tsarevo.
 - PyPI JSON API: `https://pypi.org/pypi/<package>/json`
 - Pregnolato, Ford, Wilkinson and Dawson (2017), "The impact of flooding on road transport: A depth-disruption
   function", Transportation Research Part D (to verify before citing in the pitch)
+
+---
+
+## 9. Addendum, 28 Nov 2026: what was checked and discussed after this file was written
+
+Notes from the same review session. Proposals stay proposals. The test numbers in 9.3 are **preliminary**:
+they come from one-off scripts kept outside the repository, with assumed parameters, and must be reproduced
+by the team's own code before they are shown to anyone.
+
+### 9.1 Corrections to the sections above
+
+- Finding 3 ("Evros may show very little") is now tested (9.3): no settlement is cut off, but 16 settlements
+  get a longer route to the hospital on 19 Feb.
+- A recommendation made in chat to use GFM as the main flood input is withdrawn. CEMS stays the main input.
+- A claim made in chat that one section of road EO51 causes the loss was wrong. Two roads together cause it.
+- "The tools we have" means any generally available tool, not what is installed on one laptop (9.2).
+
+### 9.2 Facts checked on 28 Nov 2026
+
+| Topic | Result |
+|---|---|
+| Rules of Contest, 3.2.2 | Submit **by 15:00** on the last day, marked as completed on the platform. The plan's 15:00-15:30 upload would be late. The official programme has a reminder at 13:30 |
+| Rules of Contest, 4.5 | Relevance to the theme/challenge, innovativeness and value, quality of the team; 0-5 each. A tie is decided by relevance |
+| Rules of Contest, fresh code | No such rule in this document. Decision 001 cites another source (Participant Playbook), not read |
+| Challenge 2 (official page) | Framed around "war and instability": basic services, routes for goods and people using Galileo, safety and resilience of civilian infrastructure. Theme: "EU Space for Peace and Resilience" |
+| Venue | Technical University of Gabrovo, 27-29 Nov (organisers' pages). Teams of 3 to 8 (search summary, page not opened) |
+| `cassinihackathons` archive | 50 repositories, none pushed after Nov 2023, none on floods or roads |
+| CASSINI tools page | CDSE with Jupyter and compute for the weekend; Galileo links to GNSS raw measurements and to the article by the author of GPSTest |
+| Copernicus GFM | Ready flood maps from each Sentinel-1 pass, free, no login (STAC `https://stac.eodc.eu/api/v1`, collection `GFM`). Tsarevo, 9 Sep 2023: zero flooded pixels |
+| GHS-POP | Free download: release R2023A, 100 m, epoch 2025 |
+| Eurostat, NUTS 3, 2023 | Gross value added per employed person per working day (250 days): Evros about EUR 119, Burgas 77, Gabrovo 78 |
+| Value of time | Partly. Bulgarian CBA guidelines of 2008 give EUR 11.19/h business and 4.13/h other (2007 prices; document not opened). Nothing clear for Greece |
+
+**Tools the team can use (general, not tied to one machine):** the Python stack of the plan (OSMnx,
+geopandas, networkx, rasterio, numpy, scipy, Folium); CDSE Jupyter and compute; Copernicus Browser; the CEMS
+Rapid Mapping API; GFM; GHS-POP; the Eurostat API; OSM through Overpass or Geofabrik; GPSTest or GnssLogger
+on a phone. The review tests below used only numpy and PIL because that was at hand; this is not a limit.
+
+### 9.3 Tests on Evros (Orestiada AOI, Greek side) - preliminary
+
+Setup: OSM roads (2,245 km), 97 settlements, the General Hospital of Didymoteicho; a segment is cut when at
+least 20 m of it is under water; undirected graph, assumed speeds.
+
+| Flood input | Water, ha | Settlements cut off | Delayed by more than 10 min |
+|---|---|---|---|
+| GFM, 19 Feb | 2,104 | 0 | 0 |
+| CEMS observed, 19 Feb | 2,748 | 0 | 15 |
+| CEMS observed + modelled, 19 Feb | 5,108 | 0 | 17 |
+| CEMS observed, 24 Feb | 3,657 | 0 | 0 |
+| CEMS observed + modelled, 24 Feb | 6,141 | 0 | 17 |
+
+- **GFM sees less.** Inside the CEMS polygon: 504 ha on 18 Feb and 2,104 ha on 19 Feb, against 4,869 ha in
+  the CEMS statistics. 1,435 of 2,245 km of roads lie in the GFM exclusion mask.
+- **Two roads, not one.** South of Didymoteicho both EO51 (about 500 m under water, with a bridge) and the
+  secondary street Agias Paraskevis (157 m) are flooded on 19 Feb. Each alone adds about 1 minute. Together:
+  Soufli goes from 20.5 to 46 minutes to the hospital, Lavara from 8 to 47.
+- **On 24 Feb** the secondary street is dry and the delay disappears, although EO51 is still under water on
+  the map.
+- **Who is affected on 19 Feb:** 16 settlements, 5,658 people by OSM population tags (10 more settlements
+  have no tag).
+- **Gravity model and Monte Carlo** (49 settlements with a tag, 56,655 people, 10,000 draws, seed 42):
+
+| Measure | P5 | P50 | P95 |
+|---|---|---|---|
+| Detour cost, EUR per day | 6,430 | 11,650 | 20,030 |
+| Person-hours of detour per day | 410 | 730 | 1,200 |
+| Rise of total travel cost in the network, % | 8.8 | 9.8 | 11.0 |
+
+- The euro figure spreads 3.1 times between P5 and P95; the relative index stays within 8.8-11%. The number of
+  trips per person drives the result (rank correlation 0.79).
+- Assumed ranges (reviewer's own, no source): distance decay 0.02-0.05-0.10 per minute; 0.15-0.30-0.60 trips
+  between settlements per person per day; value of time EUR 4-8-14 per hour; EUR 0.15-0.25-0.40 per km;
+  1.4 people per car.
+- Limits: the graph stops before Alexandroupoli, so flows from Soufli are pushed north; nothing is confirmed
+  in the field; the Bulgarian cases were not tested.
+
+What this means for the model: losses do not add up per section, so a per-section score (F) would miss this
+case; the cheapest action is to keep the 157 m bypass passable; the first field check is whether EO51 is
+really impassable.
+
+### 9.4 Decided by the team member in this session
+
+- The lead scenario stays an open question (9.5).
+- The pitch is 3 minutes.
+- Next session: a simplified UI as HTML, made with Claude Design, with comparable products as visual references.
+- A plain-language summary for the team is kept as a Bulgarian .docx outside the repository.
+
+### 9.5 Open questions
+
+1. **Which case leads the demo and the pitch: Gabrovo, Tsarevo or Evros?** The reviewer went deep into Evros
+   because the plan puts it first; the team has not chosen. Reviewer's suggestion: Evros as a one-minute proof
+   on real satellite data, Gabrovo for the local story.
+2. Where does the "fresh code" rule come from, and does it apply to the 12th edition?
+3. Pitch and submission language.
+4. Sources for the value of time and the cost per km.
+5. Do the local agenda times differ from the 15:00 in the Rules?
+
+### 9.6 Brief for the next session: simplified UI
+
+- **Goal:** one screen that a non-technical duty officer understands in ten seconds.
+- **Four blocks, in the order of the loop:** what we know; check first; options; how sure we are.
+- **Map:** section status with a line pattern (not colour alone), added minutes to hospital per settlement,
+  a slider over the product dates.
+- **Sentences, not only numbers,** for example: "If both roads south of Didymoteicho are closed, 16
+  settlements need 25 to 46 more minutes to reach the hospital."
+- **Always visible:** Observed / Derived / Modelled / Assumed labels, the source of each number, and the
+  "hypothetical scenario" banner where it applies.
+- **Delivery:** static HTML that works offline.
+- **Content for a realistic mock:** the numbers in 9.3, marked preliminary.
+- **Visual references to look at (candidates, not yet reviewed):** the Copernicus EMS Rapid Mapping viewer,
+  the GloFAS/EFAS map viewer, the GFM portal, Google Flood Hub, ArcGIS Dashboards.
+
+### 9.7 Pitch skeleton, 3 minutes (the August plan was 5 minutes and 9 slides)
+
+| Time | Content |
+|---|---|
+| 0:00-0:25 | The problem: a flood cuts roads and the losses are outside the water. Link to Challenge 2 |
+| 0:25-0:40 | The solution in one sentence: which closure costs the most per day, and what to check first |
+| 0:40-1:45 | Demo on the lead case, with the before/after update |
+| 1:45-2:10 | Space data: Copernicus EMS (observed against modelled), GHS-POP, a measured Galileo report |
+| 2:10-2:30 | Limits: no traffic counts, euros are a range, one tested case |
+| 2:30-2:50 | Users and the next step |
+| 2:50-3:00 | Team and the closing line |
