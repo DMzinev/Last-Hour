@@ -1,0 +1,34 @@
+# 007. The hackathon repository is DMzinev/Last-Hour
+
+- Date and time: 27 Nov 2026, evening
+- Status: accepted (confirmed by the team in chat on 27 Nov 2026)
+- Context:
+  - The repository `DMzinev/Last-Hour` was created on 27 Nov 2026.
+    - It is private and has the MIT licence.
+    - `main` has one initial commit (the licence).
+    - The branch `prototype` was created from `main`.
+  - The plan (step 0) asked for a new public repository.
+  - The team uses no code from the earlier prototype, only documentation (decision 001).
+- Options:
+  - Last-Hour is the hackathon repository and becomes public before submission.
+    - Pro: private work during the weekend, public for the jury.
+    - Con: one manual step on Sunday.
+  - Last-Hour is the hackathon repository and stays private.
+    - Pro: nothing to change.
+    - Con: the jury cannot see it without an invitation.
+  - Last-Hour is internal; another public repository is made for submission.
+    - Pro: a clean public history.
+    - Con: two repositories to keep in sync.
+- Decision:
+  - Last-Hour is the hackathon repository. It stays private during the weekend and becomes **public on Sunday before the TAIKAI upload**.
+  - `docs/` and `howto/` from this folder go into the branch `prototype`.
+  - `main` keeps only the initial commit until the prototype is ready.
+  - The upload is done only after a separate confirmation (rule: ask before any push).
+- Reason: it matches the plan's step 0 and keeps the work private until submission.
+- Consequences:
+  - Each team member must be added as a collaborator, because the repository is private.
+  - Check that nothing private (keys, personal data) is in the history before it becomes public.
+  - `/hk-repo-check` and `/hk-repo-publish` run before the switch to public.
+- Related files:
+  - `docs/plan/2026-11-27-approved-plan.md` (step 0 and step 6)
+  - `docs/decisions/001-new-code-only.md`

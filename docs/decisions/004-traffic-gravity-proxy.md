@@ -1,0 +1,33 @@
+# 004. Traffic: a gravity-model proxy only
+
+- Date and time: 27 Nov 2026, evening
+- Status: accepted (confirmed by the team in chat on 27 Nov 2026)
+- Context:
+  - Indicator B (generalised travel cost) needs the number of trips on each road.
+  - On 27 Nov 2026 we found no open traffic counts for the three study areas.
+    - Bulgaria: the Road Infrastructure Agency (API) has counters and a traffic control system, but no open dataset was found.
+    - Greece: Egnatia Odos SA publishes traffic data for the motorway and its vertical axes; no figures for the Evros axis were found.
+    - UNECE E-Road Traffic Census 2020: the page blocks automated access; not checked.
+- Options:
+  - Proxy only.
+    - Pro: no extra work, the same for all three scenarios.
+    - Con: money stays a wide, assumed range.
+  - Proxy, plus up to 1 h searching for one real annual average daily traffic value per main road.
+    - Pro: one observed anchor.
+    - Con: time, and possibly nothing found.
+  - Proxy, plus a freedom-of-information request (ЗДОИ) to API for after the hackathon.
+    - Pro: real data later.
+    - Con: does not help this weekend.
+- Decision: proxy only.
+  - Trips between settlements come from a gravity model on population and travel distance, with a factor by road class.
+  - Labelled Assumed. The range comes from the Monte Carlo draws.
+  - No search for real counts and no ЗДОИ request.
+- Reason: hospital access is the lead criterion and does not depend on traffic. Time goes to the three scenarios.
+- Consequences:
+  - Money is always a range labelled Assumed. It never leads the decision.
+  - Unknown traffic gives "unknown", never zero.
+  - In the pitch, real traffic data is a "next 6 months" item.
+- Related files:
+  - `context/tehnichesko-reshenie.txt` (section on B)
+  - `docs/plan/2026-11-27-approved-plan.md` (revision 3)
+  - `docs/log/2026-11-27-session-log.md` (sources checked)

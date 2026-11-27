@@ -1,0 +1,28 @@
+# 002. A real past event only
+
+- Date and time: 27 Nov 2026, evening
+- Status: accepted, **partly replaced by `003-three-scenarios-full-loop.md`** (27 Nov 2026). Decision 003 confirms EMSR868 (Evros) and adds Tsarevo 2023 (real) and Gabrovo (hypothetical, Modelled). The "no modelled scenarios" rule below no longer applies.
+- Context: the team wants to work only with a real situation that has already happened, not with modelled scenarios.
+- Options:
+  - Gabrovo, 100-year river flood (JRC/EFAS hazard map).
+    - Pro: local to the hub.
+    - Con: modelled, not an event. There is no CEMS activation for Gabrovo.
+  - Tsarevo, September 2023 (CEMS EMSR693).
+    - Pro: real and in Bulgaria.
+    - Con: no flood delineation was produced, so there is no satellite flood map.
+  - Evros River basin, Greece, February 2026 (CEMS EMSR868).
+    - Pro: real and recent. It has downloadable delineations from 19 to 26 Feb 2026, from Sentinel-1 and TerraSAR-X. The basin is shared with Bulgaria.
+    - Con: outside Bulgaria.
+  - Galati and Vaslui, Romania, September 2024 (CEMS EMSR758).
+    - Pro: real; delineations are listed.
+    - Con: downloads not verified; further from Bulgaria.
+- Decision: work only with a real past flood. Proposed event: EMSR868 (Orestiada area of interest). Fallback: EMSR758.
+- Reason: EMSR868 is the only checked option with observed satellite flood maps that we can download and reproduce from Sentinel-1 on CDSE.
+- Consequences:
+  - No modelled scenario appears in the demo.
+  - Road closures are derived from the observed flood extent (labelled Derived), not observed at the road.
+  - Field reports in the demo are a simulated replay.
+  - The link to Bulgaria is made through the shared river basin and the users we target.
+- Related files:
+  - `docs/plan/2026-11-27-approved-plan.md`
+  - `context/feasibility-assessment.md`

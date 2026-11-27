@@ -1,0 +1,26 @@
+# 001. New code only: the resilience-live prototype is not used
+
+- Date and time: 27 Nov 2026, evening
+- Status: accepted
+- Context:
+  - The team had an earlier public prototype, `DMzinev/resilience-live` (MIT, written 5-25 Nov 2026).
+  - The organiser guide has a "fresh code rule": code must be written at the hackathon or be publicly available.
+  - The event is not meant for existing products.
+  - Keeping the old code next to the new work was causing confusion in the working folder.
+- Options:
+  - Reuse the prototype as a disclosed baseline.
+    - Pro: a tested engine saves hours.
+    - Con: rule and ownership questions, and confusion about what is new.
+  - Rebuild the app during the hackathon.
+    - Pro: a clean fresh-code position and clear ownership.
+    - Con: more work in 18-19 hours.
+- Decision: rebuild the app during the hackathon. The prototype is not used.
+- Reason: a team decision. It removes the fresh-code risk and the confusion, and the team owns every line.
+- Consequences:
+  - Ideas and methods from earlier documents (`context/`) may guide the work. Code is not copied from the prototype.
+  - Formulas must be implemented and checked again.
+  - The plan follows the technical solution: notebook first, then an app if time allows.
+  - The `resilience-live` folder was removed from the working folder (sent to the Recycle Bin). The GitHub repository is unchanged.
+- Related files:
+  - `docs/plan/2026-11-27-approved-plan.md`
+  - `context/previous-version-review.md`

@@ -1,0 +1,27 @@
+# 005. No mobile cell data
+
+- Date and time: 27 Nov 2026, evening
+- Status: accepted (confirmed by the team in chat on 27 Nov 2026)
+- Context:
+  - The team asked about a link to mobile cells.
+  - No earlier document or plan mentions mobile cells. The only phone link is the field report with Galileo metadata.
+- Options:
+  - Mobile operator data (A1, Yettel, Vivacom) as a future source for traffic and people's presence, in the pitch only.
+    - Pro: a strong future data source.
+    - Con: needs a partnership; not open.
+  - A cell-site layer from OpenCelliD.
+    - Pro: about 1-2 h; shows which cells are in the flood or cut off for repair crews.
+    - Con: positions are approximate; CC-BY-SA licence; extra scope.
+  - A cell-broadcast warning (BG-ALERT) as an idea in the pitch.
+    - Pro: a clear link to civil protection.
+    - Con: not built; the system's status was not checked.
+  - No mobile cells.
+    - Pro: focus on the three scenarios.
+    - Con: none for the demo.
+- Decision: no mobile cells, in the code or in the pitch.
+- Reason: the team keeps the scope on the three scenarios and the decision loop.
+- Consequences:
+  - Nothing to build or to license.
+  - If a juror asks, the answer is that it was considered and left out on purpose.
+- Related files:
+  - `docs/log/2026-11-27-session-log.md`
