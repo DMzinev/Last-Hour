@@ -2510,32 +2510,12 @@ test("a scenario without a calculation is a what-if: the lead says so in words a
   assert.equal(screen.lead.value.computed, false);
 });
 
-test("the Bulgarian words: the same keys as the English ones, the same placeholders, a help item for every tab", () => {
-  const sandbox = { NextHour: { viewstate: { TEXT: JSON.parse(JSON.stringify(vs.TEXT)) } } };
-  vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(path.join(WEB, "js", "lang-bg.js"), "utf8"), sandbox, { filename: "lang-bg.js" });
-  const bg = sandbox.NextHour.viewstate.TEXT;
-  Object.keys(vs.TEXT).forEach((key) => assert.equal(typeof bg[key], typeof vs.TEXT[key], key));
-  assert.equal(Object.keys(bg).length, Object.keys(vs.TEXT).length, "no key is made up");
-  Object.keys(vs.TEXT).filter((key) => typeof vs.TEXT[key] === "string").forEach((key) => {
-    const holes = (text) => (text.match(/\{[a-z]+\}/g) || []).sort().join(",");
-    assert.equal(holes(bg[key]), holes(vs.TEXT[key]), "the placeholders of " + key);
-  });
-  assert.equal(bg.helpItems.length, vs.TEXT.helpItems.length);
-  const titles = bg.helpItems.map((pair) => pair[0]);
-  Object.keys(bg.panelNames).filter((id) => id !== "help" && id !== "records")
-    .forEach((id) => assert.ok(titles.includes(bg.panelNames[id]), "the Bulgarian help explains " + bg.panelNames[id]));
-  bg.helpItems.forEach((pair) => assert.ok(pair[1].length > 40 && pair[1].length < 900, pair[0]));
-  // The two language links point at each other.
-  assert.equal(vs.TEXT.languageHref, "index-bg.html");
-  assert.equal(bg.languageHref, "index.html");
-});
-
-test("index-bg.html is index.html with the Bulgarian words loaded after the view state, and nothing else changed", () => {
-  const english = fs.readFileSync(path.join(WEB, "index.html"), "utf8").split("\n");
-  const bulgarian = fs.readFileSync(path.join(WEB, "index-bg.html"), "utf8").split("\n");
-  const added = bulgarian.filter((line) => !english.includes(line));
-  const script = '  <script src="js/lang-bg.js"></script>';
-  assert.equal(bulgarian.indexOf(script), bulgarian.indexOf('  <script src="js/viewstate.js"></script>') + 1);
-  assert.ok(added.length <= 6, "only the language, the title, the notice, the comment and the script differ");
+test("the whole interface is in English: no Cyrillic letter in the words of the page, its code or its help", () => {
+  const cyrillic = /[\u0400-\u04FF]/;
+  const words = JSON.stringify(vs.TEXT);
+  assert.doesNotMatch(words, cyrillic, "TEXT of js/viewstate.js");
+  ["index.html", path.join("js", "viewstate.js"), path.join("js", "app.js"), path.join("css", "page.css")]
+    .concat(fs.readdirSync(path.join(WEB, "js", "views")).map((name) => path.join("js", "views", name)))
+    .forEach((name) => assert.doesNotMatch(fs.readFileSync(path.join(WEB, name), "utf8"), cyrillic, name));
+  assert.match(fs.readFileSync(path.join(WEB, "index.html"), "utf8"), /<html lang="en">/);
 });

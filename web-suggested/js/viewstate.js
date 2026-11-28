@@ -362,9 +362,6 @@
     howKnown: "How we know this number:",
     labelNotGiven: "Label not given in the file",
     sourceWord: "Source:",
-    languageText: "Български",
-    languageHref: "index-bg.html",
-    languageHint: "Show the page in Bulgarian",
     checkPart: "(part {n} of {of})",
     checkUnitPeople: "people cut off",
     checkUnitNoRoute: "vehicles a day with no route",
@@ -3258,8 +3255,7 @@
         has_scenario: has || folderOnly,
         calculated: has,
         no_calculation_text: folderOnly ? TEXT.noCalculation : "",
-        calculator: { text: TEXT.calculatorText, href: TEXT.calculatorHref, hint: TEXT.calculatorHint },
-        language: { text: TEXT.languageText, href: TEXT.languageHref, hint: TEXT.languageHint }
+        calculator: { text: TEXT.calculatorText, href: TEXT.calculatorHref, hint: TEXT.calculatorHint }
       },
       chosen: {
         scenario: scenarioId, date: dateId, option: options.chosen, check_first: answer,

@@ -71,16 +71,6 @@
       link.title = calculator.hint;
       bar.appendChild(link);
     }
-    // The language of the page: a plain link to the same page in the other
-    // language, keeping the choices of the address.
-    var language = screen.page.language;
-    if (language && language.text) {
-      var other = dom.el("a", "top-link language-link", language.text);
-      var kept = root.location && root.location.hash ? root.location.hash : "";
-      other.setAttribute("href", language.href + kept);
-      other.title = language.hint;
-      bar.appendChild(other);
-    }
     mount.appendChild(bar);
 
     mount.appendChild(dom.el("h1", "page-heading", screen.banner.name || screen.page.title));

@@ -1864,12 +1864,6 @@ thead th.col-chosen {
 
 /* --- Suggested changes for a clearer page ---------------------------------- */
 
-/* The other language of the page, beside the link to the calculator. */
-.top-link.language-link {
-  margin-left: var(--space-4);
-  font-weight: 700;
-}
-
 /* The answer in one line, above the lead number. */
 .answer-line {
   margin-bottom: var(--space-4);
