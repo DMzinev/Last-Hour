@@ -1,8 +1,9 @@
 # Review — specification, stack, decisions 001-017, data-backed approaches — 28 Nov 2026 — Fable 5.2 — EXTERNAL
 
-Verdict: **accepted with fixes made.** One A and thirteen B, all fixed in place; no A or B open. Fixes are
+Verdict: **accepted with fixes made.** One A and fourteen B, all fixed in place; no A or B open. Fixes are
 SELF, not reviewed again. Documents only; no code exists. Rules for the fixes (Ivan, in chat): no invented
-value; nothing tailored to one case. Rows 8-10 needed a choice: decision 018, points 10-12, for Ivan to read.
+value; nothing tailored to one case; every decision backed by a named source. Rows 8-10 needed a choice:
+decision 018, points 10-12, for Ivan to read. The sources of each point are listed in that record.
 
 ## Findings
 
@@ -22,20 +23,21 @@ value; nothing tailored to one case. Rows 8-10 needed a choice: decision 018, po
 | 12 | B | The check of D3 ("the difference is written down") could not fail; every euro rests on it | SPEC D3 | fixed: accepted by Ivan before T4 |
 | 13 | B | The stack row let the typeface load from Google Fonts; stylesheet and font sit in another folder; a map tool built as modules does not load from disk | stack; SPEC 4.5 | fixed |
 | 14 | B | A reader acts on a replaced point: 015 "no amounts" against 016; 010 "proposed"; 003, 004, 006, 007, 012, 013, 014 | decisions | fixed: ten status lines, record 018 |
-| 15 | C | Rows missing before first use: Leaflet, Python libraries, Node.js, three data sources | stack | backlog |
-| 16 | C | The Geofabrik fallback is `.pbf`; the library may not read it | stack | backlog |
-| 17 | C | The fallback path `data/` predates the work folders | stack | backlog |
-| 18 | C | No requirement shows the OpenStreetMap and Copernicus credits; derived files stay ODbL | SPEC S3; README | backlog |
-| 19 | C | The "known figure" of D6 and the grid year are not named | SPEC D6 | backlog |
-| 20 | C | C10's low limit has no value when no pair has a detour | SPEC C10 | backlog |
-| 21 | C | `importance` and "the same two roads lead" have no stated measure | SPEC 4.4, C11 | backlog |
-| 22 | C | `viewstate.js` must load in the browser and in Node.js | SPEC 4.6 | backlog |
-| 23 | C | "Decision 17-21" reads like records 017-021 | FI 0 | backlog |
-| 24 | C | "2,090 person-trips, 1,200 cars" has no recorded run | FI 3 | backlog |
-| 25 | C | The trial range is 5th-95th percentile, the page 10th-90th; two trials are mixed | FI 3, 6 | backlog |
-| 26 | C | Money values are in 2016 and 2012 prices; no price year in the results | FI 2 | backlog |
-| 27 | C | "Notebook first" predates the page | dec. 001 | backlog |
-| 28 | C | The "not decided here" list is answered by 013, 014, 017 | dec. 011 | backlog |
+| 15 | B | The pitch claims Galileo; the one measured position (T6d) has no owner (Q5) and no requirement, so every report in the demo could be replayed or simulated | SPEC 3.7; TASKS | fixed: requirement X7, with a check. Q5 still needs a name |
+| 16 | C | Rows missing before first use: Leaflet, Python libraries, Node.js, three data sources | stack | backlog |
+| 17 | C | The Geofabrik fallback is `.pbf`; the library may not read it | stack | backlog |
+| 18 | C | The fallback path `data/` predates the work folders | stack | backlog |
+| 19 | C | No requirement shows the OpenStreetMap and Copernicus credits; derived files stay ODbL | SPEC S3; README | backlog |
+| 20 | C | The "known figure" of D6 and the grid year are not named | SPEC D6 | backlog |
+| 21 | C | C10's low limit has no value when no pair has a detour | SPEC C10 | backlog |
+| 22 | C | `importance` and "the same two roads lead" have no stated measure | SPEC 4.4, C11 | backlog |
+| 23 | C | `viewstate.js` must load in the browser and in Node.js | SPEC 4.6 | backlog |
+| 24 | C | "Decision 17-21" reads like records 017-021 | FI 0 | backlog |
+| 25 | C | "2,090 person-trips, 1,200 cars" has no recorded run | FI 3 | backlog |
+| 26 | C | The trial range is 5th-95th percentile, the page 10th-90th; two trials are mixed | FI 3, 6 | backlog |
+| 27 | C | Money values are in 2016 and 2012 prices; no price year in the results | FI 2 | backlog |
+| 28 | C | "Notebook first" predates the page | dec. 001 | backlog |
+| 29 | C | The "not decided here" list is answered by 013, 014, 017 | dec. 011 | backlog |
 
 ## What is fine
 
@@ -57,11 +59,14 @@ value; nothing tailored to one case. Rows 8-10 needed a choice: decision 018, po
 | Road 51 counts | Confirmed: 2,137 in Feb at station 32; 4,954 to 5,889 at station 33. Rows 7, 8 |
 | Direct-award limit | Confirmed on the law site: EUR 25,564.59 for services. The law's text is still to check |
 | Eurostat, 5.6 km | The figure is right; its use was not. Row 9 |
+| Gabrovo - Shipka report (AECOM, 2012) | Confirmed: table 5.1, 1,788 to 9,205 vehicles per day on I-5 in 2008, 2,215 to 11,914 for 2020; table 7.4, 0.129 and 0.155 EUR per car-km; value of time 4.4 and 11.9 EUR per hour |
+| Copernicus emergency service, terms and credit | Search summary: free, full and open; credit required. Now in the stack row; a person opens the pages |
+| GPSTest (the phone app for Galileo) | Apache-2.0, supports Galileo. Not shown on its page: the satellites used in a fix |
 | Trial figures | In the repository: the 27 Nov review, section 9.3; the experiments file (7,930 of 8,434) |
 
 ## Still "to verify" in the stack
 
-Owners of every row. Licences: Copernicus EMS and its credit text, GFM, the population grid, Eurostat,
+Owners of every row. Licences: GFM, the population grid, Eurostat,
 Geofabrik, Sofia Sans, the AI tools. The phone app. The rows of finding 15 and the organisational platforms.
 
 ## Waiting for a yes
@@ -75,13 +80,12 @@ Geofabrik, Sofia Sans, the AI tools. The phone app. The rows of finding 15 and t
 
 ## Acceptance
 
-No commands: no code and no tests. Six sources re-opened (table above); the worked-example split and the four
+No commands: no code and no tests. Nine sources re-opened (table above); the worked-example split and the four
 station ratios recomputed; decisions 001-017 each read against the later ones.
 
 ## Not checked (and why)
 
-- The operator's legend of the vehicle classes: not found. One thesis (search summary) says class 2 is cars
-  and light vans.
-- Tables 5.1 and 7.4 of the Gabrovo - Shipka report: Gabrovo is hypothetical and closes the demo.
+- The operator's legend of the vehicle classes: not published where three searches looked; its observatory
+  prints only "light" and "heavy". The fit does not depend on it (row 8). A person can ask the operator.
 - The Tsarevo articles and the business sources of FI 6: not inputs of the calculation.
 - `docs/design/`, time boxes, the repository's visibility. "Reference Branch" and local-work: excluded.

@@ -56,6 +56,32 @@
       input, in the order Observed, Derived, Modelled, Fitted, Assumed; a stronger label would say more than
       its definition allows. Every euro figure therefore stays Assumed. The four sourced inputs get their
       labels in the final idea, section 2.
+  13. **New requirement X7: Copernicus and Galileo are used, and a check can fail.** Ivan, in chat: the
+      hackathon is CASSINI, so both must be used. Copernicus was already a Must (D3). Galileo rested on task
+      T6d, which has no owner (Q5) and had no requirement behind it: without it every field report in the demo
+      is replayed or simulated. X7 asks for one measured report with the Galileo fields filled.
+- Sources and providers behind each point (opened on 28 Nov 2026 unless marked):
+  - Points 1-4, 8, 9: the repository itself (the worked example of the refined proposal, section 6; plan
+    revision 4, section 4; `docs/SPEC.md`, section 4.5). No outside data is involved.
+  - Points 5, 7, 11: Egnatia Odos SA, monthly mean daily traffic at the new counting stations, 2016
+    (`http://observatory.egnatia.gr/presentations/2016/EOAE_new_traffic_counts_2016.01-08_v01.pdf`), stations
+    32 and 33. AECOM, Gabrovo - Shipka cost-benefit report, 2012, table 5.1 (1,788 to 9,205 vehicles per day
+    on road I-5 in 2008) and table 7.4 (0.129 and 0.155 EUR per car-km for 2015 and 2020). The II-99 report
+    was not re-opened. The operator's legend of the vehicle classes was not found: its observatory publishes
+    only "light" and "heavy" (search summary).
+  - Point 6: the population grid of the Joint Research Centre, labelled Modelled in `docs/stack.md`.
+  - Point 10: Eurostat, "Passenger mobility statistics"
+    (`https://ec.europa.eu/eurostat/statistics-explained/SEPDF/cache/81760.pdf`): "Daily urban trips: longest
+    distances in Germany and shortest in Greece"; urban mobility is restricted to trips shorter than 100 km.
+  - Point 12: no outside source. It follows the label definitions of `docs/SPEC.md`, section 2, and decision
+    016. **The order of Modelled and Fitted is a stated convention**, like the 8 hours of decision 016.
+  - Point 13: Ivan's instruction; the contest's submission rule on the use of space data (team guide). The
+    Copernicus emergency service gives free, full and open access under Regulation (EU) 2021/696 and asks for
+    the credit "Copernicus Emergency Management Service (© 2026 European Union), [EMSR868]" (its terms and
+    citation pages; search summary, to open by a person). GPSTest: Apache-2.0, supports Galileo (its
+    repository page); whether it shows the satellites used in a fix is to check on the phone.
+  - Inputs confirmed in the same review: EU handbook on the external costs of transport (CE Delft for the
+    European Commission, 2019), tables 87 and 94; the direct-award limit on a law site.
 - Reason: each point either lets task T1 freeze a form that the worked example can be written in, or stops a
   label from saying more than the data hold.
 - Consequences:
