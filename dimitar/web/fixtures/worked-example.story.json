@@ -1,0 +1,17 @@
+{
+  "test_data_note": "TEST DATA of the page. The 'story' block that a map file may hold, written by hand for the worked example, whose own map file (contracts/worked-example/map.json) must not be changed. dimitar/publish.py packs it in --fixtures mode only. It is not a finding.",
+  "pillar": "future",
+  "moment": "Before a flood",
+  "question": "Which crossing is worth most to keep passable?",
+  "text": [
+    "No water has come yet. The example asks what a flood would cost and which crossing to protect first.",
+    "Everything here is made up, so that the arithmetic can be checked by hand."
+  ],
+  "facts": [
+    {
+      "text": "The example has two crossings, X1 and X2, and three options to compare.",
+      "label": "Assumed",
+      "source": "contracts/worked-example (made up for the example); written as test data of the page"
+    }
+  ]
+}

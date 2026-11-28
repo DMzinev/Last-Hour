@@ -1,0 +1,63 @@
+<!--
+  What it does: the one page of The Next Hour. It opens from disk, without a
+    server and without the internet, and shows a results file and a map file.
+  What it reads: vendor/leaflet.css and css/page.css (the look), vendor/leaflet.js
+    (the map tool), data/data.js (the results files, the map files and, for a
+    scenario without a results file, the files of its scenario folder, packed by
+    dimitar/publish.py), then the three layers in order: js/model.js,
+    js/viewstate.js, js/views/*.js, and js/app.js, which starts the page.
+    All by relative paths; nothing is loaded from the internet.
+  What it gives: the empty places that the views draw into.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Next Hour</title>
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="css/page.css">
+</head>
+<body>
+  <div class="page">
+    <header id="view-top" class="top"></header>
+
+    <main class="main">
+      <div class="column">
+        <section id="view-map" aria-label="Map"></section>
+        <section id="view-table"></section>
+      </div>
+      <div class="column">
+        <section id="view-story" class="story" hidden></section>
+        <section id="view-lead" class="lead"></section>
+        <section id="view-options"></section>
+      </div>
+      <section id="view-checkfirst"></section>
+      <section id="view-records" hidden></section>
+      <section id="view-reports"></section>
+    </main>
+
+    <footer id="view-sources" class="sources"></footer>
+  </div>
+
+  <noscript>
+    <p class="page">This page needs JavaScript to show the results file.</p>
+  </noscript>
+
+  <script src="vendor/leaflet.js"></script>
+  <script src="data/data.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/viewstate.js"></script>
+  <script src="js/views/dom.js"></script>
+  <script src="js/views/map.js"></script>
+  <script src="js/views/headline.js"></script>
+  <script src="js/views/story.js"></script>
+  <script src="js/views/options.js"></script>
+  <script src="js/views/table.js"></script>
+  <script src="js/views/checkfirst.js"></script>
+  <script src="js/views/records.js"></script>
+  <script src="js/views/reports.js"></script>
+  <script src="js/views/sources.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

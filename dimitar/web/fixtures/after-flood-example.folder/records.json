@@ -1,0 +1,82 @@
+[
+  {
+    "id": "main-bridge",
+    "section": "BR1",
+    "lat": 43.04305,
+    "lon": 24.5475,
+    "status": "closed",
+    "kind": "replay_of_record",
+    "what": "The main bridge of the town, on the road to East Village",
+    "reliability": "official (made up)",
+    "label": "Assumed",
+    "source": "Made up for this test folder. In a real folder this text names the pages and the dates they carry",
+    "time": "day-1",
+    "holds_on": ["day-1", "day-3"],
+    "events": [
+      {"date": "day-1", "event": "The bridge collapsed; the road to East Village is closed here"},
+      {"date": "day-13", "event": "A temporary crossing opens beside the bridge, at low speed"},
+      {"date": null, "event": "The new bridge opens; the day itself is not stated"}
+    ],
+    "days": {
+      "closed_until_temporary_crossing": 12,
+      "closed_until_new_bridge": null,
+      "label": "Assumed",
+      "source": "Made up for this test folder: day 1 to day 13. The day the new bridge opened is not stated, so that number is empty"
+    },
+    "planned_but_not_found_to_have_happened": "A metal bridge 'within three days' was announced. No record says it ever opened. A plan, not an event",
+    "position_error_m": null,
+    "interference": null,
+    "satellite_systems": null,
+    "galileo_satellites": null,
+    "placed_how": "Made up: the record stands on the only bridge piece of the road to East Village.",
+    "place_label": "Derived; to confirm by a person"
+  },
+  {
+    "id": "south-bridge-check",
+    "section": "BR2",
+    "lat": 43.01175,
+    "lon": 24.53625,
+    "status": "open",
+    "kind": "measured",
+    "what": "The south bridge, on the road to South Village",
+    "label": "Assumed",
+    "source": "Made up for this test folder: the numbers a phone would report on the bridge. No phone measured them",
+    "time": "day-3 14:05",
+    "holds_on": ["day-3"],
+    "position_error_m": 5.6,
+    "interference": false,
+    "satellite_systems": ["GPS", "Galileo", "GLONASS"],
+    "galileo_satellites": 7,
+    "place_label": "Observed; the phone's own position"
+  },
+  {
+    "id": "east-road-what-if",
+    "section": "R5",
+    "status": "closed",
+    "kind": "simulated",
+    "what": "The east bank road between South Village and East Village",
+    "label": "Assumed",
+    "source": "Made up for this test folder: a what-if, to see what the page does with a simulated record that has no position and no list of dates",
+    "time": null
+  },
+  {
+    "id": "north-road-rockfall",
+    "section": "R6",
+    "status": "closed",
+    "kind": "replay_of_record",
+    "what": "The road to North Hamlet, a rockfall",
+    "reliability": "media (made up)",
+    "label": "Assumed",
+    "source": "Made up for this test folder: a record that the pages report, without the day it began or ended",
+    "time": null,
+    "holds_on": [],
+    "events": [
+      {"date": null, "event": "Closed by a rockfall; neither the day it closed nor the day it reopened is stated"}
+    ],
+    "days": {
+      "closed": null,
+      "label": null,
+      "source": "Neither date is stated, so no number is written"
+    }
+  }
+]

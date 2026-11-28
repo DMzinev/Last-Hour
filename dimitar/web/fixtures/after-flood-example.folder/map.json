@@ -1,0 +1,60 @@
+{
+  "label": "Assumed",
+  "source": "Made up for the page's test folder 'after-flood-example'; the shapes match no real place. Positions are [longitude, latitude]",
+  "story": {
+    "pillar": "past",
+    "moment": "After the flood",
+    "question": "In which order should the crossings be repaired?",
+    "text": [
+      "The water has gone and the main bridge of the town is destroyed.",
+      "The records say what was closed and for how long. The calculation then compares the orders of repair."
+    ],
+    "facts": [
+      {
+        "text": "The main bridge stayed closed for 12 days, until a temporary crossing opened.",
+        "label": "Assumed",
+        "source": "Made up for this test folder: records.json, record 'main-bridge'"
+      },
+      {
+        "text": "One of the four records is a position measured with a phone, with a reported error of 5.6 m.",
+        "label": "Assumed",
+        "source": "Made up for this test folder: records.json, record 'south-bridge-check'"
+      }
+    ]
+  },
+  "sections": {
+    "R1": [[24.5200, 43.0400], [24.5350, 43.0415], [24.5470, 43.0430]],
+    "BR1": [[24.5470, 43.0430], [24.5480, 43.0431]],
+    "R2": [[24.5480, 43.0431], [24.5620, 43.0460], [24.5800, 43.0500]],
+    "R3": [[24.5200, 43.0400], [24.5220, 43.0250], [24.5350, 43.0120]],
+    "BR2": [[24.5350, 43.0120], [24.5375, 43.0115]],
+    "R4": [[24.5375, 43.0115], [24.5550, 43.0080], [24.5700, 43.0050]],
+    "R5": [[24.5700, 43.0050], [24.5760, 43.0280], [24.5800, 43.0500]],
+    "R6": [[24.5200, 43.0400], [24.5280, 43.0550], [24.5350, 43.0680]],
+    "R7": [[24.5200, 43.0400], [24.4700, 43.0350], [24.4300, 43.0200]],
+    "R8": [[24.5800, 43.0500], [24.6000, 43.0650], [24.6200, 43.0800]]
+  },
+  "water": {
+    "day-1": {
+      "deep": [
+        [[24.5462, 43.0500], [24.5492, 43.0500], [24.5490, 43.0360], [24.5460, 43.0360], [24.5462, 43.0500]]
+      ],
+      "shallow": [
+        [[24.5492, 43.0500], [24.5530, 43.0500], [24.5530, 43.0400], [24.5490, 43.0400], [24.5492, 43.0500]]
+      ]
+    },
+    "day-3": {
+      "deep": [],
+      "shallow": []
+    }
+  },
+  "places": {
+    "FW": [24.4300, 43.0200],
+    "N": [24.5350, 43.0680],
+    "T": [24.5200, 43.0400],
+    "V": [24.5800, 43.0500],
+    "W": [24.5700, 43.0050],
+    "H": [24.6200, 43.0800]
+  },
+  "mapped_area": []
+}
