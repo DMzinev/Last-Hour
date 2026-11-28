@@ -38,6 +38,9 @@ unconfirmed licences stay "to verify".
 
 Reference only, not used in the product: the design rules were read from the open skills `heydamir/unslop`
 (CC BY 4.0), `Nutlope/hallmark` (MIT) and `felipebasurto/unslop-ui` (MIT). Nothing was installed or copied.
+Looked at on 28 Nov 2026 and **not used**: the `supplychain` module of CLIMADA petals (ETH Zürich) with `pymrio`, for
+indirect impacts through input-output tables. Both are under the GNU GPL version 3, which requirement X3 does not
+allow, and they work per country and sector. Named in the pitch as the next step for the supply-chain gap.
 For task T5d (28 Nov 2026), also as reference only: the GOV.UK Design System, task list and summary list (content
 under the Open Government Licence v3.0); the Financial Times Visual Vocabulary (© The Financial Times, all rights
 reserved: read only); the Copernicus Emergency Management Service citation guidelines. Details: `docs/design/DESIGN.md`,

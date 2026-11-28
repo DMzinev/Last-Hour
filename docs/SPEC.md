@@ -319,7 +319,7 @@ Decision 020, part C. Each line is a choice that the code must keep.
 ## 5. What we do not build
 
 - Access to hospitals. A score for the importance of a road from the shape of the network. Direct damage to buildings and to bridges. Other hazards. Data from mobile phone networks.
-- An estimate for businesses that enter no figures of their own, and supply-chain effects in other regions. They are the two named gaps (requirement H6): the first needs company statements by address, the second regional input-output tables. A business that types in its own figures gets its own answer (section 3.9).
+- An estimate for businesses that enter no figures of their own, and supply-chain effects in other regions. They are the two named gaps (requirement H6): the first needs company statements by address, the second regional input-output tables. A business that types in its own figures gets its own answer (section 3.9). For the second gap a ready-made tool exists and is named in the pitch, not used: the `supplychain` module of CLIMADA (`docs/spec/2026-11-28-method-basis-and-data.md`, section 11).
 - A trip estimate between all places (gravity model): decision 019. A trained model inside the calculation: the ready-made traffic forest was tested and is not used (D9); a model trained by us is on the "Later" list.
 - Our own flood maps from satellite images. The Copernicus global flood monitoring maps as an input: one sentence in the pitch (FI 11). Flood forecasts.
 - A server that computes while the user waits. Text written by a language model.

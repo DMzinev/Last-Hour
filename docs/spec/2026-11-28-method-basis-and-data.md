@@ -167,6 +167,34 @@ and not only the traffic.
 The Eurostat answers behind section 9 and the road sections behind section 8 are saved in
 `docs/experiments/data/`, each with its address, date and checksum in `sources.json` there.
 
+## 11. The `supplychain` module of CLIMADA: looked at, not used
+
+Ivan asked for a look on 28 Nov 2026. Its tutorial and the two repository pages were **opened**.
+
+| | |
+|---|---|
+| What it is | `climada_petals.engine.supplychain`, part of CLIMADA, the open climate-risk platform of ETH Zürich |
+| What it computes | The indirect economic impact of a direct shock, through a table of who buys from whom between countries and sectors |
+| Its steps | A direct impact (hazard × exposure × damage function) is turned into shocks per country and sector (`DirectShocksSet`); then a static model (`StaticIOModel`: Leontief on the demand side, Ghosh on the supply side) or a dynamic one (`BoARIOModel`, the ARIO model) spreads it |
+| Tables it reads | WIOD16 (43 countries, 56 industries), EXIOBASE3 (44 countries, 163 industries), OECD23, EORA26, through the package `pymrio` |
+| Resolution | **Countries and sectors.** It has no municipalities and no roads |
+| Its own cautions | Results depend strongly on how the impact is spread over sectors; the Ghosh model "has been criticized for its lack of economic plausibility"; the dynamic model's defaults are not good in general, and a run takes 2 to 45 minutes |
+| Licence | **GNU GPL version 3**, for CLIMADA petals and for `pymrio` |
+
+**Why it is not in the proof of concept.**
+
+- It answers the gap we named as "supply-chain effects in other regions", and it is the right tool for it. But
+  it works at the level of a whole country and a sector, and our flood closes one road near one town.
+- It needs a direct shock per sector as its input. We would have to choose how to spread our figure over
+  sectors, and the tool itself says the result hangs on that choice.
+- Its licence is the GPL. Requirement X3 allows only permissive licences, and the repository is MIT.
+- Nothing is installed here, and the tables are large downloads.
+
+**How we use it honestly.** In the pitch and the README it is the named next step for that gap: "our figures
+for a business, or the output exposed, are the direct shock; CLIMADA's supply-chain module would spread it
+through the economy". If the team later wants only the multiplier, a Leontief inverse can be computed from a
+published national input-output table in a few lines of our own code, with no GPL library.
+
 ## 7. Not checked
 
 No paper in section 2 or 3 was opened in full. Section 8: the ETH data set itself (licence, size, whether our
