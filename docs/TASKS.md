@@ -101,6 +101,7 @@ Neither column has spare time before the 23:00 checkpoint, and Dimitar's is the 
 | "At risk next": roads near the water's edge | The teammate's plan | Decision 009: out of scope |
 | More than one repair crew | The first technical solution | Adds complexity |
 | A special view for carriers and insurers | The independent review | After the hackathon; they use the exported table |
+| Gabrovo with a modelled flood and its depth: a study area that reaches the water of the 100-year map (near Sevlievo, about 20 km), or a map of another return period if one is published (not checked) | Ivan's question of 28 Nov | Decision 030: the 100-year map has no water in the city; a new folder and a corridor with traffic there do not fit before the freeze |
 | "The next hour" as a forecast, from the Copernicus flood forecasts | The final idea, section 4 | After the hackathon |
 | Other causes of cut roads: landslides, fires, snow, damage from conflict | The final idea, section 6 | The same steps; no data prepared |
 | Field reports with a checked satellite signal | The final idea, section 5 | No claim this weekend |

@@ -56,6 +56,11 @@ def weakest(labels):
     return max(labels, key=LABELS.index)
 
 
+def _holds_on(record, date):
+    """A record without holds_on holds on every date (agreement A); one with it, only on the dates it lists."""
+    return "holds_on" not in record or date in record["holds_on"]
+
+
 def _read_json(path):
     with open(path, encoding="utf-8") as file:
         return json.load(file)
@@ -72,6 +77,9 @@ def read_folder(folder):
     data = {name: _read_json(folder / f"{name}.json") for name in FILES}
     sources = folder / "sources.json"
     data["sources"] = _read_json(sources) if sources.exists() else None
+    # Records that hold on only some dates stand beside records.json, in scenario.json (dimitar/data/check_folder.py):
+    # from here on they are records like the others, each with its holds_on.
+    data["records"] = data["records"] + data["scenario"].get("records_on_some_dates", [])
 
     sections = {piece["section"] for piece in data["network"]["pieces"]}
     junctions = {junction["id"] for junction in data["network"]["junctions"]}
@@ -289,19 +297,26 @@ class _Run:
                 f"Position error {record['position_error_m']} m is below half the {round(nearest)} m to the "
                 "nearest other candidate crossing"}
 
+    def deciding_on(self, date, section):
+        """The accepted report that decides a section on a date, or None."""
+        record = self.deciding.get(section)
+        return record if record and _holds_on(record, date) else None
+
     def touched(self, date):
         """The sections that the file lists for a date, in the order of network.json: those with water on that
         date, with a report or a record, or named by an option. Every other section is open."""
         return [
             section for section in self.section_names
-            if (date, section) in self.flood_rows or section in self.records or section in self.set_by_an_option
+            if (date, section) in self.flood_rows
+            or (section in self.records and _holds_on(self.records[section], date))
+            or section in self.set_by_an_option
         ]
 
     def statuses_of(self, date):
         """The status of every touched section on a date, by rule P1."""
         statuses = {}
         for section in self.touched(date):
-            record = self.deciding.get(section)
+            record = self.deciding_on(date, section)
             statuses[section] = section_status(
                 self.flood_rows.get((date, section)), self.scenario["kind"], record["status"] if record else None
             )
@@ -387,7 +402,7 @@ class _Run:
         sections = []
         for section in self.touched(date):
             flood_row = self.flood_rows.get((date, section))
-            record = self.deciding.get(section)
+            record = self.deciding_on(date, section)
             if section in planned:
                 evidence = None
             elif record:
@@ -478,7 +493,9 @@ class _Run:
         rows = []
         runs = {}
         for option in self.data["options"]:
-            current, steps, labels = dict(statuses), [], []
+            # "all_open" (dimitar/data/build_scenario.py): a section that no step sets is open, not as on the date.
+            start = {} if option.get("steps_start_from") == "all_open" else statuses
+            current, steps, labels = dict(start), [], []
             planned = {checked} if checked is not None else set()
             for step in option["steps"]:
                 current.update(step["set"])

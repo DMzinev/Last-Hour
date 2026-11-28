@@ -208,6 +208,21 @@ class WorkedExampleRun(unittest.TestCase):
             x1 = next(section for section in state["sections"] if section["id"] == "X1")
             self.assertEqual((x1["status"], x1["evidence"]), ("closed", "observed"))
 
+    def test_a_record_of_some_dates_decides_only_on_its_dates(self):
+        """A record in scenario.json, records_on_some_dates, holds on the dates of its holds_on and on no other
+        (dimitar/data/check_folder.py). An "open" record on X1 overrides the water map (rule P1: confirmed_open) only on those dates."""
+        for holds_on, expected in ((["day-0"], "confirmed_open"), ([], "closed")):
+            folder = folder_in_todays_form(self.target / f"some-dates-{len(holds_on)}")
+            record = {**read(folder / "records.json")[0], "status": "open", "holds_on": holds_on}
+            write(folder / "records.json", [])
+            scenario = read(folder / "scenario.json")
+            scenario["records_on_some_dates"] = [record]
+            write(folder / "scenario.json", scenario)
+            result = run(folder, self.settings)
+            state = next(s for s in result["states"] if s["id"] == result["scenario"]["dates"][0]["state"])
+            x1 = next(section for section in state["sections"] if section["id"] == "X1")
+            self.assertEqual(x1["status"], expected, f"holds_on {holds_on}")
+
     def test_c4_a_neighbouring_count_gives_figures_marked_at_most(self):
         """Requirement C4: a count on a neighbouring section of the same road is only an upper limit. Every
         figure that uses it says "at most"; the figures without it do not."""
@@ -290,3 +305,29 @@ class Ranking(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+TSAREVO = Path(__file__).resolve().parents[2] / "dimitar" / "scenarios" / "tsarevo-2023"
+BULGARIA = Path(__file__).resolve().parents[1] / "settings" / "bulgaria.settings.json"
+
+
+@unittest.skipUnless(TSAREVO.exists(), "the Tsarevo folder is not on this machine")
+class TsarevoRun(unittest.TestCase):
+    def test_on_5_sep_the_veleka_bridge_cuts_off_sinemorets_and_rezovo(self):
+        """The Veleka bridge record holds on 5 Sep only (scenario.json, records_on_some_dates). With it the
+        folder's own check finds Sinemorets and Rezovo without a route to Tsarevo; on 7 Sep nobody is cut off."""
+        result = run(TSAREVO, read(BULGARIA))
+        states = {s["id"]: s for s in result["states"]}
+        cut_off = {
+            date["id"]: sorted(p["name"] for p in states[date["state"]]["places"] if not p["route"])
+            for date in result["scenario"]["dates"]
+        }
+        self.assertEqual(cut_off, {"2023-09-05": ["Rezovo", "Sinemorets"], "2023-09-07": []})
+
+    def test_an_option_that_starts_from_all_open_leaves_out_the_closures_of_its_date(self):
+        """steps_start_from "all_open" (dimitar/data/build_scenario.py): a section that no step sets is open. The
+        options close only the state bridge, which cuts nobody off, so the Veleka closure of 5 Sep must not be
+        held for their 226 days."""
+        result = run(TSAREVO, read(BULGARIA))
+        cut_off = {(o["date"], o["id"]): o["person_days_cut_off"] for o in result["options"] if o["rank"]}
+        self.assertEqual(set(cut_off.values()), {0}, cut_off)

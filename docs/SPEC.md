@@ -65,7 +65,7 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | D2 | Take roads, bridges and place names from OpenStreetMap and cut the roads into sections | Sections and bridges are drawn on a map and looked at by a person | Must | Plan 2 |
 | D3 | Evros 2026: use the Copernicus emergency maps of 19, 24, 26 and 27 Feb 2026. The water seen by the satellite is Observed; the depth is Modelled | For 19 Feb our flooded kilometres by road type are compared with the service's own figures (1.6 / 4.6 / 0.5 km). The difference and its cause are written down, and Ivan reads them; for the proof of concept this does not block task T4 | Must for 19 and 24 Feb; Should for the rest | Plan 3 |
 | D4 | Tsarevo 2023: use the closure records that were opened and read, each with its source. There is no flood map | At least 3 closures with a source are in the scenario folder | Should | FI 9 |
-| D5 | Gabrovo: use the European flood hazard map (Modelled) | "Hypothetical scenario" is shown on every view | Should | Plan 3 |
+| D5 | Gabrovo: check the European flood hazard map and report what it has (Modelled). Where it has no water, draw none; the closures are a stated what-if, labelled Assumed | "Hypothetical scenario" is shown on every view | Should | Plan 3; dec. 030 |
 | D6 | Take the number of people from the European population grid. If that fails, from OpenStreetMap | The total is compared with a known figure for the area | Must | Dec. 011 |
 | D7 | Keep the traffic of each corridor in the scenario folder: vehicles per day with low and high, year, month, vehicle classes where given, label, provider and source | Evros: road 51 (two stations) and road 52. Tsarevo: road II-99. Gabrovo: road I-5 | Must for Evros; Should for the others | Dec. 019 |
 | D8 | Write a missing value as "unknown", never as zero | A search of the scenario folder by a person | Must | Working rules |
@@ -367,6 +367,7 @@ Q16 (does the published forest pass the check against our counts?): answered by 
 | 28 Nov 2026, evening | New B8 (if time): the ripple at a business's suppliers, from Leontief multipliers computed by us on Eurostat's input-output tables. CLIMADA's supply-chain module stays the named reference | Ivan: "can we use it in some way?" |
 | 28 Nov 2026, evening | New H7: no made-up data, proof of concept included; the engine refuses it | Ivan; decision 024 |
 | 28 Nov 2026, evening | Agreement B: `sections` and `places` written once (per date), each state holds only statuses and routes; B6 and B7 cut (business figures are never stored); C4's upper limit is marked `at_most` | The Evros file was 150 MB; Ivan: business figures are sensitive. Decision 027 |
+| 28 Nov 2026, late evening | D5: Gabrovo reports what the hazard map has and draws no water where it has none; the closures are a stated what-if. A flooded Gabrovo with depth goes to the "Later" list | The 100-year map has no water on any road of the city (Dimitar). Decision 030 |
 
 ## 8. How a part gets built: slices, plans, one review
 
