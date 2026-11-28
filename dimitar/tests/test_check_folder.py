@@ -283,6 +283,8 @@ def test_a_traffic_row_that_the_engine_would_misread_is_an_error(tmp_path):
     cases = [
         (lambda r: r.update(kind="guess"), "'kind' must be one of"),
         (lambda r: r.update(kind="unknown"), "does not fit its value"),
+        (lambda r: r.update(kind="upper_limit"), "an upper limit needs the sentence"),
+        (lambda r: r.update(upper_limit="a ceiling"), "only an upper limit has it"),
         (lambda r: r["vehicles_per_day"].update(value=None, low=None, high=None), "does not fit its value"),
         (lambda r: r["vehicles_per_day"].update(low=0), "the value must be above zero and lie inside its range"),
         (lambda r: r["vehicles_per_day"].update(value=0, low=0, high=0), "unknown is empty, never zero"),

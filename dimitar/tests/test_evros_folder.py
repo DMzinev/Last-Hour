@@ -304,13 +304,24 @@ def read_file(name):
     return json.loads((FOLDER / name).read_text(encoding="utf-8"))
 
 
-def test_traffic_has_only_the_corridor_whose_ends_the_count_names(data):
-    """Task T2d, requirement D7, decision 024: one row per count, its two ends from the count's own source."""
-    traffic = {row["station"]: row for row in read_file("traffic.json")}
+def test_traffic_has_the_counted_corridor_and_one_upper_limit(data):
+    """Task T2d, requirement D7 and C4, decision 024: a count on its own stretch, and one stretch priced
+    "at most" from the count of its neighbour."""
+    rows = read_file("traffic.json")
+    traffic = {row["id"]: row for row in rows}
     name = {p["id"]: p["name"] for p in data["places"]}
+    assert list(traffic) == ["road-51-didymoteicho-thourio", "road-51-soufli-didymoteicho"]
+    # The stretch that was not counted: Ivan's row of 28 Nov 2026. The engine reads kind == "upper_limit".
+    limit = traffic["road-51-soufli-didymoteicho"]
+    assert {name[limit["from"]], name[limit["to"]]} == {"Soufli", "Didymoteicho"}
+    assert limit["kind"] == "upper_limit" and "Station 33" in limit["upper_limit"] and "at most" in limit["upper_limit"]
+    assert limit["vehicles_per_day"] == {"value": 4954, "low": 4954, "high": 5889}, "station 33's count, as a ceiling"
+    assert limit["station"] is None and limit["counted_at"] is None, "no counting station stands on this stretch"
+    assert (limit["ends_label"], limit["label"]) == ("Derived", "Derived"), "the weaker of the count and the ends"
+    assert all("Assumed" not in (row["label"], row["ends_label"]) for row in rows)
     # Station 33 is "between Didymoteicho and Thourio" in the operator's own wording.
-    assert set(traffic) == {"33"}
-    north = traffic["33"]
+    north = traffic["road-51-didymoteicho-thourio"]
+    assert north["station"] == "33" and north["upper_limit"] is None
     assert {name[north["from"]], name[north["to"]]} == {"Didymoteicho", "Thourio"}
     assert north["vehicles_per_day"] == {"value": 4954, "low": 4954, "high": 5889}
     assert (north["year"], north["month"]) == (2015, "December")
@@ -353,4 +364,4 @@ def test_the_engine_finds_every_id_it_needs_in_the_folder():
     sys.path.insert(0, str(ROOT))
     from ivan.engine.run import read_folder
     folder = read_folder(FOLDER)
-    assert len(folder["traffic"]) == 1 and len(folder["sources"]) == 9
+    assert len(folder["traffic"]) == 2 and len(folder["sources"]) == 9

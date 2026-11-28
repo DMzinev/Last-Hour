@@ -2,15 +2,16 @@
 # The page and the business calculator need nothing either; their tests need Node.js (built with 24.20.0).
 #
 # Below: the data work that builds the scenario folders (dimitar/data/) and its tests.
-# Versions are not pinned yet: the folders were built on Dimitar's computer, where `pip freeze` gives them.
-osmnx
-geopandas
-shapely
-pyproj
-pyogrio
-rasterio
-numpy
-pandas
-scipy
-networkx
-pytest
+# The versions are those of the computer that built the folders (Dimitar's, Python 3.12.10; the page tests
+# ran there with Node.js 24.22.2), read on 28 Nov 2026 from the installed libraries.
+osmnx==2.2.0
+geopandas==1.2.0
+shapely==2.2.0
+pyproj==3.8.0
+pyogrio==0.13.0
+rasterio==1.5.2
+numpy==2.5.4
+pandas==3.1.1
+scipy==1.18.1
+networkx==3.7
+pytest==9.2.0

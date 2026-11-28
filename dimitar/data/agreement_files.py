@@ -28,9 +28,10 @@ LABELS = ["Observed", "Derived", "Modelled", "Declared", "Assumed"]
 
 # What a traffic value is (docs/SPEC.md, requirement C4). "given" is for the worked example only.
 # "unknown": no count and no study of that road; the value is empty and the corridor gets no euros.
-# "upper_limit_from_neighbour": a count on the next stretch of the same road; the value stays empty and
-# the count goes into `upper_limit`, because the stretch itself was not counted.
-KINDS = ["count", "transport_study", "upper_limit_from_neighbour", "unknown", "given"]
+# "upper_limit": the stretch itself was not counted; the value is a count on a neighbouring stretch of the
+# same road, and the engine prices it and marks every figure from it "at most" (docs/SPEC.md, C4). The row
+# says in `upper_limit` why that count is a ceiling here.
+KINDS = ["count", "transport_study", "upper_limit", "unknown", "given"]
 
 DAYS_PER_YEAR = 365
 
@@ -201,14 +202,15 @@ def traffic_rows(entries, places):
 
         vehicles = entry["vehicles_per_day"]
         value, low, high = vehicles.get("value"), vehicles.get("low"), vehicles.get("high")
-        if (value is None) != (entry["kind"] in ("unknown", "upper_limit_from_neighbour")):
-            raise ValueError(f"{where}: kind {entry['kind']!r} does not fit a value of {value}; a counted or "
-                             "studied road has a value, an unknown one and an upper limit have none")
+        if (value is None) != (entry["kind"] == "unknown"):
+            raise ValueError(f"{where}: kind {entry['kind']!r} does not fit a value of {value}; only a corridor "
+                             "of kind 'unknown' has an empty value, and it must have one")
         limit = entry.get("upper_limit")
-        if (limit is not None) != (entry["kind"] == "upper_limit_from_neighbour"):
-            raise ValueError(f"{where}: 'upper_limit' goes with the kind 'upper_limit_from_neighbour', and only with it")
-        if limit is not None and not 0 < limit["low"] <= limit["high"]:
-            raise ValueError(f"{where}: the upper limit needs low and high above zero, low first")
+        if (limit is not None) != (entry["kind"] == "upper_limit"):
+            raise ValueError(f"{where}: 'upper_limit' goes with the kind 'upper_limit', and only with it")
+        if limit is not None and not (isinstance(limit, str) and limit.strip()):
+            raise ValueError(f"{where}: 'upper_limit' is a sentence that says why the count of another stretch "
+                             "is a ceiling for this one")
         if value is None:
             if low is not None or high is not None:
                 raise ValueError(f"{where}: a range without a value")

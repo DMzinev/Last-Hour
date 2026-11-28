@@ -22,8 +22,8 @@ OPTIONAL = ["trips.json", "traffic.json", "sources.json"]   # the last two: spec
 LABELS = {"Observed", "Derived", "Modelled", "Declared", "Assumed"}   # the five labels of docs/SPEC.md, section 2
 # What a traffic value is. The same list as KINDS of agreement_files.py, which writes the file (a test compares
 # the two); it is repeated here so that this check needs no other file of the data work.
-TRAFFIC_KINDS = ["count", "transport_study", "upper_limit_from_neighbour", "unknown", "given"]
-KINDS_WITHOUT_A_VALUE = {"unknown", "upper_limit_from_neighbour"}
+TRAFFIC_KINDS = ["count", "transport_study", "upper_limit", "unknown", "given"]
+KINDS_WITHOUT_A_VALUE = {"unknown"}
 STATUSES = {"open", "slow", "closed"}
 KINDS = {"measured", "replay_of_record", "simulated"}
 COUNT_USES = {"fit", "upper_limit", "check_range"}
@@ -322,8 +322,11 @@ def check(folder):
                 err(f"{where}: the value must be above zero and lie inside its range; unknown is empty, never zero")
             # The engine prices any row that has a value, whatever its kind says: the two must agree.
             if t.get("kind") in TRAFFIC_KINDS and (v["value"] is None) != (t["kind"] in KINDS_WITHOUT_A_VALUE):
-                err(f"{where}: kind '{t['kind']}' does not fit its value: a counted or studied road has a value, "
-                    "an unknown one and an upper limit have none")
+                err(f"{where}: kind '{t['kind']}' does not fit its value: only a corridor of kind 'unknown' has "
+                    "an empty value")
+            if (t.get("kind") == "upper_limit") != bool(t.get("upper_limit")):
+                err(f"{where}: an upper limit needs the sentence 'upper_limit' that says why the count of another "
+                    "stretch is a ceiling here, and only an upper limit has it")
         if t.get("kind") not in TRAFFIC_KINDS:
             err(f"{where}: 'kind' must be one of {TRAFFIC_KINDS}")
         if not has_label(t) or (t.get("kind") != "unknown" and not t.get("provider")):

@@ -32,12 +32,35 @@
    "ends_label": "Observed",
    "ends_note": "The count itself names the stretch: road 51 between Didymoteicho and Thourio",
    "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr), station 33; read by the teammate on 28 Nov 2026. The count is ten years older than the flood: its age is stated, not scaled (decision 019, point 6). The operator calls these figures a first analysis (as recorded in docs/spec/2026-11-28-final-idea.md, section 4; the operator's file was not opened by the data work: to verify)"
+  },
+  {
+   "id": "road-51-soufli-didymoteicho",
+   "road": "51",
+   "station": null,
+   "from": "Soufli",
+   "to": "Didymoteicho",
+   "vehicles_per_day": {
+    "value": 4954,
+    "low": 4954,
+    "high": 5889
+   },
+   "upper_limit": "Station 33 (road 51 between Didymoteicho and Thourio) is the busier of the two counts that bracket this stretch on the same road; station 32 (Soufli bypass, 2,137 a day, February 2016) lies at its other end. The stretch itself was not counted: every figure from this row is 'at most'. Row written by Ivan on 28 Nov 2026 (docs/SPEC.md, C4)",
+   "vehicle_classes": null,
+   "year": 2015,
+   "month": "December",
+   "range_note": "Low and high: the lowest and the highest of the months this station reports (December 2015 and May to August 2016). It has no February figure. The value is its December 2015 figure, the only winter month it has: our own choice of which month stands for the flood month, to confirm",
+   "kind": "upper_limit",
+   "provider": "Egnatia Odos SA",
+   "label": "Observed",
+   "ends_label": "Derived",
+   "ends_note": "Each end is the place named by one of the two counting stations of road 51 (station 32: Soufli; station 33: Didymoteicho): Ivan's reading, 28 Nov 2026. Measured by the data work on network.json and flood.json: of the 12 road pieces with the number of road 51 that have water on any of the four dates, 10 lie between the two places and 2 lie up to about 500 m north of the point of Didymoteicho; 6 of the 12 are on the fastest route between the two places",
+   "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr), station 33; read by the teammate on 28 Nov 2026. The count is ten years older than the flood: its age is stated, not scaled (decision 019, point 6). Used as an upper limit only (docs/SPEC.md, C4). The operator calls these figures a first analysis (as recorded in docs/spec/2026-11-28-final-idea.md, section 4; the operator's file was not opened by the data work: to verify)"
   }
  ],
  "not_included": [
   {
    "what": "Road 51 at the Soufli bypass (station 32): 2,137 vehicles a day in February 2016; 2,009 to 3,591 over January to August 2016",
-   "why": "The count names only the Soufli bypass, not a stretch between two places. The two ends of a corridor come from the count's source and are never chosen by us (decision 024; docs/TASKS.md, task T2d), so the count is left out until a source names its other end. It is the only count of the flood's month. For a person to judge, not used: OpenStreetMap names the road piece of the bypass 'Αρδανίου - Ορεστιάδας' (Ardanio - Orestiada), the name of the whole road, and Ardanio lies outside the study area. The operator notes that farmers' protests affected some stations in February 2016 (the same section of the final idea); whether station 32 is one of them is to verify",
+   "why": "The count names only the Soufli bypass, not a stretch between two places. The two ends of a corridor come from the count's source and are never chosen by us (decision 024; docs/TASKS.md, task T2d), so the count is left out until a source names its other end. It is the only count of the flood's month. For a person to judge, not used: OpenStreetMap names the road piece of the bypass 'Αρδανίου - Ορεστιάδας' (Ardanio - Orestiada), the name of the whole road, and Ardanio lies outside the study area. The operator notes that farmers' protests affected some stations in February 2016 (the same section of the final idea); whether station 32 is one of them is to verify. Since 18:46 the stretch Soufli - Didymoteicho is a corridor all the same, priced from station 33 as an upper limit (the second row of 'traffic'); station 32's own count is named there and still prices nothing",
    "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr), station 32 at the Soufli bypass; read by the teammate on 28 Nov 2026. The count is ten years older than the flood: its age is stated, not scaled (decision 019, point 6). The value is the figure of February 2016, the month of the flood ten years earlier. Low and high: the lowest and the highest month of January to August 2016, as the teammate wrote them in docs/experiments/2026-11-28-forest-against-counts.md; the monthly table was not opened again by us (to verify)"
   },
   {

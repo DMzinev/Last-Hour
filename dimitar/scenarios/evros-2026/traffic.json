@@ -30,7 +30,7 @@
     "road": "51",
     "station": null,
     "vehicles_per_day": {"value": 4954, "low": 4954, "high": 5889},
-    "upper_limit": "Station 33 (road 51 between Didymoteicho and Thourio) is the busier of the two counts that bracket this stretch on the same road; station 32 (Soufli bypass, 2,137 a day, February 2016) lies at its other end",
+    "upper_limit": "Station 33 (road 51 between Didymoteicho and Thourio) is the busier of the two counts that bracket this stretch on the same road; station 32 (Soufli bypass, 2,137 a day, February 2016) lies at its other end. The stretch itself was not counted: every figure from this row is 'at most'. Row written by Ivan on 28 Nov 2026 (docs/SPEC.md, C4)",
     "vehicle_classes": null,
     "year": 2015,
     "month": "December",
@@ -38,8 +38,9 @@
     "kind": "upper_limit",
     "provider": "Egnatia Odos SA",
     "ends_label": "Derived",
-    "ends_note": "Each end is the place named by one of the two counting stations of road 51 (station 32: Soufli; station 33: Didymoteicho). The stretch between them holds every flooded section of road 51 on the four dates",
-    "label": "Observed",
-    "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr), station 33; read by the teammate on 28 Nov 2026. The count is ten years older than the flood: its age is stated, not scaled (decision 019, point 6). Used as an upper limit only (docs/SPEC.md, C4)"
+    "ends_note": "Each end is the place named by one of the two counting stations of road 51 (station 32: Soufli; station 33: Didymoteicho): Ivan's reading, 28 Nov 2026. Measured by the data work on network.json and flood.json: of the 12 road pieces with the number of road 51 that have water on any of the four dates, 10 lie between the two places and 2 lie up to about 500 m north of the point of Didymoteicho; 6 of the 12 are on the fastest route between the two places",
+    "label": "Derived",
+    "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr), station 33; read by the teammate on 28 Nov 2026. The count is ten years older than the flood: its age is stated, not scaled (decision 019, point 6). Used as an upper limit only (docs/SPEC.md, C4). The operator calls these figures a first analysis (as recorded in docs/spec/2026-11-28-final-idea.md, section 4; the operator's file was not opened by the data work: to verify)",
+    "counted_at": null
   }
 ]

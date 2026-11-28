@@ -97,17 +97,31 @@ def test_unknown_traffic_stays_empty():
     assert row["vehicles_per_day"] == EMPTY and row["upper_limit"] is None and row["provider"] is None
 
 
-def test_a_count_on_the_next_stretch_is_an_upper_limit_not_a_value():
-    limit = {"low": 10000, "high": 15000}
-    row = agreement_files.traffic_rows(
-        [corridor(vehicles_per_day=EMPTY, kind="upper_limit_from_neighbour", upper_limit=limit)], PLACES)[0]
-    assert row["vehicles_per_day"] == EMPTY and row["upper_limit"] == limit
+def test_a_count_on_the_next_stretch_is_an_upper_limit_and_says_why():
+    """The engine prices such a row and marks its figures "at most" (it reads kind == "upper_limit")."""
+    why = "The busier of the two counts that bracket this stretch"
+    row = agreement_files.traffic_rows([corridor(kind="upper_limit", upper_limit=why)], PLACES)[0]
+    assert row["kind"] == "upper_limit" and row["upper_limit"] == why
+    assert row["vehicles_per_day"]["value"] == 1000, "the neighbouring count is the value"
     with pytest.raises(ValueError, match="only with it"):
-        agreement_files.traffic_rows([corridor(upper_limit=limit)], PLACES)
+        agreement_files.traffic_rows([corridor(upper_limit=why)], PLACES)
+    with pytest.raises(ValueError, match="only with it"):
+        agreement_files.traffic_rows([corridor(kind="upper_limit")], PLACES)
+    with pytest.raises(ValueError, match="a sentence that says why"):
+        agreement_files.traffic_rows([corridor(kind="upper_limit", upper_limit={"low": 1, "high": 2})], PLACES)
+    with pytest.raises(ValueError, match="does not fit a value"):
+        agreement_files.traffic_rows([corridor(kind="upper_limit", upper_limit=why, vehicles_per_day=EMPTY)], PLACES)
     with pytest.raises(ValueError, match="does not fit a value"):
         agreement_files.traffic_rows([corridor(kind="unknown")], PLACES)
     with pytest.raises(ValueError, match="does not fit a value"):
         agreement_files.traffic_rows([corridor(vehicles_per_day=EMPTY)], PLACES)
+
+
+def test_the_label_of_a_row_is_the_weaker_of_the_count_and_its_ends():
+    row = agreement_files.traffic_rows([corridor(label="Observed", ends_label="Derived")], PLACES)[0]
+    assert row["label"] == "Derived"
+    row = agreement_files.traffic_rows([corridor(label="Modelled", ends_label="Observed")], PLACES)[0]
+    assert row["label"] == "Modelled"
 
 
 @pytest.mark.parametrize("vehicles, complaint", [
