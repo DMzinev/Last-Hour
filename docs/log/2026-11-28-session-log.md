@@ -99,3 +99,13 @@ Full tables and limits: `docs/experiments/2026-11-28-ab-robustness-results.md`. 
   - the NACH formula (Hillier, Yang and Turner 2012);
   - sources for the value of time and the cost per km;
   - the Tsarevo flood date.
+
+## 7. Addendum, 28 Nov 2026, morning (09:45-11:00 EET)
+
+| Time | Step | Done | Left |
+|---|---|---|---|
+| 09:46 | Independent review by a different AI model family (Antigravity / Gemini), requested by a team member | `docs/reviews/2026-11-28-antigravity-review.md`. It changed no existing file | The team has not discussed it |
+| 10:50 | `/hk-plan` and `/hk-risk`: plan revision 4, with the best proposals of that review | `docs/plan/2026-11-28-plan-revision-4.md` (**draft, not approved**). Its section 7 lists what was taken and what was not; its section 0 lists the points that change recorded decisions | The team's "одобрявам"; the teammate's view on decision 010 and point G; the open questions in its section 9 |
+
+- One claim of the independent review was checked and holds: `docs/design/canvas/Main.dc.html` defines `checkFirst` and never shows it.
+- Not taken from it, because recorded decisions or instructions say otherwise: leading with the % rise instead of euros (decision 008); one primary user (decision 009, left as an open question); a separate `docs/SPEC.md`; fewer hk-* gates.

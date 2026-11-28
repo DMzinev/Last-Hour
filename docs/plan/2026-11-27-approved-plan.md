@@ -13,7 +13,7 @@
     - floods and indirect costs only, with water depth;
     - no hospital access in the demo; NACH only if time; priority F dropped;
     - the numbers are broken down by cost type.
-  - Revision 4 has not been written. Until then, read this plan together with decisions 008 and 009.
+  - Revision 4 exists as a **draft, not approved**: `docs/plan/2026-11-28-plan-revision-4.md` (28 Nov 2026, 10:50). Until the team approves it, read this plan together with decisions 008 and 009.
 - Challenge: 2, space-enabled crisis response and civil resilience
 - Background:
   - `context/cassini12-hackathon-facts.md`
