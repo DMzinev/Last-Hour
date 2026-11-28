@@ -226,3 +226,7 @@ by a person); owners and licences in `docs/stack.md`; plan revision 4 with the 1
   real flood extent of 19 and 24 Feb was then added from the two downloaded Copernicus products; our overlay finds
   529 m of road 51 under it. Section 3.8 of the specification: the checks are goals, not gates, for the proof of
   concept.
+- Task T3 done: `ivan/engine/run.py` reads a scenario folder and writes a results file in one command. On the
+  worked example it gives every number of the hand-typed example (12,360 / 14,220 / 2,460 euros; order O3, O1,
+  O2); 32 tests pass. Not checked: no person has run it by hand; the example folder is still in the form of
+  specification version 4, so the test adds `traffic.json` and `sources.json` to a copy of it. Remaining: T4.

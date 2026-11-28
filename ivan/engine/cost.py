@@ -56,6 +56,22 @@ def _fastest_from(graph, start):
     return best
 
 
+def corridor_euros(vehicles, extra_minutes, extra_km, settings):
+    """The two money parts of one corridor: (lost time in euros, extra kilometres in euros).
+
+    This is the only place where the formula of decision 019 is written. The cost of a state uses it with the
+    most likely values, and the 1,000 repeats use it with the values drawn for one repeat.
+    """
+    lost_time = (
+        vehicles
+        * settings["people_per_car"]
+        * extra_minutes
+        / 60
+        * settings["value_of_time_eur_per_person_hour"]
+    )
+    return lost_time, vehicles * extra_km * settings["cost_per_km_eur_per_car"]
+
+
 def state_cost(network, statuses, traffic, places, main_town, settings):
     """Cost one state.
 
@@ -69,7 +85,9 @@ def state_cost(network, statuses, traffic, places, main_town, settings):
       settings   value_of_time_eur_per_person_hour, cost_per_km_eur_per_car, people_per_car, slow_speed_kmh,
                  output_per_person_per_day_eur (one value each; the ranges are applied by the caller)
     Out:
-      {"corridors": [...], "totals": {...}}
+      {"corridors": [...], "places": [...], "totals": {...}}
+      places: one row for each place other than the main town: has it a route to the main town, and how many
+      minutes longer that route is (requirement S10).
 
     Rules:
       - Extra time and extra distance are measured on the same route, the fastest one (requirement C3).
@@ -122,20 +140,30 @@ def state_cost(network, statuses, traffic, places, main_town, settings):
         if vehicles is None:
             without_traffic += 1
             continue
-        line["lost_time_eur"] = (
-            vehicles
-            * settings["people_per_car"]
-            * line["extra_minutes"]
-            / 60
-            * settings["value_of_time_eur_per_person_hour"]
+        line["lost_time_eur"], line["extra_km_eur"] = corridor_euros(
+            vehicles, line["extra_minutes"], line["extra_km"], settings
         )
-        line["extra_km_eur"] = vehicles * line["extra_km"] * settings["cost_per_km_eur_per_car"]
         lost_time_total += line["lost_time_eur"]
         extra_km_total += line["extra_km_eur"]
         priced += 1
 
+    usual_from_town = routes(routes_before, before, junction_of[main_town])
     reachable = routes(routes_now, now, junction_of[main_town])
-    cut_off = [p for p in places if p["id"] != main_town and p["junction"] not in reachable]
+    place_rows = []
+    cut_off = []
+    for place in places:
+        if place["id"] == main_town:
+            continue
+        if place["junction"] not in usual_from_town:
+            # Such a place would be counted as cut off by the flood, which it is not.
+            raise ValueError(f"Place {place['id']} has no road to the main town even with every road open.")
+        has_route = place["junction"] in reachable
+        extra = None
+        if has_route:
+            extra = reachable[place["junction"]][0] - usual_from_town[place["junction"]][0]
+        else:
+            cut_off.append(place)
+        place_rows.append({"id": place["id"], "route": has_route, "extra_minutes_to_main_town": extra})
     people_known = all(p["people"] is not None for p in cut_off)
     people_cut_off = sum(p["people"] for p in cut_off) if people_known else None
     output_per_person = settings.get("output_per_person_per_day_eur")
@@ -147,6 +175,7 @@ def state_cost(network, statuses, traffic, places, main_town, settings):
     nothing_known = priced == 0 and without_traffic > 0
     return {
         "corridors": corridors,
+        "places": place_rows,
         "totals": {
             "lost_time_eur": None if nothing_known else lost_time_total,
             "extra_km_eur": None if nothing_known else extra_km_total,
