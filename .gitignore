@@ -30,6 +30,29 @@ cache/
 *.tiff
 *.pbf
 
+# Local working material that must never be published (added 28 Nov 2026, after
+# a check of the repository before it becomes public). A leading slash means
+# "only at the top of the repository": dimitar/tests/, ivan/tests/ and
+# dimitar/web/ are not touched by /tests/ and /web/.
+# - Notes between chats, full chat transcripts, phone screenshots, the
+#   assistant's instructions and settings, background documents:
+/handoff/
+/CLAUDE.md
+/context/
+/.claude/
+# - Earlier trials and the first demo (set aside; all product code is new):
+/experiments/
+/src/
+/tests/
+/results/
+/data/
+/web/
+# - A second calculation that was stopped on 28 Nov 2026 (decision 025):
+/dimitar/engine/
+/dimitar/results/
+# - Raw downloads (flood map packages, population tiles, map answers):
+/dimitar/data/raw/
+
 # Editor and system files
 .DS_Store
 Thumbs.db

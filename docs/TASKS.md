@@ -61,8 +61,8 @@ what the demo needs:
 4. **`.gitignore` before the repository is public.** It does not stop `handoff/`, `CLAUDE.md`, `context/`,
    `.claude/`, `dimitar/results/` or `results/`, and stops only the caches of `experiments/`,
    `dimitar/engine/`, `src/`, `tests/` and `data/`. Nothing private is in any branch or in history today (all
-   78 commits of the four branches were searched; no key, token or password either). I propose to add these
-   lines; say yes or change them, because the file is shared: `/handoff/`, `/CLAUDE.md`, `/context/`,
+   78 commits of the four branches were searched; no key, token or password either). **Added at 20:26 at Dimitar's word, so that nothing gets mixed up; the file is shared, so change the
+   lines if you see a reason.** No file of any branch lies under one of them: `/handoff/`, `/CLAUDE.md`, `/context/`,
    `/experiments/`, `/.claude/`, `/dimitar/data/raw/`, `/dimitar/engine/`, `/dimitar/results/`, `/src/`,
    `/tests/`, `/results/`, `/data/`, `/web/`.
 5. **Your personal e-mail address is in the author field of 51 commits** (mine is in the first commit). It
