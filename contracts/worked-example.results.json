@@ -167,11 +167,13 @@
      "extra_minutes": 0.0,
      "extra_km": 0.0,
      "lost_time_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
      },
      "extra_km_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
@@ -182,16 +184,19 @@
    ],
    "totals": {
     "lost_time_eur": {
+     "likely": 0.0,
      "p10": 0.0,
      "p50": 0.0,
      "p90": 0.0
     },
     "extra_km_eur": {
+     "likely": 0.0,
      "p10": 0.0,
      "p50": 0.0,
      "p90": 0.0
     },
     "detour_cost_eur_per_day": {
+     "likely": 0.0,
      "p10": 0.0,
      "p50": 0.0,
      "p90": 0.0
@@ -254,260 +259,6 @@
   },
   {
    "id": "S1",
-   "name": "X1 confirmed closed, X2 confirmed closed",
-   "date": "day-0",
-   "corridors": [
-    {
-     "corridor": "AB",
-     "vehicles_per_day": 300,
-     "route": false,
-     "extra_minutes": null,
-     "extra_km": null,
-     "lost_time_eur": null,
-     "extra_km_eur": null,
-     "label": "Assumed",
-     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
-    },
-    {
-     "corridor": "AC",
-     "vehicles_per_day": 200,
-     "route": false,
-     "extra_minutes": null,
-     "extra_km": null,
-     "lost_time_eur": null,
-     "extra_km_eur": null,
-     "label": "Assumed",
-     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
-    },
-    {
-     "corridor": "BC",
-     "vehicles_per_day": 50,
-     "route": true,
-     "extra_minutes": 0.0,
-     "extra_km": 0.0,
-     "lost_time_eur": {
-      "p10": 0.0,
-      "p50": 0.0,
-      "p90": 0.0
-     },
-     "extra_km_eur": {
-      "p10": 0.0,
-      "p50": 0.0,
-      "p90": 0.0
-     },
-     "label": "Assumed",
-     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
-    }
-   ],
-   "totals": {
-    "lost_time_eur": {
-     "p10": 0.0,
-     "p50": 0.0,
-     "p90": 0.0
-    },
-    "extra_km_eur": {
-     "p10": 0.0,
-     "p50": 0.0,
-     "p90": 0.0
-    },
-    "detour_cost_eur_per_day": {
-     "p10": 0.0,
-     "p50": 0.0,
-     "p90": 0.0
-    },
-    "vehicles_per_day_with_no_route": 500,
-    "people_cut_off": 700,
-    "output_exposed_eur_per_day": 21000,
-    "output_per_person_per_day_eur": 30,
-    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
-    "extra_minutes_main_corridor": null,
-    "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
-   },
-   "sections": [
-    {
-     "id": "X1",
-     "name": "Road A - B (crossing X1)",
-     "status": "confirmed_closed",
-     "evidence": "field",
-     "depth_class": null,
-     "flooded_m": 200,
-     "bridge": false,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
-    },
-    {
-     "id": "X2",
-     "name": "Road A - C (crossing X2)",
-     "status": "confirmed_closed",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 120,
-     "bridge": true,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
-    }
-   ],
-   "places": [
-    {
-     "id": "B",
-     "name": "Village B",
-     "route": false,
-     "extra_minutes_to_main_town": null,
-     "people": 400,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
-    },
-    {
-     "id": "C",
-     "name": "Village C",
-     "route": false,
-     "extra_minutes_to_main_town": null,
-     "people": 300,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
-    }
-   ]
-  },
-  {
-   "id": "S2",
-   "name": "X1 confirmed closed, X2 confirmed open",
-   "date": "day-0",
-   "corridors": [
-    {
-     "corridor": "AB",
-     "vehicles_per_day": 300,
-     "route": true,
-     "extra_minutes": 20.0,
-     "extra_km": 13.0,
-     "lost_time_eur": {
-      "p10": 1200.0,
-      "p50": 1200.0,
-      "p90": 1200.0
-     },
-     "extra_km_eur": {
-      "p10": 1170.0,
-      "p50": 1170.0,
-      "p90": 1170.0
-     },
-     "label": "Assumed",
-     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
-    },
-    {
-     "corridor": "AC",
-     "vehicles_per_day": 200,
-     "route": true,
-     "extra_minutes": 0.0,
-     "extra_km": 0.0,
-     "lost_time_eur": {
-      "p10": 0.0,
-      "p50": 0.0,
-      "p90": 0.0
-     },
-     "extra_km_eur": {
-      "p10": 0.0,
-      "p50": 0.0,
-      "p90": 0.0
-     },
-     "label": "Assumed",
-     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
-    },
-    {
-     "corridor": "BC",
-     "vehicles_per_day": 50,
-     "route": true,
-     "extra_minutes": 0.0,
-     "extra_km": 0.0,
-     "lost_time_eur": {
-      "p10": 0.0,
-      "p50": 0.0,
-      "p90": 0.0
-     },
-     "extra_km_eur": {
-      "p10": 0.0,
-      "p50": 0.0,
-      "p90": 0.0
-     },
-     "label": "Assumed",
-     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
-    }
-   ],
-   "totals": {
-    "lost_time_eur": {
-     "p10": 1200.0,
-     "p50": 1200.0,
-     "p90": 1200.0
-    },
-    "extra_km_eur": {
-     "p10": 1170.0,
-     "p50": 1170.0,
-     "p90": 1170.0
-    },
-    "detour_cost_eur_per_day": {
-     "p10": 2370.0,
-     "p50": 2370.0,
-     "p90": 2370.0
-    },
-    "vehicles_per_day_with_no_route": 0,
-    "people_cut_off": 0,
-    "output_exposed_eur_per_day": 0,
-    "output_per_person_per_day_eur": 30,
-    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
-    "extra_minutes_main_corridor": 20.0,
-    "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
-   },
-   "sections": [
-    {
-     "id": "X1",
-     "name": "Road A - B (crossing X1)",
-     "status": "confirmed_closed",
-     "evidence": "field",
-     "depth_class": null,
-     "flooded_m": 200,
-     "bridge": false,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
-    },
-    {
-     "id": "X2",
-     "name": "Road A - C (crossing X2)",
-     "status": "confirmed_open",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 120,
-     "bridge": true,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
-    }
-   ],
-   "places": [
-    {
-     "id": "B",
-     "name": "Village B",
-     "route": true,
-     "extra_minutes_to_main_town": 20.0,
-     "people": 400,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
-    },
-    {
-     "id": "C",
-     "name": "Village C",
-     "route": true,
-     "extra_minutes_to_main_town": 0.0,
-     "people": 300,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
-    }
-   ]
-  },
-  {
-   "id": "S3",
    "name": "X1 closed, X2 closed",
    "date": "day-0",
    "corridors": [
@@ -540,11 +291,13 @@
      "extra_minutes": 0.0,
      "extra_km": 0.0,
      "lost_time_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
      },
      "extra_km_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
@@ -555,16 +308,19 @@
    ],
    "totals": {
     "lost_time_eur": {
+     "likely": 0.0,
      "p10": 0.0,
      "p50": 0.0,
      "p90": 0.0
     },
     "extra_km_eur": {
+     "likely": 0.0,
      "p10": 0.0,
      "p50": 0.0,
      "p90": 0.0
     },
     "detour_cost_eur_per_day": {
+     "likely": 0.0,
      "p10": 0.0,
      "p50": 0.0,
      "p90": 0.0
@@ -626,7 +382,7 @@
    ]
   },
   {
-   "id": "S4",
+   "id": "S2",
    "name": "X1 closed",
    "date": "day-0",
    "corridors": [
@@ -637,11 +393,13 @@
      "extra_minutes": 20.0,
      "extra_km": 13.0,
      "lost_time_eur": {
+      "likely": 1200.0,
       "p10": 1200.0,
       "p50": 1200.0,
       "p90": 1200.0
      },
      "extra_km_eur": {
+      "likely": 1170.0,
       "p10": 1170.0,
       "p50": 1170.0,
       "p90": 1170.0
@@ -656,11 +414,13 @@
      "extra_minutes": 0.0,
      "extra_km": 0.0,
      "lost_time_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
      },
      "extra_km_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
@@ -675,11 +435,13 @@
      "extra_minutes": 0.0,
      "extra_km": 0.0,
      "lost_time_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
      },
      "extra_km_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
@@ -690,16 +452,19 @@
    ],
    "totals": {
     "lost_time_eur": {
+     "likely": 1200.0,
      "p10": 1200.0,
      "p50": 1200.0,
      "p90": 1200.0
     },
     "extra_km_eur": {
+     "likely": 1170.0,
      "p10": 1170.0,
      "p50": 1170.0,
      "p90": 1170.0
     },
     "detour_cost_eur_per_day": {
+     "likely": 2370.0,
      "p10": 2370.0,
      "p50": 2370.0,
      "p90": 2370.0
@@ -761,7 +526,7 @@
    ]
   },
   {
-   "id": "S5",
+   "id": "S3",
    "name": "X2 closed",
    "date": "day-0",
    "corridors": [
@@ -772,11 +537,13 @@
      "extra_minutes": 0.0,
      "extra_km": 0.0,
      "lost_time_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
      },
      "extra_km_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
@@ -791,11 +558,13 @@
      "extra_minutes": 10.0,
      "extra_km": 7.0,
      "lost_time_eur": {
+      "likely": 400.0,
       "p10": 400.0,
       "p50": 400.0,
       "p90": 400.0
      },
      "extra_km_eur": {
+      "likely": 420.0,
       "p10": 420.0,
       "p50": 420.0,
       "p90": 420.0
@@ -810,11 +579,13 @@
      "extra_minutes": 0.0,
      "extra_km": 0.0,
      "lost_time_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
      },
      "extra_km_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
@@ -825,16 +596,19 @@
    ],
    "totals": {
     "lost_time_eur": {
+     "likely": 400.0,
      "p10": 400.0,
      "p50": 400.0,
      "p90": 400.0
     },
     "extra_km_eur": {
+     "likely": 420.0,
      "p10": 420.0,
      "p50": 420.0,
      "p90": 420.0
     },
     "detour_cost_eur_per_day": {
+     "likely": 820.0,
      "p10": 820.0,
      "p50": 820.0,
      "p90": 820.0
@@ -896,7 +670,7 @@
    ]
   },
   {
-   "id": "S6",
+   "id": "S4",
    "name": "X1 slow, X2 closed",
    "date": "day-0",
    "corridors": [
@@ -907,11 +681,13 @@
      "extra_minutes": 15.0,
      "extra_km": 0.0,
      "lost_time_eur": {
+      "likely": 900.0,
       "p10": 900.0,
       "p50": 900.0,
       "p90": 900.0
      },
      "extra_km_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
@@ -926,11 +702,13 @@
      "extra_minutes": 25.0,
      "extra_km": 7.0,
      "lost_time_eur": {
+      "likely": 1000.0,
       "p10": 1000.0,
       "p50": 1000.0,
       "p90": 1000.0
      },
      "extra_km_eur": {
+      "likely": 420.0,
       "p10": 420.0,
       "p50": 420.0,
       "p90": 420.0
@@ -945,11 +723,13 @@
      "extra_minutes": 0.0,
      "extra_km": 0.0,
      "lost_time_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
      },
      "extra_km_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
@@ -960,16 +740,19 @@
    ],
    "totals": {
     "lost_time_eur": {
+     "likely": 1900.0,
      "p10": 1900.0,
      "p50": 1900.0,
      "p90": 1900.0
     },
     "extra_km_eur": {
+     "likely": 420.0,
      "p10": 420.0,
      "p50": 420.0,
      "p90": 420.0
     },
     "detour_cost_eur_per_day": {
+     "likely": 2320.0,
      "p10": 2320.0,
      "p50": 2320.0,
      "p90": 2320.0
@@ -1031,7 +814,7 @@
    ]
   },
   {
-   "id": "S7",
+   "id": "S5",
    "name": "X1 slow",
    "date": "day-0",
    "corridors": [
@@ -1042,11 +825,13 @@
      "extra_minutes": 15.0,
      "extra_km": 0.0,
      "lost_time_eur": {
+      "likely": 900.0,
       "p10": 900.0,
       "p50": 900.0,
       "p90": 900.0
      },
      "extra_km_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
@@ -1061,11 +846,13 @@
      "extra_minutes": 0.0,
      "extra_km": 0.0,
      "lost_time_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
      },
      "extra_km_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
@@ -1080,11 +867,13 @@
      "extra_minutes": 0.0,
      "extra_km": 0.0,
      "lost_time_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
      },
      "extra_km_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
@@ -1095,16 +884,19 @@
    ],
    "totals": {
     "lost_time_eur": {
+     "likely": 900.0,
      "p10": 900.0,
      "p50": 900.0,
      "p90": 900.0
     },
     "extra_km_eur": {
+     "likely": 0.0,
      "p10": 0.0,
      "p50": 0.0,
      "p90": 0.0
     },
     "detour_cost_eur_per_day": {
+     "likely": 900.0,
      "p10": 900.0,
      "p50": 900.0,
      "p90": 900.0
@@ -1164,41 +956,745 @@
      "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
     }
    ]
+  },
+  {
+   "id": "S6",
+   "name": "X1 confirmed closed, X2 confirmed closed",
+   "date": "day-0",
+   "corridors": [
+    {
+     "corridor": "AB",
+     "vehicles_per_day": 300,
+     "route": false,
+     "extra_minutes": null,
+     "extra_km": null,
+     "lost_time_eur": null,
+     "extra_km_eur": null,
+     "label": "Assumed",
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    },
+    {
+     "corridor": "AC",
+     "vehicles_per_day": 200,
+     "route": false,
+     "extra_minutes": null,
+     "extra_km": null,
+     "lost_time_eur": null,
+     "extra_km_eur": null,
+     "label": "Assumed",
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    },
+    {
+     "corridor": "BC",
+     "vehicles_per_day": 50,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": {
+     "likely": 0.0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "extra_km_eur": {
+     "likely": 0.0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "detour_cost_eur_per_day": {
+     "likely": 0.0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "vehicles_per_day_with_no_route": 500,
+    "people_cut_off": 700,
+    "output_exposed_eur_per_day": 21000,
+    "output_per_person_per_day_eur": 30,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "extra_minutes_main_corridor": null,
+    "label": "Assumed",
+    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+   },
+   "sections": [
+    {
+     "id": "X1",
+     "name": "Road A - B (crossing X1)",
+     "status": "confirmed_closed",
+     "evidence": "field",
+     "depth_class": null,
+     "flooded_m": 200,
+     "bridge": false,
+     "importance": null,
+     "label": "Assumed",
+     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+    },
+    {
+     "id": "X2",
+     "name": "Road A - C (crossing X2)",
+     "status": "confirmed_closed",
+     "evidence": null,
+     "depth_class": null,
+     "flooded_m": 120,
+     "bridge": true,
+     "importance": null,
+     "label": "Assumed",
+     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+    }
+   ],
+   "places": [
+    {
+     "id": "B",
+     "name": "Village B",
+     "route": false,
+     "extra_minutes_to_main_town": null,
+     "people": 400,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "id": "C",
+     "name": "Village C",
+     "route": false,
+     "extra_minutes_to_main_town": null,
+     "people": 300,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ]
+  },
+  {
+   "id": "S7",
+   "name": "X1 confirmed closed, X2 confirmed open",
+   "date": "day-0",
+   "corridors": [
+    {
+     "corridor": "AB",
+     "vehicles_per_day": 300,
+     "route": true,
+     "extra_minutes": 20.0,
+     "extra_km": 13.0,
+     "lost_time_eur": {
+      "likely": 1200.0,
+      "p10": 1200.0,
+      "p50": 1200.0,
+      "p90": 1200.0
+     },
+     "extra_km_eur": {
+      "likely": 1170.0,
+      "p10": 1170.0,
+      "p50": 1170.0,
+      "p90": 1170.0
+     },
+     "label": "Assumed",
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    },
+    {
+     "corridor": "AC",
+     "vehicles_per_day": 200,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    },
+    {
+     "corridor": "BC",
+     "vehicles_per_day": 50,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": {
+     "likely": 1200.0,
+     "p10": 1200.0,
+     "p50": 1200.0,
+     "p90": 1200.0
+    },
+    "extra_km_eur": {
+     "likely": 1170.0,
+     "p10": 1170.0,
+     "p50": 1170.0,
+     "p90": 1170.0
+    },
+    "detour_cost_eur_per_day": {
+     "likely": 2370.0,
+     "p10": 2370.0,
+     "p50": 2370.0,
+     "p90": 2370.0
+    },
+    "vehicles_per_day_with_no_route": 0,
+    "people_cut_off": 0,
+    "output_exposed_eur_per_day": 0,
+    "output_per_person_per_day_eur": 30,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "extra_minutes_main_corridor": 20.0,
+    "label": "Assumed",
+    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+   },
+   "sections": [
+    {
+     "id": "X1",
+     "name": "Road A - B (crossing X1)",
+     "status": "confirmed_closed",
+     "evidence": "field",
+     "depth_class": null,
+     "flooded_m": 200,
+     "bridge": false,
+     "importance": null,
+     "label": "Assumed",
+     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+    },
+    {
+     "id": "X2",
+     "name": "Road A - C (crossing X2)",
+     "status": "confirmed_open",
+     "evidence": null,
+     "depth_class": null,
+     "flooded_m": 120,
+     "bridge": true,
+     "importance": null,
+     "label": "Assumed",
+     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+    }
+   ],
+   "places": [
+    {
+     "id": "B",
+     "name": "Village B",
+     "route": true,
+     "extra_minutes_to_main_town": 20.0,
+     "people": 400,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "id": "C",
+     "name": "Village C",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0,
+     "people": 300,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ]
+  },
+  {
+   "id": "S8",
+   "name": "X1 closed, X2 confirmed open",
+   "date": "day-0",
+   "corridors": [
+    {
+     "corridor": "AB",
+     "vehicles_per_day": 300,
+     "route": true,
+     "extra_minutes": 20.0,
+     "extra_km": 13.0,
+     "lost_time_eur": {
+      "likely": 1200.0,
+      "p10": 1200.0,
+      "p50": 1200.0,
+      "p90": 1200.0
+     },
+     "extra_km_eur": {
+      "likely": 1170.0,
+      "p10": 1170.0,
+      "p50": 1170.0,
+      "p90": 1170.0
+     },
+     "label": "Assumed",
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    },
+    {
+     "corridor": "AC",
+     "vehicles_per_day": 200,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    },
+    {
+     "corridor": "BC",
+     "vehicles_per_day": 50,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": {
+     "likely": 1200.0,
+     "p10": 1200.0,
+     "p50": 1200.0,
+     "p90": 1200.0
+    },
+    "extra_km_eur": {
+     "likely": 1170.0,
+     "p10": 1170.0,
+     "p50": 1170.0,
+     "p90": 1170.0
+    },
+    "detour_cost_eur_per_day": {
+     "likely": 2370.0,
+     "p10": 2370.0,
+     "p50": 2370.0,
+     "p90": 2370.0
+    },
+    "vehicles_per_day_with_no_route": 0,
+    "people_cut_off": 0,
+    "output_exposed_eur_per_day": 0,
+    "output_per_person_per_day_eur": 30,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "extra_minutes_main_corridor": 20.0,
+    "label": "Assumed",
+    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+   },
+   "sections": [
+    {
+     "id": "X1",
+     "name": "Road A - B (crossing X1)",
+     "status": "closed",
+     "evidence": null,
+     "depth_class": null,
+     "flooded_m": 200,
+     "bridge": false,
+     "importance": null,
+     "label": "Assumed",
+     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+    },
+    {
+     "id": "X2",
+     "name": "Road A - C (crossing X2)",
+     "status": "confirmed_open",
+     "evidence": null,
+     "depth_class": null,
+     "flooded_m": 120,
+     "bridge": true,
+     "importance": null,
+     "label": "Assumed",
+     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+    }
+   ],
+   "places": [
+    {
+     "id": "B",
+     "name": "Village B",
+     "route": true,
+     "extra_minutes_to_main_town": 20.0,
+     "people": 400,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "id": "C",
+     "name": "Village C",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0,
+     "people": 300,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ]
+  },
+  {
+   "id": "S9",
+   "name": "X2 confirmed open",
+   "date": "day-0",
+   "corridors": [
+    {
+     "corridor": "AB",
+     "vehicles_per_day": 300,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    },
+    {
+     "corridor": "AC",
+     "vehicles_per_day": 200,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    },
+    {
+     "corridor": "BC",
+     "vehicles_per_day": 50,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": {
+     "likely": 0.0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "extra_km_eur": {
+     "likely": 0.0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "detour_cost_eur_per_day": {
+     "likely": 0.0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "vehicles_per_day_with_no_route": 0,
+    "people_cut_off": 0,
+    "output_exposed_eur_per_day": 0,
+    "output_per_person_per_day_eur": 30,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "extra_minutes_main_corridor": 0.0,
+    "label": "Assumed",
+    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+   },
+   "sections": [
+    {
+     "id": "X1",
+     "name": "Road A - B (crossing X1)",
+     "status": "open",
+     "evidence": null,
+     "depth_class": null,
+     "flooded_m": 200,
+     "bridge": false,
+     "importance": null,
+     "label": "Assumed",
+     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+    },
+    {
+     "id": "X2",
+     "name": "Road A - C (crossing X2)",
+     "status": "confirmed_open",
+     "evidence": null,
+     "depth_class": null,
+     "flooded_m": 120,
+     "bridge": true,
+     "importance": null,
+     "label": "Assumed",
+     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+    }
+   ],
+   "places": [
+    {
+     "id": "B",
+     "name": "Village B",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0,
+     "people": 400,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "id": "C",
+     "name": "Village C",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0,
+     "people": 300,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ]
+  },
+  {
+   "id": "S10",
+   "name": "X1 slow, X2 confirmed open",
+   "date": "day-0",
+   "corridors": [
+    {
+     "corridor": "AB",
+     "vehicles_per_day": 300,
+     "route": true,
+     "extra_minutes": 15.0,
+     "extra_km": 0.0,
+     "lost_time_eur": {
+      "likely": 900.0,
+      "p10": 900.0,
+      "p50": 900.0,
+      "p90": 900.0
+     },
+     "extra_km_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    },
+    {
+     "corridor": "AC",
+     "vehicles_per_day": 200,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    },
+    {
+     "corridor": "BC",
+     "vehicles_per_day": 50,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": {
+     "likely": 900.0,
+     "p10": 900.0,
+     "p50": 900.0,
+     "p90": 900.0
+    },
+    "extra_km_eur": {
+     "likely": 0.0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "detour_cost_eur_per_day": {
+     "likely": 900.0,
+     "p10": 900.0,
+     "p50": 900.0,
+     "p90": 900.0
+    },
+    "vehicles_per_day_with_no_route": 0,
+    "people_cut_off": 0,
+    "output_exposed_eur_per_day": 0,
+    "output_per_person_per_day_eur": 30,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "extra_minutes_main_corridor": 15.0,
+    "label": "Assumed",
+    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+   },
+   "sections": [
+    {
+     "id": "X1",
+     "name": "Road A - B (crossing X1)",
+     "status": "slow",
+     "evidence": null,
+     "depth_class": null,
+     "flooded_m": 200,
+     "bridge": false,
+     "importance": null,
+     "label": "Assumed",
+     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+    },
+    {
+     "id": "X2",
+     "name": "Road A - C (crossing X2)",
+     "status": "confirmed_open",
+     "evidence": null,
+     "depth_class": null,
+     "flooded_m": 120,
+     "bridge": true,
+     "importance": null,
+     "label": "Assumed",
+     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+    }
+   ],
+   "places": [
+    {
+     "id": "B",
+     "name": "Village B",
+     "route": true,
+     "extra_minutes_to_main_town": 15.0,
+     "people": 400,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "id": "C",
+     "name": "Village C",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0,
+     "people": 300,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ]
   }
  ],
  "options": [
   {
    "id": "O3",
    "name": "Temporary X1, then X2, then repair X1",
+   "date": "day-0",
    "steps": [
     {
      "name": "Build a temporary bypass at X1",
-     "state": "S3",
+     "state": "S1",
      "days": 1
     },
     {
      "name": "Repair X2",
-     "state": "S6",
+     "state": "S4",
      "days": 3
     },
     {
      "name": "Repair X1",
-     "state": "S7",
+     "state": "S5",
      "days": 6
     }
    ],
    "days": 10,
    "lost_time_eur": {
+    "likely": 11100.0,
     "p10": 11100.0,
     "p50": 11100.0,
     "p90": 11100.0
    },
    "extra_km_eur": {
+    "likely": 1260.0,
     "p10": 1260.0,
     "p50": 1260.0,
     "p90": 1260.0
    },
    "detour_cost_eur": {
+    "likely": 12360.0,
     "p10": 12360.0,
     "p50": 12360.0,
     "p90": 12360.0
@@ -1219,30 +1715,34 @@
   {
    "id": "O1",
    "name": "X2 first",
+   "date": "day-0",
    "steps": [
     {
      "name": "Repair X2",
-     "state": "S3",
+     "state": "S1",
      "days": 3
     },
     {
      "name": "Repair X1",
-     "state": "S4",
+     "state": "S2",
      "days": 6
     }
    ],
    "days": 9,
    "lost_time_eur": {
+    "likely": 7200.0,
     "p10": 7200.0,
     "p50": 7200.0,
     "p90": 7200.0
    },
    "extra_km_eur": {
+    "likely": 7020.0,
     "p10": 7020.0,
     "p50": 7020.0,
     "p90": 7020.0
    },
    "detour_cost_eur": {
+    "likely": 14220.0,
     "p10": 14220.0,
     "p50": 14220.0,
     "p90": 14220.0
@@ -1263,30 +1763,34 @@
   {
    "id": "O2",
    "name": "X1 first",
+   "date": "day-0",
    "steps": [
     {
      "name": "Repair X1",
-     "state": "S3",
+     "state": "S1",
      "days": 6
     },
     {
      "name": "Repair X2",
-     "state": "S5",
+     "state": "S3",
      "days": 3
     }
    ],
    "days": 9,
    "lost_time_eur": {
+    "likely": 1200.0,
     "p10": 1200.0,
     "p50": 1200.0,
     "p90": 1200.0
    },
    "extra_km_eur": {
+    "likely": 1260.0,
     "p10": 1260.0,
     "p50": 1260.0,
     "p90": 1260.0
    },
    "detour_cost_eur": {
+    "likely": 2460.0,
     "p10": 2460.0,
     "p50": 2460.0,
     "p90": 2460.0
@@ -1309,22 +1813,23 @@
   {
    "date": "day-0",
    "section": "X2",
-   "sentence": null,
-   "loss_if_wrong": null,
    "if_closed": {
-    "state": "S1",
+    "state": "S6",
     "totals": {
      "lost_time_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
      },
      "extra_km_eur": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
      },
      "detour_cost_eur_per_day": {
+      "likely": 0.0,
       "p10": 0.0,
       "p50": 0.0,
       "p90": 0.0
@@ -1338,22 +1843,175 @@
      "label": "Assumed",
      "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
     },
-    "options": null
+    "options": [
+     {
+      "id": "O3",
+      "name": "Temporary X1, then X2, then repair X1",
+      "date": "day-0",
+      "steps": [
+       {
+        "name": "Build a temporary bypass at X1",
+        "state": "S1",
+        "days": 1
+       },
+       {
+        "name": "Repair X2",
+        "state": "S4",
+        "days": 3
+       },
+       {
+        "name": "Repair X1",
+        "state": "S5",
+        "days": 6
+       }
+      ],
+      "days": 10,
+      "lost_time_eur": {
+       "likely": 11100.0,
+       "p10": 11100.0,
+       "p50": 11100.0,
+       "p90": 11100.0
+      },
+      "extra_km_eur": {
+       "likely": 1260.0,
+       "p10": 1260.0,
+       "p50": 1260.0,
+       "p90": 1260.0
+      },
+      "detour_cost_eur": {
+       "likely": 12360.0,
+       "p10": 12360.0,
+       "p50": 12360.0,
+       "p90": 12360.0
+      },
+      "vehicle_days_with_no_route": 500,
+      "person_days_cut_off": 700,
+      "output_exposed_eur": 21000,
+      "avoided_eur_per_day": null,
+      "pays_for_itself_sentence": null,
+      "label": "Assumed",
+      "source": "Engine: the totals of the states of its steps x the days of each step",
+      "rank": 1,
+      "ranks_ahead_of_share_pct": {
+       "O1": 100.0,
+       "O2": 100.0
+      }
+     },
+     {
+      "id": "O1",
+      "name": "X2 first",
+      "date": "day-0",
+      "steps": [
+       {
+        "name": "Repair X2",
+        "state": "S1",
+        "days": 3
+       },
+       {
+        "name": "Repair X1",
+        "state": "S2",
+        "days": 6
+       }
+      ],
+      "days": 9,
+      "lost_time_eur": {
+       "likely": 7200.0,
+       "p10": 7200.0,
+       "p50": 7200.0,
+       "p90": 7200.0
+      },
+      "extra_km_eur": {
+       "likely": 7020.0,
+       "p10": 7020.0,
+       "p50": 7020.0,
+       "p90": 7020.0
+      },
+      "detour_cost_eur": {
+       "likely": 14220.0,
+       "p10": 14220.0,
+       "p50": 14220.0,
+       "p90": 14220.0
+      },
+      "vehicle_days_with_no_route": 1500,
+      "person_days_cut_off": 2100,
+      "output_exposed_eur": 63000,
+      "avoided_eur_per_day": null,
+      "pays_for_itself_sentence": null,
+      "label": "Assumed",
+      "source": "Engine: the totals of the states of its steps x the days of each step",
+      "rank": 2,
+      "ranks_ahead_of_share_pct": {
+       "O3": 0.0,
+       "O2": 100.0
+      }
+     },
+     {
+      "id": "O2",
+      "name": "X1 first",
+      "date": "day-0",
+      "steps": [
+       {
+        "name": "Repair X1",
+        "state": "S1",
+        "days": 6
+       },
+       {
+        "name": "Repair X2",
+        "state": "S3",
+        "days": 3
+       }
+      ],
+      "days": 9,
+      "lost_time_eur": {
+       "likely": 1200.0,
+       "p10": 1200.0,
+       "p50": 1200.0,
+       "p90": 1200.0
+      },
+      "extra_km_eur": {
+       "likely": 1260.0,
+       "p10": 1260.0,
+       "p50": 1260.0,
+       "p90": 1260.0
+      },
+      "detour_cost_eur": {
+       "likely": 2460.0,
+       "p10": 2460.0,
+       "p50": 2460.0,
+       "p90": 2460.0
+      },
+      "vehicle_days_with_no_route": 3000,
+      "person_days_cut_off": 4200,
+      "output_exposed_eur": 126000,
+      "avoided_eur_per_day": null,
+      "pays_for_itself_sentence": null,
+      "label": "Assumed",
+      "source": "Engine: the totals of the states of its steps x the days of each step",
+      "rank": 3,
+      "ranks_ahead_of_share_pct": {
+       "O3": 0.0,
+       "O1": 0.0
+      }
+     }
+    ]
    },
    "if_open": {
-    "state": "S2",
+    "state": "S7",
     "totals": {
      "lost_time_eur": {
+      "likely": 1200.0,
       "p10": 1200.0,
       "p50": 1200.0,
       "p90": 1200.0
      },
      "extra_km_eur": {
+      "likely": 1170.0,
       "p10": 1170.0,
       "p50": 1170.0,
       "p90": 1170.0
      },
      "detour_cost_eur_per_day": {
+      "likely": 2370.0,
       "p10": 2370.0,
       "p50": 2370.0,
       "p90": 2370.0
@@ -1367,12 +2025,196 @@
      "label": "Assumed",
      "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
     },
-    "options": null
+    "options": [
+     {
+      "id": "O3",
+      "name": "Temporary X1, then X2, then repair X1",
+      "date": "day-0",
+      "steps": [
+       {
+        "name": "Build a temporary bypass at X1",
+        "state": "S8",
+        "days": 1
+       },
+       {
+        "name": "Repair X2",
+        "state": "S10",
+        "days": 3
+       },
+       {
+        "name": "Repair X1",
+        "state": "S10",
+        "days": 6
+       }
+      ],
+      "days": 10,
+      "lost_time_eur": {
+       "likely": 9300.0,
+       "p10": 9300.0,
+       "p50": 9300.0,
+       "p90": 9300.0
+      },
+      "extra_km_eur": {
+       "likely": 1170.0,
+       "p10": 1170.0,
+       "p50": 1170.0,
+       "p90": 1170.0
+      },
+      "detour_cost_eur": {
+       "likely": 10470.0,
+       "p10": 10470.0,
+       "p50": 10470.0,
+       "p90": 10470.0
+      },
+      "vehicle_days_with_no_route": 0,
+      "person_days_cut_off": 0,
+      "output_exposed_eur": 0,
+      "avoided_eur_per_day": null,
+      "pays_for_itself_sentence": null,
+      "label": "Assumed",
+      "source": "Engine: the totals of the states of its steps x the days of each step",
+      "rank": 1,
+      "ranks_ahead_of_share_pct": {
+       "O2": 100.0,
+       "O1": 100.0
+      }
+     },
+     {
+      "id": "O2",
+      "name": "X1 first",
+      "date": "day-0",
+      "steps": [
+       {
+        "name": "Repair X1",
+        "state": "S8",
+        "days": 6
+       },
+       {
+        "name": "Repair X2",
+        "state": "S9",
+        "days": 3
+       }
+      ],
+      "days": 9,
+      "lost_time_eur": {
+       "likely": 7200.0,
+       "p10": 7200.0,
+       "p50": 7200.0,
+       "p90": 7200.0
+      },
+      "extra_km_eur": {
+       "likely": 7020.0,
+       "p10": 7020.0,
+       "p50": 7020.0,
+       "p90": 7020.0
+      },
+      "detour_cost_eur": {
+       "likely": 14220.0,
+       "p10": 14220.0,
+       "p50": 14220.0,
+       "p90": 14220.0
+      },
+      "vehicle_days_with_no_route": 0,
+      "person_days_cut_off": 0,
+      "output_exposed_eur": 0,
+      "avoided_eur_per_day": null,
+      "pays_for_itself_sentence": null,
+      "label": "Assumed",
+      "source": "Engine: the totals of the states of its steps x the days of each step",
+      "rank": 2,
+      "ranks_ahead_of_share_pct": {
+       "O3": 0.0,
+       "O1": 100.0
+      }
+     },
+     {
+      "id": "O1",
+      "name": "X2 first",
+      "date": "day-0",
+      "steps": [
+       {
+        "name": "Repair X2",
+        "state": "S8",
+        "days": 3
+       },
+       {
+        "name": "Repair X1",
+        "state": "S8",
+        "days": 6
+       }
+      ],
+      "days": 9,
+      "lost_time_eur": {
+       "likely": 10800.0,
+       "p10": 10800.0,
+       "p50": 10800.0,
+       "p90": 10800.0
+      },
+      "extra_km_eur": {
+       "likely": 10530.0,
+       "p10": 10530.0,
+       "p50": 10530.0,
+       "p90": 10530.0
+      },
+      "detour_cost_eur": {
+       "likely": 21330.0,
+       "p10": 21330.0,
+       "p50": 21330.0,
+       "p90": 21330.0
+      },
+      "vehicle_days_with_no_route": 0,
+      "person_days_cut_off": 0,
+      "output_exposed_eur": 0,
+      "avoided_eur_per_day": null,
+      "pays_for_itself_sentence": null,
+      "label": "Assumed",
+      "source": "Engine: the totals of the states of its steps x the days of each step",
+      "rank": 3,
+      "ranks_ahead_of_share_pct": {
+       "O3": 0.0,
+       "O2": 0.0
+      }
+     }
+    ]
    },
+   "loss_if_wrong": {
+    "planned_for_closed_found_open": {
+     "plan": "O3",
+     "best_plan": "O3",
+     "vehicle_days_with_no_route": 0,
+     "detour_cost_eur": 0.0
+    },
+    "planned_for_open_found_closed": {
+     "plan": "O3",
+     "best_plan": "O3",
+     "vehicle_days_with_no_route": 0,
+     "detour_cost_eur": 0.0
+    }
+   },
+   "sentence": "Checking Road A - C (crossing X2) changes the cost of the best plan (12,360 euros if closed, 10,470 euros if open) but not the choice: O3 is best either way.",
    "label": "Assumed",
-   "source": "Engine: the same state costed twice, with this section closed and with it open"
+   "source": "Engine: the same state and options costed twice, with this section closed and with it open"
   }
  ],
- "field_reports": null,
+ "field_reports": [
+  {
+   "section": "X1",
+   "lat": 42.035,
+   "lon": 25.05,
+   "status": "closed",
+   "kind": "simulated",
+   "source": "Made up for this example: a report that agrees with the water map, so that it changes no number",
+   "time": "day-0 10:00",
+   "position_error_m": 8,
+   "interference": false,
+   "satellite_systems": [
+    "GPS",
+    "Galileo"
+   ],
+   "galileo_satellites": 7,
+   "verdict": "accepted",
+   "verdict_reason": "Position error 8 m is below half the 8053 m to the nearest other candidate crossing"
+  }
+ ],
  "road_repair": null
 }

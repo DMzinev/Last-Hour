@@ -10,12 +10,16 @@ Data out: a results file in the form of agreement B (docs/SPEC.md, section 4.4).
 Run:      python3 -m ivan.engine.run <scenario folder> --settings <settings file> [--out <results file>]
           (from the repository root; the default output is ivan/results/<scenario id>.json)
 
-Written as "not computed" (null) until task T4: options of a scenario with several dates, the loss of a wrong
-"check first" answer and its sentence (O4), the "pays for itself" sentence (O6), the verdict on field reports
-(O5), the importance and the depth class of a section, the repair cost of roads (C13).
+"Most likely" in every range is the figure computed from the most likely inputs, so that a person can recompute
+it by hand (C10); p10, p50 and p90 come from the 1,000 repeats (Ivan, in chat on 28 Nov 2026). Options are
+ranked by it.
+
+Written as "not computed" (null): the "pays for itself" sentence (O6: its baseline is not defined, see
+docs/backlog.md), the importance and the depth class of a section, the repair cost of roads (C13).
 """
 import argparse
 import json
+import math
 import random
 import statistics
 from pathlib import Path
@@ -114,9 +118,23 @@ def _draw(generator, low, likely, high):
 
 
 def _range(values):
-    """Low / most likely / high of the repeats: 1 in 10 falls below p10, 1 in 10 exceeds p90."""
-    tenths = statistics.quantiles(values, n=10)
-    return {"p10": tenths[0], "p50": tenths[4], "p90": tenths[8]}
+    """The range of one money figure.
+
+    In:  values[0] computed from the most likely inputs; values[1:] the repeats.
+    Out: "likely" is values[0]; 1 repeat in 10 falls below p10, 1 in 10 exceeds p90. With real ranges p50 is
+         not "likely": the median of a sum is not the sum of the most likely inputs.
+    """
+    tenths = statistics.quantiles(values[1:], n=10)
+    return {"likely": values[0], "p10": tenths[0], "p50": tenths[4], "p90": tenths[8]}
+
+
+def _distance_m(lat_a, lon_a, lat_b, lon_b):
+    """Distance on the ground between two points. Flat-earth approximation: under 0.1 % off over the few
+    kilometres between two crossings; revisit if candidates lie hundreds of km apart."""
+    mean_lat = math.radians((lat_a + lat_b) / 2)
+    dx = math.radians(lon_b - lon_a) * math.cos(mean_lat)
+    dy = math.radians(lat_b - lat_a)
+    return 6_371_000 * math.hypot(dx, dy)
 
 
 def _weighted(runs, days):
@@ -182,8 +200,10 @@ class _Run:
 
         # The same draws serve every state and every option, so two options are always compared in the same
         # repeat (requirement C5). The fixed starting number makes two runs give the same file.
+        # draws[0] holds the most likely values, so every list of results starts with the most likely figure
+        # (see _range); draws[1:] are the repeats.
         generator = random.Random(settings["seed"])
-        self.draws = []
+        self.draws = [(dict(self.likely), {row["id"]: row["vehicles_per_day"]["value"] for row in data["traffic"]})]
         for _ in range(settings["repeats"]):
             values = dict(self.likely)
             for name in VARIED:
@@ -206,10 +226,50 @@ class _Run:
         self.set_by_an_option = {
             section for option in data["options"] for step in option["steps"] for section in step["set"]
         }
+        self.field_reports = [{**record, **self.verdict(record)} for record in data["records"]]
+        # Rule P1, step 1: only an accepted report decides the status of its section.
+        self.deciding = {
+            report["section"]: report for report in self.field_reports if report["verdict"] == "accepted"
+        }
 
         self.states = {}      # state id -> the state as it is written to the file
         self.state_ids = {}   # (date, statuses that are not "open") -> state id
         self.runs = {}        # state id -> per repeat: lost time, extra km, vehicles with no route
+
+    def verdict(self, record):
+        """Requirement O5: may this report decide its section?
+
+        A replayed closure record names its section in its source, so no position fix is involved: accepted.
+        A field report needs a known position error below half the distance to the nearest other candidate
+        crossing (any other section that the flood map, a report or an option names), and no interference.
+        A section's position is the middle of its nearest road piece.
+        Out: {"verdict": "accepted" | "second report needed", "verdict_reason": str}
+        """
+        if record["kind"] == "replay_of_record":
+            return {"verdict": "accepted", "verdict_reason": "A closure record; it names its section"}
+        if record["interference"]:
+            return {"verdict": "second report needed", "verdict_reason": "The phone reported signal interference"}
+        if record["position_error_m"] is None:
+            return {"verdict": "second report needed", "verdict_reason": "The position error is unknown"}
+        candidates = {section for _, section in self.flood_rows} | set(self.records) | self.set_by_an_option
+        candidates.discard(record["section"])
+        junctions = {junction["id"]: junction for junction in self.network["junctions"]}
+        nearest = None
+        for piece in self.network["pieces"]:
+            if piece["section"] not in candidates:
+                continue
+            start, end = junctions[piece["from"]], junctions[piece["to"]]
+            distance = _distance_m(record["lat"], record["lon"],
+                                   (start["lat"] + end["lat"]) / 2, (start["lon"] + end["lon"]) / 2)
+            nearest = distance if nearest is None else min(nearest, distance)
+        if nearest is not None and record["position_error_m"] >= nearest / 2:
+            return {"verdict": "second report needed",
+                    "verdict_reason": f"Position error {record['position_error_m']} m is not below half the "
+                                      f"{round(nearest)} m to the nearest other candidate crossing"}
+        return {"verdict": "accepted",
+                "verdict_reason": "No other candidate crossing" if nearest is None else
+                f"Position error {record['position_error_m']} m is below half the {round(nearest)} m to the "
+                "nearest other candidate crossing"}
 
     def touched(self, date):
         """The sections that the file lists for a date, in the order of network.json: those with water on that
@@ -223,7 +283,7 @@ class _Run:
         """The status of every touched section on a date, by rule P1."""
         statuses = {}
         for section in self.touched(date):
-            record = self.records.get(section)
+            record = self.deciding.get(section)
             statuses[section] = section_status(
                 self.flood_rows.get((date, section)), self.scenario["kind"], record["status"] if record else None
             )
@@ -302,7 +362,7 @@ class _Run:
         sections = []
         for section in self.touched(date):
             flood_row = self.flood_rows.get((date, section))
-            record = self.records.get(section)
+            record = self.deciding.get(section)
             if section in planned:
                 evidence = None
             elif record:
@@ -349,44 +409,65 @@ class _Run:
         return state_id
 
     def check_first(self, date, statuses):
-        """Each unclear section of a date, computed both ways (requirement P2).
+        """Each unclear section of a date, computed both ways (requirements P2 and O4).
 
         Until a report arrives the date itself shows the "closed" result. The two states here are what the
         page switches between when a person presses "confirmed closed" or "confirmed open" (requirement S5).
+
+        The loss if wrong is a decision tree with no probability (decision 023): the best plan under one
+        answer, costed under the other answer, minus the best plan under that other answer (the regret).
+        It is given both ways, in vehicle-days with no route and in detour euros (most likely figures).
+        The entries are sorted by their larger regret, with the ranking of O1: the first is "check first".
         """
         entries = []
         for section, status in statuses.items():
             if status != "unclear":
                 continue
-            entry = {"date": date, "section": section, "sentence": None, "loss_if_wrong": None}
+            name = self.section_names[section]
+            entry = {"date": date, "section": section}
             for side, answer in (("if_closed", "confirmed_closed"), ("if_open", "confirmed_open")):
-                state_id = self.state(date, {**statuses, section: answer}, planned={section})
-                entry[side] = {"state": state_id, "totals": self.states[state_id]["totals"], "options": None}
+                answered = {**statuses, section: answer}
+                state_id = self.state(date, answered, planned={section})
+                entry[side] = {"state": state_id, "totals": self.states[state_id]["totals"],
+                               "options": self.options(date, answered, checked=section)}
+            entry["loss_if_wrong"] = {
+                "planned_for_closed_found_open": _regret(entry["if_closed"]["options"], entry["if_open"]["options"]),
+                "planned_for_open_found_closed": _regret(entry["if_open"]["options"], entry["if_closed"]["options"]),
+            }
+            entry["sentence"] = _check_first_sentence(name, entry)
             entry["label"] = weakest([entry["if_closed"]["totals"]["label"], entry["if_open"]["totals"]["label"]])
-            entry["source"] = "Engine: the same state costed twice, with this section closed and with it open"
+            entry["source"] = ("Engine: the same state and options costed twice, with this section closed and "
+                               "with it open")
             entries.append(entry)
+        entries.sort(key=lambda entry: max(
+            (loss["vehicle_days_with_no_route"], loss["detour_cost_eur"])
+            for loss in entry["loss_if_wrong"].values()
+        ), reverse=True)
         return entries
 
-    def options(self, date, statuses):
+    def options(self, date, statuses, checked=None):
         """The options as sequences of steps on one date, ranked (requirements O1 and O3).
 
         A step sets the status of the sections it names; a status that a step has set stays until a later
-        step sets it again. Ranking: fewer vehicle-days with no route first, then lower detour cost
-        (decision 019, point 5). "Ranks ahead in N %" counts the repeats in which that order holds.
+        step sets it again. A `checked` section answered "confirmed_open" stays open: no step closes a road
+        that was found passable. Ranking: fewer vehicle-days with no route first, then the lower most likely
+        detour cost (decision 019, point 5). "Ranks ahead in N %" counts the repeats in which that order holds.
         """
         rows = []
         runs = {}
         for option in self.data["options"]:
-            current, planned, steps, labels = dict(statuses), set(), [], []
+            current, steps, labels = dict(statuses), [], []
+            planned = {checked} if checked is not None else set()
             for step in option["steps"]:
                 current.update(step["set"])
                 planned.update(step["set"])
+                if checked is not None and statuses[checked] == "confirmed_open":
+                    current[checked] = "confirmed_open"
                 state_id = self.state(date, current, planned)
                 if self.states[state_id]["totals"]["detour_cost_eur_per_day"] is None:
-                    raise ValueError(
-                        f"Option {option['id']}: state {state_id} has no priced corridor. Ranking such an "
-                        "option is task T4."
-                    )
+                    # Known limit: an option whose state prices no corridor cannot be ranked by detour cost.
+                    # No case has one yet; revisit when a scenario folder produces one.
+                    raise ValueError(f"Option {option['id']}: state {state_id} has no priced corridor.")
                 steps.append({"name": step["name"], "state": state_id, "days": step["days"]})
                 labels += [step["label"], self.states[state_id]["totals"]["label"]]
             days = [step["days"] for step in steps]
@@ -405,6 +486,7 @@ class _Run:
             rows.append({
                 "id": option["id"],
                 "name": option["name"],
+                "date": date,
                 "steps": steps,
                 "days": sum(days),
                 "lost_time_eur": _range(lost_time),
@@ -419,18 +501,57 @@ class _Run:
                 "source": "Engine: the totals of the states of its steps x the days of each step",
             })
 
-        rows.sort(key=lambda row: (row["vehicle_days_with_no_route"], row["detour_cost_eur"]["p50"]))
+        rows.sort(key=lambda row: (row["vehicle_days_with_no_route"], row["detour_cost_eur"]["likely"]))
+        repeats = len(self.draws) - 1
         for rank, row in enumerate(rows, start=1):
             row["rank"] = rank
             row["ranks_ahead_of_share_pct"] = {
                 other["id"]: round(
-                    100 * sum(mine < theirs for mine, theirs in zip(runs[row["id"]], runs[other["id"]]))
-                    / len(self.draws),
+                    100 * sum(mine < theirs for mine, theirs in zip(runs[row["id"]][1:], runs[other["id"]][1:]))
+                    / repeats,
                     1,
                 )
                 for other in rows if other is not row
             }
         return rows
+
+
+def _regret(planned_rows, true_rows):
+    """What acting on the wrong answer loses (decision 023).
+
+    In:  planned_rows  the ranked options under the answer that was assumed
+         true_rows     the ranked options under the answer that turned out true
+    Out: the best plan of planned_rows, costed under the true answer, minus the best plan of true_rows.
+    """
+    plan = planned_rows[0]["id"]
+    chosen = next(row for row in true_rows if row["id"] == plan)
+    best = true_rows[0]
+    return {
+        "plan": plan,
+        "best_plan": best["id"],
+        "vehicle_days_with_no_route": chosen["vehicle_days_with_no_route"] - best["vehicle_days_with_no_route"],
+        "detour_cost_eur": chosen["detour_cost_eur"]["likely"] - best["detour_cost_eur"]["likely"],
+    }
+
+
+def _euros(value):
+    return f"{value:,.0f} euros"
+
+
+def _check_first_sentence(name, entry):
+    """One sentence for the "check first" block (requirement O4), from the most likely figures."""
+    best_closed = entry["if_closed"]["options"][0]
+    best_open = entry["if_open"]["options"][0]
+    if best_closed["id"] == best_open["id"]:
+        return (f"Checking {name} changes the cost of the best plan ({_euros(best_closed['detour_cost_eur']['likely'])} "
+                f"if closed, {_euros(best_open['detour_cost_eur']['likely'])} if open) but not the choice: "
+                f"{best_closed['id']} is best either way.")
+    worst = max(entry["loss_if_wrong"].values(),
+                key=lambda loss: (loss["vehicle_days_with_no_route"], loss["detour_cost_eur"]))
+    return (f"Check {name} first: if it is closed the best plan is {best_closed['id']}, if it is open "
+            f"{best_open['id']}. Acting on the wrong answer ({worst['plan']} instead of {worst['best_plan']}) "
+            f"adds {worst['vehicle_days_with_no_route']:,.0f} vehicle-days with no route and changes the "
+            f"detour cost by {worst['detour_cost_eur']:+,.0f} euros.")
 
 
 def run(folder, settings):
@@ -445,17 +566,13 @@ def run(folder, settings):
     engine = _Run(data, settings)
     scenario = data["scenario"]
 
-    dates, check_first = [], []
+    # Each date's options start from that date's state and are ranked among themselves; every row names its date.
+    dates, check_first, options = [], [], []
     for date in scenario["dates"]:
         statuses = engine.statuses_of(date["id"])
         dates.append({**date, "state": engine.state(date["id"], statuses, name=date["label"])})
+        options += engine.options(date["id"], statuses)
         check_first += engine.check_first(date["id"], statuses)
-    # A sequence of repairs starts from the one state after the flood. With several dates the options are
-    # compared per date; that form is task T4, so until then they are "not computed".
-    options = None
-    if len(dates) == 1:
-        only_date = dates[0]["id"]
-        options = engine.options(only_date, engine.statuses_of(only_date))
 
     return _tidy({
         "contract_version": CONTRACT_VERSION,
@@ -490,7 +607,7 @@ def run(folder, settings):
         "states": list(engine.states.values()),
         "options": options,
         "check_first": check_first,
-        "field_reports": None,
+        "field_reports": engine.field_reports,
         "road_repair": None,
     })
 

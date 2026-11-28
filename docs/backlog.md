@@ -16,3 +16,5 @@ One line each, with the date and the place. An item here never gets a task of it
 - 2026-11-28, final idea, section 2: value of time is in 2016 prices, cost per km from a 2012 report; the results file does not carry the price year. The handbook row is "trips over 32 km" and most trips here are shorter.
 - 2026-11-28, `docs/decisions/001`: "notebook first, then an app" predates the page of decision 017.
 - 2026-11-28, `docs/decisions/011`: its "not decided here" list is answered by decisions 013, 014 and 017.
+- 2026-11-28, O6 ("pays for itself"): no baseline is defined. Against the state after the flood the detour cost is 0 (cut-off trips are counted, not priced), so every option would "avoid" a negative amount. Needs Ivan: a baseline option in `options.json`, or a sentence in vehicle-days.
+- 2026-11-28, `ivan/calc/business-page.js`: with several dates `options` holds one row per option per date; the option list then repeats and the first date is taken. Filter by date when Evros arrives.

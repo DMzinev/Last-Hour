@@ -123,3 +123,4 @@ Full tables and limits: `docs/experiments/2026-11-28-ab-robustness-results.md`. 
 
 - One claim of the independent review was checked and holds: `docs/design/canvas/Main.dc.html` defines `checkFirst` and never shows it.
 - Not taken from it, because recorded decisions or instructions say otherwise: leading with the % rise instead of euros (decision 008); one primary user (decision 009, left as an open question); a separate `docs/SPEC.md`; fewer hk-* gates.
+- T4, first half (Ivan's assistant): `likely` in every range; options per date; "check first" regret and sentence (O4); field-report verdict (O5). Worked example unchanged in its figures; 30 + 9 tests pass. Remaining: the Evros run (T2a), C11, O6 baseline.

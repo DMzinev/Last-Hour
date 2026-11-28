@@ -79,7 +79,7 @@ class WorkedExampleRun(unittest.TestCase):
         }
         for option_id, (cost, vehicle_days, person_days, exposed) in expected.items():
             option = self.option(option_id)
-            self.assertAlmostEqual(option["detour_cost_eur"]["p50"], cost, places=6)
+            self.assertAlmostEqual(option["detour_cost_eur"]["likely"], cost, places=6)
             self.assertEqual(option["vehicle_days_with_no_route"], vehicle_days)
             self.assertEqual(option["person_days_cut_off"], person_days)
             self.assertEqual(option["output_exposed_eur"], exposed)
@@ -116,11 +116,11 @@ class WorkedExampleRun(unittest.TestCase):
     def test_c1_the_two_parts_add_up_in_every_state_and_option(self):
         for state in self.result["states"]:
             totals = state["totals"]
-            self.assertAlmostEqual(totals["lost_time_eur"]["p50"] + totals["extra_km_eur"]["p50"],
-                                   totals["detour_cost_eur_per_day"]["p50"], places=6)
+            self.assertAlmostEqual(totals["lost_time_eur"]["likely"] + totals["extra_km_eur"]["likely"],
+                                   totals["detour_cost_eur_per_day"]["likely"], places=6)
         for option in self.result["options"]:
-            self.assertAlmostEqual(option["lost_time_eur"]["p50"] + option["extra_km_eur"]["p50"],
-                                   option["detour_cost_eur"]["p50"], places=6)
+            self.assertAlmostEqual(option["lost_time_eur"]["likely"] + option["extra_km_eur"]["likely"],
+                                   option["detour_cost_eur"]["likely"], places=6)
 
     def test_h1_every_object_with_a_number_has_a_label(self):
         for state in self.result["states"]:
@@ -152,15 +152,59 @@ class WorkedExampleRun(unittest.TestCase):
         best = next(option for option in result["options"] if option["id"] == "O3")
         self.assertEqual(best["ranks_ahead_of_share_pct"], {"O1": 100, "O2": 100})
 
-    def test_a_scenario_with_two_dates_gets_no_options_yet(self):
-        """Options per date are task T4. Until then they are "not computed", not computed wrongly."""
+    def test_c10_likely_is_the_figure_of_the_most_likely_inputs_not_the_median(self):
+        """With a skewed range the median of the repeats moves; the most likely figure does not."""
+        settings = json.loads(json.dumps(self.settings))
+        settings["value_of_time_eur_per_person_hour"].update(low=11, high=40)
+        option = next(option for option in run(self.folder, settings)["options"] if option["id"] == "O3")
+        self.assertAlmostEqual(option["detour_cost_eur"]["likely"], 12360, places=6)
+        self.assertGreater(option["detour_cost_eur"]["p50"], 12360)
+
+    def test_o1_each_date_gets_its_own_ranked_options(self):
         folder = folder_in_todays_form(self.target / "two-dates")
         scenario = read(folder / "scenario.json")
         scenario["dates"].append({"id": "day-5", "label": "Five days later"})
         write(folder / "scenario.json", scenario)
         result = run(folder, self.settings)
-        self.assertIsNone(result["options"])
-        self.assertEqual(len(result["scenario"]["dates"]), 2)
+        for date in ("day-0", "day-5"):
+            rows = [option for option in result["options"] if option["date"] == date]
+            self.assertEqual([(row["id"], row["rank"]) for row in rows], [("O3", 1), ("O1", 2), ("O2", 3)])
+        # On day 5 there is no water: X2 is open and only the record keeps X1 closed.
+        day5 = next(option for option in result["options"] if option["date"] == "day-5" and option["id"] == "O3")
+        self.assertEqual(day5["vehicle_days_with_no_route"], 500)
+
+    def test_o4_check_first_is_a_decision_tree_with_no_probability(self):
+        """Worked by hand (ivan/TASKS.md): if X2 is open, O3 costs 10,470 euros and is still the best, so the
+        check changes the cost and not the choice."""
+        entry = self.result["check_first"][0]
+        self.assertEqual(entry["if_closed"]["options"][0]["id"], "O3")
+        self.assertEqual(entry["if_open"]["options"][0]["id"], "O3")
+        self.assertAlmostEqual(entry["if_closed"]["options"][0]["detour_cost_eur"]["likely"], 12360, places=6)
+        self.assertAlmostEqual(entry["if_open"]["options"][0]["detour_cost_eur"]["likely"], 10470, places=6)
+        self.assertEqual(entry["if_open"]["options"][0]["vehicle_days_with_no_route"], 0)
+        for loss in entry["loss_if_wrong"].values():
+            self.assertEqual((loss["plan"], loss["vehicle_days_with_no_route"], loss["detour_cost_eur"]),
+                             ("O3", 0, 0))
+        self.assertIn("not the choice: O3 is best either way", entry["sentence"])
+        self.assertIn("12,360 euros if closed, 10,470 euros if open", entry["sentence"])
+
+    def test_o5_the_example_report_is_accepted(self):
+        report = self.result["field_reports"][0]
+        self.assertEqual((report["section"], report["verdict"]), ("X1", "accepted"))
+
+    def test_o5_a_rejected_report_does_not_decide(self):
+        """With interference, or a position error as large as half the way to X2, the report asks for a
+        second one, and X1 falls back to the water map: closed by rule P1, step 3."""
+        for change in ({"interference": True}, {"position_error_m": 5000}, {"position_error_m": None}):
+            folder = folder_in_todays_form(self.target / f"report-{len(change)}-{list(change.values())[0]}")
+            records = read(folder / "records.json")
+            records[0].update(change)
+            write(folder / "records.json", records)
+            result = run(folder, self.settings)
+            self.assertEqual(result["field_reports"][0]["verdict"], "second report needed")
+            state = next(s for s in result["states"] if s["id"] == result["scenario"]["dates"][0]["state"])
+            x1 = next(section for section in state["sections"] if section["id"] == "X1")
+            self.assertEqual((x1["status"], x1["evidence"]), ("closed", "observed"))
 
     def test_a_folder_that_names_an_unknown_section_is_refused(self):
         folder = folder_in_todays_form(self.target / "unknown-section")

@@ -87,7 +87,7 @@ test('every line carries the factors behind its euros (requirement B3)', () => {
   const r = run('O3');
   assert.equal(r.lines.length, 3);
   assert.deepEqual(r.lines[1], {
-    state: 'S6',
+    state: 'S4',
     days: 3,
     road: true,
     route: true,

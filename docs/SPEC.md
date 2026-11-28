@@ -43,7 +43,7 @@
 | Output exposed | People cut off × the region's output per person per day, from Eurostat's regional accounts. An upper bound: what a day of full standstill would be worth. Never called a loss, and never added to the detour cost (decision 020) |
 | Business calculator | The one place where the page does arithmetic: a business types its own figures and sees its own detour cost and its days at risk (section 3.9) |
 | Value of time | How many euros one hour of one person's travel is worth |
-| Range: low / most likely / high | The calculation is repeated 1,000 times with different values of the uncertain inputs. "Low" is the result that 1 in 10 repeats falls below; "high" is the one that 1 in 10 exceeds. In the files: `p10`, `p50`, `p90` |
+| Range: low / most likely / high | The calculation is repeated 1,000 times with different values of the uncertain inputs. "Low" is the result that 1 in 10 repeats falls below; "high" is the one that 1 in 10 exceeds. In the files: `p10`, `p50`, `p90`, and `likely`: the figure computed from the most likely inputs, the one a person recomputes by hand (Ivan, 28 Nov 2026). With real ranges `p50` differs from it |
 | Labels | Every number says how we know it. **Observed:** seen or measured. **Derived:** computed from observed data. **Modelled:** produced by someone's computer model. **Declared:** typed in by the user from their own records (the business calculator only). **Assumed:** our own assumption. A number computed from several inputs carries the label of its weakest input, in that order (decisions 018, 019 and 021) |
 | Engine | The calculation: it reads a scenario folder and writes a results file. Ivan's part |
 | Scenario folder | The prepared data of one scenario, `dimitar/scenarios/<scenario>/`. Written by the data work, read by the engine |
@@ -258,11 +258,11 @@ The folders carry names of people, not of jobs, because each person has two jobs
 | `sources` | The `sources.json` of the scenario folder, unchanged |
 | `traffic` | Per corridor: the vehicles per day used, low and high, label, provider and year, and which kind of value it is (C4); if time, the forest's value and range as background (D11) |
 | `sections` (per date) | id, name, status, evidence (`field`, `record`, `observed`, `modelled`), depth class, flooded metres, bridge, importance (`high`, `medium`, `low`: from the vehicles with no route and the detour cost that return when this section alone is reopened; the class limits are a setting) |
-| `states` (per date or step) | Per corridor: vehicles per day, extra minutes, extra km, lost time and extra km in euros (`p10`, `p50`, `p90` each), or "no route". Totals: detour cost per day; vehicles a day with no route; people cut off; output exposed, with the value per person behind it |
+| `states` (per date or step) | Per corridor: vehicles per day, extra minutes, extra km, lost time and extra km in euros (`likely`, `p10`, `p50`, `p90` each), or "no route". Totals: detour cost per day; vehicles a day with no route; people cut off; output exposed, with the value per person behind it |
 | `places` (per date) | id, name, extra minutes to the main town, route yes or no. It serves the "For residents" view (S10) |
-| `options` | id, name, actions; per date where the scenario has dates, over the steps where the option is a sequence of repairs: lost time and extra km in euros (`p10`, `p50`, `p90`), vehicle-days with no route, person-days cut off, output exposed, rank; share of repeats in which it ranks ahead of each other option; euros avoided per day; the "pays for itself" sentence |
+| `options` | id, name, actions; per date where the scenario has dates, over the steps where the option is a sequence of repairs: the date; lost time and extra km in euros (`likely`, `p10`, `p50`, `p90`), vehicle-days with no route, person-days cut off, output exposed, rank (by `likely`, within its date); share of repeats in which it ranks ahead of each other option; euros avoided per day; the "pays for itself" sentence |
 | `check_first` (per date) | section id, loss if wrong, the result if open and the result if closed, each in the form of an entry of `states` and of `options`; one sentence |
-| `field_reports` | As in `records.json`, with the engine's verdict: accepted, or second report needed |
+| `field_reports` | As in `records.json`, with the engine's verdict (accepted, or second report needed) and its reason. Only an accepted report decides its section (P1) |
 | `road_repair` (if time) | Per date and road type: flooded metres, cost per km, share, euros; label and source (C13) |
 | Every number | label and source. The `label` and `source` of an object cover every number inside it that has no label of its own |
 
