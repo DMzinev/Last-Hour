@@ -1,12 +1,13 @@
 <!doctype html>
 <!--
-  The business section (docs/SPEC.md, section 3.9, requirements B1 to B4).
+  The business section (docs/SPEC.md, section 3.9, requirements B1 to B5).
 
   Purpose:  a business types in its own figures and sees its own detour cost and its gross profit at risk for
             one option of one flood.
   Data in:  a results file of the engine (agreement B), chosen by the person from their own disk; the figures
-            the person types (label: Declared).
-  Data out: what is shown on the screen. Nothing is sent or stored (requirement B4).
+            the person types (label: Declared, or for the gross profit the level its evidence reaches, B5).
+  Data out: what is shown on the screen. Nothing is sent or stored (requirement B4, decision 027): the document
+            chosen as evidence is read in memory for its checksum and never leaves the page.
 
   It is a page of its own until the main page exists; there it becomes the "For a business" view. The class
   names are those of docs/design/DESIGN.md, section 7, and the colours those of its section 0, so that the
@@ -51,6 +52,13 @@
   .calc__line { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .calc__line span { display: block; }
   .problems { color: var(--yellow); }
+  .level { margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+  .level:empty { display: none; }
+  .calc__note { margin: 4px 0 0; color: var(--yellow); font-size: 15px; }
+  .calc__note:empty { display: none; }
+  .calc__evidence { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
+  .calc__evidence legend { padding: 0 4px; }
+  .calc__evidence .calc__field + .calc__field { margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -77,6 +85,11 @@
       <label for="corridor">The road your vehicles use</label>
       <select id="corridor" disabled></select>
     </div>
+    <div class="calc__field" id="date-field" hidden>
+      <label for="date">The date</label>
+      <select id="date" disabled></select>
+      <p class="calc__hint">The day of the flood map the actions start from. The actions are listed for this date.</p>
+    </div>
     <div class="calc__field">
       <label for="option">The action to look at</label>
       <select id="option" disabled></select>
@@ -85,27 +98,59 @@
     <div class="calc__field">
       <label for="trips">Your vehicle trips a day on that road</label>
       <input id="trips" type="number" min="0" step="any" inputmode="decimal">
+      <p class="level" id="trips-level"></p>
+      <p class="calc__note" id="trips-note"></p>
       <p class="calc__hint">From your own delivery or dispatch records. One way counts as one trip.</p>
     </div>
     <div class="calc__field">
       <label for="profit">Your gross profit a day, in euros</label>
       <input id="profit" type="number" min="0" step="any" inputmode="decimal">
+      <p class="level" id="profit-level"></p>
+      <p class="calc__note" id="profit-note"></p>
       <p class="calc__hint">Gross profit of last year from your income statement (turnover minus the costs
         that stop when you stop), divided by the days you work.</p>
+      <fieldset class="calc__evidence">
+        <legend>How far is this figure verified?</legend>
+        <p class="calc__hint">Declared: you typed it. Documented: the document and page are named and the
+          file's checksum is recorded. Confirmed: also signed off by a named third party. Nothing here is kept.</p>
+        <div class="calc__field">
+          <label for="evidence-document">The name of the document</label>
+          <input id="evidence-document" type="text">
+        </div>
+        <div class="calc__field">
+          <label for="evidence-page">The page</label>
+          <input id="evidence-page" type="text">
+        </div>
+        <div class="calc__field">
+          <label for="evidence-file">The document file, for its checksum</label>
+          <input id="evidence-file" type="file">
+          <p class="calc__hint" id="evidence-checksum">No file chosen. The file is read on this computer only.</p>
+        </div>
+        <div class="calc__field">
+          <label for="evidence-confirmed">Signed off by (name and organisation)</label>
+          <input id="evidence-confirmed" type="text">
+        </div>
+      </fieldset>
     </div>
     <div class="calc__field">
       <label for="stock">Days of stock</label>
       <input id="stock" type="number" min="0" step="any" inputmode="decimal">
+      <p class="level" id="stock-level"></p>
+      <p class="calc__note" id="stock-note"></p>
       <p class="calc__hint">How many days you can keep working with no road. Left empty, it counts as none.</p>
     </div>
     <div class="calc__field">
       <label for="hour">Your cost per vehicle-hour, in euros (optional)</label>
       <input id="hour" type="number" min="0" step="any" inputmode="decimal">
+      <p class="level" id="hour-level"></p>
+      <p class="calc__note" id="hour-note"></p>
       <p class="calc__hint" id="hour-hint"></p>
     </div>
     <div class="calc__field">
       <label for="km">Your cost per kilometre, in euros (optional)</label>
       <input id="km" type="number" min="0" step="any" inputmode="decimal">
+      <p class="level" id="km-level"></p>
+      <p class="calc__note" id="km-note"></p>
       <p class="calc__hint" id="km-hint"></p>
     </div>
   </form>

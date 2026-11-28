@@ -97,7 +97,155 @@ test('every line carries the factors behind its euros (requirement B3)', () => {
     costPerVehicleHourEur: 12,
     costPerKmEur: 0.3,
     costEur: 426,
+    why: null,
   });
   assert.equal(r.lines[0].road, false);
   assert.equal(r.lines[0].costEur, null);
 });
+
+// ---- The page's choices, figures and verification levels (review of 28 Nov 2026: C1-C4; requirement B5) ----
+
+const {
+  readFigure, levelOf, sha256Prefix, datesOf, optionsOn, findOption, countedCorridors, describe, NO_DAYS,
+} = require('../calc/business.js');
+
+// A file with two dates and the same option ids on each, as Evros and Tsarevo have. The numbers are made up
+// for the test only and never shown.
+const twoDates = {
+  scenario: { main_town: 'T', dates: [{ id: 'd1', label: 'Day one', state: 'S0' }, { id: 'd2', label: 'Day two', state: 'S9' }] },
+  places: [{ id: 'P', name: 'Place P' }, { id: 'Q', name: 'Place Q' }],
+  traffic: [
+    { corridor: 'g1', from: 'P', to: 'Q', kind: 'gravity' },
+    { corridor: 'TP', from: 'T', to: 'P', kind: 'count' },
+    { corridor: 'PQ', from: 'P', to: 'Q', kind: 'count' },
+    { corridor: 'XY', from: 'node-1', to: 'Q', kind: 'count' },
+  ],
+  states: [
+    { id: 'S1', corridors: [{ corridor: 'PQ' }], places: [] },
+    { id: 'S2', corridors: [{ corridor: 'TP' }, { corridor: 'XY' }], places: null },
+  ],
+  options: [
+    { id: 'a', name: 'Act', date: 'd1', steps: [] },
+    { id: 'b', name: 'Wait', date: 'd1', steps: [] },
+    { id: 'a', name: 'Act', date: 'd2', steps: [] },
+  ],
+};
+
+test('C1: the dates come from scenario.dates with their labels', () => {
+  assert.deepEqual(datesOf(twoDates), [{ id: 'd1', label: 'Day one' }, { id: 'd2', label: 'Day two' }]);
+  assert.deepEqual(datesOf({ scenario: {} }), []);
+});
+
+test('C1: the option list holds only the options of the chosen date', () => {
+  assert.deepEqual(optionsOn(twoDates, 'd2').map((o) => o.id), ['a']);
+  assert.deepEqual(optionsOn(twoDates, 'd1').map((o) => o.id), ['a', 'b']);
+  assert.equal(optionsOn(twoDates, null).length, 3);
+});
+
+test('C1: an option is found by its id and its date, not by the first row with that id', () => {
+  assert.equal(findOption(twoDates, 'a', 'd2'), twoDates.options[2]);
+  assert.equal(findOption(twoDates, 'b', 'd2'), undefined);
+});
+
+test('C2: the road list holds the counted corridors of the states only, by place names, in traffic order', () => {
+  assert.deepEqual(countedCorridors(twoDates), [
+    { id: 'TP', name: 'the main town to Place P' },
+    { id: 'PQ', name: 'Place P to Place Q' },
+    { id: 'XY', name: 'XY' },
+  ]);
+  assert.deepEqual(countedCorridors(results).map((c) => c.name),
+    ['the main town to Village B', 'the main town to Village C', 'Village B to Village C']);
+});
+
+test('C2: a road missing from a state is "not computed", an empty trips field is "not entered"', () => {
+  assert.match(run('O3', { corridor: 'ZZ' }).detourWhy, /^not computed: /);
+  assert.equal(run('O3', { tripsPerDay: null }).detourWhy, 'not entered');
+  assert.equal(run('O3').detourWhy, null);
+  assert.equal(run('O3', { dailyFigureEur: null }).atRiskWhy, 'not entered');
+});
+
+test('C3: a field counts only if it holds a finite number of at least 0', () => {
+  assert.deepEqual(readFigure('12.5'), { value: 12.5, status: 'entered' });
+  assert.deepEqual(readFigure(' 0 '), { value: 0, status: 'entered' });
+  assert.deepEqual(readFigure(''), { value: null, status: 'empty' });
+  for (const text of ['-3', 'abc', 'Infinity', 'NaN']) {
+    assert.deepEqual(readFigure(text), { value: null, status: 'invalid' }, text);
+  }
+  // A number field that holds letters reports an empty value and badInput.
+  assert.deepEqual(readFigure('', true), { value: null, status: 'invalid' });
+});
+
+test('C3: an invalid figure is left out, said beside the field, and never called "your figure"', () => {
+  const form = pageForm('O3', { profit: '-3' });
+  const text = describe(results, option('O3'), form);
+  assert.equal(text.notes.profit, 'not a valid figure (left out)');
+  assert.equal(text.atRisk, 'not entered');
+  assert.doesNotMatch(JSON.stringify(text), /-3/);
+  assert.doesNotMatch(text.atRiskHow, /your figure, (Declared|Documented|Confirmed)\)\.$/);
+  // Days of stock that are not a valid figure are said to be left out, not "none entered".
+  const stock = describe(results, option('O3'), pageForm('O3', { stock: '-1' }));
+  assert.match(stock.atRiskHow, /days of stock not a valid figure \(left out, so none counted\)/);
+  assert.doesNotMatch(stock.atRiskHow, /none entered/);
+});
+
+test('C4: a step with no number of days is "not computed", never priced as zero', () => {
+  const unknown = { steps: [{ name: 'Wait', state: 'S4', days: null }] };
+  const r = businessCost(business(), unknown, results.states, defaults);
+  assert.equal(r.detourCostEur, null);
+  assert.equal(r.detourWhy, NO_DAYS);
+  assert.equal(r.lines[0].why, NO_DAYS);
+  const noRoad = { steps: [{ name: 'Wait', state: 'S1', days: null }] };
+  const s = businessCost(business(), noRoad, results.states, defaults);
+  assert.equal(s.daysWithNoRoad, null);
+  assert.equal(s.amountAtRiskEur, null);
+  assert.equal(s.atRiskWhy, NO_DAYS);
+  const shown = JSON.stringify(describe(results, unknown, pageForm()));
+  assert.doesNotMatch(shown, /null|undefined|NaN/);
+  assert.match(shown, /this action has no number of days in the file/);
+});
+
+const evidence = (changes) => Object.assign({ document: '', page: '', checksum: '', confirmedBy: '' }, changes);
+const filled = { document: 'Income statement 2025', page: '3', checksum: '0123456789abcdef' };
+
+test('B5: one figure at each level', () => {
+  assert.equal(levelOf(evidence()), 'Declared');
+  assert.equal(levelOf(evidence(filled)), 'Documented');
+  assert.equal(levelOf(evidence(Object.assign({ confirmedBy: 'A. Auditor, Audit Ltd' }, filled))), 'Confirmed');
+  assert.equal(levelOf(undefined), 'Declared');
+});
+
+test('B5: a level is never raised above what the fields reach', () => {
+  assert.equal(levelOf(evidence({ confirmedBy: 'A. Auditor' })), 'Declared');
+  assert.equal(levelOf(evidence({ document: 'x', page: '3', confirmedBy: 'A. Auditor' })), 'Declared');
+  assert.equal(levelOf(evidence(Object.assign({}, filled, { page: '   ' }))), 'Declared');
+  assert.equal(levelOf(evidence(Object.assign({ confirmedBy: ' \t' }, filled))), 'Documented');
+});
+
+test('B5: the checksum is the first 16 hex characters of SHA-256, or null with no crypto.subtle', async () => {
+  const bytes = new TextEncoder().encode('abc');
+  assert.equal(await sha256Prefix(bytes, globalThis.crypto.subtle), 'ba7816bf8f01cfea');
+  assert.equal(await sha256Prefix(bytes, undefined), null);
+});
+
+test('B3 and B5: the result names both factors and the level reached for the gross profit', () => {
+  const text = describe(results, option('O1'), pageForm('O1', {}, filled));
+  assert.equal(text.detour, '0 EUR');
+  assert.equal(text.atRisk, '1,000 EUR');
+  assert.equal(text.levels.profit, 'Documented');
+  assert.equal(text.levels.trips, 'Declared');
+  assert.match(text.atRiskHow, /1,000 EUR a day \(your figure, Documented\)/);
+  const o3 = describe(results, option('O3'), pageForm());
+  assert.equal(o3.detour, '426 EUR');
+  assert.match(o3.lines[1].join(' '), /20 trips a day \(your figure, Declared\).*= 426 EUR/);
+  assert.match(o3.lines[1].join(' '), /Our detour: Assumed/);
+});
+
+// The form as the page reads it: the B2 business, typed as text.
+function pageForm(_id, typed, proof) {
+  const fields = Object.assign({ trips: '20', profit: '1000', stock: '2', hour: '', km: '' }, typed);
+  const figures = {};
+  for (const [name, value] of Object.entries(fields)) {
+    figures[name] = readFigure(value);
+  }
+  return { place: 'C', corridor: 'AC', figures, evidence: evidence(proof) };
+}
