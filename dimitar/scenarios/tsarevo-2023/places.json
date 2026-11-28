@@ -1,0 +1,22 @@
+[
+  {"id": "node-273488674", "name": "Tsarevo", "name_local": "Царево", "kind": "town", "junction": "569201566", "people": 6236, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273488895", "name": "Primorsko", "name_local": "Приморско", "kind": "town", "junction": "289835391", "people": 3531, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273812277", "name": "Kosti", "name_local": "Кости", "kind": "village", "junction": "4913426141", "people": 244, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273814736", "name": "Vizitsa", "name_local": "Визица", "kind": "village", "junction": "6273313837", "people": 73, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273817090", "name": "Pismenovo", "name_local": "Писменово", "kind": "village", "junction": "1189117127", "people": 209, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273817983", "name": "Velika", "name_local": "Велика", "kind": "village", "junction": "3216278101", "people": 102, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273873631", "name": "Fazanovo", "name_local": "Фазаново", "kind": "village", "junction": "3216417911", "people": 41, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273873916", "name": "Kiten", "name_local": "Китен", "kind": "town", "junction": "498356815", "people": 1113, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273874896", "name": "Lozenets", "name_local": "Лозенец", "kind": "village", "junction": "844705346", "people": 687, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273874932", "name": "Gramatikovo", "name_local": "Граматиково", "kind": "village", "junction": "1240666402", "people": 380, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273875703", "name": "Kondolovo", "name_local": "Кондолово", "kind": "village", "junction": "3218694271", "people": 11, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273876958", "name": "Izgrev", "name_local": "Изгрев", "kind": "village", "junction": "3217515874", "people": 35, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273877176", "name": "Rezovo", "name_local": "Резово", "kind": "village", "junction": "2001481318", "people": 70, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273877451", "name": "Yasna Polyana", "name_local": "Ясна поляна", "kind": "village", "junction": "4187936482", "people": 706, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273877739", "name": "Balgari", "name_local": "Българи", "kind": "village", "junction": "3219438694", "people": 73, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273880326", "name": "Sinemorets", "name_local": "Синеморец", "kind": "village", "junction": "1382943262", "people": 410, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273881228", "name": "Varvara", "name_local": "Варвара", "kind": "village", "junction": "6275313757", "people": 302, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-273881365", "name": "Brodilovo", "name_local": "Бродилово", "kind": "village", "junction": "850560099", "people": 284, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-455943256", "name": "Ahtopol", "name_local": "Ахтопол", "kind": "town", "junction": "6275646320", "people": 1419, "label": "Observed", "source": "OpenStreetMap population tag"},
+  {"id": "node-8494851016", "name": "Вилна зона", "name_local": "Вилна зона", "kind": "hamlet", "junction": "2423091852", "people": null, "label": "Observed", "source": "OpenStreetMap has no usable population tag for this place: the number of people is unknown (empty). Not zero, and no default is filled in (decision 024)"}
+]

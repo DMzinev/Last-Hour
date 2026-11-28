@@ -1,0 +1,38 @@
+[
+  {
+    "id": "state-bridge-km-1-653",
+    "section": "6275678124-6275678125-0",
+    "lat": 42.1571152,
+    "lon": 27.8577591,
+    "status": "closed",
+    "kind": "replay_of_record",
+    "what": "The bridge of state road III-9901 at km 1+653 after Tsarevo (Tsarevo - Varvara - Ahtopol), over Izgrevsko dere",
+    "reliability": "official",
+    "source": "Closure record 'state-bridge-km-1-653' of tsarevo-2023.closure-records.json (who speaks: official). The pages and the dates they carry, by fact id of tsarevo-2023.facts.json: F00: Road Infrastructure Agency (API), news item, 2023-09-05 16:52; BNR Radio Burgas, 2023-09-05 13:57; BNT News (collapsed 'yesterday'), 2023-09-06 20:08; Ministry of Regional Development (minister's interview: the state bridge between Tsarevo and Varvara also collapsed), 2023-09-14 13:55. F02: Road Infrastructure Agency (API), news item, 2023-09-06 09:55; Copernicus Emergency Management Service, news item for EMSR693, 2023-09-06; Bulgaria ON AIR (API's Desislava Paunova), 2023-09-06 08:05; Flagman.bg (agency statement), 2023-09-06 10:16; Flagman.bg chronology (17:30 entry of 6 Sep), 2023-09-06 18:02. F03: Road Infrastructure Agency (API), news item, 2023-09-06 09:55; Road Infrastructure Agency (API), news item on the route for vehicles up to 12 t, 2023-09-06 19:12; BTA, republished by Utro Ruse (police director Emil Pavlov), 2023-09-06 09:40. F09: Council of Ministers press office (gov.bg), 2023-10-10; Road Infrastructure Agency (API), news item, 2023-09-27 13:05; Dnes.bg (citing API), 2023-09-27 13:57; Meduzata.com (same agency statement, not independent), 2023-09-27 14:12. F10: Road Infrastructure Agency (API), news item, 2023-09-27 13:05; Dnes.bg (citing API), 2023-09-27 13:57. F11: API road situation bulletin 08.10.2023 17:30, 2023-10-08 17:30; API road situation bulletin 02.10.2023 17:30, 2023-10-02 17:30; API road situation bulletin 17.04.2024 17:30, 2024-04-17 17:30. F13: Road Infrastructure Agency (API), news item, 2024-04-18 15:32; API road situation bulletin 18.04.2024 17:30, 2024-04-18 17:30; Club Z (API via BTA), 2024-04-18 18:02; Mediapool.bg, 2024-04-18 17:04; BurgasPress, 2024-04-18; towntsarevo.bg (date written out), 2025-02-26 16:33. F14: Road Infrastructure Agency (API), news item, 2024-04-18 15:32.",
+    "time": "2023-09-05",
+    "holds_on": [
+      "2023-09-05",
+      "2023-09-07"
+    ],
+    "events": [
+      {"date": "2023-09-05", "event": "The bridge collapsed; the road Tsarevo - Ahtopol - Sinemorets is closed here. Hour not found", "facts": ["F00", "F02"]},
+      {"date": "2023-09-06", "event": "A detour over municipal streets is designated, for vehicles up to 12 t: Vasiliko quarter - Nestinarka campsite - Brodilovo junction. The hour traffic first used it is not stated", "facts": ["F03"]},
+      {"date": "2023-09-27", "event": "A temporary bypass road at the bridge opens: a ford, 180 m, two lanes, all vehicles, both directions. The road bulletins give 20 km/h on it", "facts": ["F09", "F10", "F11"]},
+      {"date": "2024-04-18", "event": "The new permanent bridge opens to all motor vehicles from 14:00, at 50 km/h until the permit for use", "facts": ["F13", "F14"]}
+    ],
+    "days": {
+      "closed_until_temporary_crossing": 22,
+      "closed_until_permanent_bridge": 226,
+      "label": "Derived",
+      "source": "5 Sep 2023 to 27 Sep 2023, and 5 Sep 2023 to 18 Apr 2024: both dates are stated on pages of the Road Infrastructure Agency and of the Council of Ministers (F00, F09, F13)"
+    },
+    "planned_but_not_found_to_have_happened": "A temporary metal structure for vehicles up to 12 t 'within two to three days' (agency, 6 to 8 Sep 2023). No page was found that says it ever opened (F06). A plan, not an event",
+    "position_error_m": null,
+    "interference": null,
+    "satellite_systems": null,
+    "galileo_satellites": null,
+    "placed_how": "The file of records states a point (OpenStreetMap way 670137442 (a bridge of road 9901 within 40 m of the stream named 'Изгревско дере'). A second bridge of road 9901 is at 42.1582317, 27.8563691 (way 980464579)). The record stands on the nearest bridge piece with the road number '9901', 0.0 m from that point. The next nearest bridge piece with the road number '9901' is 163.2 m from that point; the next nearest bridge piece of any road is 163.2 m from it (3213198892-9069562083-0).",
+    "placed_m_from_point": 0.0,
+    "place_label": "Derived; to confirm by a person"
+  }
+]

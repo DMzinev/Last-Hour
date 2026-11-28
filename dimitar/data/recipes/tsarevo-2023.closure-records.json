@@ -1,0 +1,184 @@
+{
+  "what": "The road closures and repairs after the flood of 5 Sep 2023 in Tsarevo municipality that the scenario folder tsarevo-2023 is built from. Every record points at dated facts in tsarevo-2023.facts.json (ids F00 to F57), where the pages are listed. There is no flood map in this scenario.",
+  "label": "Observed",
+  "label_note": "A record is what named pages wrote, with the dates the pages give. A number of days is Derived: the difference of two stated dates, and only where both dates are stated. Where a date is missing the number is null and the reason is said; nothing is assumed (Dimitar's rule of 28 Nov 2026). The place of a record on the road network is Derived from OpenStreetMap and must be confirmed by a person.",
+  "flood_date": "2023-09-05",
+  "corrections_to_earlier_notes": [
+    "The coast road Tsarevo - Varvara - Ahtopol - Sinemorets - Rezovo is road III-9901, not II-99. Road II-99 comes from Burgas through Primorsko to Tsarevo and turns inland to Malko Tarnovo (F56; the road agency's pages, F00).",
+    "The river under the destroyed state bridge is called 'Izgrevsko dere' on every page of the road agency. The Cherna river is named only for the municipal bridges inside Tsarevo (sources disagree, to verify).",
+    "The earlier figure of 223 days to the new bridge was counted to a planned date (mid-April 2024). The bridge opened on 18 Apr 2024 (F13): 226 days."
+  ],
+  "records": [
+    {
+      "id": "state-bridge-km-1-653",
+      "what": "The bridge of state road III-9901 at km 1+653 after Tsarevo (Tsarevo - Varvara - Ahtopol), over Izgrevsko dere",
+      "status": "closed",
+      "kind": "replay_of_record",
+      "reliability": "official",
+      "events": [
+        {"date": "2023-09-05", "event": "The bridge collapsed; the road Tsarevo - Ahtopol - Sinemorets is closed here. Hour not found", "facts": ["F00", "F02"]},
+        {"date": "2023-09-06", "event": "A detour over municipal streets is designated, for vehicles up to 12 t: Vasiliko quarter - Nestinarka campsite - Brodilovo junction. The hour traffic first used it is not stated", "facts": ["F03"]},
+        {"date": "2023-09-27", "event": "A temporary bypass road at the bridge opens: a ford, 180 m, two lanes, all vehicles, both directions. The road bulletins give 20 km/h on it", "facts": ["F09", "F10", "F11"]},
+        {"date": "2024-04-18", "event": "The new permanent bridge opens to all motor vehicles from 14:00, at 50 km/h until the permit for use", "facts": ["F13", "F14"]}
+      ],
+      "days": {
+        "closed_until_temporary_crossing": 22,
+        "closed_until_permanent_bridge": 226,
+        "label": "Derived",
+        "source": "5 Sep 2023 to 27 Sep 2023, and 5 Sep 2023 to 18 Apr 2024: both dates are stated on pages of the Road Infrastructure Agency and of the Council of Ministers (F00, F09, F13)"
+      },
+      "planned_but_not_found_to_have_happened": "A temporary metal structure for vehicles up to 12 t 'within two to three days' (agency, 6 to 8 Sep 2023). No page was found that says it ever opened (F06). A plan, not an event",
+      "placement": {
+        "lat": 42.1571152,
+        "lon": 27.8577591,
+        "how": "OpenStreetMap way 670137442 (a bridge of road 9901 within 40 m of the stream named 'Изгревско дере'). A second bridge of road 9901 is at 42.1582317, 27.8563691 (way 980464579)",
+        "label": "Derived; to confirm by a person (task T6a)",
+        "facts": ["F55"]
+      }
+    },
+    {
+      "id": "nestinarka-campsite-bridge",
+      "what": "The municipal bridge at the Nestinarka campsite, between the Vasiliko quarter and Nestinarka beach. It carried the detour around the destroyed state bridge",
+      "status": "closed",
+      "kind": "replay_of_record",
+      "reliability": "official for the failure (BTA, lead only readable), media for the repair",
+      "events": [
+        {"date": "2023-09-06", "event": "Gave way around noon and became impassable; at that moment there was no other route south (13:11 in one chronology)", "facts": ["F35"]},
+        {"date": "2023-09-06", "event": "For some hours traffic went over a forest road Ahtopol - Varvara - Brodilovo - Izgrev - Tsarevo, about 57 km and about 2 hours (as the page says)", "facts": ["F36"]},
+        {"date": "2023-09-06", "event": "Patched with rock the same day; reported fixed between 16:42 and 20:08. On 7 Sep cars cross one at a time", "facts": ["F37"]},
+        {"date": null, "event": "A serious part collapsed and the bridge was closed; reported on 23 Nov 2023, the day itself is not stated", "facts": ["F38"]},
+        {"date": null, "event": "Open to passenger cars after a partial repair; reported on 30 Apr 2024, the day itself is not stated", "facts": ["F39"]}
+      ],
+      "days": {
+        "closed_on_6_sep": null,
+        "closed_from_november_2023": null,
+        "label": null,
+        "source": "6 Sep 2023: closed for some hours of one day; the hours differ between pages, so no number is written. From November 2023: neither the day it closed nor the day it reopened is stated; one newspaper's 'closed for 7 months' fits neither date and is not used"
+      },
+      "placement": {
+        "lat": 42.1661856,
+        "lon": 27.8499133,
+        "how": "OpenStreetMap way 669210033, a bridge on the street 'Нестинарка' by the Cherna river. Whether this is the bridge the pages mean is not stated on any page",
+        "label": "Derived; to confirm by a person (task T6a)",
+        "facts": ["F55"]
+      }
+    },
+    {
+      "id": "veleka-bridge-sinemorets",
+      "what": "Road III-9901 Ahtopol - Sinemorets at km 18, the entrance of Sinemorets (the bridge over the Veleka)",
+      "status": "closed",
+      "kind": "replay_of_record",
+      "reliability": "official for the days, media for the hours",
+      "events": [
+        {"date": "2023-09-05", "event": "Closed because of a flooded stretch (11:30 in one chronology; the official pages give no hour)", "facts": ["F17"]},
+        {"date": "2023-09-06", "event": "Still closed in the morning: 'the only road still closed in the municipality'", "facts": ["F18"]},
+        {"date": "2023-09-06", "event": "The bridge is passable and the road reopened. The hour differs between pages: from about 12:00 to 15:02", "facts": ["F19"]}
+      ],
+      "days": {
+        "closed": 1,
+        "label": "Derived",
+        "source": "Closed on 5 Sep 2023 and reopened on 6 Sep 2023 (F17, F19). By the hours of the pages it was closed for about 24 to 28 hours; the hours are not settled"
+      },
+      "placement": {"lat": null, "lon": null, "how": "The bridge of road 9901 over the Veleka next to Sinemorets, to take from the network file", "label": "Derived; to confirm by a person (task T6a)"}
+    },
+    {
+      "id": "primorsko-tsarevo-karaagach",
+      "what": "Road II-99 Primorsko - Tsarevo, at the bridge over the Karaagach river and the Karaagach police post",
+      "status": "closed",
+      "kind": "replay_of_record",
+      "reliability": "media only: no official page says 'closed' (the road agency says the stretch before the bridge was flooded)",
+      "events": [
+        {"date": "2023-09-05", "event": "Reported closed; traffic towards Tsarevo stopped at the police post at about 13:00", "facts": ["F23"]},
+        {"date": "2023-09-06", "event": "At 04:36 the road agency says on the radio that Burgas - Tsarevo is open in all its parts. The hour of reopening is not stated", "facts": ["F25"]},
+        {"date": "2023-09-07", "event": "One lane and vehicles up to 12 t on the structure over the Karaagach; the end of the limit was not found", "facts": ["F26"]}
+      ],
+      "days": {
+        "closed": null,
+        "label": null,
+        "source": "Closed for a part of 5 Sep 2023 only: between about 13:00 on 5 Sep and some hour before 04:36 on 6 Sep. Less than one day; the reopening hour is not stated, so no number is written"
+      },
+      "placement": {"lat": null, "lon": null, "how": "Outside or at the edge of the study area unless it reaches Primorsko; to decide when the area is drawn", "label": "not placed"}
+    },
+    {
+      "id": "fazanovo-road",
+      "what": "The road and bridge to Fazanovo",
+      "status": "closed",
+      "kind": "replay_of_record",
+      "reliability": "one chronology of a news site, plus the municipality quoted by another site",
+      "events": [
+        {"date": "2023-09-05", "event": "Closed at 12:00: the river flooded the bridge", "facts": ["F45"]},
+        {"date": "2023-09-06", "event": "Open again by 17:30; the reopening hour is not given", "facts": ["F45"]}
+      ],
+      "days": {"closed": 1, "label": "Derived", "source": "Closed on 5 Sep 2023, open again on 6 Sep 2023 (F45, one outlet for the hours)"},
+      "placement": {"lat": null, "lon": null, "how": "The bridge on the road to Fazanovo, to take from the network file", "label": "Derived; to confirm by a person (task T6a)"}
+    },
+    {
+      "id": "brodilovo-road",
+      "what": "The road to Brodilovo",
+      "status": "closed",
+      "kind": "replay_of_record",
+      "reliability": "media",
+      "events": [
+        {"date": "2023-09-05", "event": "A rockfall closed the road at 11:43", "facts": ["F46"]},
+        {"date": "2023-09-06", "event": "The route through Brodilovo is in use as a detour by about 14:00. No page says when the road reopened", "facts": ["F46", "F36"]}
+      ],
+      "days": {"closed": null, "label": null, "source": "The day and hour of reopening were not found"},
+      "placement": {"lat": null, "lon": null, "how": "The place of the rockfall is not stated", "label": "not placed"}
+    },
+    {
+      "id": "vasiliko-municipal-bridge",
+      "what": "The municipal bridge between central Tsarevo and the Vasiliko quarter, at the Cherna river; and the bridge by Pontona beach on the coastal alley (the pages do not say whether these are one bridge or two)",
+      "status": "closed",
+      "kind": "replay_of_record",
+      "reliability": "media for the day; the ministry for the ownership",
+      "events": [
+        {"date": "2023-09-05", "event": "Reported destroyed (a page stamped 10:48); the road to the quarter closed at 11:00 and the bridge by Pontona beach collapsed at 12:03 (one chronology)", "facts": ["F31", "F32", "F33"]},
+        {"date": "2024-06-13", "event": "The load-bearing girders of the rebuilt bridge are placed", "facts": ["F41"]},
+        {"date": null, "event": "Described as restored on 5 Sep 2024; the opening day is not stated", "facts": ["F41"]}
+      ],
+      "days": {"closed": null, "label": null, "source": "The opening day was not found: between 14 Jun 2024 and 5 Sep 2024"},
+      "placement": {"lat": null, "lon": null, "how": "Which bridge on the map is which is not stated on any page; the municipality could say", "label": "not placed"}
+    }
+  ],
+  "restricted_not_closed": [
+    {"what": "III-9901 Tsarevo - Varvara, km 3+700 and km 6+500: 20 to 30 cm of water on the road on 5 Sep 2023; when it drained is not found", "facts": ["F21"]},
+    {"what": "III-9901 Varvara - Ahtopol, km 10 to km 10+800 at the Delfin campsite: carriageway flooded and undermined on 5 Sep 2023; end not found", "facts": ["F22"]},
+    {"what": "Sinemorets - Rezovo at the start of Sinemorets: 50 cm of water on the morning of 6 Sep 2023; when it drained is not found", "facts": ["F20"]},
+    {"what": "II-99 Tsarevo - Malko Tarnovo, bridge at Izgrev km 59+400: one lane, no vehicles over 3.5 t, from the bulletin of 6 Sep 2023; last term seen 6 Nov 2023", "facts": ["F28"]},
+    {"what": "II-99 Kiten - Lozenets, bridge over the Kitenska river: no vehicles over 12 t from the bulletin of 7 Sep 2023, still on 18 Apr 2024", "facts": ["F29"]}
+  ],
+  "traffic": {
+    "vehicles_per_day": null,
+    "note": "No traffic count was found for II-99 or III-9901 near Tsarevo. The only official statement is in words: on 7 Dec 2022 the road safety agency wrote that traffic on III-9901 was extremely light and local (a winter observation). A news page of 2014 gives 10,000 to 15,000 vehicles per day for II-99 Chernomorets - Primorsko, about 30 km to the north, without method or period: not usable as a count here. So the trip estimate of this scenario has nothing counted to be fitted to, and its euros stay Assumed",
+    "facts": ["F52", "F53"]
+  },
+  "options_to_compare": {
+    "rule": "Three options (Dimitar's instruction of 28 Nov 2026). A number of days is written only where two stated dates give it. An option that needs a number no page gives is 'not computed'. Which option is cheapest is the engine's answer.",
+    "options": [
+      {
+        "id": "as-it-happened",
+        "name": "A temporary crossing first, then the new bridge (as it happened)",
+        "steps": [
+          {"what": "The state bridge is closed; traffic uses the detour over municipal streets", "days": 22, "label": "Derived", "source": "5 Sep to 27 Sep 2023 (F00, F09)"},
+          {"what": "The temporary ford is in use at 20 km/h", "days": 204, "label": "Derived", "source": "27 Sep 2023 to 18 Apr 2024 (F09, F11, F13)"}
+        ]
+      },
+      {
+        "id": "no-temporary-crossing",
+        "name": "No temporary crossing: the detour until the new bridge opens",
+        "steps": [
+          {"what": "The state bridge is closed; traffic uses the detour over municipal streets", "days": 226, "label": "Derived", "source": "5 Sep 2023 to 18 Apr 2024 (F00, F13). A what-if: the days are the real building time of the new bridge"}
+        ]
+      },
+      {
+        "id": "metal-bridge-as-announced",
+        "name": "The temporary metal bridge that was announced",
+        "steps": [
+          {"what": "The state bridge is closed until the metal structure stands", "days": null, "label": null, "source": "The agency announced 'two to three days' on 6 Sep 2023 (F06). It is a plan; no page says the structure ever opened. Dimitar's decision of 28 Nov 2026: the announced days are not used; the option is shown as 'not computed', with the words 'announced, not found to have happened'"}
+        ]
+      }
+    ],
+    "not_in_the_options": "The detour itself failed for some hours on 6 Sep 2023 (the Nestinarka campsite bridge) and was closed again from November 2023 for an unknown time. The weight limit of 12 t on the detour is not in the road model. Both are said on the page as notes, not counted."
+  },
+  "still_unknown_and_who_could_answer": "See 'answers_to_the_questions_asked', part e, in tsarevo-2023.facts.json: the regional road administration in Burgas, the regional police directorate, the municipality of Tsarevo."
+}

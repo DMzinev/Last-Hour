@@ -1,0 +1,63 @@
+[
+  {
+    "id": "as-it-happened",
+    "name": "A temporary crossing first, then the new bridge (as it happened)",
+    "compute": true,
+    "steps_start_from": "all_open",
+    "steps": [
+      {
+        "name": "The state bridge is closed; traffic uses the detour over municipal streets",
+        "set": {
+          "6275678124-6275678125-0": "closed"
+        },
+        "days": 22,
+        "label": "Derived",
+        "source": "5 Sep to 27 Sep 2023 (F00, F09)"
+      },
+      {
+        "name": "The temporary ford is in use at 20 km/h",
+        "set": {
+          "6275678124-6275678125-0": "slow"
+        },
+        "days": 204,
+        "label": "Derived",
+        "source": "27 Sep 2023 to 18 Apr 2024 (F09, F11, F13). Status 'slow' stands for the temporary ford. The 20 km/h is Observed: the road bulletins give it (F11). The speed that the engine uses on a slow section is the engine's own setting (docs/SPEC.md, requirement P3)."
+      }
+    ]
+  },
+  {
+    "id": "no-temporary-crossing",
+    "name": "No temporary crossing: the detour until the new bridge opens",
+    "compute": true,
+    "steps_start_from": "all_open",
+    "steps": [
+      {
+        "name": "The state bridge is closed; traffic uses the detour over municipal streets",
+        "set": {
+          "6275678124-6275678125-0": "closed"
+        },
+        "days": 226,
+        "label": "Derived",
+        "source": "5 Sep 2023 to 18 Apr 2024 (F00, F13). A what-if: the days are the real building time of the new bridge"
+      }
+    ]
+  },
+  {
+    "id": "metal-bridge-as-announced",
+    "name": "The temporary metal bridge that was announced",
+    "compute": false,
+    "not_computed_because": "The agency announced 'two to three days' on 6 Sep 2023 (F06). It is a plan; no page says the structure ever opened. Dimitar's decision of 28 Nov 2026: the announced days are not used; the option is shown as 'not computed', with the words 'announced, not found to have happened'",
+    "steps_start_from": "all_open",
+    "steps": [
+      {
+        "name": "The state bridge is closed until the metal structure stands",
+        "set": {
+          "6275678124-6275678125-0": "closed"
+        },
+        "days": null,
+        "label": null,
+        "source": "The agency announced 'two to three days' on 6 Sep 2023 (F06). It is a plan; no page says the structure ever opened. Dimitar's decision of 28 Nov 2026: the announced days are not used; the option is shown as 'not computed', with the words 'announced, not found to have happened'"
+      }
+    ]
+  }
+]

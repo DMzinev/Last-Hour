@@ -1,0 +1,1485 @@
+{
+ "what": "Dated facts on the road closures and repairs after the flood of 5 Sep 2023 in Tsarevo municipality, each with the pages it was read on. Raw material for the scenario folder tsarevo-2023.",
+ "how_it_was_made": "28 Nov 2026: three AI searchers looked for pages from different angles (the road agency and the ministries; news of the first days; the repairs of 2024). A sceptic then opened every page again and kept only what the page itself says, with the date the page itself gives. No person has re-read the pages yet.",
+ "label": "Observed",
+ "label_note": "Each fact is what a named page wrote. 'reliability' says who speaks: official (a state body or the municipality), media (two or more outlets), single media source. A date that no page states is null. A plan is kept as a plan, never as an event. Numbers of days are NOT in this file: they are Derived from two stated dates in tsarevo-2023.closure-records.json.",
+ "flood_date": "2023-09-05",
+ "facts": [
+  {
+   "id": "F00",
+   "what": "The state-road bridge at km 1+653 after Tsarevo on road III-9901 Tsarevo - Varvara collapsed on the day of the flood. No page gives the hour of collapse. The agency's later pages name the river under it 'Izgrevsko dere'.",
+   "road_or_bridge": "III-9901 Tsarevo - Varvara - Ahtopol, bridge at km 1+653 (river Izgrevsko dere per the road agency)",
+   "event": "destroyed",
+   "date_of_event": "2023-09-05",
+   "date_is": "Publication date of the pages (earliest stamp 13:57 on 5 Sep 2023); BNT of 6 Sep says 'collapsed yesterday'. Hour not found.",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/ministur-tsekov-mobilizira-putnoto-upravlenie-v-burgas-da-pomaga-za-otstranyavane-na-shchetite-sled-navodneniyata-v-obshchina-tsarevo.html",
+     "published": "2023-09-05 16:52",
+     "quote": "Пропаднал е мостът при км 1+653 след Царево."
+    },
+    {
+     "name": "BNR Radio Burgas",
+     "url": "https://bnrnews.bg/burgas/post/164055/nakolko-sa-zatvorenite-patni-otsechki-v-burgasko-kam-16-ch",
+     "published": "2023-09-05 13:57"
+    },
+    {
+     "name": "BNT News (collapsed 'yesterday')",
+     "url": "https://bntnews.bg/news/patyat-mezhdu-sinemorec-i-ahtopol-veche-e-otvoren-vazstanoviha-mosta-pri-nestinarka-1246909news.html",
+     "published": "2023-09-06 20:08"
+    },
+    {
+     "name": "Ministry of Regional Development (minister's interview: the state bridge between Tsarevo and Varvara also collapsed)",
+     "url": "https://www.mrrb.bg/bg/ministur-andrej-cekov-v-predavaneto-120-minuti-na-btv-pravim-8-godishna-programa-za-planirane-na-osnovnite-remonti-na-putista-i-mostove/",
+     "published": "2023-09-14 13:55"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F01",
+   "what": "The agency said the fallen bridge at Tsarevo was not in emergency condition before the flood and that its middle support gave way. The minister added: superstructure repaired in 2005, inspected in 2018 and 2023, condition very good.",
+   "road_or_bridge": "III-9901 bridge at Tsarevo (km 1+653)",
+   "event": "other (cause and prior condition)",
+   "date_of_event": "2023-09-05",
+   "date_is": "Statement published 6 Sep 2023; the collapse date comes from the 5 Sep item.",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/inzh-paunova-dnes-zapochva-izgrazhdaneto-na-vremenno-suoruzhenie-pri-tsarevo-po-nego-shche-se-prenasochi-trafikut-ot-razrusheniya-most.html",
+     "published": "2023-09-06 09:55"
+    },
+    {
+     "name": "Actualno.com (quoting API)",
+     "url": "https://www.actualno.com/society/api-pone-oshte-dva-dni-njama-da-e-otvoren-mostyt-na-pytja-za-sinemorec-news_2049602.html",
+     "published": "2023-09-06 10:10"
+    },
+    {
+     "name": "Ministry of Regional Development (minister's interview)",
+     "url": "https://www.mrrb.bg/bg/ministur-andrej-cekov-v-predavaneto-120-minuti-na-btv-pravim-8-godishna-programa-za-planirane-na-osnovnite-remonti-na-putista-i-mostove/",
+     "published": "2023-09-14 13:55"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F02",
+   "what": "The main road Tsarevo - Sinemorets (through Ahtopol) was closed on 5 Sep and remained closed on 6 Sep because of the failed bridge at the end of Tsarevo. Copernicus reports it closed in its item on the floods reported on 5 Sep at 20:00; the agency says 'remains closed' at 09:55 on 6 Sep; a local chronology says the main road Tsarevo - Ahtopol was still closed at 17:30 on 6 Sep.",
+   "road_or_bridge": "III-9901 Tsarevo - Ahtopol - Sinemorets, at the bridge at the end of Tsarevo",
+   "event": "closed",
+   "date_of_event": "2023-09-05",
+   "date_is": "Closing hour not stated anywhere. 20:00 on 5 Sep in the Copernicus item is when the floods were reported, not a closing time.",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/inzh-paunova-dnes-zapochva-izgrazhdaneto-na-vremenno-suoruzhenie-pri-tsarevo-po-nego-shche-se-prenasochi-trafikut-ot-razrusheniya-most.html",
+     "published": "2023-09-06 09:55"
+    },
+    {
+     "name": "Copernicus Emergency Management Service, news item for EMSR693",
+     "url": "https://mapping.emergency.copernicus.eu/news/flood-in-burgas-bulgaria/",
+     "published": "2023-09-06"
+    },
+    {
+     "name": "Bulgaria ON AIR (API's Desislava Paunova)",
+     "url": "https://www.bgonair.bg/a/36-sutreshen-blok/318208-desislava-paunova-api-ne-mozhem-da-varvim-sreshtu-bedstviyata-patyat-tsarevo-sinemorets-ostava-zatvoren",
+     "published": "2023-09-06 08:05"
+    },
+    {
+     "name": "Flagman.bg (agency statement)",
+     "url": "https://www.flagman.bg/article/302031",
+     "published": "2023-09-06 10:16"
+    },
+    {
+     "name": "Flagman.bg chronology (17:30 entry of 6 Sep)",
+     "url": "https://www.flagman.bg/article/302053",
+     "published": "2023-09-06 18:02"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F03",
+   "what": "On 6 Sep a detour from Tsarevo towards Ahtopol was designated over municipal streets: past Trakia University, the Vasiliko quarter and the Brodilovo junction. At 09:55 the agency said it was still being inspected, had to be cleared and would be signposted by the end of the day. At 19:12 it published the route for vehicles up to 12 t (electricity station, fire station, Mandrata quarter, Nestinarka Street, Vasiliko quarter, Nestinarka campsite, Brodilovo junction, then III-9901 to Ahtopol). The police director said at 09:40 that the section Tsarevo - Ahtopol was passable (route not said). No page gives the hour traffic first used the detour.",
+   "road_or_bridge": "Detour Tsarevo - Vasiliko quarter - Nestinarka campsite - Brodilovo junction - III-9901 to Ahtopol (vehicles up to 12 t)",
+   "event": "reopened with bypass (detour over municipal streets designated; opening hour not stated)",
+   "date_of_event": "2023-09-06",
+   "date_is": "Publication dates only.",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/inzh-paunova-dnes-zapochva-izgrazhdaneto-na-vremenno-suoruzhenie-pri-tsarevo-po-nego-shche-se-prenasochi-trafikut-ot-razrusheniya-most.html",
+     "published": "2023-09-06 09:55"
+    },
+    {
+     "name": "Road Infrastructure Agency (API), news item on the route for vehicles up to 12 t",
+     "url": "https://www.api.bg/bg/novini/obkhodniyat-marshrut-za-mps-do-12-t-ot-tsarevo-za-akhtopol-preminava-pokray-elektrorazpredelitelnata-stantsiya-kv-vasiliko-i-kumping-nestinarka.html",
+     "published": "2023-09-06 19:12"
+    },
+    {
+     "name": "BTA, republished by Utro Ruse (police director Emil Pavlov)",
+     "url": "https://utroruse.com/article/970153/",
+     "published": "2023-09-06 09:40"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F04",
+   "what": "The road bulletins list III-9901 Tsarevo - Varvara, section Tsarevo - Nestinarka beach, as restricted because of a compromised bridge, with a detour over Tsarevo's municipal streets in both directions. The entry is in the bulletins of 7, 8, 22, 25, 26, 28, 30 Sep, 1 Oct and 8 Oct 2023 (on 8 Oct with the term 'until a new bridge structure is built') and is absent on 28 Feb 2024. The term printed on 7 Sep, '10.08.2023', is before the flood: an error in the source, not a reopening date. The bulletins say 'restricted', not 'closed'.",
+   "road_or_bridge": "III-9901 Tsarevo - Varvara, section Tsarevo - Nestinarka beach",
+   "event": "closed (wording in source: restricted, with detour)",
+   "date_of_event": "2023-09-07",
+   "date_is": "Date of the first bulletin read that carries the entry. The date the entry was lifted was not found (between 8 Oct 2023 and 28 Feb 2024).",
+   "sources": [
+    {
+     "name": "API road situation bulletin 07.09.2023 17:30",
+     "url": "https://www.api.bg/bg/byuletin-ptna-obstanovka/07-09-2023-17-30.html",
+     "published": "2023-09-07 17:30"
+    },
+    {
+     "name": "API road situation bulletin 08.10.2023 17:30",
+     "url": "https://www.api.bg/bg/byuletin-ptna-obstanovka/08-10-2023-17-30.html",
+     "published": "2023-10-08 17:30"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F05",
+   "what": "The compromised bridge was taken down: on 7 Sep the agency named a 100-tonne crane and a 41-tonne excavator with which the bridge has to be dismantled; a newspaper reported on 8 Sep (12:21) that it had been completely demolished. The day the demolition ended is not written.",
+   "road_or_bridge": "III-9901 bridge at Tsarevo (road Tsarevo - Ahtopol)",
+   "event": "other (demolition of the failed bridge)",
+   "date_of_event": null,
+   "date_is": "Not stated; done by 8 Sep 2023 12:21 (publication time).",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/100-tonen-kran-i-41-tonen-bager-razrushavat-mosta-na-putya-tsarevo-akhtopol-vremennoto-suoruzhenie-shche-e-za-mps-do-12-t.html",
+     "published": "2023-09-07 17:20"
+    },
+    {
+     "name": "Zemya (zemya.bg)",
+     "url": "https://zemya.bg/%D0%B8%D0%B7%D1%86%D1%8F%D0%BB%D0%BE-%D1%80%D0%B0%D0%B7%D1%80%D1%83%D1%88%D0%B5%D0%BD-%D0%B5-%D0%BC%D0%BE%D1%81%D1%82%D1%8A%D1%82-%D0%BC%D0%B5%D0%B6%D0%B4%D1%83-%D1%86%D0%B0%D1%80%D0%B5%D0%B2%D0%BE/",
+     "published": "2023-09-08 12:21"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F06",
+   "what": "A temporary metal structure for vehicles up to 12 t was PLANNED at Tsarevo: aim of two to three days (6 Sep), all elements to be delivered by 8 Sep and assembly to start then (7 Sep); the government said on 8 Sep that preparation had started the day before. No page was found saying that a metal or pontoon bridge ever opened to traffic.",
+   "road_or_bridge": "Planned temporary metal structure at the destroyed III-9901 bridge, Tsarevo",
+   "event": "planned date only",
+   "date_of_event": "2023-09-08",
+   "date_is": "Planned delivery date stated in the source; not an opening.",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/100-tonen-kran-i-41-tonen-bager-razrushavat-mosta-na-putya-tsarevo-akhtopol-vremennoto-suoruzhenie-shche-e-za-mps-do-12-t.html",
+     "published": "2023-09-07 17:20"
+    },
+    {
+     "name": "Council of Ministers press office (gov.bg)",
+     "url": "https://www.gov.bg/bg/prestsentar/novini/zapochva-proverka-na-vsichki-mostove-v-stranata",
+     "published": "2023-09-08"
+    },
+    {
+     "name": "BNT News English (API's Paunova: within two to three days)",
+     "url": "https://bnt.bg/news/floods-at-bulgaria-39s-southern-black-sea-coast-within-two-days-metal-bridge-will-be-built-on-the-main-road-between-tsar-320859news.html",
+     "published": "2023-09-06 20:31"
+    },
+    {
+     "name": "Bulgaria ON AIR (agency statement)",
+     "url": "https://www.bgonair.bg/a/2-bulgaria/318379-api-razrushavat-mosta-mezhdu-tsarevo-i-ahtopol-montirat-vremenen-za-koli-do-12-t-snimki",
+     "published": "2023-09-07 17:49"
+    },
+    {
+     "name": "BNT News English (start of construction expected 7 Sep)",
+     "url": "https://bnt.bg/news/bulgaria-39s-southern-black-sea-coast-is-recovering-from-the-flooding-320880news.html",
+     "published": "2023-09-07 15:33"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F07",
+   "what": "The contract to build a new bridge in place of the destroyed one on the road Tsarevo - Ahtopol was signed on 15 September 2023 after an express public procurement. Contractor and price are not given on any page read.",
+   "road_or_bridge": "New bridge on III-9901 Tsarevo - Ahtopol",
+   "event": "other (contract signed)",
+   "date_of_event": "2023-09-15",
+   "date_is": "Stated in the source.",
+   "sources": [
+    {
+     "name": "Council of Ministers press office (gov.bg)",
+     "url": "https://www.gov.bg/bg/prestsentar/novini/kakvo-svarshi-kabinetat-za-chetvartite-30-dni",
+     "published": "2023-10-10"
+    },
+    {
+     "name": "Mediapool.bg (agency did not name builders or price)",
+     "url": "https://www.mediapool.bg/noviyat-most-na-patya-tsarevo---ahtopol-e-pusnat-za-dvizhenie-news358373.html",
+     "published": "2024-04-18 17:04"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F08",
+   "what": "On 26 Sep the agency announced that the bypass road at the destroyed bridge on III-9901 was built and that traffic would open on 27 September by noon (a plan, one day ahead).",
+   "road_or_bridge": "Temporary bypass road (ford over Izgrevsko dere), III-9901 Tsarevo - Ahtopol",
+   "event": "planned date only",
+   "date_of_event": "2023-09-27",
+   "date_is": "Planned date stated in the source.",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/izgraden-e-obkhoden-put-pri-razrusheniya-ot-navodneniyata-most-na-put-iii-9901-tsarevo-akhtopol.html",
+     "published": "2023-09-26 11:33"
+    },
+    {
+     "name": "Bulgaria ON AIR (citing API)",
+     "url": "https://www.bgonair.bg/a/2-bulgaria/320378-api-izgradi-obhoden-pat-tsarevo-ahtopol-dvizhenieto-shte-bade-pusnato-na-27-septemvri",
+     "published": "2023-09-26 11:53"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F09",
+   "what": "Traffic on the temporary bypass road at the destroyed bridge on the road Tsarevo - Ahtopol was opened on 27 September 2023, two-way, for all types of vehicles. The government page of 10 Oct 2023 writes the date in its text; the agency's own item is stamped 27 Sep 13:05. No clock time of the opening is given (the plan was 'by noon').",
+   "road_or_bridge": "Temporary bypass road (ford over Izgrevsko dere) at the destroyed bridge, III-9901 Tsarevo - Ahtopol",
+   "event": "reopened with bypass or temporary bridge",
+   "date_of_event": "2023-09-27",
+   "date_is": "Stated in the text of the gov.bg page; the API, Dnes.bg and Meduzata pages carry it as their publication date. Hour not found.",
+   "sources": [
+    {
+     "name": "Council of Ministers press office (gov.bg)",
+     "url": "https://www.gov.bg/bg/prestsentar/novini/kakvo-svarshi-kabinetat-za-chetvartite-30-dni",
+     "published": "2023-10-10"
+    },
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/pusnato-e-dvizhenieto-po-vremenniya-obkhoden-put-pri-razrusheniya-ot-navodneniyata-most-na-putya-tsarevo-akhtopol.html",
+     "published": "2023-09-27 13:05"
+    },
+    {
+     "name": "Dnes.bg (citing API)",
+     "url": "https://www.dnes.bg/stranata/2023/09/27/otvoriha-obhodniia-pyt-na-razrusheniia-most-krai-carevo.584079",
+     "published": "2023-09-27 13:57"
+    },
+    {
+     "name": "Meduzata.com (same agency statement, not independent)",
+     "url": "https://meduzata.com/article/2023-09-27-14-12-06-41888",
+     "published": "2023-09-27 14:12"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F10",
+   "what": "The temporary bypass is a ford over the river the agency calls 'Izgrevsko dere': 180 m long, two lanes of 3.75 m, shoulders of 1 m, two-way for all vehicles. With it, transit traffic to Ahtopol no longer passes through the town of Tsarevo.",
+   "road_or_bridge": "Temporary bypass road (ford), III-9901 Tsarevo - Ahtopol",
+   "event": "other (description of the bypass)",
+   "date_of_event": "2023-09-27",
+   "date_is": "Publication date of the agency's item.",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/pusnato-e-dvizhenieto-po-vremenniya-obkhoden-put-pri-razrusheniya-ot-navodneniyata-most-na-putya-tsarevo-akhtopol.html",
+     "published": "2023-09-27 13:05"
+    },
+    {
+     "name": "Dnes.bg (citing API)",
+     "url": "https://www.dnes.bg/stranata/2023/09/27/otvoriha-obhodniia-pyt-na-razrusheniia-most-krai-carevo.584079",
+     "published": "2023-09-27 13:57"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F11",
+   "what": "The road bulletins place the works on III-9901 Tsarevo - Varvara between km 1+060 and km 2+130, with the new bridge site at km 1+560 to km 1+740; traffic runs over the temporary bypass at 20 km/h under Order RD-11-105 of 25.09.2023. In the bulletins read, the entry first appears on 2 Oct 2023 (27 and 29 Sep not opened) and is still there on 28 Feb, 10, 15 and 17 April 2024. The bulletins lag the 27 Sep opening by some days and give no opening date.",
+   "road_or_bridge": "III-9901 Tsarevo - Varvara, km 1+060 to km 2+130 (bridge site km 1+560 to km 1+740)",
+   "event": "other (state of traffic over the temporary bypass, with kilometre positions)",
+   "date_of_event": null,
+   "date_is": "Not an event date; the bulletins show the state on their own dates (2 Oct 2023 to 17 Apr 2024).",
+   "sources": [
+    {
+     "name": "API road situation bulletin 08.10.2023 17:30",
+     "url": "https://www.api.bg/bg/byuletin-ptna-obstanovka/08-10-2023-17-30.html",
+     "published": "2023-10-08 17:30"
+    },
+    {
+     "name": "API road situation bulletin 02.10.2023 17:30",
+     "url": "https://www.api.bg/bg/byuletin-ptna-obstanovka/02-10-2023-17-30.html",
+     "published": "2023-10-02 17:30"
+    },
+    {
+     "name": "API road situation bulletin 17.04.2024 17:30",
+     "url": "https://www.api.bg/bg/byuletin-ptna-obstanovka/17-04-2024-17-30.html",
+     "published": "2024-04-17 17:30"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F12",
+   "what": "Planned completion of the new bridge: 'April' 2024 (agency, 24 Jan 2024; piles of 17 to 25 m done, beams being installed) and 'by 15 April' by contract (agency via Iskra on 28 Feb 2024; deputy minister on 6 Mar 2024). On 2 Mar 2024 bTV reported traffic still on the temporary crossing. These are plans, not events.",
+   "road_or_bridge": "New bridge on III-9901 Tsarevo - Ahtopol",
+   "event": "planned date only",
+   "date_of_event": "2024-04-15",
+   "date_is": "Contract deadline stated in the sources; the year follows from the page dates.",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/noviyat-most-na-putya-tsarevo-akhtopol-shche-e-gotov-predi-nachaloto-na-lyatoto.html",
+     "published": "2024-01-24 16:00"
+    },
+    {
+     "name": "Ministry of Regional Development and Public Works",
+     "url": "https://www.mrrb.bg/bg/zamestnik-ministur-nikolaj-najdenov-noviyat-most-na-putya-carevo-ahtopol-ste-bude-zavurshen-do-15-april/",
+     "published": "2024-03-06 12:47"
+    },
+    {
+     "name": "Iskra.bg (agency statement)",
+     "url": "https://www.iskra.bg/do-sredata-na-april-sthe-pusnat-dvizhenieto-po-noviya-most-na-patya-czarevo-ahtopol/",
+     "published": "2024-02-28 13:15"
+    },
+    {
+     "name": "bTV Novinite",
+     "url": "https://btvnovinite.bg/bulgaria/polovin-godina-sled-potopa-v-carevo-lipsva-ekspertiza-za-sastojanieto-na-ruhnalija-most.html",
+     "published": "2024-03-02 11:00"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F13",
+   "what": "The new permanent bridge on III-9901 Tsarevo - Ahtopol - Rezovo over Izgrevsko dere was opened to all motor vehicles from 14:00 on 18 April 2024. The 17:30 bulletin of that day places the new bridge at km 1+653, with speed limited to 50 km/h until the permit for use (term 15.06.2024); the temporary bypass is no longer listed.",
+   "road_or_bridge": "New permanent bridge on III-9901 Tsarevo - Ahtopol - Rezovo, km 1+653, over Izgrevsko dere",
+   "event": "permanent bridge opened",
+   "date_of_event": "2024-04-18",
+   "date_is": "Stated: the agency's item of 18.04.2024 15:32 says 'from 14:00 today'; the date is written out in full on towntsarevo.bg (26 Feb 2025).",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/zavurshi-stroitelstvoto-na-noviya-most-na-putya-tsarevo-akhtopol.html",
+     "published": "2024-04-18 15:32"
+    },
+    {
+     "name": "API road situation bulletin 18.04.2024 17:30",
+     "url": "https://www.api.bg/bg/byuletin-ptna-obstanovka/18-04-2024-17-30.html",
+     "published": "2024-04-18 17:30"
+    },
+    {
+     "name": "Club Z (API via BTA)",
+     "url": "https://clubz.bg/148932",
+     "published": "2024-04-18 18:02"
+    },
+    {
+     "name": "Mediapool.bg",
+     "url": "https://www.mediapool.bg/noviyat-most-na-patya-tsarevo---ahtopol-e-pusnat-za-dvizhenie-news358373.html",
+     "published": "2024-04-18 17:04"
+    },
+    {
+     "name": "BurgasPress",
+     "url": "https://burgaspress.com/index.php/aktualno/5056-zav-rsi-stroitelstvoto-na-novia-most-na-p-ta-carevo-ahtopol",
+     "published": "2024-04-18"
+    },
+    {
+     "name": "towntsarevo.bg (date written out)",
+     "url": "https://towntsarevo.bg/90-km-ch-e-razreshenata-skorost-na-dvizhenie-po-noviya-most-na-patya-czarevo-ahtopol/",
+     "published": "2025-02-26 16:33"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F14",
+   "what": "At opening the speed over the new bridge was limited to 50 km/h, to rise to 90 km/h after the permit for use; the temporary ford was still to be removed (no date). No official page gives the date of the permit or of the removal of the ford.",
+   "road_or_bridge": "New permanent bridge on III-9901 Tsarevo - Ahtopol; temporary ford",
+   "event": "other (conditions at opening)",
+   "date_of_event": "2024-04-18",
+   "date_is": "Stated in the source.",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/zavurshi-stroitelstvoto-na-noviya-most-na-putya-tsarevo-akhtopol.html",
+     "published": "2024-04-18 15:32"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F15",
+   "what": "By 26 Feb 2025 a permit for use had been issued for the new bridge and the limit was raised from 50 to 90 km/h (a local site citing the agency). The date of the permit itself is not given.",
+   "road_or_bridge": "New bridge on III-9901 Tsarevo - Ahtopol over Izgrevsko dere",
+   "event": "other (permit for use, speed limit raised)",
+   "date_of_event": null,
+   "date_is": "Not given; between 18 Apr 2024 and 26 Feb 2025 (publication date).",
+   "sources": [
+    {
+     "name": "towntsarevo.bg (citing API)",
+     "url": "https://towntsarevo.bg/90-km-ch-e-razreshenata-skorost-na-dvizhenie-po-noviya-most-na-patya-czarevo-ahtopol/",
+     "published": "2025-02-26 16:33"
+    }
+   ],
+   "reliability": "single media source"
+  },
+  {
+   "id": "F16",
+   "what": "The ministry describes the bridge as the only road link from Tsarevo to Ahtopol; road III-9901 carries all traffic to the southern coast and is a main link with Varvara, Ahtopol, Sinemorets and Rezovo.",
+   "road_or_bridge": "III-9901 Tsarevo - Ahtopol",
+   "event": "other (role of the road)",
+   "date_of_event": null,
+   "date_is": "Not an event.",
+   "sources": [
+    {
+     "name": "Ministry of Regional Development and Public Works",
+     "url": "https://www.mrrb.bg/bg/zamestnik-ministur-nikolaj-najdenov-noviyat-most-na-putya-carevo-ahtopol-ste-bude-zavurshen-do-15-april/",
+     "published": "2024-03-06 12:47"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F17",
+   "what": "Road III-9901 was closed in the section Ahtopol - Sinemorets at the entrance of Sinemorets (km 18) because of a flooded stretch. A local chronology gives 11:30 on 5 Sep for the closing of the road between Varvara and Sinemorets, after the Veleka flooded the bridge of the main road; Darik (13:28) says traffic was stopped on the road Sinemorets - Ahtopol. The official pages give no hour.",
+   "road_or_bridge": "III-9901 Ahtopol - Sinemorets, km 18 (entrance of Sinemorets; Veleka river)",
+   "event": "closed",
+   "date_of_event": "2023-09-05",
+   "date_is": "Publication date of the API and BNR pages. The hour 11:30 is stated only in the Flagman chronology (one outlet).",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/ministur-tsekov-mobilizira-putnoto-upravlenie-v-burgas-da-pomaga-za-otstranyavane-na-shchetite-sled-navodneniyata-v-obshchina-tsarevo.html",
+     "published": "2023-09-05 16:52"
+    },
+    {
+     "name": "BNR Radio Burgas",
+     "url": "https://bnrnews.bg/burgas/post/164055/nakolko-sa-zatvorenite-patni-otsechki-v-burgasko-kam-16-ch",
+     "published": "2023-09-05 13:57"
+    },
+    {
+     "name": "Flagman.bg chronology (11:30 entry of 5 Sep)",
+     "url": "https://www.flagman.bg/article/302053",
+     "published": "2023-09-06 18:02"
+    },
+    {
+     "name": "Darik News",
+     "url": "https://darik.bg/apokaliptichno-kamping-arap",
+     "published": "2023-09-05 13:28"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F18",
+   "what": "On the morning of 6 Sep the road Ahtopol - Sinemorets was still closed: the Burgas police director (via BTA, 09:40) and the municipality (via Radio Free Europe) called it the only road still closed in the municipality; the chronology has 'no access to Sinemorets' at 11:17 because the Veleka was overflowing.",
+   "road_or_bridge": "Road Ahtopol - Sinemorets (III-9901), Veleka river",
+   "event": "closed (still closed)",
+   "date_of_event": "2023-09-06",
+   "date_is": "Publication dates; 11:17 is stated in the Flagman chronology.",
+   "sources": [
+    {
+     "name": "BTA, republished by Utro Ruse (police director Emil Pavlov)",
+     "url": "https://utroruse.com/article/970153/",
+     "published": "2023-09-06 09:40"
+    },
+    {
+     "name": "Radio Free Europe / Svobodna Evropa (citing the municipality)",
+     "url": "https://bulgaria.rferl.org/a/dvama-muzhe-zaginali-pri-navodneniata-carevo/32580506.html",
+     "published": "2023-09-06"
+    },
+    {
+     "name": "Flagman.bg chronology (11:17 entry of 6 Sep)",
+     "url": "https://www.flagman.bg/article/302053",
+     "published": "2023-09-06 18:02"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F19",
+   "what": "The bridge at Sinemorets became passable and the road Sinemorets - Ahtopol reopened on 6 September 2023. BTA at 15:02, citing the Interior Ministry directorate in Burgas, says the bridge is passable; BNT writes that the road re-opened on 6 September. The hour differs between sources (see disagreements): about 12:00 for higher vehicles and after 13:00 for cars (Sega), resumed by 13:56 (BNR), 14:30 (Flagman), by 15:02 (BTA).",
+   "road_or_bridge": "Bridge at Sinemorets (Veleka) and road Sinemorets - Ahtopol (III-9901)",
+   "event": "reopened fully",
+   "date_of_event": "2023-09-06",
+   "date_is": "The day is stated in the BNT text; the hour is not settled (12:00 to 14:30 depending on the source).",
+   "sources": [
+    {
+     "name": "BTA, citing MVR-Burgas (lead only readable)",
+     "url": "https://www.bta.bg/bg/news/bulgaria/518039-mostat-na-sinemorets-veche-e-prohodim-saobshtiha-ot-mvr-burgas",
+     "published": "2023-09-06 15:02"
+    },
+    {
+     "name": "BNT News English",
+     "url": "https://bnt.bg/news/floods-at-bulgaria-39s-southern-black-sea-coast-road-from-sinemorets-to-ahtopol-re-opened-to-traffic-320861news.html",
+     "published": "2023-09-06 20:51"
+    },
+    {
+     "name": "BNT News",
+     "url": "https://bntnews.bg/news/patyat-mezhdu-sinemorec-i-ahtopol-veche-e-otvoren-vazstanoviha-mosta-pri-nestinarka-1246909news.html",
+     "published": "2023-09-06 20:08"
+    },
+    {
+     "name": "BNR English service",
+     "url": "https://bnrnews.bg/en/post/92125/all-settlements-on-the-territory-of-tsarevo-municipality-are-now-accessible",
+     "published": "2023-09-06 13:56"
+    },
+    {
+     "name": "Flagman.bg chronology (14:30 entry of 6 Sep)",
+     "url": "https://www.flagman.bg/article/302053",
+     "published": "2023-09-06 18:02"
+    },
+    {
+     "name": "Sega (segabg.com)",
+     "url": "https://www.segabg.com/hot/category-bulgaria/carevo-e-obyaven-den-na-traur-zhertvite-sa-tri",
+     "published": "2023-09-06"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F20",
+   "what": "On the morning of 6 Sep a stretch of the road Sinemorets - Rezovo at the start of Sinemorets was flooded, water 50 cm above the carriageway, traffic restricted, expected to drain in the afternoon. When it became passable was not found.",
+   "road_or_bridge": "Road Sinemorets - Rezovo, at the start of Sinemorets",
+   "event": "other (flooded, traffic restricted)",
+   "date_of_event": "2023-09-06",
+   "date_is": "Publication date only.",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/inzh-paunova-dnes-zapochva-izgrazhdaneto-na-vremenno-suoruzhenie-pri-tsarevo-po-nego-shche-se-prenasochi-trafikut-ot-razrusheniya-most.html",
+     "published": "2023-09-06 09:55"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F21",
+   "what": "On III-9901 Tsarevo - Varvara traffic was restricted; two stretches were flooded with 20-30 cm of water above the carriageway: after Nestinarka towards Varvara (km 3+700) and before Varvara (km 6+500). The pages do not say these stretches were closed, and no page says when they drained.",
+   "road_or_bridge": "III-9901 Tsarevo - Varvara, km 3+700 and km 6+500",
+   "event": "other (flooded, traffic restricted)",
+   "date_of_event": "2023-09-05",
+   "date_is": "Publication date only.",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/ministur-tsekov-mobilizira-putnoto-upravlenie-v-burgas-da-pomaga-za-otstranyavane-na-shchetite-sled-navodneniyata-v-obshchina-tsarevo.html",
+     "published": "2023-09-05 16:52"
+    },
+    {
+     "name": "BNR Radio Burgas",
+     "url": "https://bnrnews.bg/burgas/post/164055/nakolko-sa-zatvorenite-patni-otsechki-v-burgasko-kam-16-ch",
+     "published": "2023-09-05 13:57"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F22",
+   "what": "On III-9901 Varvara - Ahtopol, km 10 to km 10+800 at the Delfin campsite, traffic was restricted: water flooded the carriageway, took part of the shoulder and undermined the pavement. End of the restriction not found.",
+   "road_or_bridge": "III-9901 Varvara - Ahtopol, km 10 to km 10+800 (Delfin campsite)",
+   "event": "other (traffic restricted)",
+   "date_of_event": "2023-09-05",
+   "date_is": "Publication date only.",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/ministur-tsekov-mobilizira-putnoto-upravlenie-v-burgas-da-pomaga-za-otstranyavane-na-shchetite-sled-navodneniyata-v-obshchina-tsarevo.html",
+     "published": "2023-09-05 16:52"
+    },
+    {
+     "name": "BNR Radio Burgas",
+     "url": "https://bnrnews.bg/burgas/post/164055/nakolko-sa-zatvorenite-patni-otsechki-v-burgasko-kam-16-ch",
+     "published": "2023-09-05 13:57"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F23",
+   "what": "The road Primorsko - Tsarevo was reported closed on 5 Sep 2023 by news outlets only: Darik (13:28: the main road is closed), BNR Burgas (13:57: closed because the Atlimansko marsh overflowed at the Karaagach bridge; no source named on the page), Dir.bg (17:42: closed because the Ropotamo overflowed). Iskra says that at about 12:45 the police announced it WOULD be closed; the chronology and Darik record that at 13:00 the municipal crisis staff stopped car traffic from the Karaagach police checkpoint towards Tsarevo municipality. The road agency's own item of 16:52 says only that the stretch before the Karaagach bridge was flooded; it does not say the road was closed.",
+   "road_or_bridge": "Road Primorsko - Tsarevo (II-99), at the Karaagach river bridge and the Karaagach police checkpoint",
+   "event": "closed",
+   "date_of_event": "2023-09-05",
+   "date_is": "Publication dates; the hours 12:45 (announcement) and 13:00 (traffic stopped) are stated in Iskra and Flagman. No official closing record found.",
+   "sources": [
+    {
+     "name": "Darik News",
+     "url": "https://darik.bg/apokaliptichno-kamping-arap",
+     "published": "2023-09-05 13:28"
+    },
+    {
+     "name": "BNR Radio Burgas",
+     "url": "https://bnrnews.bg/burgas/post/164055/nakolko-sa-zatvorenite-patni-otsechki-v-burgasko-kam-16-ch",
+     "published": "2023-09-05 13:57"
+    },
+    {
+     "name": "Flagman.bg chronology (13:00 entry of 5 Sep)",
+     "url": "https://www.flagman.bg/article/302053",
+     "published": "2023-09-06 18:02"
+    },
+    {
+     "name": "Iskra.bg (page stamp 12:25, text mentions 12:45)",
+     "url": "https://www.iskra.bg/zatvoriha-patya-mezhdu-tsarevo-i-sinemorets-svlachishte-zatrupa-tozi-za-malko-tarnovo/",
+     "published": "2023-09-05 12:25"
+    },
+    {
+     "name": "Dnes.dir.bg",
+     "url": "https://dnes.dir.bg/intsidenti/dve-zhertvi-na-bibleyskiya-potop-udavil-tsarevo-i-yuzhnoto-chernomorie-snimki-video",
+     "published": "2023-09-05 17:42"
+    },
+    {
+     "name": "Road Infrastructure Agency (API): stretch before the Karaagach bridge flooded",
+     "url": "https://www.api.bg/bg/novini/ministur-tsekov-mobilizira-putnoto-upravlenie-v-burgas-da-pomaga-za-otstranyavane-na-shchetite-sled-navodneniyata-v-obshchina-tsarevo.html",
+     "published": "2023-09-05 16:52"
+    }
+   ],
+   "reliability": "media"
+  },
+  {
+   "id": "F24",
+   "what": "Dir.bg (stamp 17:42 on 5 Sep) says that 'an hour ago' only the road Tsarevo - Lozenets was opened to traffic, while the approaches to Tsarevo stayed blocked and the road was closed after Primorsko. The hour is relative to an unstated moment; the text may be older than the stamp.",
+   "road_or_bridge": "Road Tsarevo - Lozenets",
+   "event": "reopened fully",
+   "date_of_event": "2023-09-05",
+   "date_is": "Publication date only; no clock time stated.",
+   "sources": [
+    {
+     "name": "Dnes.dir.bg",
+     "url": "https://dnes.dir.bg/intsidenti/dve-zhertvi-na-bibleyskiya-potop-udavil-tsarevo-i-yuzhnoto-chernomorie-snimki-video",
+     "published": "2023-09-05 17:42"
+    }
+   ],
+   "reliability": "single media source"
+  },
+  {
+   "id": "F25",
+   "what": "Earliest dated statement that the road towards Tsarevo from the north was open again: at 04:36 on 6 Sep the road agency's Desislava Paunova said on national radio that the road from Burgas to Tsarevo was open in all its parts, with a temporary traffic arrangement to come at the Karaagach river. The agency's own item of 09:55 says only that the situation on the national roads in Burgas region is 'normalised' and that the structure over the Karaagach would be inspected; it does not name Primorsko - Tsarevo. The reopening hour itself was not found.",
+   "road_or_bridge": "Road Burgas - Tsarevo (II-99), including Primorsko - Tsarevo",
+   "event": "reopened fully (earliest statement that it is open; hour of reopening not found)",
+   "date_of_event": "2023-09-06",
+   "date_is": "Publication time of the statement (04:36), not the reopening time.",
+   "sources": [
+    {
+     "name": "BNR Horizont (interview with API's Desislava Paunova)",
+     "url": "https://bnrnews.bg/horizont/post/259513/carevo",
+     "published": "2023-09-06 04:36"
+    },
+    {
+     "name": "Road Infrastructure Agency (API), news item (general statement)",
+     "url": "https://www.api.bg/bg/novini/inzh-paunova-dnes-zapochva-izgrazhdaneto-na-vremenno-suoruzhenie-pri-tsarevo-po-nego-shche-se-prenasochi-trafikut-ot-razrusheniya-most.html",
+     "published": "2023-09-06 09:55"
+    }
+   ],
+   "reliability": "media"
+  },
+  {
+   "id": "F26",
+   "what": "On the structure over the Karaagach river between Kiten and Tsarevo a temporary arrangement was in force: one lane, vehicles up to 12 t, to stabilise a transition slab before the bridge (agency, 7 Sep; one lane already reported on 6 Sep at 18:21). On 11 Jan 2024 the regional road office said the structure itself was not affected; by 2 Mar 2024 it said the strengthening works there were finished. The date the limit was lifted was not found.",
+   "road_or_bridge": "II-99, structure over the Karaagach river between Kiten and Tsarevo",
+   "event": "other (one lane, 12 t limit; not a closure)",
+   "date_of_event": "2023-09-07",
+   "date_is": "Publication date of the agency's item; the arrangement is reported from 6 Sep. No start or end date stated.",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item",
+     "url": "https://www.api.bg/bg/novini/100-tonen-kran-i-41-tonen-bager-razrushavat-mosta-na-putya-tsarevo-akhtopol-vremennoto-suoruzhenie-shche-e-za-mps-do-12-t.html",
+     "published": "2023-09-07 17:20"
+    },
+    {
+     "name": "Mediapool.bg",
+     "url": "https://www.mediapool.bg/den-na-traur-v-tsarevo-chetiri-sa-veche-zhertvite-na-potopa-obnovena-news351133.html",
+     "published": "2023-09-06 18:21"
+    },
+    {
+     "name": "Bulgaria ON AIR (agency statement)",
+     "url": "https://www.bgonair.bg/a/2-bulgaria/318379-api-razrushavat-mosta-mezhdu-tsarevo-i-ahtopol-montirat-vremenen-za-koli-do-12-t-snimki",
+     "published": "2023-09-07 17:49"
+    },
+    {
+     "name": "Flagman.bg (regional road office, eng. Mitko Poryazov)",
+     "url": "https://www.flagman.bg/article/311292",
+     "published": "2024-01-11 10:18"
+    },
+    {
+     "name": "bTV Novinite (citing the regional road administration)",
+     "url": "https://btvnovinite.bg/bulgaria/polovin-godina-sled-potopa-v-carevo-lipsva-ekspertiza-za-sastojanieto-na-ruhnalija-most.html",
+     "published": "2024-03-02 11:00"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F27",
+   "what": "On II-99 Tsarevo - Malko Tarnovo at Izgrev (km 60 to km 61) traffic was restricted on 5 Sep because of slid earth (one lane per Iskra); by the morning of 6 Sep the landslide was cleared and the road there passable (the agency's board member speaks of three landslides, cleared). Restricted, never reported as closed.",
+   "road_or_bridge": "II-99 Tsarevo - Malko Tarnovo, km 60-61 at Izgrev",
+   "event": "other (restricted 5 Sep; landslide cleared by the morning of 6 Sep)",
+   "date_of_event": "2023-09-05",
+   "date_is": "Publication dates only (5 Sep 12:25-16:52 for the restriction; 6 Sep 08:05-09:55 for the clearing).",
+   "sources": [
+    {
+     "name": "Road Infrastructure Agency (API), news item of 5 Sep",
+     "url": "https://www.api.bg/bg/novini/ministur-tsekov-mobilizira-putnoto-upravlenie-v-burgas-da-pomaga-za-otstranyavane-na-shchetite-sled-navodneniyata-v-obshchina-tsarevo.html",
+     "published": "2023-09-05 16:52"
+    },
+    {
+     "name": "Road Infrastructure Agency (API), news item of 6 Sep",
+     "url": "https://www.api.bg/bg/novini/inzh-paunova-dnes-zapochva-izgrazhdaneto-na-vremenno-suoruzhenie-pri-tsarevo-po-nego-shche-se-prenasochi-trafikut-ot-razrusheniya-most.html",
+     "published": "2023-09-06 09:55"
+    },
+    {
+     "name": "Iskra.bg",
+     "url": "https://www.iskra.bg/zatvoriha-patya-mezhdu-tsarevo-i-sinemorets-svlachishte-zatrupa-tozi-za-malko-tarnovo/",
+     "published": "2023-09-05 12:25"
+    },
+    {
+     "name": "Bulgaria ON AIR (API's Paunova: three landslides, cleared)",
+     "url": "https://www.bgonair.bg/a/36-sutreshen-blok/318208-desislava-paunova-api-ne-mozhem-da-varvim-sreshtu-bedstviyata-patyat-tsarevo-sinemorets-ostava-zatvoren",
+     "published": "2023-09-06 08:05"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F28",
+   "what": "On II-99 Tsarevo - Malko Tarnovo at the bridge at Izgrev (km 59+400) traffic ran two-way in one lane and was fully banned for vehicles over 3.5 t because of insufficient bearing capacity of the bridge (bulletin of 6 Sep 17:30). The ban is repeated in the bulletins of 8 and 22 Sep, 2 Oct (term 06.10.2023) and 8 Oct 2023 (term 06.11.2023) and is absent on 28 Feb 2024; by 2 Mar 2024 the strengthening works were reported finished. The exact end date was not found.",
+   "road_or_bridge": "II-99 Tsarevo - Malko Tarnovo, bridge at Izgrev, km 59+400",
+   "event": "other (one lane, ban for vehicles over 3.5 t; not a full closure)",
+   "date_of_event": "2023-09-06",
+   "date_is": "Stated in the bulletin of 06.09.2023 17:30 (first bulletin read with the ban).",
+   "sources": [
+    {
+     "name": "API road situation bulletin 06.09.2023 17:30",
+     "url": "https://www.api.bg/bg/byuletin-ptna-obstanovka/06-09-2023-17-30.html",
+     "published": "2023-09-06 17:30"
+    },
+    {
+     "name": "API road situation bulletin 02.10.2023 17:30",
+     "url": "https://www.api.bg/bg/byuletin-ptna-obstanovka/02-10-2023-17-30.html",
+     "published": "2023-10-02 17:30"
+    },
+    {
+     "name": "API road situation bulletin 08.10.2023 17:30",
+     "url": "https://www.api.bg/bg/byuletin-ptna-obstanovka/08-10-2023-17-30.html",
+     "published": "2023-10-08 17:30"
+    },
+    {
+     "name": "Road Infrastructure Agency (API), news item of 7 Sep",
+     "url": "https://www.api.bg/bg/novini/100-tonen-kran-i-41-tonen-bager-razrushavat-mosta-na-putya-tsarevo-akhtopol-vremennoto-suoruzhenie-shche-e-za-mps-do-12-t.html",
+     "published": "2023-09-07 17:20"
+    },
+    {
+     "name": "bTV Novinite (strengthening finished)",
+     "url": "https://btvnovinite.bg/bulgaria/polovin-godina-sled-potopa-v-carevo-lipsva-ekspertiza-za-sastojanieto-na-ruhnalija-most.html",
+     "published": "2024-03-02 11:00"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F29",
+   "what": "On II-99 Kiten - Lozenets, at the bridge over the Kitenska river, vehicles over 12 t were banned because the bridge was compromised by the rain and flood. The ban is in the bulletins of 7 and 8 Sep, 2 Oct and 8 Oct 2023 and still on 18 April 2024, then with a term until 31.03.2025.",
+   "road_or_bridge": "II-99 Kiten - Lozenets, bridge over the Kitenska river",
+   "event": "other (ban for vehicles over 12 t)",
+   "date_of_event": "2023-09-07",
+   "date_is": "Date of the first bulletin read with the ban; do not use 2 Oct 2023 as its start.",
+   "sources": [
+    {
+     "name": "API road situation bulletin 07.09.2023 17:30",
+     "url": "https://www.api.bg/bg/byuletin-ptna-obstanovka/07-09-2023-17-30.html",
+     "published": "2023-09-07 17:30"
+    },
+    {
+     "name": "API road situation bulletin 02.10.2023 17:30",
+     "url": "https://www.api.bg/bg/byuletin-ptna-obstanovka/02-10-2023-17-30.html",
+     "published": "2023-10-02 17:30"
+    },
+    {
+     "name": "API road situation bulletin 18.04.2024 17:30",
+     "url": "https://www.api.bg/bg/byuletin-ptna-obstanovka/18-04-2024-17-30.html",
+     "published": "2024-04-18 17:30"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F30",
+   "what": "Road Sozopol - Primorsko (north of the municipality): the chronology records it closed at 16:42 on 5 Sep for heavy rain and passable again for passenger cars at 19:08 the same day; Dir.bg (17:42) also reports it closed.",
+   "road_or_bridge": "Road Sozopol - Primorsko",
+   "event": "reopened fully (passenger cars)",
+   "date_of_event": "2023-09-05",
+   "date_is": "Hours stated only in the Flagman chronology.",
+   "sources": [
+    {
+     "name": "Flagman.bg chronology",
+     "url": "https://www.flagman.bg/article/302053",
+     "published": "2023-09-06 18:02"
+    },
+    {
+     "name": "Dnes.dir.bg",
+     "url": "https://dnes.dir.bg/intsidenti/dve-zhertvi-na-bibleyskiya-potop-udavil-tsarevo-i-yuzhnoto-chernomorie-snimki-video",
+     "published": "2023-09-05 17:42"
+    }
+   ],
+   "reliability": "media"
+  },
+  {
+   "id": "F31",
+   "what": "The bridge to the Vasiliko quarter in Tsarevo was reported destroyed and traffic to the quarter cut on 5 Sep (bTV, stamp 10:48). The chronology says the road from Tsarevo to the Vasiliko quarter was the first to be closed, at 11:00. The hour of destruction is not given on any page.",
+   "road_or_bridge": "Municipal bridge and road Tsarevo - Vasiliko quarter",
+   "event": "destroyed",
+   "date_of_event": "2023-09-05",
+   "date_is": "Publication date of the bTV page; 11:00 for the road closing is stated in the Flagman chronology.",
+   "sources": [
+    {
+     "name": "bTV Novinite",
+     "url": "https://btvnovinite.bg/bulgaria/obshtina-carevo-turistite-da-ne-se-evakuirat-sami.html",
+     "published": "2023-09-05 10:48"
+    },
+    {
+     "name": "Flagman.bg chronology (11:00 entry of 5 Sep)",
+     "url": "https://www.flagman.bg/article/302053",
+     "published": "2023-09-06 18:02"
+    }
+   ],
+   "reliability": "media"
+  },
+  {
+   "id": "F32",
+   "what": "The bridge next to Pontona beach collapsed at 12:03 on 5 Sep (chronology) and traffic was banned on the coastal alley Tsarevo - Vasiliko quarter; Darik (13:28) reports the same bridge torn, limiting traffic in the municipal centre. No page says whether this is the same structure as the 'bridge to the Vasiliko quarter' or the 'bridge by the seaside alley' of the funding list.",
+   "road_or_bridge": "Bridge by Pontona beach, coastal alley Tsarevo - Vasiliko quarter",
+   "event": "destroyed",
+   "date_of_event": "2023-09-05",
+   "date_is": "Hour 12:03 stated only in the Flagman chronology.",
+   "sources": [
+    {
+     "name": "Flagman.bg chronology (12:03 entry of 5 Sep)",
+     "url": "https://www.flagman.bg/article/302053",
+     "published": "2023-09-06 18:02"
+    },
+    {
+     "name": "Darik News",
+     "url": "https://darik.bg/apokaliptichno-kamping-arap",
+     "published": "2023-09-05 13:28"
+    }
+   ],
+   "reliability": "media"
+  },
+  {
+   "id": "F33",
+   "what": "The bridge on which people died belongs to the municipal road network (minister, 14 Sep 2023: three people); bTV on 2 Mar 2024 says four people died on the collapsed bridge that links Tsarevo and the Vasiliko quarter, and that the municipality promised its repair before the summer season.",
+   "road_or_bridge": "Municipal bridge between Tsarevo and the Vasiliko quarter",
+   "event": "other (ownership; victims)",
+   "date_of_event": null,
+   "date_is": "Not given.",
+   "sources": [
+    {
+     "name": "Ministry of Regional Development (minister's interview)",
+     "url": "https://www.mrrb.bg/bg/ministur-andrej-cekov-v-predavaneto-120-minuti-na-btv-pravim-8-godishna-programa-za-planirane-na-osnovnite-remonti-na-putista-i-mostove/",
+     "published": "2023-09-14 13:55"
+    },
+    {
+     "name": "bTV Novinite",
+     "url": "https://btvnovinite.bg/bulgaria/polovin-godina-sled-potopa-v-carevo-lipsva-ekspertiza-za-sastojanieto-na-ruhnalija-most.html",
+     "published": "2024-03-02 11:00"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F34",
+   "what": "Road agency officials on TV: two bridges were swept away in Tsarevo (6 Sep, 08:05); on the morning of 7 Sep there were no cut-off settlements and no closed national roads, only two places with a tonnage limit, while the two bridges inside Tsarevo are municipal and stayed closed.",
+   "road_or_bridge": "Two municipal bridges in the town of Tsarevo (not named); national roads in the municipality",
+   "event": "count or statistic",
+   "date_of_event": "2023-09-07",
+   "date_is": "Publication dates only (6 Sep 08:05; 7 Sep 09:05).",
+   "sources": [
+    {
+     "name": "Bulgaria ON AIR (API's Desislava Paunova)",
+     "url": "https://www.bgonair.bg/a/36-sutreshen-blok/318208-desislava-paunova-api-ne-mozhem-da-varvim-sreshtu-bedstviyata-patyat-tsarevo-sinemorets-ostava-zatvoren",
+     "published": "2023-09-06 08:05"
+    },
+    {
+     "name": "Bulgaria ON AIR (eng. Poryazov, regional road office)",
+     "url": "https://www.bgonair.bg/a/36-sutreshen-blok/318312-inzh-poryazov-api-nyama-otkasnati-selishta-i-zatvoreni-patishta-kray-tsarevo",
+     "published": "2023-09-07 09:05"
+    }
+   ],
+   "reliability": "media"
+  },
+  {
+   "id": "F35",
+   "what": "The bridge at the Nestinarka campsite, which carried the detour and was then the only alternative link from Tsarevo to Varvara, Ahtopol, Sinemorets and Rezovo, gave way around noon on 6 Sep 2023 and became impassable (BTA at 13:15: 'minutes ago'; chronology: 13:11, no alternative route at that moment).",
+   "road_or_bridge": "Bridge at the Nestinarka campsite (detour route south of Tsarevo)",
+   "event": "closed (gave way, impassable)",
+   "date_of_event": "2023-09-06",
+   "date_is": "Stated in the BTA English text ('around noon on September 6'); 13:11 in the Flagman chronology.",
+   "sources": [
+    {
+     "name": "BTA (lead only readable)",
+     "url": "https://www.bta.bg/bg/news/bulgaria/518009-predi-minuti-e-poddal-mostat-po-obhodniya-marshrut-prez-kamping-nestinarka-",
+     "published": "2023-09-06 13:15"
+    },
+    {
+     "name": "BTA English service (lead only readable)",
+     "url": "https://bta.bg/en/news/bulgaria/518022-nestinarka-bridge-sinks-cutting-off-villages-south-of-tsarevo",
+     "published": "2023-09-06 16:37"
+    },
+    {
+     "name": "Flagman.bg chronology (13:11 entry of 6 Sep)",
+     "url": "https://www.flagman.bg/article/302053",
+     "published": "2023-09-06 18:02"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F36",
+   "what": "While the Nestinarka bridge was out on 6 Sep, an alternative route was organised at about 14:00: Ahtopol - Varvara - Brodilovo - a stabilised forest road towards Izgrev - Tsarevo; BNT describes it as a semi-dirt road about 57 km long taking about 2 hours, with priority to traffic from Ahtopol to Tsarevo; BNR (13:56) says traffic police provided a route through Brodilovo and Izgrev.",
+   "road_or_bridge": "Forest detour Ahtopol - Varvara - Brodilovo - Izgrev - Tsarevo",
+   "event": "reopened with bypass (emergency detour, a few hours)",
+   "date_of_event": "2023-09-06",
+   "date_is": "14:00 stated in the Flagman chronology; other pages by publication time.",
+   "sources": [
+    {
+     "name": "Flagman.bg chronology (14:00 entry of 6 Sep)",
+     "url": "https://www.flagman.bg/article/302053",
+     "published": "2023-09-06 18:02"
+    },
+    {
+     "name": "BNT News English",
+     "url": "https://bnt.bg/news/floods-at-bulgaria-39s-southern-black-sea-coast-within-two-days-metal-bridge-will-be-built-on-the-main-road-between-tsar-320859news.html",
+     "published": "2023-09-06 20:31"
+    },
+    {
+     "name": "BNR English service",
+     "url": "https://bnrnews.bg/en/post/92125/all-settlements-on-the-territory-of-tsarevo-municipality-are-now-accessible",
+     "published": "2023-09-06 13:56"
+    }
+   ],
+   "reliability": "media"
+  },
+  {
+   "id": "F37",
+   "what": "The Nestinarka campsite bridge was patched the same day: at 16:42 a local site reported that the hole in the Tsarevo bridge on the detour route was being filled with rock, traffic expected back within about 3 hours; by 20:08-20:51 BNT reported the bridge fixed, so the 57 km forest route was no longer needed. On 7 Sep the municipality asked cars to cross it one at a time. The minister said on 14 Sep that road crews reinforced the abutment of the municipal bridge by stone-filling because it was the only detour south. No clock time of the repair is given.",
+   "road_or_bridge": "Bridge at the Nestinarka campsite (detour route)",
+   "event": "reopened with bypass or temporary bridge (emergency repair of the detour bridge)",
+   "date_of_event": "2023-09-06",
+   "date_is": "Stated in the BNT text ('collapsed earlier today is now fixed'); hour not given (between 16:42 and 20:08).",
+   "sources": [
+    {
+     "name": "BNT News",
+     "url": "https://bntnews.bg/news/patyat-mezhdu-sinemorec-i-ahtopol-veche-e-otvoren-vazstanoviha-mosta-pri-nestinarka-1246909news.html",
+     "published": "2023-09-06 20:08"
+    },
+    {
+     "name": "BNT News English",
+     "url": "https://bnt.bg/news/floods-at-bulgaria-39s-southern-black-sea-coast-road-from-sinemorets-to-ahtopol-re-opened-to-traffic-320861news.html",
+     "published": "2023-09-06 20:51"
+    },
+    {
+     "name": "Burgas24.bg (expectation of about 3 hours)",
+     "url": "https://www.burgas24.bg/novini/regionalni/Vazhno-suobshtenie-za-putishtata-postradali-ot-potopa-1813877",
+     "published": "2023-09-06 16:42"
+    },
+    {
+     "name": "Mediapool.bg (cars one at a time)",
+     "url": "https://www.mediapool.bg/tsarevo-se-vazstanovyava-sled-potopa-news351149.html",
+     "published": "2023-09-07 09:23"
+    },
+    {
+     "name": "Ministry of Regional Development (minister's interview; no date, ambiguous about which bridge)",
+     "url": "https://www.mrrb.bg/bg/ministur-andrej-cekov-v-predavaneto-120-minuti-na-btv-pravim-8-godishna-programa-za-planirane-na-osnovnite-remonti-na-putista-i-mostove/",
+     "published": "2023-09-14 13:55"
+    }
+   ],
+   "reliability": "media"
+  },
+  {
+   "id": "F38",
+   "what": "A serious part of the bridge that links the Vasiliko quarter and Nestinarka beach collapsed after two days of rain; the bridge was closed and detours set up (access to the beach via the Brodilovo junction); no victims. The mayor linked it 'probably' to the September flood. The day of the collapse is not stated.",
+   "road_or_bridge": "Municipal bridge between the Vasiliko quarter and Nestinarka beach, Tsarevo",
+   "event": "closed (partial collapse)",
+   "date_of_event": null,
+   "date_is": "Not stated; 23 Nov 2023 is the publication date only (an upper bound).",
+   "sources": [
+    {
+     "name": "BTA (lead only readable), quoting the mayor",
+     "url": "https://www.bta.bg/bg/news/bulgaria/574703-propadnala-e-seriozna-chast-ot-mosta-koyto-svarzva-kvartal-vasiliko-i-plazh-",
+     "published": "2023-11-23 17:06"
+    },
+    {
+     "name": "BTA, republished in full by Utro Ruse",
+     "url": "https://utroruse.com/article/983464/",
+     "published": "2023-11-23 17:06"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F39",
+   "what": "The bridge between the Nestinarka campsite and the Vasiliko quarter was repaired and was open to passenger cars by 30 April 2024 (asphalting still to come); the municipality confirmed on 7 June 2024 that the Nestinarka beach bridge was open to cars after a partial repair. The day it opened is not given. 24 Chasa (2 May 2024) says it had been closed for 7 months, the mayor's round figure, which conflicts with other dates (see disagreements); do not derive a closure length from it.",
+   "road_or_bridge": "Municipal bridge Nestinarka campsite / beach - Vasiliko quarter",
+   "event": "reopened fully (passenger cars, after partial repair)",
+   "date_of_event": null,
+   "date_is": "Not stated; open by 30 Apr 2024 (publication date, an upper bound).",
+   "sources": [
+    {
+     "name": "Dnes.bg (BGNES)",
+     "url": "https://www.dnes.bg/stranata/2024/04/30/otvoriha-za-dvijenie-mosta-za-nestinarka-v-carevo.606119",
+     "published": "2024-04-30 13:33"
+    },
+    {
+     "name": "BNR Radio Burgas (citing the municipality)",
+     "url": "https://bnrnews.bg/burgas/post/191698/remontirat-mostovete-v-mandra-i-kv-vasiliko-v-carevo",
+     "published": "2024-06-07 09:21"
+    },
+    {
+     "name": "24 Chasa ('closed for 7 months')",
+     "url": "https://www.24chasa.bg/bulgaria/article/17785296",
+     "published": "2024-05-02 07:44"
+    }
+   ],
+   "reliability": "media"
+  },
+  {
+   "id": "F40",
+   "what": "From Tuesday 28 May 2024 vehicle traffic was banned along the alley to the Vasiliko quarter and across the temporary bridge at the mouth of the Cherna river (pedestrians and cyclists only); detours past the fire service (trucks, buses) or along III-9901 to the Brodilovo junction (cars). When that temporary bridge was first opened was not found.",
+   "road_or_bridge": "Temporary bridge at the mouth of the Cherna river, alley to the Vasiliko quarter",
+   "event": "closed (to vehicles)",
+   "date_of_event": "2024-05-28",
+   "date_is": "Stated in the source.",
+   "sources": [
+    {
+     "name": "towntsarevo.bg",
+     "url": "https://towntsarevo.bg/nova-organizacziya-na-dvizhenieto-za-patni-prevozni-sredstva-kam-kv-vasiliko-i-kamping-nestinarka/",
+     "published": "2024-05-27 11:01"
+    }
+   ],
+   "reliability": "single media source"
+  },
+  {
+   "id": "F41",
+   "what": "Rebuilding of the municipal bridge between central Tsarevo and the Vasiliko quarter (at the Cherna river): construction had started by 2 April 2024 (mayor's aim: end of June or start of July); expected by mid-July (3 June); load-bearing girders placed on 13 June 2024; described as restored on 5 Sep 2024. The opening date was not found.",
+   "road_or_bridge": "Municipal bridge between central Tsarevo and the Vasiliko quarter (Cherna river)",
+   "event": "other (reconstruction; opening date not found)",
+   "date_of_event": "2024-06-13",
+   "date_is": "13 June 2024 (girders placed) is stated in the source; the opening lies between 14 June and 5 Sep 2024 and is not stated.",
+   "sources": [
+    {
+     "name": "bTV Novinite",
+     "url": "https://btvnovinite.bg/predavania/tazi-sutrin/sled-potopa-v-carevo-koga-shte-bade-gotov-razrushenijat-most-kojto-otne-4-zhivota.html",
+     "published": "2024-04-02 06:10"
+    },
+    {
+     "name": "News.bg",
+     "url": "https://news.bg/regions/tsarevo-zapochna-bezproblemno-letniya-sezon.html",
+     "published": "2024-06-03 20:03"
+    },
+    {
+     "name": "24 Chasa",
+     "url": "https://www.24chasa.bg/bulgaria/article/18172868",
+     "published": "2024-06-14 20:20"
+    },
+    {
+     "name": "Bulgaria ON AIR",
+     "url": "https://www.bgonair.bg/a/2-bulgaria/356966-godina-ot-potopa-v-tsarevo-darzhavata-e-izplatila-edva-polovinata-ot-parite-za-shtetite",
+     "published": "2024-09-05 14:18"
+    }
+   ],
+   "reliability": "media"
+  },
+  {
+   "id": "F42",
+   "what": "The municipality's list of 7 June 2024 of bridges destroyed by the disaster ('among' them, not a full count): the bridge on the main road to Ahtopol (restored), the bridge at Nestinarka beach (open to cars after partial repair) and three bridges along the Cherna river in design and construction (Mandrata quarter: debris clearing started, term 240 days; Vasiliko: advanced, term 300 days). The mayor expected the Mandrata bridge by the end of 2024.",
+   "road_or_bridge": "Municipal bridges in Tsarevo: Mandrata quarter, Vasiliko quarter, Nestinarka beach, three along the Cherna river",
+   "event": "count or statistic",
+   "date_of_event": null,
+   "date_is": "Not an event; state on 7 June 2024.",
+   "sources": [
+    {
+     "name": "BNR Radio Burgas (citing Tsarevo municipality)",
+     "url": "https://bnrnews.bg/burgas/post/191698/remontirat-mostovete-v-mandra-i-kv-vasiliko-v-carevo",
+     "published": "2024-06-07 09:21"
+    },
+    {
+     "name": "News.bg (mayor Marin Kirov on the Mandrata bridge)",
+     "url": "https://news.bg/regions/tsarevo-zapochna-bezproblemno-letniya-sezon.html",
+     "published": "2024-06-03 20:03"
+    }
+   ],
+   "reliability": "media"
+  },
+  {
+   "id": "F43",
+   "what": "The mayor's report for 2024 (published 10 Feb 2025): the bridge in the Beliya bryag quarter is finished and its commissioning papers are being prepared; the Mandra quarter bridge is about 80% complete; the works on municipal road BGS 1280 (from II-99 Primorsko-Tsarevo via Lozenets to Tsarevo) are about 60% complete, with work on its bridge structures; a funding file for municipal road BGS 1286 (Lozenets - Karaagach - II-99) was submitted on 04.10.2023 and had no decision yet. No completion dates or sums.",
+   "road_or_bridge": "Municipal bridges in the Beliya bryag and Mandra quarters; municipal roads BGS 1280 and BGS 1286",
+   "event": "other (state of repairs)",
+   "date_of_event": null,
+   "date_is": "Not given; state at publication (10 Feb 2025). 04.10.2023 is the stated date of the funding file.",
+   "sources": [
+    {
+     "name": "Tsarevo municipality (tsarevo.bg), mayor's programme report for 2024",
+     "url": "https://tsarevo.bg/aktualno/novini/otchet-na-programa-za-upravlenie-na--kmeta-na--obshtina-tsarevo-za-2024-god",
+     "published": "2025-02-10"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F44",
+   "what": "A funding list dated 24.10.2023 (Annex 1 to Protocol No 3; issuing body not named on the pages read; currency not printed in the rows) has eight rows for Tsarevo municipality (rows 8-15), each with the same requested and proposed sum and event date 5.9.23 (row 15: '4-5/9/23'): bridge by the seaside alley, plot 48619.504.14: 1 283 208; bridge in the Mandra quarter (streets 48619.504.2 and 48619.505.800): 3 478 152; bridge in the Beliya bryag quarter and adjacent street 48619.504.8: 5 955 858; bridge at Fazanovo and part of the adjacent municipal road: 1 872 944; Kosti, water damage: 2 142 419; municipal road BGS 1280, structures and road part: 11 910 773; two dams (Hadzhi Yani 3 220 257; Poturnashki 10 194 328). Their sum, 40 057 939, is Derived (added by the searcher and re-added by the sceptic), not printed in the document. Whether the sums were finally granted was not confirmed.",
+   "road_or_bridge": "Four municipal bridges (seaside alley, Mandra, Beliya bryag, Fazanovo), Kosti, municipal road BGS 1280, two dams",
+   "event": "count or statistic",
+   "date_of_event": "2023-09-05",
+   "date_is": "Event date stated in the rows; the list itself is dated 24.10.2023.",
+   "sources": [
+    {
+     "name": "Annex 1 to item 1 of Protocol No 3/24.10.2023 (funding requests after disasters), PDF on mvr.bg",
+     "url": "https://mvr.bg/upload/226833/%D0%9F%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5%20%E2%84%96%201%20%D0%BA%D1%8A%D0%BC%20%D1%82.%201%20%D0%BD%D0%B0%20%D0%9F%D1%80%D0%BE%D1%82%D0%BE%D0%BA%D0%BE%D0%BB%20%E2%84%96%203%20%D0%BE%D1%82%2024.10.2023%20%D0%B3..pdf",
+     "published": "2023-10-25 (file creation date; protocol dated 24.10.2023)"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F45",
+   "what": "The road to Fazanovo was closed at 12:00 on 5 Sep because the river overflowed and flooded the bridge; the Fazanovo bridge was open to traffic again by 17:30 on 6 Sep; the municipality (via another site, 7 Sep) also lists the road to Fazanovo as open.",
+   "road_or_bridge": "Road and bridge to Fazanovo",
+   "event": "reopened fully",
+   "date_of_event": "2023-09-06",
+   "date_is": "Closing 12:00 on 5 Sep and 'open' in the 17:30 entry of 6 Sep are stated only in the Flagman chronology; the reopening hour itself is not given.",
+   "sources": [
+    {
+     "name": "Flagman.bg chronology",
+     "url": "https://www.flagman.bg/article/302053",
+     "published": "2023-09-06 18:02"
+    },
+    {
+     "name": "Zaistinata.com (citing the municipality)",
+     "url": "https://zaistinata.com/%D1%87%D0%B5%D1%82%D0%B8%D1%80%D0%B8-%D0%B6%D0%B5%D1%80%D1%82%D0%B2%D0%B8-%D0%B2%D0%B7%D0%B5-%D0%BD%D0%B0%D0%B2%D0%BE%D0%B4%D0%BD%D0%B5%D0%BD%D0%B8%D0%B5%D1%82%D0%BE-%D0%B2-%D0%BE%D0%B1%D1%89%D0%B8/",
+     "published": "2023-09-07"
+    }
+   ],
+   "reliability": "media"
+  },
+  {
+   "id": "F46",
+   "what": "A rockfall closed the road to Brodilovo at 11:43 on 5 Sep (chronology); Darik (13:28) says the village is blocked by a landslide after a rock broke off. No reopening time was found; the route through Brodilovo was in use as a detour by 13:56-14:00 on 6 Sep.",
+   "road_or_bridge": "Road to Brodilovo",
+   "event": "closed",
+   "date_of_event": "2023-09-05",
+   "date_is": "Hour 11:43 stated only in the Flagman chronology. Reopening: not found.",
+   "sources": [
+    {
+     "name": "Flagman.bg chronology (11:43 entry of 5 Sep)",
+     "url": "https://www.flagman.bg/article/302053",
+     "published": "2023-09-06 18:02"
+    },
+    {
+     "name": "Darik News",
+     "url": "https://darik.bg/apokaliptichno-kamping-arap",
+     "published": "2023-09-05 13:28"
+    },
+    {
+     "name": "BNR English service (route through Brodilovo and Izgrev on 6 Sep)",
+     "url": "https://bnrnews.bg/en/post/92125/all-settlements-on-the-territory-of-tsarevo-municipality-are-now-accessible",
+     "published": "2023-09-06 13:56"
+    }
+   ],
+   "reliability": "media"
+  },
+  {
+   "id": "F47",
+   "what": "Settlements cut off on 5 Sep: Darik (13:28) says overflowing rivers block Kosti, Sinemorets, Ahtopol, Fazanovo and Varvara; Dir.bg (17:42, crisis staff tally) says Ahtopol, Varvara, Sinemorets and Rezovo are completely cut off because of destroyed bridges. Access restored: BNR at 13:56 on 6 Sep says all settlements are accessible; the mayor on 7 Sep says every village is accessible. No road or bridge is named in these statements and no closure record for the roads to Kosti or Rezovo themselves was found.",
+   "road_or_bridge": "Access to Kosti, Sinemorets, Ahtopol, Fazanovo, Varvara, Rezovo (roads not named)",
+   "event": "closed (settlements cut off 5 Sep; accessible again by 6-7 Sep)",
+   "date_of_event": "2023-09-05",
+   "date_is": "Publication dates only.",
+   "sources": [
+    {
+     "name": "Darik News",
+     "url": "https://darik.bg/apokaliptichno-kamping-arap",
+     "published": "2023-09-05 13:28"
+    },
+    {
+     "name": "Dnes.dir.bg",
+     "url": "https://dnes.dir.bg/intsidenti/dve-zhertvi-na-bibleyskiya-potop-udavil-tsarevo-i-yuzhnoto-chernomorie-snimki-video",
+     "published": "2023-09-05 17:42"
+    },
+    {
+     "name": "BNR English service",
+     "url": "https://bnrnews.bg/en/post/92125/all-settlements-on-the-territory-of-tsarevo-municipality-are-now-accessible",
+     "published": "2023-09-06 13:56"
+    },
+    {
+     "name": "BNT News English (mayor Georgi Lapchev)",
+     "url": "https://bnt.bg/news/bulgaria-39s-southern-black-sea-coast-is-recovering-from-the-flooding-320880news.html",
+     "published": "2023-09-07 15:33"
+    }
+   ],
+   "reliability": "media"
+  },
+  {
+   "id": "F48",
+   "what": "On 7 Sep 2023 the mayor said three bridge structures over the Veleka were inaccessible (not named); the same page, citing the municipality, lists the bypass road Ahtopol - Tsarevo as open. No dates or hours.",
+   "road_or_bridge": "Three bridge structures over the Veleka (not named); bypass Ahtopol - Tsarevo",
+   "event": "count or statistic",
+   "date_of_event": null,
+   "date_is": "Not given; page dated 7 Sep 2023.",
+   "sources": [
+    {
+     "name": "Zaistinata.com (citing Tsarevo municipality and BTA)",
+     "url": "https://zaistinata.com/%D1%87%D0%B5%D1%82%D0%B8%D1%80%D0%B8-%D0%B6%D0%B5%D1%80%D1%82%D0%B2%D0%B8-%D0%B2%D0%B7%D0%B5-%D0%BD%D0%B0%D0%B2%D0%BE%D0%B4%D0%BD%D0%B5%D0%BD%D0%B8%D0%B5%D1%82%D0%BE-%D0%B2-%D0%BE%D0%B1%D1%89%D0%B8/",
+     "published": "2023-09-07"
+    }
+   ],
+   "reliability": "single media source"
+  },
+  {
+   "id": "F49",
+   "what": "Count '12 bridges': the government press office (8 Sep 2023) says 12 bridges in total must be repaired, with no scope and no names; the Finance Minister (7 Sep) says 12 bridges by preliminary estimates on the southern Black Sea coast, about 20-30 million leva; three outlets write '12 bridges in the Tsarevo area fully destroyed or partly damaged' without naming an official body; in the minister's TV interview it is the host who says 12. No list of the 12 was found, and no official figure for Tsarevo municipality alone.",
+   "road_or_bridge": "Bridges damaged by the flood (scope: unspecified / southern Black Sea coast / 'Tsarevo area')",
+   "event": "count or statistic",
+   "date_of_event": null,
+   "date_is": "Not given; statements of 7-8 Sep 2023.",
+   "sources": [
+    {
+     "name": "Council of Ministers press office (gov.bg)",
+     "url": "https://www.gov.bg/bg/prestsentar/novini/zapochva-proverka-na-vsichki-mostove-v-stranata",
+     "published": "2023-09-08"
+    },
+    {
+     "name": "Dir.bg (quoting the Finance Minister)",
+     "url": "https://dnes.dir.bg/politika/asen-vasilev-12-mosta-sa-razrusheni-shtetite-sa-za-30-miliona-darzhavata-ima-pari",
+     "published": "2023-09-07 14:11"
+    },
+    {
+     "name": "Fakti.bg (crediting Nova TV)",
+     "url": "https://fakti.bg/bulgaria/813657-12-mosta-v-raiona-na-carevo-sa-napalno-razrusheni-ili-chastichno-uvredeni-ot-potopa",
+     "published": "2023-09-07 21:21"
+    },
+    {
+     "name": "24 Chasa",
+     "url": "https://www.24chasa.bg/bulgaria/article/15432563",
+     "published": "2023-09-08 10:18"
+    },
+    {
+     "name": "Zemya (zemya.bg)",
+     "url": "https://zemya.bg/%D0%B8%D0%B7%D1%86%D1%8F%D0%BB%D0%BE-%D1%80%D0%B0%D0%B7%D1%80%D1%83%D1%88%D0%B5%D0%BD-%D0%B5-%D0%BC%D0%BE%D1%81%D1%82%D1%8A%D1%82-%D0%BC%D0%B5%D0%B6%D0%B4%D1%83-%D1%86%D0%B0%D1%80%D0%B5%D0%B2%D0%BE/",
+     "published": "2023-09-08 12:21"
+    },
+    {
+     "name": "Ministry of Regional Development (interview transcript; the TV host says 12)",
+     "url": "https://www.mrrb.bg/bg/ministur-andrej-cekov-v-predavaneto-120-minuti-na-btv-pravim-8-godishna-programa-za-planirane-na-osnovnite-remonti-na-putista-i-mostove/",
+     "published": "2023-09-14 13:55"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F50",
+   "what": "Money: the government's first damage estimate was about 30 million leva (scope not stated); on 7 Sep 2023 the Council of Ministers approved 63 053 544 leva for preventing and overcoming the consequences of disasters (a general item; Tsarevo not named). No decision granting money specifically for the III-9901 bridge or Tsarevo's roads was found.",
+   "road_or_bridge": "All flood damage (not only roads); general disaster funding",
+   "event": "count or statistic",
+   "date_of_event": "2023-09-07",
+   "date_is": "7 Sep 2023 is the stated date of the sitting; the estimate is undated (page of 8 Sep 2023).",
+   "sources": [
+    {
+     "name": "Council of Ministers press office (gov.bg)",
+     "url": "https://www.gov.bg/bg/prestsentar/novini/zapochva-proverka-na-vsichki-mostove-v-stranata",
+     "published": "2023-09-08"
+    },
+    {
+     "name": "Council of Ministers, agenda and decisions of the sitting of 07.09.2023",
+     "url": "https://www.gov.bg/bg/prestsentar/zasedaniya-na-ms/dneven-red-na-zasedanie-na-ministerskiya-savet-na-07-09-2023-g",
+     "published": "2023-09-07"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F51",
+   "what": "Counts of RESTORED structures (not of destroyed ones): two bridges restored by the state and the municipality one year after (5 Sep 2024; which two is not said); six municipal bridges and two dam walls restored with the granted funds (municipality, 11 Nov 2025; not named); seven bridge structures, two dam walls and tens of kilometres of road and street network (mayor, 5 Sep 2026).",
+   "road_or_bridge": "Bridges and roads in Tsarevo municipality (restored; not named)",
+   "event": "count or statistic",
+   "date_of_event": null,
+   "date_is": "Not given; statements of 5 Sep 2024, 11 Nov 2025 and 5 Sep 2026.",
+   "sources": [
+    {
+     "name": "Tsarevo municipality (tsarevo.bg)",
+     "url": "https://tsarevo.bg/aktualno/novini/marin-kirov-i-ekipat-mu-predstaviha-publichen-otchet-na-izminalite-dve-godini-ot-upravlenskiya-mandat",
+     "published": "2025-11-11"
+    },
+    {
+     "name": "News.bg (quoting mayor Marin Kirov)",
+     "url": "https://news.bg/regions/tri-godini-sled-potopa-v-tsarevo-pochetoha-pametta-na-chetirite-zhertvi.html",
+     "published": "2026-09-05 13:27"
+    },
+    {
+     "name": "Bulgaria ON AIR",
+     "url": "https://www.bgonair.bg/a/2-bulgaria/356966-godina-ot-potopa-v-tsarevo-darzhavata-e-izplatila-edva-polovinata-ot-parite-za-shtetite",
+     "published": "2024-09-05 14:18"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F52",
+   "what": "Traffic: no count (vehicles per day) was found for II-99 or III-9901 near Tsarevo. The only official statement is qualitative: the State Agency for Road Safety inspected II-99 (km 0+000 to 54+000) and III-9901 (km 0+000 to 30+238) on 7 Dec 2022 and wrote that traffic on III-9901 was extremely light and local, and on II-99 medium up to Sozopol and much lower after it. A winter observation, not a count (4 of 9 scanned pages were read).",
+   "road_or_bridge": "II-99 km 0+000 to 54+000 and III-9901 km 0+000 to 30+238",
+   "event": "count or statistic (qualitative only)",
+   "date_of_event": "2022-12-07",
+   "date_is": "Stated in the source (inspection date).",
+   "sources": [
+    {
+     "name": "State Agency for Road Safety, report on the inspection of II-99 and III-9901 (scanned PDF)",
+     "url": "https://www.sars.gov.bg/download/2_%d0%b4%d0%be%d0%ba%d0%bb%d0%b0%d0%b4-%d0%bf%d1%80%d0%be%d0%b2%d0%b5%d1%80%d0%ba%d0%b0-%d0%bd%d0%b0-ii-99-%d0%b8-iii-9901/?wpdmdl=8926",
+     "published": "2023-01-04 (scan date; download page dated 2023-03-15, not checked)"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F53",
+   "what": "Only traffic figure found for II-99, and not near Tsarevo: a 2014 news report on the road agency's automatic counters lists 10,000 to 15,000 vehicles per day on II-99 Chernomorets - Primorsko. The page states neither method nor period (season, year), so it is not a usable daily average for Tsarevo.",
+   "road_or_bridge": "II-99, section Chernomorets - Primorsko (about 30 km north of Tsarevo)",
+   "event": "count or statistic",
+   "date_of_event": null,
+   "date_is": "Not given.",
+   "sources": [
+    {
+     "name": "News.bg (reporting API's automatic traffic counting system)",
+     "url": "https://news.bg/economics/api-predstavi-sistema-za-avtomatichno-prebroyavane-na-trafika.html",
+     "published": "2014-08-28 16:27"
+    }
+   ],
+   "reliability": "single media source"
+  },
+  {
+   "id": "F54",
+   "what": "Copernicus activation EMSR693 'Flood in Burgas, Bulgaria': activation time 2023-09-06T16:04, centroid POINT (27.903919 42.080255), 1 area of interest, 1 product, closed, last update 2023-11-28. The record holds no road or bridge text.",
+   "road_or_bridge": "none (activation record)",
+   "event": "other (satellite mapping activation)",
+   "date_of_event": "2023-09-06",
+   "date_is": "Stated in the source (activation time).",
+   "sources": [
+    {
+     "name": "Copernicus EMS On Demand Mapping, activation record EMSR693",
+     "url": "https://mapping.emergency.copernicus.eu/activations/api/activations/EMSR693/",
+     "published": "last update 2023-11-28"
+    }
+   ],
+   "reliability": "official"
+  },
+  {
+   "id": "F55",
+   "what": "Positions of bridges in OpenStreetMap (a community map, not an official register; data of 28 Nov 2026): road-9901 bridge, way 670137442, centre 42.1571152, 27.8577591, within 40 m of the waterway named 'Изгревско дере'; a second road-9901 bridge, way 980464579, at 42.1582317, 27.8563691; road-9901 beam bridge, way 42483610, at 42.1640941, 27.8404781, by 'Черна река', Mandrata quarter; bridge on the street 'Нестинарка', way 669210033, at 42.1661856, 27.8499133, by 'Черна река'; residential-street bridge 'Нестинарка', way 670106992, at 42.1589238, 27.8625651, by 'Изгревско дере'; residential bridge, way 669020059, at 42.1650933, 27.8452832, by 'Черна река'; road-9901 bridge over the Veleka, way 124192058, at 42.0607312, 27.9665229 (maxweight 20); road-99 bridges, way 1006372548 at 42.1537436, 27.8271036 (stream 'Черна река') and way 1130835543 at 42.1977088, 27.8163353; further road-9901 bridges between Varvara and Ahtopol: ways 1246595088, 670137441, 288811533, 670137448. No page states which of these is the 'Pontona beach', 'Mandrata', 'Vasiliko' or 'Nestinarka' bridge of the news reports; any such matching is Derived.",
+   "road_or_bridge": "Bridges on roads 9901 and 99 and on municipal streets in and around Tsarevo (OpenStreetMap ways)",
+   "event": "other (map positions)",
+   "date_of_event": null,
+   "date_is": "Not an event; map data timestamp 2026-11-28.",
+   "sources": [
+    {
+     "name": "OpenStreetMap via Overpass API (bridge query for the area)",
+     "url": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A25%5D%3Bway%5B%22bridge%22%5D%5B%22highway%22%5D%2842.05%2C27.78%2C42.22%2C27.99%29%3Bout%20tags%20center%3B",
+     "published": "data timestamp 2026-11-28"
+    },
+    {
+     "name": "OpenStreetMap via Nominatim (way 42483610)",
+     "url": "https://nominatim.openstreetmap.org/reverse?lat=42.1640941&lon=27.8404781&format=jsonv2&zoom=18&accept-language=bg",
+     "published": "data timestamp 2026-11-28"
+    },
+    {
+     "name": "OpenStreetMap via Nominatim (way 669210033)",
+     "url": "https://nominatim.openstreetmap.org/reverse?lat=42.1661856&lon=27.8499133&format=jsonv2&zoom=18&accept-language=bg",
+     "published": "data timestamp 2026-11-28"
+    }
+   ],
+   "reliability": "single media source"
+  },
+  {
+   "id": "F56",
+   "what": "Which road is which (Wikipedia, changeable pages without a publication date): road III-9901 branches left at km 51.9 of II-99 south-west of Tsarevo, passes Varvara and Ahtopol, crosses the Veleka near its mouth, passes Sinemorets and ends in the centre of Rezovo, 30 km. Road II-99 is 109.1 km, from near Burgas via Tsarevo, Izgrev, Balgari and Kondolovo to near Malko Tarnovo. So the coast road Tsarevo - Ahtopol - Sinemorets - Rezovo is III-9901, and II-99 turns inland at Tsarevo (this contrast is a reading of the two descriptions, consistent with the road agency's pages).",
+   "road_or_bridge": "Roads III-9901 and II-99",
+   "event": "other (road definitions)",
+   "date_of_event": null,
+   "date_is": "Not an event.",
+   "sources": [
+    {
+     "name": "Wikipedia (Bulgarian), 'Републикански път III-9901'",
+     "url": "https://bg.wikipedia.org/wiki/Републикански_път_III-9901",
+     "published": null
+    },
+    {
+     "name": "Wikipedia (English), 'II-99 road (Bulgaria)'",
+     "url": "https://en.wikipedia.org/wiki/II-99_road_(Bulgaria)",
+     "published": null
+    }
+   ],
+   "reliability": "single media source"
+  },
+  {
+   "id": "F57",
+   "what": "Warning about a different flood: the bridge over the Izgrevska river on II-99 Tsarevo - Malko Tarnovo was compromised by the flood of 3 October 2025, not in 2023 (the same page says that bridge, built in 1960, was partly repaired in 2023). Search results about 'bridges to Vasiliko and Nestinarka closed' and 'II-99 between Izgrev and Balgari closed' may belong to 2025. Do not mix the two events.",
+   "road_or_bridge": "Bridge over the Izgrevska river, II-99 Tsarevo - Malko Tarnovo (2025 event)",
+   "event": "other (different event, for exclusion)",
+   "date_of_event": "2025-10-03",
+   "date_is": "Stated in the source.",
+   "sources": [
+    {
+     "name": "Actualno.com (road agency statement)",
+     "url": "https://www.actualno.com/society/sled-kato-potopyt-go-otnese-api-ima-plan-za-nov-most-v-carevo-snimki-news_2504028.html",
+     "published": "2025-10-06 13:39"
+    }
+   ],
+   "reliability": "single media source"
+  }
+ ],
+ "dropped_and_why": [
+  "Verdict 'date not in source' - Zemya, 8 Sep 2023 (zemya.bg): 'the detour for vehicles up to 12 t was in force from about 7-8 Sep until the temporary crossing'. The route is on the page, but no start or end date is; 'from about 7-8 Sep' was the searcher's inference. The same route is kept from the road agency's own item of 6 Sep 2023 19:12.",
+  "Verdict 'date not in source' - Utro Ruse republishing BTA, 23 Nov 2023 (https://utroruse.com/article/983464/), in the wording 'collapsed again on 23 Nov 2023': the page does not state the day of the collapse (only two days of rain) and the word 'again' is not on it. Kept only as 'collapse reported on 23 Nov 2023, day not stated'.",
+  "Verdict 'date not in source' - Dnes.bg / BGNES, 30 Apr 2024, in the wording 'the Nestinarka - Vasiliko bridge opened on 30 April 2024': the page says the bridge is repaired and open to cars but not on which day. Kept only as 'open by 30 Apr 2024'.",
+  "Verdict 'date not in source' - Actualno, 6 Sep 2023 10:10: 'the regional road director Poryazov said a detour Tsarevo - Ahtopol was set up' treated as a reopening. The detour sentence is unattributed narration, and the next sentence says the detour is still being inspected and has to be cleared: designated, not open. Kept from the road agency's page of 09:55 as 'designated', with no opening hour.",
+  "Part of a confirmed fact removed: BNR Radio Burgas 5 Sep 2023 13:57 does NOT attribute the Primorsko - Tsarevo closure to Primorsko municipality or to the police; no source is named for it on the page (the police are named only for Sozopol - Primorsko).",
+  "Part of a confirmed fact removed: the Flagman 13:00 entry of 5 Sep does not mention the road Sinemorets - Ahtopol (that sentence is on the Darik page, not in the chronology).",
+  "Part of a confirmed fact removed: Burgas24 of 6 Sep 16:42 does not name the government press service as its source and does not name the bridge as 'Nestinarka'; only the regional police directorate is named, for another matter.",
+  "Part of a confirmed fact removed: the BTA English page of 6 Sep 16:37 does not say the Nestinarka bridge 'carried detour traffic'; that is stated on the BTA Bulgarian lead of 13:15 and in the Flagman chronology.",
+  "Part of a confirmed fact removed: 'Ahtopol - Sinemorets closed 5 Sep by 13:57, passable 6 Sep about 14:30' as one statement: it joins two pages and two wordings (road section at km 18 versus 'the bridge at Sinemorets'); it is the searcher's combination, not a statement of any page.",
+  "Part of a confirmed fact removed: 'about 50 cm of water near Sinemorets' on the Bulgaria ON AIR page: the location was not seen on that page. The place (start of Sinemorets, road Sinemorets - Rezovo) is kept from the road agency's own page.",
+  "Part of a confirmed fact corrected: in the funding list of 24.10.2023 the event date of the road BGS 1280 row is printed '4-5/9/23', not 5 Sep alone; its total 40 057 939 is Derived, not printed.",
+  "Not usable as a date: the term 'Срок до 10.08.2023 г.' printed in the road bulletin of 7 Sep 2023 for III-9901 and for the Kitenska bridge is before the flood (an error in the source).",
+  "Negative statements of the searchers that the sceptic could not check by opening a page and that are therefore reported only as 'not found', not as facts: 'no official page says the metal bridge ever opened'; 'the only official statement / restriction found for the Primorsko - Tsarevo direction'; 'the only reopening found for the Primorsko direction'.",
+  "Plans and expectations are kept only as 'planned', never as events: metal bridge within 2-3 days (6-8 Sep 2023); pontoon bridge within two days (BNT 6 Sep 2023); ford opening 'by noon' (26 Sep 2023); new bridge 'April' / 'by 15 April' 2024; Vasiliko bridge 'end of June or start of July' and 'mid-July' 2024; Mandrata bridge 'end of 2024'.",
+  "Not read, therefore not reported as fact: the hidden text of BTA articles behind the subscription (517885, 518009, 518039, 574703, bta.bg/en 518022 beyond the lead); a search snippet suggesting BTA 517885 names 'Ahtopol - Sinemorets' as the only closed road was not used (the same statement is kept from the full BTA text republished by Utro Ruse).",
+  "Not opened or refused (no way around was tried, no cached copy used): Dnevnik 5 Sep 2023 (as instructed); blitz.bg 'otvorikha za dvizhenie mosta ubiets v tsarevo' (HTTP 403); MDPI Urban Science paper on rapid mapping after the Tsarevo floods and its DOAJ record (HTTP 403); desant.net/show-news/60374 and ipm.api.bg traffic page (connection refused); Copernicus EMSR693 activation page and an ArcGIS story map (content loaded by script, only menus or title returned); road bulletins 05.09.2023 17:30, 06.09.2023 06:30, 02.10.2023 06:30, 18.04.2024 06:30, 19.04.2024 06:30 (empty pages); two Copernicus addresses (HTTP 404).",
+  "Read only in part: the two Dir.bg pages (first 100,000 characters); the road-safety agency's scanned report (4 of 9 pages); the funding list (table header and the Tsarevo rows only); road bulletins of 27 and 29 Sep 2023 were not opened, so the first appearance of the bypass entry is bounded, not exact.",
+  "Left out as belonging to another event: pages about the flood of 3 October 2025 (bridge over the Izgrevska river on II-99; bridges to Vasiliko and Nestinarka closed; II-99 between Izgrev and Balgari closed)."
+ ],
+ "sources_disagree": [
+  "Hour the Sinemorets bridge / road Ahtopol - Sinemorets reopened on 6 Sep 2023: Sega says higher vehicles from about 12:00 and cars after 13:00; BNR says traffic had resumed by 13:56; Flagman's chronology says 14:30 (and at 15:00 'work continues on stabilising the bridge'); BTA, citing the Interior Ministry directorate, reports it passable at 15:02; BNT at 20:08 says the road is open. Earlier the same day the police (09:40) and the chronology (11:17) still had it closed. Not chosen.",
+  "Hour the link to the Vasiliko quarter failed on 5 Sep 2023: bTV's page stamped 10:48 already says the bridge to Vasiliko is destroyed; Flagman's chronology says the road Tsarevo - Vasiliko was closed at 11:00 and the bridge by Pontona beach collapsed at 12:03. It is not stated whether these are one bridge or two. Not chosen.",
+  "Road class and number of the destroyed state bridge: the road agency's items and bulletins say third-class road III-9901 Tsarevo - Varvara (km 1+653); the agency's statement of 6 Sep 2023 as carried by BTA and Flagman says 'second-class road Tsarevo - Varvara'; the agency's item of 6 Sep 19:12 writes 'III-9901 Kiten - Tsarevo' for the approach road. The team's brief called it II-99. Sources also name the same road Tsarevo - Varvara, Tsarevo - Ahtopol, Tsarevo - Sinemorets and Tsarevo - Ahtopol - Rezovo.",
+  "River under the destroyed state bridge: every road agency page says 'Izgrevsko dere'; the team's notes say Cherna. In the pages read, the Cherna river is named only for the municipal bridges (Vasiliko, Mandrata, the temporary bridge at its mouth). Not resolved by an official register.",
+  "Kind of temporary crossing: announced as a temporary metal structure for vehicles up to 12 t (agency, 6-8 Sep 2023) and as a pontoon bridge within two days (BNT, 6 Sep); what the agency reports as opened on 27 Sep 2023 is a ford for all vehicles; bTV on 2 Mar 2024 calls it a 'temporary bridge'. No page explains the change, and none says a metal bridge was installed.",
+  "Cause and status of the Primorsko - Tsarevo closure on 5 Sep 2023: BNR says the Atlimansko marsh overflowed at the Karaagach bridge; Dir.bg says the Ropotamo river overflowed; the road agency says only that the stretch before the Karaagach bridge was flooded and never says 'closed'. Iskra's page has the police announcing the closure at about 12:45 although the page is stamped 12:25.",
+  "Sozopol - Primorsko on 5 Sep 2023: BNR's page stamped 13:57 already reports it closed (police), while Flagman's chronology records the closing at 16:42 and passable for cars at 19:08. The BNR page may have been updated after its stamp (its address says 'by 16:00').",
+  "The Nestinarka campsite bridge: BNT says it was fixed on the evening of 6 Sep 2023 and Mediapool has cars crossing one at a time on 7 Sep; BTA reports a serious part collapsed and the bridge closed by 23 Nov 2023; 24 Chasa (2 May 2024) says it was destroyed on 5 Sep 2023 and closed for 7 months; Dnes.bg has it open to cars by 30 Apr 2024. The '7 months' fits neither 5 Sep nor 23 Nov exactly. No closure length can be taken from these pages.",
+  "Izgrev on II-99 on 6 Sep 2023: the agency's item of 09:55 says the landslide is cleared and the road passable (km 60-61), while its bulletin of 17:30 the same day lists one lane and a ban for vehicles over 3.5 t at the bridge at km 59+400. Two different spots and causes; 'reopened fully' holds only for the landslide.",
+  "Year the old state bridge was built: the road agency (27.09.2023) and the minister (14.09.2023) say the 1990s; towntsarevo.bg (26.02.2025, citing the agency) says 1979.",
+  "Number of victims tied to the municipal bridge: the minister on 14 Sep 2023 says three people died on it; bTV in March and April 2024 says four; Radio Free Europe on 6 Sep 2023 speaks of two victims in a car that fell after a bridge collapsed. The figures are from different dates and may count differently.",
+  "Count of bridges: '12 must be repaired' with no scope (government, 8 Sep 2023); '12 on the southern Black Sea coast' (Finance Minister, 7 Sep 2023); '12 in the Tsarevo area destroyed or damaged' (three outlets, no named body); 'two swept away in Tsarevo' (agency official, 6 Sep 2023); 'three along the Cherna river' (municipality, 2024); four municipal bridges in the funding list of 24.10.2023; restored: two (Sep 2024), six municipal (Nov 2025), seven structures (Sep 2026). These are different counts of different things; no list reconciles them.",
+  "The road bulletins lag the announcements: the ford opened on 27 Sep 2023, but in the bulletins read the bypass entry first appears on 2 Oct 2023, and the bulletins of 28 Sep to 1 Oct still show only the older 'Tsarevo - Nestinarka beach' restriction; on 8 Oct both entries stand side by side. Bulletin dates therefore show a state, not the day an event happened."
+ ],
+ "answers_to_the_questions_asked": {
+  "a": "First a correction to the question: the coast road Tsarevo - Varvara - Ahtopol is road III-9901, not II-99, and the road agency names the river under the bridge 'Izgrevsko dere', not Cherna. The bridge stands at km 1+653 after Tsarevo. DESTROYED: 5 September 2023 (Road Infrastructure Agency item of 05.09.2023 16:52: the bridge at km 1+653 collapsed; BNR Burgas 13:57; BNT of 6 Sep: 'collapsed yesterday'). Hour of collapse: not found. BYPASS, in three stages: (1) 6 Sep 2023: a detour over Tsarevo's municipal streets (Vasiliko quarter - Nestinarka campsite - Brodilovo junction) for vehicles up to 12 t was designated (agency items of 06.09.2023 09:55 and 19:12); the hour traffic first used it is not found; it was cut around noon on 6 Sep when the Nestinarka campsite bridge gave way (BTA 13:15) and was back by the evening (BNT 20:08). (2) A temporary metal bridge was announced on 6-8 Sep 2023; no page says it ever opened: not found. (3) The purpose-built temporary bypass road (a 180 m ford, two lanes, all vehicles, two-way) opened to traffic on 27 September 2023 (gov.bg page of 10.10.2023 states the date in its text; agency item stamped 27.09.2023 13:05). Hour: not found (the plan was 'by noon'). NEW PERMANENT BRIDGE: opened to all motor vehicles at 14:00 on 18 April 2024 (agency item of 18.04.2024 15:32; road bulletin of 18.04.2024 17:30; date written out on towntsarevo.bg, 26.02.2025). Speed 50 km/h until the permit for use; the date of the permit and of the removal of the ford: not found. Derived, for the team to check: 5 Sep to 27 Sep 2023 is 22 days without a direct state-road crossing (traffic on the municipal detour, up to 12 t); 5 Sep 2023 to 18 Apr 2024 is 226 days to the permanent bridge.",
+  "b": "CLOSED: 5 September 2023. Official: the road agency (item of 05.09.2023 16:52) and BNR Burgas (13:57) say III-9901 is closed in the section Ahtopol - Sinemorets at the entrance of Sinemorets (km 18) because of a flooded stretch; no hour. One outlet gives an hour: Flagman's chronology, 11:30 on 5 Sep, 'road between Varvara and Sinemorets closed' after the Veleka flooded the main-road bridge (single media source for the hour). Still closed on the morning of 6 Sep (police director via BTA 09:40; Flagman 11:17). REOPENED: 6 September 2023 (BTA 15:02 citing the Interior Ministry directorate in Burgas: the bridge at Sinemorets is passable; BNT 20:08 and 20:51: the road re-opened on 6 September). The hour differs between sources and is not chosen here: about 12:00 for higher vehicles and after 13:00 for cars (Sega), resumed by 13:56 (BNR), 14:30 (Flagman), by 15:02 (BTA). An official reopening hour: not found. Separate item: the stretch Sinemorets - Rezovo at the start of Sinemorets had 50 cm of water on the morning of 6 Sep (agency, 09:55); when it drained: not found.",
+  "c": "CLOSED: 5 September 2023, according to news outlets only: Darik (13:28), BNR Burgas (13:57, 'Atlimansko marsh overflowed at the Karaagach bridge'), Dir.bg (17:42, 'Ropotamo overflowed'); Iskra says the police announced the closing at about 12:45; Flagman and Darik say the municipal crisis staff stopped car traffic from the Karaagach police checkpoint towards Tsarevo at 13:00. No official page says the road was closed: the road agency (05.09.2023 16:52) says only that the stretch before the Karaagach bridge was flooded. REOPENED: date and hour not found. What is known: the last page that calls it closed is stamped 17:42 on 5 Sep (Dir.bg, which also says the road Tsarevo - Lozenets was opened 'an hour ago'); the first statement that it is open is at 04:36 on 6 Sep (BNR Horizont, the road agency's Desislava Paunova: Burgas - Tsarevo open in all parts); the agency's item of 06.09.2023 09:55 calls the national roads in Burgas region 'normalised'. So the reopening lies between those two stamps (Derived from publication times, not a record). Afterwards the structure over the Karaagach ran in one lane for vehicles up to 12 t (agency, 07.09.2023); when that limit ended: not found (strengthening reported finished by 2 Mar 2024, bTV).",
+  "d": "Bridges named as destroyed or collapsed, with the place as the sources give it: (1) The state-road bridge on III-9901 Tsarevo - Varvara at km 1+653, 'at the end of Tsarevo towards Sinemorets', over Izgrevsko dere: collapsed 5 Sep 2023, middle support gave way, demolished by 8 Sep 2023, new bridge opened 18 Apr 2024 (road agency). Likely map position, Derived and not stated by any page: OpenStreetMap way 670137442 at 42.1571152, 27.8577591 (road 9901, within 40 m of Izgrevsko dere). (2) The municipal bridge between central Tsarevo and the Vasiliko quarter, at the Cherna river: reported destroyed on 5 Sep 2023 (bTV 10:48); the bridge on which people died (minister 14.09.2023; bTV 02.03.2024); rebuilt in 2024, opening date not found. (3) The bridge by Pontona beach on the coastal alley Tsarevo - Vasiliko: collapsed at 12:03 on 5 Sep 2023 (Flagman; Darik). Whether (2) and (3) are one structure: not stated on any page. (4) The bridge at the Nestinarka campsite / Nestinarka beach towards the Vasiliko quarter (municipal, used as the detour): gave way around noon on 6 Sep 2023 (BTA), patched the same evening (BNT), a serious part collapsed again by 23 Nov 2023 (BTA, mayor), open to cars by 30 Apr 2024 (BGNES). Named as damaged in the funding list of 24.10.2023 and the municipality's reports, without a collapse report of their own: (5) the bridge in the Mandra (Mandrata) quarter, streets 48619.504.2 and 48619.505.800 (about 80% rebuilt by Feb 2025); (6) the bridge in the Beliya bryag quarter with street 48619.504.8 (finished by Feb 2025); (7) the bridge by the seaside alley, plot 48619.504.14; (8) the bridge at Fazanovo (flooded and closed 12:00 on 5 Sep, open by 17:30 on 6 Sep; in the list for repair). Which of (2), (3), (4) are the same structures as (5), (6), (7): not found. Damaged but not destroyed, on state roads: the structure over the Karaagach (II-99, 12 t limit), the bridge at Izgrev km 59+400 (II-99, 3.5 t limit), the bridge over the Kitenska river (II-99 Kiten - Lozenets, 12 t limit until at least 2025), the Veleka bridge at Sinemorets (flooded, passable again on 6 Sep). Counts without names: 'two bridges swept away in Tsarevo' (agency official, 06.09.2023), 'three bridges along the Cherna river' (municipality, 07.06.2024), 'three bridge structures over the Veleka inaccessible' (mayor, 07.09.2023), '12 bridges' (government, 08.09.2023, scope not stated).",
+  "e": "Still unknown, and who could answer. (1) The hour the III-9901 bridge collapsed and the road was closed on 5 Sep 2023; whether the metal bridge was ever installed; the hour the ford opened on 27 Sep 2023; the date the ford was removed; the date of the permit for use; contractor and price: the Regional Road Administration in Burgas (its director in the sources: eng. Mitko Poryazov) or the press office of the Road Infrastructure Agency. (2) The hour the road Primorsko - Tsarevo was closed and reopened, and an official reopening hour for Ahtopol - Sinemorets: the regional police directorate in Burgas (traffic police; it announced the closings) and the log of the Tsarevo municipal crisis staff. (3) Closing and reopening of the roads to Kosti, Brodilovo (closed 11:43 on 5 Sep, reopening not found), Varvara (flooded at km 3+700 and 6+500, draining time not found), Rezovo, and whether the road to Izgrev village was ever closed: the same two offices; no record was found. (4) The dates the weight limits ended (Karaagach 12 t; Izgrev 3.5 t, last term seen 06.11.2023) and the date the 'Tsarevo - Nestinarka beach' restriction was lifted: the road agency's daily bulletins between 9 Oct 2023 and 27 Feb 2024 were not opened and may hold them; otherwise the regional road administration. (5) Which physical bridge is which (Vasiliko, Pontona beach, Nestinarka, Mandra, Beliya bryag, seaside alley), their coordinates, the day each municipal bridge reopened, and the list behind 'six' / 'seven' restored bridges: Tsarevo municipality (mayor Marin Kirov's administration; in September 2023 the mayor named in the sources was Georgi Lapchev). (6) The list behind '12 bridges', an official count for the municipality alone, any count of damaged road kilometres, and whether the sums of the 24.10.2023 list were granted: the commission at the Council of Ministers that issued the list (abbreviated 'МКВП към МС' on the municipality's page; full name not on the pages read: to verify) and the Ministry of Regional Development. (7) A traffic count for II-99 and III-9901 near Tsarevo: the Road Infrastructure Agency (its counting data; the public page refused the connection). Until then the cost model has no observed traffic value for this case. (8) The river name under the III-9901 bridge (the agency says Izgrevsko dere; the team's notes say Cherna): the agency's pages are the only official wording found; the municipality or the cadastre map could confirm (to verify). (9) The Copernicus EMSR693 product (flood extent, affected roads): the product files were not read. Note on quotes: this table carries one short quote only (the km 1+653 sentence). The other source quotes, one per fact and at most 14 words each, are in the three searchers' records under the same addresses; they were returned by an automated page reader, so a person should check the key ones in a browser (5 Sep 2023 km 1+653; 27 Sep 2023 bypass; 18 Apr 2024 bridge) before any quote is shown in the app."
+ }
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "road-iii-9901-tsarevo-ahtopol",
+    "from": "node-273488674",
+    "to": "node-455943256",
+    "from_name": "Tsarevo",
+    "to_name": "Ahtopol",
+    "road": "III-9901",
+    "station": null,
+    "vehicles_per_day": {"value": null, "low": null, "high": null},
+    "upper_limit": null,
+    "vehicle_classes": null,
+    "year": null,
+    "month": null,
+    "range_note": "No count and no transport study of this road was found (the block 'traffic' of tsarevo-2023.closure-records.json says where we looked). The value is empty: the corridor shows its extra minutes and kilometres and gets no euros",
+    "kind": "unknown",
+    "provider": null,
+    "ends_label": "Observed",
+    "ends_note": "The closure record of the destroyed bridge names the road by its places: state road III-9901, Tsarevo - Varvara - Ahtopol (record 'state-bridge-km-1-653' of tsarevo-2023.closure-records.json)",
+    "label": "Observed",
+    "source": "tsarevo-2023.closure-records.json, record 'state-bridge-km-1-653' for the road and its places; no traffic source",
+    "counted_at": null
+  }
+]
