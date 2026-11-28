@@ -14,8 +14,10 @@
 - Options:
   - Leave the findings as a list for the team.
     - Pro: nobody decides alone. Con: task T1 freezes two agreements today with a known hole.
-  - Fix in place what needs no choice; turn every choice into a question (chosen).
-    - Pro: the freeze of T1 is safe; no value is invented. Con: three more open questions.
+  - Fix in place; where a choice is needed, take the reading that the recorded decisions already imply, and
+    add no value (chosen).
+    - Pro: the freeze of T1 is safe; no value is invented; no new open question. Con: points 10-12 were chosen
+      by the reviewer and must be read by Ivan.
 - Decision:
   1. **Agreement A gains two files.** `options.json`: the options to compare, as data, so that requirement O1
      needs no code for one scenario (D1). `trips.json`, only where trips are given: the worked example states
@@ -37,13 +39,26 @@
      only in May to August 2016. Station 33 has no February figure and neither station has a full year.
   8. **Requirement D3:** the difference to the service's figures is accepted by Ivan before task T4.
   9. **Stack:** the typeface is stored in the repository (the register said "Google Fonts or self-hosted").
-  - Not decided here, asked in `docs/SPEC.md`, section 6: Q13 (the fit against the 5.6 km limit), Q14 (all
-    vehicles or cars; the May to August ratio for a February flood), Q15 (the label of a computed number).
+  10. **A fitted trip rate holds against the limit of 5.6 km per person per day** (raised as Q13). The limit
+      was set for the Assumed range (decision 014); the fit is the later decision (016, point 17), and cutting
+      a fitted value would make "fitted to the counts" untrue. The results file shows the kilometres per person
+      per day next to the limit. Not taken: the limit cuts the fitted value.
+  11. **The fit uses the counts as decision 014, point 8, names them** (raised as Q14): all 2,137 vehicles of
+      February 2016 at station 32, each taken as a car with 1.7 people, and the ratio of May to August 2016.
+      Both are said on the page; the first is labelled Assumed. Not taken: a fit to vehicle class 2 only
+      (1,678 vehicles, euros about 27 % lower), because the table has no legend and a search found none; it
+      goes to the "Later" list.
+  12. **Five labels; the weakest input decides** (raised as Q15). "Fitted" is a label of its own, as decision
+      016 already asks ("fitted to counts of <year>"). A computed number carries the label of its weakest
+      input, in the order Observed, Derived, Modelled, Fitted, Assumed; a stronger label would say more than
+      its definition allows. Every euro figure therefore stays Assumed. The four sourced inputs get their
+      labels in the final idea, section 2.
 - Reason: each point either lets task T1 freeze a form that the worked example can be written in, or stops a
   label from saying more than the data hold.
 - Consequences:
   - Easier: T1a and T1b can be written; the engine needs no scenario name in its code.
-  - Harder: Dimitar's T1a and T2a write one more file (`options.json`); T4 waits for Q13 and Q14, T1b for Q15.
+  - Harder: Dimitar's T1a and T2a write one more file (`options.json`). The order of Modelled and Fitted in
+    point 12 is the reviewer's reading; it changes no euro label.
   - Not re-opened in the review: the Eurostat page behind the 5.6 km (server error) and table 87 of the EU
     handbook.
 - Related files:

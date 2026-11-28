@@ -78,6 +78,7 @@ Neither column has spare time before the 23:00 checkpoint, and Dimitar's is the 
 | Field reports with a checked satellite signal | The final idea, section 5 | No claim this weekend |
 | The second mapped area of the Evros flood (Feres) | The final idea, section 3 | Not this weekend |
 | Current traffic counts from both road operators | The final idea, section 8b | Ask after the weekend |
+| Fit the trip estimate to passenger cars only (vehicle class 2 of the road 51 counts) | Decision 018, point 11 | The table has no legend of the classes; a person confirms it first |
 
 ## Done
 

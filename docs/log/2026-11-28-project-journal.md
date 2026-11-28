@@ -200,4 +200,4 @@ by a person); owners and licences in `docs/stack.md`; plan revision 4 with the 1
 - Remaining: Dimitar's yes (question Q10), then tasks T1a and T1b.
 - 13:31, one document review: `docs/reviews/2026-11-28-spec-stack-decisions.md`. One A and thirteen B findings.
   Fixed in `docs/SPEC.md` version 4, the final idea, status lines on ten decisions and decision 018. Remaining:
-  questions Q13-Q15 (Ivan) and Q10 (Dimitar).
+  Ivan reads decision 018 (points 10-12); Q10 (Dimitar).

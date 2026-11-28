@@ -6,8 +6,7 @@
   `016-rules-that-close-four-gaps.md`. The other developer has not
   yet seen them. Decision 7 changes how decision 003 is applied and waits for that developer's yes.
 - Corrected on 28 Nov 2026, 13:31, after the document review (decision record 018): section 0, row 8;
-  section 4, the road 51 counts; section 8b, gaps 1 and 3. Open after the review: questions Q13-Q15 of
-  `docs/SPEC.md`.
+  section 2, the labels of the sourced inputs; section 4, the road 51 counts; section 8b, gaps 1 and 3.
 - Why one more file: the specification says what to build. It does not hold the business model, a checked list
   of the space data, or the two models written out once. This file adds those three. Everything else points to
   `docs/SPEC.md`, `docs/TASKS.md` and decisions 001-013.
@@ -102,6 +101,17 @@ that cannot be made have limits with a reason (decision 18). The age of the coun
 uncertain input (decision 20). What stays a convention is said so: the 8 hours, the middle values, and the
 20 % either way on the population scaling.
 
+Added by decision record 018 (points 10-12):
+
+- Labels of the sourced inputs, by the definitions of the specification. Value of time, low and high:
+  Modelled (the handbook's method, not a measurement in our areas). People per car: Assumed (the EU average,
+  taken for our areas). Cost per km: low and likely Modelled (a report's projection), high Assumed (its source
+  was not opened).
+- "Fitted" is a label of its own, and a computed number carries the label of its weakest input. Every euro
+  figure has Assumed inputs, so every euro figure is labelled Assumed.
+- The fit uses all counted vehicles, each taken as a car with 1.7 people (Assumed). Once `r` is fitted, the
+  5.6 km limit no longer cuts it: the limit bounds the Assumed range only, and the results file shows both.
+
 The worked example of the specification (30,360 / 68,220 / 110,460 EUR) keeps its own toy values. It tests the
 arithmetic, not these inputs.
 
@@ -176,7 +186,7 @@ with a temporary bridge in between whose opening date we did not find.
 | "Gabrovo - Shipka Highway Project, Cost Benefit Analysis" (AECOM, May 2012, written for an EU funding application) | Daily traffic on road I-5 through Gabrovo: **1,788 to 9,205 vehicles per day by section in 2008**; 2,215 to 11,914 forecast for 2020 without the project. Car running cost per km | Checked: tables 5.1 and 7.4. The flows come from a traffic model fitted to counts on 114 road sections, so the label is Modelled | **Gabrovo:** our trip estimate on I-5 must fall in this range, or `r` is adjusted and the road is labelled as fitted to this source |
 | Bulgarian Road Infrastructure Agency, `traffic.api.bg` | Live road state, closures, average speeds from cameras and counting stations; free for third parties | Checked: the page is live and the news report says so. Its data address refused a scripted request (HTTP 403). We did not try to get around it | A person reads the Tsarevo roads in the browser, 30 minutes. Ask the agency for access after the weekend |
 | Bulgarian Road Infrastructure Agency, automatic counters (news report of 28 Aug 2014) | **Road II-99, Chernomorets - Primorsko: 10,000 to 15,000 vehicles per day.** 120 counters on second- and third-class roads | Checked. Observed. It is the section north of Primorsko - Tsarevo, so it is an upper limit for our section; the season is not stated | **Tsarevo:** the model's traffic on II-99 north of Tsarevo may not exceed it |
-| Egnatia Odos SA, "Monthly mean daily traffic at the new counting stations", 2016 | **Road 51, station 32, Soufli bypass:** 2,009 (Jan), 2,137 (Feb), 2,405 (Mar) up to 3,591 (Aug) vehicles per day. **Road 51, station 33, Didymoteicho - Thourio:** 4,954 (Dec 2015) to 5,889 (Jul 2016). Road 52, Kastanies - Krios: 1,772 to 2,748. Shares by vehicle type are given | Checked. Observed. The operator calls the figures a first analysis, and notes that farmers' protests affected some stations in February | **Evros:** `β` from the ratio of the two stations, `r` from the February level at station 32. Re-read on 28 Nov in the review: station 33 has figures for Dec 2015 and May to Aug 2016 only, so there is no February pair and no yearly level; of the 2,137 vehicles of February at station 32, 1,678 are in vehicle class 2 (the table has no legend). Questions Q14 of `docs/SPEC.md` |
+| Egnatia Odos SA, "Monthly mean daily traffic at the new counting stations", 2016 | **Road 51, station 32, Soufli bypass:** 2,009 (Jan), 2,137 (Feb), 2,405 (Mar) up to 3,591 (Aug) vehicles per day. **Road 51, station 33, Didymoteicho - Thourio:** 4,954 (Dec 2015) to 5,889 (Jul 2016). Road 52, Kastanies - Krios: 1,772 to 2,748. Shares by vehicle type are given | Checked. Observed. The operator calls the figures a first analysis, and notes that farmers' protests affected some stations in February | **Evros:** `β` from the ratio of the two stations, `r` from the February level at station 32. Re-read on 28 Nov in the review: station 33 has figures for Dec 2015 and May to Aug 2016 only, so there is no February pair and no yearly level; of the 2,137 vehicles of February at station 32, 1,678 are in vehicle class 2 (the table has no legend). Requirement C4 says how the counts are used |
 
 ## 5. Galileo: what we build and what we say
 
