@@ -3,13 +3,36 @@
 - Managed by the AI assistant of the team's working folder (decision 012). Updated at every checkpoint.
 - **Each person's tasks are in that person's folder:** `ivan/TASKS.md` and `dimitar/TASKS.md`. This file holds only what both share: the rules, the joint tasks, the work for people who do not write code, the cut order and the "Later" list.
 - What the app must do, who owns which folder and how a part gets built is in `docs/SPEC.md` (sections 3, 4 and 8).
-- Last update: 28 Nov 2026, 13:15 EET (decision 017). **Dimitar has not yet seen this version.**
+- Last update: 28 Nov 2026, evening (Ivan's side). **Dimitar has not yet seen this version.**
 
 ## Now
 
-- **Next:** slice 0, the two agreements: T1a (Dimitar) and T1b (Ivan) at the same time, then T1c together.
-- **Waiting for an answer:** none that blocks. Q10 in `docs/SPEC.md`: Ivan answered yes on Dimitar's behalf in chat on 28 Nov 2026 ("take my word as Dimitar's"). Dimitar has not confirmed it himself.
-- **No code exists yet.**
+- **State, 28 Nov 2026, evening:** the engine runs end to end on Evros (`ivan/results/evros-2026.json`, T4 done)
+  and on Tsarevo. The page (T5a) reads the engine's results form. `README.md` and `requirements.txt` exist.
+- **Copernicus is used; Galileo is not yet.** The Evros flood input is Copernicus EMS EMSR868 (four dates). The
+  measured Galileo report (T6d) is in no scenario folder and no results file, so requirement X7 (Must) is still
+  open: it needs the Gabrovo folder (T6c).
+
+### Message to Dimitar (from Ivan, 28 Nov 2026, evening)
+
+Hi Dimitar, `build` has T4 and the README. In order of priority:
+
+1. **T6c, Gabrovo, with the Galileo report.** It is the only place where Galileo enters a result (X7, Must).
+   The report is ready as a `records.json` row in `docs/experiments/2026-11-28-galileo-report-yantra-bridge.md`
+   (a Yantra bridge in Gabrovo, 3.6 m, 5 Galileo satellites); it needs the section id of the bridge in your
+   Gabrovo network. Its status in the scenario is for the team to decide.
+2. **T5a-fix (10 min).** The results form is slimmer (spec 4.4): sections and places are described once, in
+   top-level `sections` and `places`; the state of a date still repeats them in full, other states hold only
+   `{id, status, evidence}` and `{id, route, extra_minutes_to_main_town}`; states used only for "check first"
+   options have `null`. In `viewstate.js`, `shownResult`, merge the answer's section entry into the base entry
+   instead of replacing it. Figures from an upper-limit count carry `at_most: true`: please show "at most".
+3. **Check my row in your `evros-2026/traffic.json`:** road 51 Soufli - Didymoteicho, `kind: "upper_limit"`,
+   station 33's count as a ceiling; each end is the place one station names.
+4. **T6b-fix:** the Tsarevo state bridge's closure is matched to a section that is not on the Tsarevo - Ahtopol
+   route (0.0 extra minutes, closed or open).
+5. **T7d:** pin the versions in `requirements.txt` from your computer (`pip freeze`).
+
+Decision numbers: your 025 and 026 stand; my "business figures are never stored" is now 027.
 
 ## Rules that keep us moving
 
@@ -31,7 +54,7 @@ Time boxes are from plan revision 4; the box of T1c is the manager's (Assumed).
 | T2c | Evros places with no population tag: the number of the European population grid (D6), or null until the grid is in. No default by type of place. The engine refuses the folder until then (decision 024) | D6, H7 | Dimitar | 30 | - | No place in `places.json` has people labelled Assumed; the engine runs on the folder | to do |
 | T2d | Evros `traffic.json` (agreement A, spec version 5 and later), in place of `counts.json` for the engine. One row per count: `id`, `from` and `to` (place ids), `vehicles_per_day` with `value`, `low`, `high`, then `year`, `month`, `kind` ("count"), `provider`, `label`, `source`. The two ends come from the source, never chosen by us (decision 024): station 33 is "between Didymoteicho and Thourio" in Egnatia's wording (4,954 a day, Dec 2015; range 4,954 to 5,889 over its months); station 32 names only "the Soufli bypass", so it is left out unless a source names its other end | C4, D7, H7 | Dimitar | 20 | T2c | The engine runs on `dimitar/scenarios/evros-2026/` | to do |
 | T6b-fix | Tsarevo: the closure record of the state bridge on road III-9901 is matched to section `6275678124-6275678125-0`, which is not on the fastest Tsarevo - Ahtopol route: closed, slow or open, the corridor gains 0.0 minutes. Check the match (the bridge piece `6275678127-6275678126-0` lies next to it) or whether a parallel road bypasses it | D4, O1 | Dimitar | 20 | T6b | Closing the bridge gives the Tsarevo - Ahtopol corridor a detour | to do |
-| T5a-fix | The page with the slimmer results form (decision 025, spec 4.4): in `viewstate.js`, `shownResult`, an answered "check first" replaces whole section entries with the answer state's, which now hold only `id`, `status`, `evidence`; merge them into the base entry instead (`Object.assign({}, entry, over[id])`), or names and bridges vanish in the answered view. Also: the comment of `perDate` says it returns null when the date has nothing, but for a list it returns an empty list | S5, S13 | Dimitar | 10 | - | An answered "check first" keeps every section's name | to do |
+| T5a-fix | The page with the slimmer results form (spec 4.4): in `viewstate.js`, `shownResult`, an answered "check first" replaces whole section entries with the answer state's, which now hold only `id`, `status`, `evidence`; merge them into the base entry instead (`Object.assign({}, entry, over[id])`), or names and bridges vanish in the answered view. Also: the comment of `perDate` says it returns null when the date has nothing, but for a list it returns an empty list | S5, S13 | Dimitar | 10 | - | An answered "check first" keeps every section's name | to do |
 | T7d | Pin the versions in `requirements.txt` from the computer that built the scenario folders (`pip freeze` for the libraries listed there) | X3 | Dimitar | 5 | - | Every line of `requirements.txt` has a version | to do |
 | T7a | Put it together: all tests pass, the demo runs with the network off, a backup video is recorded | S1, X5 | All | 90 | T5b | Saturday 23:00: the first complete demo | to do |
 | T7b | README, and the branch `build` merged into the main branch | X4 | A person writes the README | 45 | T7a | Sunday 11:00: the main branch holds the code | to do |

@@ -1,4 +1,4 @@
-# 025. A business's figures are used for the computation only, never stored
+# 027. A business's figures are used for the computation only, never stored
 
 - Date and time: 28 Nov 2026, evening
 - Status: accepted by Ivan in chat on 28 Nov 2026: "The data of the business inputs is relatively sensitive -

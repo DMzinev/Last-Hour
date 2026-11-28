@@ -177,8 +177,8 @@ Decision 021, and `docs/spec/2026-11-28-verifiable-indirect-cost-system.md` for 
 | B3 | Show every result line with its two factors and their labels: "your figure" (Declared) and "our detour" | A person recomputes one line with a calculator | Should | Dec. 021 |
 | B4 | Send nothing the business types anywhere, and keep nothing after the page is closed. A missing figure gives "not entered", never zero | It works with the network off; after a reload the form is empty | Should | Dec. 021 |
 | B5 | Show next to every figure the business entered how far it was verified: Declared (typed), Documented (the document and page are named and the file's checksum is recorded), Confirmed (signed off by a named third party). Never show a higher level than was reached | Tried with one figure at each level | Should | The verifiable-system note, 4.3 |
-| B6 | ~~Save an evidence file of the business's figures~~ **Cut** (Ivan, 28 Nov 2026): a business's figures are sensitive. They are used for the computation only and never stored, saved or sent (B4) | - | Cut | Dec. 025 |
-| B7 | ~~Load several evidence files into an event ledger~~ **Cut** with B6 | - | Cut | Dec. 025 |
+| B6 | ~~Save an evidence file of the business's figures~~ **Cut** (Ivan, 28 Nov 2026): a business's figures are sensitive. They are used for the computation only and never stored, saved or sent (B4) | - | Cut | Dec. 027 |
+| B7 | ~~Load several evidence files into an event ledger~~ **Cut** with B6 | - | Cut | Dec. 027 |
 | B8 | Add one line to the business's result: the ripple at its suppliers = its turnover lost on the days at risk × (the output multiplier of its sector − 1), from the national input-output table of Eurostat. Label it Modelled and say what it leaves out: customers, imports, other suppliers | One line recomputed by hand from the multiplier table | If time | The research brief, section 11 |
 
 ### 3.10 The proof of concept: what must run on Sunday
@@ -366,7 +366,7 @@ Q16 (does the published forest pass the check against our counts?): answered by 
 | 28 Nov 2026, evening | Section 3.8: the checks are goals, not gates; V1, V2, V3, V5 and C10 are Should; D3 no longer blocks T4 | Ivan: a proof of concept does not need to be fully verifiable |
 | 28 Nov 2026, evening | New B8 (if time): the ripple at a business's suppliers, from Leontief multipliers computed by us on Eurostat's input-output tables. CLIMADA's supply-chain module stays the named reference | Ivan: "can we use it in some way?" |
 | 28 Nov 2026, evening | New H7: no made-up data, proof of concept included; the engine refuses it | Ivan; decision 024 |
-| 28 Nov 2026, evening | Agreement B: `sections` and `places` written once (per date), each state holds only statuses and routes; B6 and B7 cut (business figures are never stored); C4's upper limit is marked `at_most` | The Evros file was 150 MB; Ivan: business figures are sensitive. Decision 025 |
+| 28 Nov 2026, evening | Agreement B: `sections` and `places` written once (per date), each state holds only statuses and routes; B6 and B7 cut (business figures are never stored); C4's upper limit is marked `at_most` | The Evros file was 150 MB; Ivan: business figures are sensitive. Decision 027 |
 
 ## 8. How a part gets built: slices, plans, one review
 
