@@ -74,6 +74,10 @@
   // not laid out for a moment). The map tool cannot fit an area into no room,
   // so such a field is left as it is and fitted when it has room again.
   var FIT_SMALLEST_FIELD = [160, 64];
+  // A window at least this high, in px, has room for the map, its open legend
+  // and the timeline of the dates together (the stylesheet gives the map the
+  // window's height less 360).
+  var LEGEND_OPEN_FROM_HEIGHT = 1100;
 
   var kept = null;
 
@@ -98,6 +102,11 @@
     var canvas = dom.el("div", "map-canvas");
     var empty = dom.el("p", "map-empty");
     var legend = dom.el("div", "map-legend");
+    // The legend sits behind one line, so that the map with it is never
+    // taller than the window: open on a tall window, closed on a low one.
+    // It is decided once, here; after that the fold is the user's.
+    var legendFold = dom.folded("map-legend-fold", "", legend);
+    legendFold.open = !(root.innerHeight < LEGEND_OPEN_FROM_HEIGHT);
     var defs = dom.el("div", "map-defs-holder");
     defs.innerHTML = DEFS_MARKUP;
 
@@ -126,6 +135,7 @@
       canvas: canvas,
       empty: empty,
       legend: legend,
+      legendFold: legendFold,
       renderers: renderers,
       group: L.layerGroup().addTo(map),
       named: [],        // the dots of the places whose names are drawn, in the order of the screen object
@@ -143,7 +153,7 @@
         k.send(k.fitAction);
       }
     });
-    dom.add(field, [canvas, k.fitButton, empty, legend, defs]);
+    dom.add(field, [canvas, k.fitButton, empty, legendFold, defs]);
     mount.appendChild(field);
 
     // After a zoom the names sit elsewhere: decide again which ones have room.
@@ -493,7 +503,8 @@
     k.empty.textContent = view.empty_text;
     k.empty.hidden = view.available;
     k.canvas.hidden = !view.available;
-    k.legend.hidden = !view.available;
+    k.legendFold.hidden = !view.available;
+    k.legendFold.firstChild.textContent = view.legend_heading;
 
     // The fit button: its words and its action come from the screen object.
     var button = view.fit.button;

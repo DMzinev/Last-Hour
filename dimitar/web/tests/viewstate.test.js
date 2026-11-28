@@ -2245,3 +2245,55 @@ test("the source list of a results file: what the source is stands first, then t
 test("the table says that each figure is rounded on its own", () => {
   assert.match(screenWith(null).table.note, /rounded on its own, so two parts can differ from their total by 1\.$/);
 });
+// ---- The simpler page (docs/plan/2026-11-28-dimitar-simpler-page.md) ----
+
+test("the tabs: \"Now\" opens first, a tab is a choice, and a part that the scenario does not have gets no tab", () => {
+  const model = freshModel();
+  const start = vs.initial(model);
+  const first = vs.prepare(model, start);
+  assert.deepEqual(first.panels.items.map((item) => [item.id, item.text, item.chosen]), [
+    ["now", "Now", true], ["check", "Check first", false], ["options", "Options", false],
+    ["numbers", "Numbers and sources", false]
+  ]);
+  assert.equal(first.panels.chosen, "now");
+  assert.equal(first.chosen.panel, "now");
+  // A press on a tab is the action of that tab; the other choices stay.
+  const chosen = vs.reduce(vs.reduce(start, { type: "answer_check_first", section: "X2", answer: "open" }),
+    first.panels.items[2].action);
+  const second = vs.prepare(model, chosen);
+  assert.equal(second.panels.chosen, "options");
+  assert.equal(second.chosen.check_first.answer, "open", "the answer is kept when the tab changes");
+  // The worked example has no records: a choice of that tab falls back to the first one.
+  assert.equal(vs.prepare(model, vs.reduce(start, { type: "choose_panel", id: "records" })).panels.chosen, "now");
+  // A word that is no tab changes nothing.
+  assert.equal(vs.reduce(chosen, { type: "choose_panel", id: "nothing" }).panel, "options");
+  // Another scenario opens on its first tab again.
+  assert.equal(vs.reduce(chosen, { type: "choose_scenario", id: "another" }).panel, undefined);
+});
+
+test("the short words beside the second numbers keep the phrases that must be in sight; the full sentence is the hover text", () => {
+  const screen = screenWith(null);
+  const exposed = secondById(screen, "exposed");
+  assert.match(exposed.label, /upper bound/);
+  assert.doesNotMatch(exposed.label, /\bloss\b/);
+  assert.match(exposed.hint, /what a day of full standstill would be worth/);
+  assert.match(secondById(screen, "no_route").label, /counted, not priced/);
+  screen.second.forEach((item) => {
+    assert.ok(item.label.length > 0 && item.label.length < 80, item.id + " has short words");
+    assert.ok(item.hint.length >= item.label.length, item.id + " has its full sentence as a hint");
+  });
+});
+
+test("\"check first\": a section without a name says so, and a long list of roads of a step is folded", () => {
+  const screen = screenWith((results) => {
+    results.states.find((one) => one.id === "S0").sections.forEach((entry) => { entry.name = null; });
+  });
+  assert.equal(screen.check_first.items[0].name, "Unnamed road (section X2)");
+  assert.equal(screen.check_first.details_heading, "Details");
+  assert.equal(screen.map.legend_heading, "Legend");
+  const steps = screenWith(null).options.rows.filter((row) => row.expanded).flatMap((row) => row.plan);
+  steps.forEach((step) => {
+    assert.equal(step.sets_heading, "Roads in this step");
+    assert.equal(step.sets_folded, step.sets_text.length > 120, "only a long list is folded");
+  });
+});

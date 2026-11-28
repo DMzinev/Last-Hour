@@ -98,7 +98,9 @@
       entry.appendChild(dom.el("span", "plan-name", step.name));
       entry.appendChild(dom.line("plan-line", step.days_name, step.days, "full"));
       if (step.sets_text) {
-        entry.appendChild(dom.el("p", "plan-line plan-sets", step.sets_text));
+        var sets = dom.el("p", "plan-line plan-sets", step.sets_text);
+        // A long list of roads sits behind one line; a short one is in sight.
+        entry.appendChild(step.sets_folded ? dom.folded("plan-roads", step.sets_heading, sets) : sets);
       }
       if (step.note) {
         entry.appendChild(dom.el("p", "plan-line plan-note", step.note));

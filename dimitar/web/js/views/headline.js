@@ -2,7 +2,11 @@
 //   Top: the name of the app, the scenario switch (past, present, future: the
 //   pillar word stands before the name of a scenario that has a story), the
 //   name of the scenario, the banner ("Real event" or "Hypothetical
-//   scenario"), the date switch and the one-sentence notice of test data.
+//   scenario") and the one-sentence notice of test data.
+//   Dates: the timeline under the map, one button per date.
+//   Tabs: the row of tabs of the right side ("Now", "Check first", "Options",
+//   "Records", "Numbers and sources"); it writes the tab on show on the
+//   element "view-main", and the stylesheet hides the parts of the others.
 //   Lead: the lead number (the people cut off when there are any, otherwise
 //   the detour cost per day) with its sentence and, for a cost, its range;
 //   the second numbers beside it (vehicles a day with no route, output
@@ -68,14 +72,69 @@
     }
     mount.appendChild(banner);
 
-    if (screen.dates.show) {
-      mount.appendChild(switchRow("Date", screen.dates.items, "label", send));
-    }
 
     // Test data: one short sentence, and nothing of the file's own long note.
     if (screen.notice.on) {
       mount.appendChild(dom.el("p", "notice", screen.notice.text));
     }
+  }
+
+  // The dates as a timeline under the map: one button per date, in the order
+  // of the file, each with its label in two lines. The chosen one is marked.
+  // A scenario with one date has no timeline.
+  function drawDates(screen, send) {
+    var mount = dom.mount("view-dates");
+    if (!mount) {
+      return;
+    }
+    var dates = screen.dates;
+    if (!dom.showMount(mount, dates.show)) {
+      return;
+    }
+    dom.clear(mount);
+    mount.setAttribute("aria-label", dates.name);
+    var list = dom.el("div", "timeline-dates");
+    dates.items.forEach(function (item) {
+      var key = [dates.name, item.id].join(":");
+      var button = dom.button("", "date-button", item.action, send, key, item.chosen);
+      button.appendChild(dom.el("span", "date-main", item.main));
+      if (item.sub) {
+        button.appendChild(dom.el("span", "date-sub", item.sub));
+      }
+      if (item.chosen) {
+        button.classList.add("is-current");
+      }
+      list.appendChild(button);
+    });
+    mount.appendChild(list);
+  }
+
+  // The tabs of the right side: one part of the page is on show at a time,
+  // and the map stays in sight. The name of the part on show is written on
+  // the main element; the stylesheet hides the parts of the other tabs.
+  function drawTabs(screen, send) {
+    var mount = dom.mount("view-tabs");
+    if (!mount) {
+      return;
+    }
+    dom.clear(mount);
+    var panels = screen.panels;
+    var main = dom.mount("view-main");
+    if (main && main.setAttribute) {
+      main.setAttribute("data-panel", panels.chosen);
+    }
+    // One tab only: nothing to choose, so no row of tabs.
+    if (!dom.showMount(mount, panels.items.length > 1)) {
+      return;
+    }
+    panels.items.forEach(function (item) {
+      var key = [panels.name, item.id].join(":");
+      var button = dom.button(item.text, "text-button switch-button tab-button", item.action, send, key, item.chosen);
+      if (item.chosen) {
+        button.classList.add("is-current");
+      }
+      mount.appendChild(button);
+    });
   }
 
   function drawLead(screen) {
@@ -129,15 +188,20 @@
     screen.second.forEach(function (item) {
       var row = dom.el("li", "second-item");
       row.appendChild(dom.figure(item.value, "second-value", "full"));
-      row.appendChild(dom.el("span", "second-name", item.name));
+      // The short words beside the number; the full sentence is their hover text.
+      // A number that is not computed has no unit before the words, so its
+      // full name is written.
+      var name = dom.el("span", "second-name", item.value.computed === false ? item.name : (item.label || item.name));
+      if (item.hint) {
+        name.title = item.hint;
+        name.classList.add("has-hint");
+      }
+      row.appendChild(name);
       if (item.range && item.value.computed) {
         var low = dom.el("span", "second-range");
         low.appendChild(dom.el("span", "line-name", "Low to high: "));
         low.appendChild(dom.figure(item.range, "", "full"));
         row.appendChild(low);
-      }
-      if (item.note) {
-        row.appendChild(dom.el("span", "second-note", item.note));
       }
       second.appendChild(row);
     });
@@ -155,6 +219,8 @@
 
   views.headline = function (screen, send) {
     drawTop(screen, send);
+    drawDates(screen, send);
+    drawTabs(screen, send);
     drawLead(screen);
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -294,6 +294,9 @@
     statusUnclear: "unclear",
     // The kinds of a traffic value that begin with these words rest on a
     // count: "count", "count_on_the_road"; "upper_limit", "upper_limit_from_neighbour".
+    // The parts of the right side of the page, in the order of their tabs.
+    // One is on show at a time; the map stays in sight beside it.
+    panels: ["now", "check", "options", "records", "numbers"],
     trafficKindCount: "count",
     trafficKindUpperLimit: "upper_limit",
     statuses: ["open", "slow", "closed", "unclear", "confirmed_open", "confirmed_closed"],
@@ -393,6 +396,17 @@
     nameExposed: "Output exposed",
     nameDetour: "Detour cost per day: lost time and extra kilometres",
     nameMinutes: "Extra minutes on the main corridor",
+    // The short words that stand beside a second number. The phrases that the
+    // rules want in sight stay in them ("counted, not priced", "upper bound");
+    // the full sentence is the hover text of the words.
+    shortPeople: "cut off from the main town",
+    shortNoRoute: "with no route: counted, not priced",
+    shortExposed: "of output exposed (an upper bound, never added to the detour cost)",
+    shortDetour: "detour cost: lost time and extra kilometres",
+    shortMinutes: "extra on the main corridor",
+    checkDetails: "Details",
+    checkUnnamed: "Unnamed road",
+    planRoads: "Roads in this step",
     // Requirement H5: these words, and never another name for this number.
     exposedNote: "An upper bound: what a day of full standstill would be worth. It is never added to the detour cost.",
     whyNoMinutes: "the results file holds no value. The file leaves it empty also when the main corridor "
@@ -421,6 +435,16 @@
     tablePerDay: "per day",
     tableNote: "The first three rows stand beside the detour cost and are never added to it. "
       + "Output exposed is an upper bound: what a day of full standstill would be worth.",
+    legendHeading: "Legend",
+    datesName: "Date",
+    panelsName: "Show",
+    panelNames: {
+      now: "Now",
+      check: "Check first",
+      options: "Options",
+      records: "Records",
+      numbers: "Numbers and sources"
+    },
     checkHeading: "Check first",
     checkIntro: "These sections are unclear. Each is shown as closed until a report arrives. "
       + "An answer here switches the page to the result that the calculation prepared for it.",
@@ -790,6 +814,7 @@
     var date = read(choices, "date");
     var option = read(choices, "option");
     var fit = read(choices, "map_fit");
+    var panel = read(choices, "panel");
     var copy = {
       scenario: scenario === undefined ? null : scenario,
       date: date === undefined ? null : date,
@@ -801,6 +826,11 @@
     if (fit === V.fitWhole || fit === V.fitAffected) {
       copy.map_fit = fit;
     }
+    // The part of the page on show is in the choices only after the user
+    // pressed a tab. Without it the first part that the scenario has opens.
+    if (V.panels.indexOf(panel) !== -1) {
+      copy.panel = panel;
+    }
     return copy;
   }
 
@@ -811,6 +841,7 @@
   //   { type: "answer_check_first", section, answer: "open" | "closed" }
   //   { type: "clear_check_first", section }      (section may be left out)
   //   { type: "choose_map_fit", fit: "whole" | "affected" }
+  //   { type: "choose_panel", id: one of V.panels }
   // One answer is kept at a time: the results file prepares one result per
   // crossing, not one per combination of crossings.
   function reduce(choices, action) {
@@ -823,6 +854,11 @@
         next.option = null;
         next.check_first = null;
         delete next.map_fit;
+        delete next.panel;
+      }
+    } else if (type === "choose_panel") {
+      if (V.panels.indexOf(action.id) !== -1) {
+        next.panel = action.id;
       }
     } else if (type === "choose_map_fit") {
       if (action.fit === V.fitWhole || action.fit === V.fitAffected) {
@@ -1109,13 +1145,30 @@
     return items.map(function (entry) { return entry.item; });
   }
 
+  // The label of a date in two lines, for the timeline under the map: the
+  // words before a bracket and the words inside it ("19 Feb 2026 (Sentinel-1,
+  // 16:07 UTC)"). A label without a bracket is one line. Nothing is added to
+  // the label of the file and nothing of it is left out.
+  function twoLines(label) {
+    var text = isText(label) ? label : "";
+    var open = text.indexOf(" (");
+    if (open > 0 && text.charAt(text.length - 1) === ")") {
+      return { main: text.slice(0, open), sub: text.slice(open + 2, -1) };
+    }
+    return { main: text, sub: "" };
+  }
+
   function buildDates(dates, chosenId) {
     return {
       show: dates.length > 1,
+      name: TEXT.datesName,
       items: dates.map(function (date) {
+        var lines = twoLines(date.label);
         return {
           id: date.id,
           label: date.label,
+          main: lines.main,
+          sub: lines.sub,
           chosen: date.id === chosenId,
           action: { type: "choose_date", id: date.id }
         };
@@ -1170,27 +1223,28 @@
     var totals = shown.totals;
     var items = {
       people: {
-        id: "people", name: TEXT.namePeople, note: "",
+        id: "people", name: TEXT.namePeople, note: "", label: TEXT.shortPeople, hint: TEXT.namePeople,
         value: held(totals, F.peopleCutOff, TEXT.unitPeople, formatPlain, why),
         range: null
       },
       no_route: {
-        id: "no_route", name: TEXT.nameNoRoute, note: "",
+        id: "no_route", name: TEXT.nameNoRoute, note: "", label: TEXT.shortNoRoute, hint: TEXT.nameNoRoute,
         value: held(totals, F.noRoutePerDay, TEXT.unitVehiclesPerDay, formatPlain, why),
         range: null
       },
       exposed: {
-        id: "exposed", name: TEXT.nameExposed, note: TEXT.exposedNote,
+        id: "exposed", name: TEXT.nameExposed, note: TEXT.exposedNote, label: TEXT.shortExposed,
+        hint: TEXT.nameExposed + ". " + TEXT.exposedNote,
         value: held(totals, F.exposedPerDay, TEXT.unitPerDay, formatInteger, why),
         range: null
       },
       detour: {
-        id: "detour", name: TEXT.nameDetour, note: "",
+        id: "detour", name: TEXT.nameDetour, note: "", label: TEXT.shortDetour, hint: TEXT.nameDetour,
         value: held(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger, why),
         range: heldRange(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger, why)
       },
       minutes: {
-        id: "minutes", name: TEXT.nameMinutes, note: "",
+        id: "minutes", name: TEXT.nameMinutes, note: "", label: TEXT.shortMinutes, hint: TEXT.nameMinutes,
         value: held(totals, F.mainCorridorMinutes, TEXT.unitMinutes, formatPlain, why || TEXT.whyNoMinutes),
         range: null
       }
@@ -1288,6 +1342,9 @@
           ? figure(formatPlain(days), unitOfDays(days), by)
           : notComputed(by, "the results file holds no number of days for this step"),
         sets_text: isText(stateName) ? TEXT.stepState + stateName + "." : "",
+          // A long list of roads is folded behind this line; a short one is shown.
+          sets_heading: TEXT.planRoads,
+          sets_folded: isText(stateName) && stateName.length > STATE_NAME_LONGEST,
         note: ""
       };
     });
@@ -1492,6 +1549,8 @@
               ? "the number of days is not in a form the page reads"
               : "the scenario folder holds no number of days for this step"),
           sets_text: setsText(step),
+          sets_heading: TEXT.planRoads,
+          sets_folded: setsText(step).length > STATE_NAME_LONGEST,
           // A step without days gets one fixed sentence of the page. The text
           // that the file gives as its source is the working note of the data
           // build: it stays under the pointer (days.title) and is not printed.
@@ -1967,7 +2026,8 @@
       var mine = answer !== null && answer.section === section ? answer.answer : null;
       var clear = { type: "clear_check_first", section: section };
       var named = about.names[section];
-      var heading = String(section);
+      // A section without a name: the words say so, and its id tells it apart.
+      var heading = TEXT.checkUnnamed + " (section " + String(section) + ")";
       if (isText(named)) {
         // A name that several sections share is followed by the id of the section.
         heading = timesNamed[named] > 1 ? named + " (section " + String(section) + ")" : named;
@@ -2018,6 +2078,7 @@
     return {
       show: true,
       heading: TEXT.checkHeading,
+      details_heading: TEXT.checkDetails,
       intro: intro,
       empty_text: all.length > 0 ? "" : TEXT.checkNone,
       items: all.slice(0, CHECKS_SHOWN),
@@ -2232,7 +2293,8 @@
       area_outline: null,
       sections: [],
       markers: [],
-      markers_legend: { show: false, text: "" },
+      markers_legend: { show: false, text: "", css_class: "record-mark record-mark-sample" },
+      legend_heading: TEXT.legendHeading,
       water: { date: dateId, note: "", deep: [], shallow: [], has_water: false, classes: [] },
       places: [],
       legend: [],
@@ -2498,6 +2560,7 @@
       },
       places: places,
       legend: legend,
+      legend_heading: TEXT.legendHeading,
       // The width of a line shows the importance of a section. Only a results
       // file can hold it; where it holds none, there is no legend of widths
       // and one sentence says why.
@@ -2867,6 +2930,26 @@
       shown: shown
     });
 
+    // The tabs: the parts that this scenario has, and the one on show. A part
+    // with nothing in it gets no tab; a choice of a part that the scenario
+    // does not have falls back to the first tab.
+    var hasPart = {
+      now: true,
+      check: checkFirst.show || reports.show,
+      options: true,
+      records: records.show,
+      numbers: true
+    };
+    var tabIds = V.panels.filter(function (id) { return hasPart[id]; });
+    var panelId = tabIds.indexOf(asked.panel) !== -1 ? asked.panel : tabIds[0];
+    var panels = {
+      name: TEXT.panelsName,
+      chosen: panelId,
+      items: tabIds.map(function (id) {
+        return { id: id, text: TEXT.panelNames[id], chosen: id === panelId, action: { type: "choose_panel", id: id } };
+      })
+    };
+
     return {
       page: {
         title: TEXT.title,
@@ -2878,8 +2961,9 @@
       },
       chosen: {
         scenario: scenarioId, date: dateId, option: options.chosen, check_first: answer,
-        map_fit: mapScreen.fit.choice
+        map_fit: mapScreen.fit.choice, panel: panelId
       },
+      panels: panels,
       banner: banner,
       notice: buildNotice(results),
       scenarios: buildScenarios(model, scenarioId),

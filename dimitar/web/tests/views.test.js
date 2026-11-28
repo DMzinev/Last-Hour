@@ -223,8 +223,9 @@ test("the worked example is drawn by every view: the people cut off lead, the op
   const lead = texts["view-lead"];
   assert.match(lead, /^People cut off700people/);
   assert.match(lead, /500 vehicles per day/);
-  assert.match(lead, /21,000 EUR per dayOutput exposedAn upper bound: what a day of full standstill would be worth/);
-  assert.match(lead, /0 EUR per dayDetour cost per day/);
+  // The short words stand beside the number; "upper bound" stays in sight (requirement H5).
+  assert.match(lead, /21,000 EUR per dayof output exposed \(an upper bound, never added to the detour cost\)/);
+  assert.match(lead, /0 EUR per daydetour cost: lost time and extra kilometres/);
   assert.match(lead, /not computedExtra minutes on the main corridor/);
   assert.match(lead, /detour cost, one part of the indirect loss/);
   // The options, in the order O3, O1, O2.
@@ -261,8 +262,10 @@ test("the worked example is drawn by every view: the people cut off lead, the op
   ["Road A - C (crossing X2)", "Checking Road A - C (crossing X2) changes the cost of the best plan",
     "If it is closed: 0 EUR per day; 700 people cut off; 500 vehicles a day with no route",
     "If it is open: 2,370 EUR per day; 0 people cut off; 0 vehicles a day with no route",
-    "Planned for closed, found open", "Confirmed open", "Confirmed closed", "No answer yet."]
+    "Planned for closed, found open", "Confirmed open", "Confirmed closed", "Details"]
     .forEach((piece) => assert.ok(check.includes(piece), "check first shows: " + piece));
+  // The two unpressed buttons say that there is no answer yet; the line is written only for a given answer.
+  assert.ok(!check.includes("No answer yet."));
   const reports = texts["view-reports"];
   ["Road A - B (crossing X1)", "Simulated report", "Reported position error: 8 m", "Galileo satellites: 7",
     "Verdict of the calculation: accepted", "Position error 8 m is below half the 8053 m",
@@ -294,7 +297,7 @@ test("pressing the buttons redraws the page: an answer to \"check first\", takin
   let texts = page.texts();
   assert.match(texts["view-lead"], /^Detour cost per day2,370EUR per day/);
   assert.match(texts["view-lead"], /Low to high: 2,370 to 2,370 EUR per day/);
-  assert.match(texts["view-lead"], /20 minutesExtra minutes on the main corridor/);
+  assert.match(texts["view-lead"], /20 minutesextra on the main corridor/);
   assert.match(texts["view-lead"], /your answer, 'Road A - C \(crossing X2\)' confirmed open/);
   assert.ok(texts["view-options"].includes("Detour cost: 10,470 EUR"));
   assert.ok(texts["view-checkfirst"].includes("Your answer: confirmed open."));
@@ -388,7 +391,9 @@ test("many sections to check: the further ones are folded behind one line, and a
   }
   const page = openPage(data);
   assert.deepEqual(page.errors, []);
-  const folds = () => page.mounts["view-checkfirst"].all().filter((node) => node.tagName === "details");
+  // The fold of the further sections; every row also has a fold of its own, "Details".
+  const folds = () => page.mounts["view-checkfirst"].all()
+    .filter((node) => node.tagName === "details" && /check-fold/.test(node.className));
   assert.equal(folds().length, 1);
   assert.equal(folds()[0].open, false);
   assert.match(folds()[0].textContent, /^Further unclear sectionsRoad Y5/);
