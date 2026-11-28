@@ -6,8 +6,8 @@
 
 ## Now
 
-- **Next task:** T5c, then T1b.
-- **First prompt:** `Read docs/SPEC.md and ivan/TASKS.md and continue with task T5c.`
+- **Next task:** T5d, then T5c, then T1b.
+- **First prompt:** `Read docs/SPEC.md and ivan/TASKS.md and continue with task T5d.`
 
 ## Folder
 
@@ -20,18 +20,19 @@
 
 ## Slices and tasks
 
-Status: `to do`, `in progress`, `blocked`, `done`. Time boxes are from plan revision 4; those of T1b, T5c and T6e are the manager's (Assumed). "Effort" is the row of Ivan's own model table.
+Status: `to do`, `in progress`, `blocked`, `done`. Time boxes are from plan revision 4; those of T1b, T5c, T5d and T6e are the manager's (Assumed). "Effort" is the row of Ivan's own model table.
 
 | Slice | # | Task | Serves | Minutes | Needs first | Done when | Effort | Status |
 |---|---|---|---|---|---|---|---|---|
 | 0 | T1b | Write the example of the results file from the worked example: `contracts/worked-example.results.json`, with every block of `docs/SPEC.md`, section 4.4, and the toy values as `contracts/worked-example.settings.json` | X1, C7 | 30 | - | The file holds the three options (30,360 / 68,220 / 110,460 euros) with the split of plan revision 4, section 4, and every number has a label | judgement | to do |
-| I1 | T5c | The "Signpost" look as one stylesheet and a specimen page, lifted from the sketches in `docs/design/canvas/` | S12 | 30 | - | `ivan/design/specimen.html` shows every element of `docs/design/DESIGN.md`, section 7, with its class name, with the network off | polish | to do |
+| I1 | T5d | Bring the design in step with `docs/SPEC.md` version 4, keeping the "Signpost" look: one screen and a print view in `docs/design/canvas/`, and a component in `docs/design/DESIGN.md`, section 7, for each of: the "check first" block and the field report with the Galileo position (S5, X7); the date slider and the banner (S6); label and source on a number (S7); the "For residents" view (S10); two depth classes of water and the six statuses (S3); the third headline number (C6); the two sentences of O3 and O6. Five labels (H1); the wording "detour cost" (H2) | S3, S5-S7, S10, S12, H1, H2, X7 | 45 | - | Every requirement of `docs/SPEC.md`, section 3.5, has a named component in section 7; the main sketch shows the worked example on one screen; Ivan says yes | judgement | to do |
+| I1 | T5c | The "Signpost" look as one stylesheet and a specimen page, lifted from the sketches in `docs/design/canvas/` | S12 | 30 | T5d | `ivan/design/specimen.html` shows every element of `docs/design/DESIGN.md`, section 7, with its class name, with the network off | polish | to do |
 | I2 | T3 | Engine, part 1: status of sections, cost of one state in three parts | P1-P3, C1-C3, C7-C10 | 150 | T1c | The worked example and the automatic tests pass | judgement | to do |
 | I2 | T4 | Engine, part 2: trip estimate fitted to the counts, ranges, options, "check first", the results file | C4-C6, C11, O1, O3-O6, H4 | 150 | T3; the Evros folder (T2a) | `ivan/results/evros-2026.json` exists. With the trial's inputs the most likely cost of 19 Feb falls between 6,430 and 20,030 euros per day, and the same two roads south of Didymoteicho lead | judgement | to do |
 | I3 | T6e | Engine runs for Tsarevo and Gabrovo: one comparison each; our traffic on road I-5 against the report's range | O1, O2, C4 | 30 | T4; the two folders (T6b, T6c) | Two results files; the Gabrovo file says "Hypothetical scenario" | routine | to do |
 
 - Slice I2 is size M: one plan for T3 and T4 (`docs/plan/2026-11-28-ivan-engine.md`) and one review after T4.
-- Order: T5c first (Ivan, in chat on 28 Nov: the look first; Dimitar's page waits for it), then T1b, then T1c with Dimitar, then T3 and T4.
+- Order: T5d and T5c first (Ivan, in chat on 28 Nov: the look first; Dimitar's page waits for it). T5d exists because the design was written before specification versions 2-4. Then T1b, then T1c with Dimitar, then T3 and T4.
 - T3 and the first half of T4 need only the worked example in `contracts/`. Only the Evros run needs Dimitar's folder.
 
 ## Needs from the other
