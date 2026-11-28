@@ -296,7 +296,7 @@
     // count: "count", "count_on_the_road"; "upper_limit", "upper_limit_from_neighbour".
     // The parts of the right side of the page, in the order of their tabs.
     // One is on show at a time; the map stays in sight beside it.
-    panels: ["now", "check", "options", "records", "numbers"],
+    panels: ["now", "check", "options", "records", "numbers", "help"],
     trafficKindCount: "count",
     trafficKindUpperLimit: "upper_limit",
     statuses: ["open", "slow", "closed", "unclear", "confirmed_open", "confirmed_closed"],
@@ -435,7 +435,21 @@
     tablePerDay: "per day",
     tableNote: "The first three rows stand beside the detour cost and are never added to it. "
       + "Output exposed is an upper bound: what a day of full standstill would be worth.",
-    legendHeading: "Legend",
+    // The help of the page: what each part is, how it is reached, what its
+    // results mean and where its limits are. It describes only what the page
+    // has; a part that is added or taken away is added or taken away here too.
+    helpHeading: "Help: how to read this page",
+    helpItems: [
+      ["What the page shows", "A flood closes roads. This page shows what the closures cost per day as detour cost: the lost time and the extra kilometres of the traffic on the roads that are cut. Detour cost is one part of the indirect loss; lost working time and stopped business are not counted. People cut off and vehicles with no route are counted, never priced."],
+      ["Scenario and date", "Choose a scenario at the top. A scenario with several dates has them under the map: the map and every number follow the chosen date. A hypothetical scenario is marked as such under its name."],
+      ["The map", "A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open \"Legend\" under the map). Hatching is the water of the chosen date. A ring marks the place of a record or of a field report. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - zoom; with a mouse the map can be dragged."],
+      ["Now", "The number that leads is the people cut off when there are any, otherwise the detour cost per day. \"At most\" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. \"Low to high\" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below \"low\" and 1 in 10 exceeds \"high\"."],
+      ["Check first", "The roads whose status is unclear. Each is counted as closed until a report arrives. \"Confirmed open\" or \"Confirmed closed\" switches the whole page to the result that the calculation prepared for that answer. One answer is kept at a time, and \"Take the answer back\" returns to the result of the date. \"Show on the map\" marks the road. An answer on this page is not a field report."],
+      ["Options", "The options stand in the order the calculation gave them: fewest vehicle-days with no route first, then lowest detour cost. Press the name of an option to see its steps. The two bars of an option count different things and are never added."],
+      ["Numbers and sources", "The table holds the numbers for now and for each option. Under it stand the sources of the data, the inputs of the calculation and the traffic of each corridor. Point at any number on the page to read its label and its source."],
+      ["The five labels", "Every number says how we know it. Observed: seen or measured. Derived: computed from observed data. Modelled: produced by someone's computer model. Declared: typed in by a user from their own records (the business calculator, a page of its own). Assumed: our own assumption. A number computed from several inputs carries the label of its weakest input."],
+      ["What the page does not do", "It computes nothing: every number is read from a results file made by the calculation. \"Not computed\" means that the file holds no value; it never means zero. A scenario without a results file shows its map, its records and its options, and no cost."]
+    ],    legendHeading: "Legend",
     datesName: "Date",
     pickShow: "Show on the map",
     pickHide: "Shown on the map",
@@ -446,7 +460,8 @@
       check: "Check first",
       options: "Options",
       records: "Records",
-      numbers: "Numbers and sources"
+      numbers: "Numbers and sources",
+      help: "Help"
     },
     checkHeading: "Check first",
     checkIntro: "These sections are unclear. Each is shown as closed until a report arrives. "
@@ -2832,6 +2847,16 @@
     };
   }
 
+  // The help: the same words for every scenario.
+  function buildHelp() {
+    return {
+      heading: TEXT.helpHeading,
+      items: TEXT.helpItems.map(function (pair) {
+        return { title: pair[0], text: pair[1] };
+      })
+    };
+  }
+
   function buildSources(results, placeNames) {
     return {
       heading: TEXT.sourcesHeading,
@@ -3002,7 +3027,8 @@
       check: checkFirst.show || reports.show,
       options: true,
       records: records.show,
-      numbers: true
+      numbers: true,
+      help: true
     };
     var tabIds = V.panels.filter(function (id) { return hasPart[id]; });
     var panelId = tabIds.indexOf(asked.panel) !== -1 ? asked.panel : tabIds[0];
@@ -3028,6 +3054,7 @@
         map_fit: mapScreen.fit.choice, panel: panelId, picked: pickedId
       },
       panels: panels,
+      help: buildHelp(),
       banner: banner,
       notice: buildNotice(results),
       scenarios: buildScenarios(model, scenarioId),

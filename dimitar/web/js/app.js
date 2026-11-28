@@ -18,7 +18,7 @@
   var views = NextHour.views;
 
   // The order in which the views draw.
-  var VIEW_NAMES = ["headline", "story", "map", "options", "table", "checkfirst", "records", "reports", "sources"];
+  var VIEW_NAMES = ["headline", "story", "map", "options", "table", "checkfirst", "records", "reports", "sources", "help"];
 
   var model = NextHour.model.fromGlobal();
   var choices = state.initial(model);   // the one and only place of the choices

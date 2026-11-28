@@ -2253,7 +2253,7 @@ test("the tabs: \"Now\" opens first, a tab is a choice, and a part that the scen
   const first = vs.prepare(model, start);
   assert.deepEqual(first.panels.items.map((item) => [item.id, item.text, item.chosen]), [
     ["now", "Now", true], ["check", "Check first", false], ["options", "Options", false],
-    ["numbers", "Numbers and sources", false]
+    ["numbers", "Numbers and sources", false], ["help", "Help", false]
   ]);
   assert.equal(first.panels.chosen, "now");
   assert.equal(first.chosen.panel, "now");
@@ -2336,4 +2336,28 @@ test("a picked section: the list and the map answer each other, and a second pre
   const unknown = vs.prepare(model, vs.reduce(start, { type: "pick_section", id: "no-such-section" }));
   assert.equal(unknown.map.picked, null);
   assert.equal(unknown.chosen.picked, null);
+});
+test("the help: a tab of its own, with a text for every part of the page and none for a part it does not have", () => {
+  const model = freshModel();
+  const screen = vs.prepare(model, vs.reduce(vs.initial(model), { type: "choose_panel", id: "help" }));
+  assert.equal(screen.panels.chosen, "help");
+  assert.equal(screen.help.heading, "Help: how to read this page");
+  const titles = screen.help.items.map((item) => item.title);
+  // Every tab of the page is explained under its own name.
+  screen.panels.items.filter((item) => item.id !== "help")
+    .forEach((item) => assert.ok(titles.includes(item.text), "the help explains the tab " + item.text));
+  screen.help.items.forEach((item) => {
+    assert.ok(item.text.length > 40 && item.text.length < 700, item.title + " has a short text");
+  });
+  const all = screen.help.items.map((item) => item.text).join(" ");
+  // The words that the rules ask for, and the five labels.
+  assert.match(all, /one part of the indirect loss/);
+  assert.match(all, /counted, never priced/);
+  assert.match(all, /it never means zero/);
+  FIVE_LABELS.forEach((label) => assert.ok(all.includes(label + ":"), "the help says what " + label + " means"));
+  // The buttons that the help names are buttons of the page.
+  ["Confirmed open", "Confirmed closed", "Take the answer back", "Show on the map", "Legend"].forEach((word) => {
+    assert.ok(all.includes("\"" + word + "\""), "the help names " + word);
+    assert.ok(JSON.stringify(vs.TEXT).includes(word), word + " is a word of the page");
+  });
 });

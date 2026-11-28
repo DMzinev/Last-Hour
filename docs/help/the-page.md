@@ -1,0 +1,48 @@
+# Help: how to read the page
+
+- This is the help of the page `dimitar/web/index.html`, as the tab "Help" of the page shows it (written 28 Nov 2026 with the guide's command `/hk-help`).
+- The words below are the page's own: they are kept in `dimitar/web/js/viewstate.js` (`TEXT.helpItems`), and a test checks that the buttons they name exist. Change them there, then copy them here.
+- To open the page: start a local server in `dimitar/web` (for example `python -m http.server 8766 --directory dimitar/web`) and open `http://localhost:8766/`, or open `dimitar/web/index.html` from disk. After a change of the page, reload with the cache off (Ctrl+F5).
+- The tabs of the page: "Now", "Check first" (a scenario with a result), "Options", "Records" (a scenario without a results file), "Numbers and sources", "Help".
+
+## What the page shows
+
+A flood closes roads. This page shows what the closures cost per day as detour cost: the lost time and the extra kilometres of the traffic on the roads that are cut. Detour cost is one part of the indirect loss; lost working time and stopped business are not counted. People cut off and vehicles with no route are counted, never priced.
+
+## Scenario and date
+
+Choose a scenario at the top. A scenario with several dates has them under the map: the map and every number follow the chosen date. A hypothetical scenario is marked as such under its name.
+
+## The map
+
+A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open "Legend" under the map). Hatching is the water of the chosen date. A ring marks the place of a record or of a field report. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - zoom; with a mouse the map can be dragged.
+
+## Now
+
+The number that leads is the people cut off when there are any, otherwise the detour cost per day. "At most" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. "Low to high" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below "low" and 1 in 10 exceeds "high".
+
+## Check first
+
+The roads whose status is unclear. Each is counted as closed until a report arrives. "Confirmed open" or "Confirmed closed" switches the whole page to the result that the calculation prepared for that answer. One answer is kept at a time, and "Take the answer back" returns to the result of the date. "Show on the map" marks the road. An answer on this page is not a field report.
+
+## Options
+
+The options stand in the order the calculation gave them: fewest vehicle-days with no route first, then lowest detour cost. Press the name of an option to see its steps. The two bars of an option count different things and are never added.
+
+## Numbers and sources
+
+The table holds the numbers for now and for each option. Under it stand the sources of the data, the inputs of the calculation and the traffic of each corridor. Point at any number on the page to read its label and its source.
+
+## The five labels
+
+Every number says how we know it. Observed: seen or measured. Derived: computed from observed data. Modelled: produced by someone's computer model. Declared: typed in by a user from their own records (the business calculator, a page of its own). Assumed: our own assumption. A number computed from several inputs carries the label of its weakest input.
+
+## What the page does not do
+
+It computes nothing: every number is read from a results file made by the calculation. "Not computed" means that the file holds no value; it never means zero. A scenario without a results file shows its map, its records and its options, and no cost.
+
+## Limits of this help
+
+- It describes the page only. The business calculator (`ivan/calc/business.html`) is a page of its own and has no help here.
+- The page is in English; so is this help.
+- Not checked by a person outside the team yet (requirement S8).

@@ -285,11 +285,19 @@ a:focus-visible,
 }
 
 /* ---- Top of the page ---- */
+/* The name of the scenario and, beside it, what kind of scenario it is. */
 .top {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: var(--space-2) var(--space-4);
+}
+
+.top > .topbar,
+.top > .notice {
+  grid-column: 1 / -1;
+  justify-self: stretch;
 }
 
 /* The name of the page and the scenarios, over a rule across the page. */
@@ -297,9 +305,8 @@ a:focus-visible,
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  align-self: stretch;
   gap: 0 var(--space-7);
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
   border-bottom: 1px solid var(--line);
 }
 
@@ -405,20 +412,24 @@ a:focus-visible,
   gap: var(--space-2) var(--space-4);
 }
 
+/* The dates stand on one line; where it has no room it scrolls sideways,
+   and no label of a date is broken. */
 .timeline-dates {
   display: flex;
   flex: 1 1 auto;
-  flex-wrap: wrap;
   gap: var(--space-2);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .date-button {
   display: flex;
-  flex: 1 1 0;
+  flex: 1 0 auto;
   flex-direction: column;
   justify-content: center;
-  min-width: 0;
   min-height: 44px;
+  white-space: nowrap;
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--muted);
   border-radius: var(--radius-control);
@@ -459,11 +470,17 @@ a:focus-visible,
 }
 
 /* The tabs: the same text buttons as the switches at the top, over a rule. */
+/* A row of tabs never wraps: where it has no room it scrolls sideways. */
 .tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-5);
+  gap: 0 var(--space-4);
+  overflow-x: auto;
+  scrollbar-width: thin;
   border-bottom: 1px solid var(--line);
+}
+
+.tabs .tab-button {
+  flex: none;
 }
 
 .tab-button {
@@ -478,7 +495,8 @@ a:focus-visible,
   .main[data-panel="check"] [data-in]:not([data-in="check"]),
   .main[data-panel="options"] [data-in]:not([data-in="options"]),
   .main[data-panel="records"] [data-in]:not([data-in="records"]),
-  .main[data-panel="numbers"] [data-in]:not([data-in="numbers"]) {
+  .main[data-panel="numbers"] [data-in]:not([data-in="numbers"]),
+  .main[data-panel="help"] [data-in]:not([data-in="help"]) {
     display: none;
   }
 }
@@ -1437,6 +1455,26 @@ thead th.col-chosen {
   margin-top: var(--space-3);
 }
 
+/* ---- Help: one heading and one short text per part of the page ---- */
+.help-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.help-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 70ch;
+}
+
+.help-text {
+  font-size: var(--size-note);
+  color: var(--muted);
+}
+
 /* ---- Where the numbers come from ---- */
 .sources {
   padding-top: var(--space-5);
@@ -1551,6 +1589,11 @@ thead th.col-chosen {
   #view-records { order: 8; }
   #view-table { order: 9; }
   #view-sources { order: 10; }
+  #view-help { order: 11; }
+
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
   #view-checkfirst {
     padding: var(--space-3) var(--space-4) var(--space-4);
@@ -1616,6 +1659,7 @@ thead th.col-chosen {
     color-scheme: light;
   }
 
+  #view-help,
   .switch,
   .tabs,
   .timeline,
