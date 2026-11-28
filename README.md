@@ -67,7 +67,7 @@ against it. The full requirements are in [`docs/SPEC.md`](docs/SPEC.md), the dec
 |---|---|---|---|
 | Copernicus | Emergency Management Service, Rapid Mapping activation EMSR868 (Evros, Greece): the flood outlines of 19, 24, 26 and 27 Feb 2026 | Which road sections are under water, per date | Water: Observed by the satellites. Depth: Modelled by the service |
 | EU, Joint Research Centre | Global Human Settlement Layer, GHS-POP R2023A | The people of places that have no population figure in OpenStreetMap | Modelled (a population grid) |
-| EU, Joint Research Centre | European river flood hazard map, 100-year return period | The hypothetical Gabrovo scenario (in progress) | Modelled |
+| EU, Joint Research Centre | European river flood hazard map, 100-year return period | Checked for Gabrovo: it has no water on any road of the city, so it is **not used** as a flood input; the Gabrovo closures are a stated what-if (decision 030) | Modelled; our reading of it is Derived, to be confirmed by a person |
 | Galileo | One field report from a bridge over the Yantra in Gabrovo, measured with a phone: 5 Galileo satellites in the fix, 3.6 m position error ([record](docs/experiments/2026-11-28-galileo-report-yantra-bridge.md)) | Where the person who checked a crossing stood | Observed. Galileo gives no road or damage data, and we do not check whether a signal is genuine |
 
 ## Instruments
