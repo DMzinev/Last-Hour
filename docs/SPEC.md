@@ -1,95 +1,103 @@
-# Specification: what the app must do
+# Specification: what the app must do, how it is built, and who builds what
 
-- Version 1, 28 Nov 2026, 11:20 EET. **Living document.**
-- Managed by the AI assistant of the team's working folder, at a team member's request (decision 012).
-- Built from plan revision 4 (approved, decision 011) and from a team member's answers in chat on 28 Nov 2026 (decisions 012 and 013). It adds no new scope.
-- The teammate has not yet seen this file.
-- Written in plain words. Where a short technical name is needed in the code, it is explained in section 2.
+- Version 4, 28 Nov 2026, after the document review (`docs/reviews/2026-11-28-spec-stack-decisions.md`, decision 018). **Living document.**
+- Managed by the AI assistant of the team's working folder (decision 012). Versions 2 and 3 were written at Ivan's request in chat on 28 Nov 2026. **Dimitar has not yet seen them.**
+- **Source of truth for the idea, the inputs and the cases:** `docs/spec/2026-11-28-final-idea.md` (version 8, decisions 014-016). Where this file and the final idea disagree, the final idea wins and this file is corrected. Roles and structure: decision 017.
+- Written in plain words. Short technical names are explained in section 2.
 
 ## 0. How we work with this file
 
-1. **This file says what the app must do.** Each requirement has a number and a check.
-2. **`docs/TASKS.md` says who does what now.** Each task names the requirements it serves.
+1. **This file says what the app must do** (section 3), **how it is cut into parts and who owns each part** (section 4), and **how a part gets from a task to finished work** (section 8). Each requirement has a number and a check.
+2. **The task boards say who does what now:** `ivan/TASKS.md`, `dimitar/TASKS.md`, and `docs/TASKS.md` for the tasks both share. Each task names the requirements it serves.
 3. **Code is written only for a task.** A task is done only when its check passes.
 4. **A new idea during work goes to the "Later" list** in `docs/TASKS.md`. It does not go into the code.
 5. **To change a requirement:** change it here first and add a line to the change log (section 7). If the change touches a recorded decision, write the decision record first.
-6. **Something has no answer:** it becomes a numbered question in section 6. The manager asks the team. Nobody guesses.
-7. **Plan revision 4** stays as the approved baseline and keeps the timeline. Later changes are made here, not in the plan.
+6. **Something has no answer:** it becomes a numbered question in section 6. Nobody guesses.
+7. **Each person writes only in their own folder** (section 4.2). To change a file you do not own, ask its owner.
+8. **Plan revision 4** keeps the timeline. Later changes are made here, not in the plan.
 
 ## 1. The idea, so that we do not lose it
 
-- A flood closes roads. People and goods must then drive longer routes, or cannot travel at all. This costs money every day, also in places that stay dry. We call it the **indirect cost**.
-- The app shows this cost per day for one flood, as a range and split into three parts. It compares a few actions and says **which uncertain crossing to check first** in the field.
-- **Satellite flood maps** from the European Union's Copernicus programme say where the water is. A position from **Galileo**, the European Union's satellite navigation system, shows where the field check was made.
-- **The main user** is the person who decides which road to check or restore first: civil protection, the road agency, a municipality. Companies (carriers, insurers) use the exported data (decision 013).
-- **Three cases:** Evros 2026 (a real flood in Greece, with satellite maps) leads the demo. Tsarevo 2023 (a real flood in Bulgaria) shows the order of repairs. Gabrovo (a flood that has not happened, computed) closes with the local story.
+- A flood closes roads. People and goods then drive longer routes, or cannot travel at all. This costs money every day, also in places that stay dry.
+- The app takes a satellite flood map, finds the closed road sections, and says what the closures cost per day: as a range, split into lost time, extra kilometres and trips that cannot be made. It compares two or three actions and names **the one uncertain crossing to check first** in the field.
+- **Satellite flood maps** from the European Union's Copernicus programme say where the water is. A position from **Galileo**, the European Union's satellite navigation system, shows where the person who checked the crossing was standing. Galileo gives no road or damage data.
+- **One map, three questions** (decision 015). A resident asks: can I get there, and how much longer does it take? An institution asks: what does this cost per day, and what do we check or reopen first? A company asks: what does this closure cost my routes? All three answers come from the same calculation.
+- **Three cases:** Evros 2026 (a real flood in Greece, with satellite maps) is built in full and leads the demo. Tsarevo 2023 (a real flood in Bulgaria) and Gabrovo (a flood that has not happened) are light: the map and one comparison each (decision 014, point 7).
 
 ## 2. Words we use
 
 | Word | Meaning |
 |---|---|
-| Indirect cost | The cost of longer routes and of trips that cannot be made. It is one part of all indirect losses: lost working time and stopped business are not counted |
+| Detour cost | The cost of longer routes and of trips that cannot be made. We always say "detour cost, one part of the indirect loss", never "the loss": lost working time and stopped business are not counted |
 | Section | A stretch of one road that is opened or closed as a whole |
 | Status of a section | `open`, `slow`, `closed`, `unclear`, `confirmed_open`, `confirmed_closed` |
-| Scenario | One case with its data: Evros 2026, Tsarevo 2023 or Gabrovo (hypothetical) |
+| Scenario | One case with its data: Evros 2026, Tsarevo 2023, Gabrovo (hypothetical), and the worked example |
 | State | Which sections are closed or slow on one day |
-| Option | A set of actions that is compared with other sets, for example "repair bridge 1 first" |
-| Trip estimate | We have no traffic counts. We estimate the trips between two places from their population and the distance between them: bigger and closer places exchange more trips. Transport studies call this a gravity model |
-| Value of time | How many euros one hour of travel is worth. Assumed |
-| Range: low / most likely / high | We repeat the calculation 1,000 times with different assumed values. "Low" is the result that only 1 in 10 repeats falls below. "High" is the one that only 1 in 10 exceeds. In the results file they are named `p10`, `p50` and `p90` |
+| Option | A set of actions that is compared with other sets, for example "keep the bypass street passable" |
+| Person-trip | One person travelling once between two places. All trips are counted per person. A car carries 1.7 people |
+| Trip estimate | Most roads have no traffic count. Trips between two places are estimated from their population and the travel time between them: bigger and closer places exchange more trips. Transport studies call this a gravity model |
+| Fitted | The two unknowns of the trip estimate (how many trips a person makes, and how fast trips fall with travel time) are set so that the estimate matches traffic counted on a real road. The road is then labelled with the count's source and year |
+| Value of time | How many euros one hour of one person's travel is worth |
+| Range: low / most likely / high | The calculation is repeated 1,000 times with different values of the uncertain inputs. "Low" is the result that 1 in 10 repeats falls below; "high" is the one that 1 in 10 exceeds. In the files: `p10`, `p50`, `p90` |
 | Labels | Every number says how we know it. **Observed:** seen or measured. **Derived:** computed from observed data. **Modelled:** produced by someone's computer model. **Assumed:** our own assumption |
-| Copernicus emergency maps | A European Union service that maps a flood from satellite images when authorities ask for it. Our Evros maps come from it |
-| European flood hazard map | A map by the European Commission's research centre that shows a river flood expected once in 100 years. It is computed, not seen. Our Gabrovo flood comes from it |
-| OpenStreetMap | The open world map. Our roads, bridges and place names come from it |
-| European population grid | A map by the same research centre that gives the number of people in each 100 m square |
-| Results file | One file per scenario that the calculation writes and the page reads: `results/<scenario>.json` |
+| Engine | The calculation: it reads a scenario folder and writes a results file. Ivan's part |
+| Scenario folder | The prepared data of one scenario, `dimitar/scenarios/<scenario>/`. Written by the data work, read by the engine |
+| Results file | `ivan/results/<scenario>.json`. Written by the engine, read by the page |
+| Map file | The shapes that the page draws: roads, water, place names. Written by the data work, read by the page only |
+| Model, view state, views | The three layers of the page (section 4.5). Developers call this pattern MVVM |
 | Field report | A message from a person at a crossing: open or closed, with the position |
+| Slice | A piece of one person's work, made of one or more tasks, that ends in something a person can try (section 8) |
 
 ## 3. Requirements
 
-Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names the plan section or the decision.
+Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names a plan section, a decision record (dec.) or a numbered decision of the final idea (FI).
 
 ### 3.1 Data
 
 | # | The app must | Check | Priority | Source |
 |---|---|---|---|---|
-| D1 | Treat a scenario as a folder of data. No code is written for one scenario only | The same code runs on all scenario folders | Must | Plan 5 |
+| D1 | Treat a scenario as a folder of data. No code is written for one scenario only | The same code runs on all scenario folders, the worked example included | Must | Plan 5 |
 | D2 | Take roads, bridges and place names from OpenStreetMap and cut the roads into sections | Sections and bridges are drawn on a map and looked at by a person | Must | Plan 2 |
-| D3 | Evros 2026: use the Copernicus emergency maps of 19, 24, 26 and 27 Feb 2026. The water seen by the satellite is Observed; the water depth is Modelled | For 19 Feb our flooded kilometres by road type are compared with the service's own figures (1.6 / 4.6 / 0.5 km) and the difference is written down | Must for 19 and 24 Feb; Should for the rest | Plan 3 |
-| D4 | Tsarevo 2023: use a list of real closures, each with its source. There is no flood map | At least 3 closures with a source | Should | Plan 3 |
+| D3 | Evros 2026: use the Copernicus emergency maps of 19, 24, 26 and 27 Feb 2026. The water seen by the satellite is Observed; the depth is Modelled | For 19 Feb our flooded kilometres by road type are compared with the service's own figures (1.6 / 4.6 / 0.5 km). The difference and its cause are written down, and Ivan accepts them before task T4 uses the folder | Must for 19 and 24 Feb; Should for the rest | Plan 3 |
+| D4 | Tsarevo 2023: use the closure records that were opened and read, each with its source. There is no flood map | At least 3 closures with a source are in the scenario folder | Should | FI 9 |
 | D5 | Gabrovo: use the European flood hazard map (Modelled) | "Hypothetical scenario" is shown on every view | Should | Plan 3 |
-| D6 | Take the number of people from the European population grid. If that fails, from OpenStreetMap | The total is compared with a known figure for the area | Must | Decision 011, point E |
+| D6 | Take the number of people from the European population grid. If that fails, from OpenStreetMap | The total is compared with a known figure for the area | Must | Dec. 011 |
+| D7 | Keep the traffic counts of each scenario in its folder, each with road, year, month, label and source | Evros: the two stations on road 51. Tsarevo: road II-99. Gabrovo: road I-5 | Must for Evros; Should for the others | FI 8 |
+| D8 | Write a missing value as "unknown", never as zero | A search of the scenario folder by a person | Must | Working rules |
 
 ### 3.2 Which roads are passable
 
 | # | The app must | Check | Priority | Source |
 |---|---|---|---|---|
-| P1 | Decide the status of a section in this order: (1) a field report or a closure record decides; (2) a bridge over the water is `unclear`, and so is water that only the model shows in Evros; (3) at least 20 m under water 0.3 m deep or more: `closed`; also `closed` if at least 20 m are under water and no depth is known; (4) at least 20 m under water, but less than 20 m of it that deep: `slow`; otherwise `open` | A small test with one section for each rule | Must | Plan 2; decision 011, point D |
+| P1 | Decide the status of a section in this order: (1) a field report or a closure record decides; (2) a bridge over the water is `unclear`, and so is water that only the model shows in a scenario of kind `real` (today: Evros); (3) at least 20 m under water 0.3 m deep or more: `closed`; also `closed` if at least 20 m are under water and no depth is known; (4) at least 20 m under water, but less than 20 m of it that deep: `slow`; otherwise `open` | A small test with one section for each rule | Must | Plan 2 |
 | P2 | Compute an `unclear` section both ways, open and closed. Show the "closed" result until a report arrives, and say so | Both results are in the results file | Must | Plan 2 |
-| P3 | Use 20 km/h on a `slow` section (Assumed) | The value is one setting, with its label | Must | Plan 2 |
+| P3 | Use 20 km/h on a `slow` section and 0.3 m as the depth limit. Both stay Assumed and are said so | Each value is one setting, with its label | Must | FI 6 |
 
 ### 3.3 The cost
 
 | # | The app must | Check | Priority | Source |
 |---|---|---|---|---|
-| C1 | Keep three parts of the cost apart: lost time, extra kilometres, trips that cannot be made | The three parts add up to the total | Must | Decision 009 |
-| C2 | Report trips that cannot be made also as a number per day, not only in euros | The number is in the results file | Must | Plan 2 |
+| C1 | Keep three parts of the cost apart: lost time, extra kilometres, trips that cannot be made | The three parts add up to the total (automatic test) | Must | Dec. 009 |
+| C2 | Report trips that cannot be made also as a number per day. A pair of places with no route is never given an endless cost | The number is in the results file | Must | Plan 2 |
 | C3 | Measure the extra time and the extra distance of a trip on the same route: the fastest one | A test on a small network | Must | Plan 2 |
-| C4 | Use the trip estimate, labelled Assumed. If a real traffic count is found within 1 hour per scenario, adjust the estimate to it and label that road Observed | The label is shown next to the number | Must | Decisions 004 and 008 |
-| C5 | Give every money figure as a range: low / most likely / high, from 1,000 repeats that are the same for all options | Two runs give the same numbers | Must | Plan 2 |
-| C6 | Show three headline numbers: indirect cost per day in euros (the options are ranked by it); rise of total travel cost in the area in %; trips that cannot be made per day | All three are in the results file | Must | Decision 008; plan 2 |
-| C7 | Pass the worked example: options of 30,360, 68,220 and 110,460 euros, with the split in plan section 4 | An automatic test | Must | Plan 4 |
-| C8 | Never give a lower cost when one more road is closed | An automatic test | Must | Plan 5 |
+| C4 | Fit the trip estimate to counted traffic, and label each value by what was done. Evros: both unknowns from the two counts on road 51 (Q14). Gabrovo: our traffic on road I-5 is checked against the report's range. Tsarevo: takes the Evros value for the fall of trips with travel time and says so; our traffic stays below the count on road II-99, which is an upper limit and not a fit. A value that was not fitted, or whose fit does not reproduce the counts, keeps its starting range and the label Assumed. In Evros a person's trips times the average trip length may not exceed 5.6 km per day (Q13) | The results file holds the fitted values, the counts, our traffic next to the counted traffic at each station, and for each value whether it was fitted | Must for Evros; Should for the others | FI 8, 17 |
+| C5 | Give every money figure as a range from 1,000 repeats, the same for all options. The uncertain inputs are those of the final idea, section 2, and the change of traffic since the year of the count | Two runs give the same numbers | Must | Plan 2; FI 20 |
+| C6 | Show three headline numbers: detour cost per day in euros (the options are ranked by it); rise of total travel cost in the area in %; trips that cannot be made per day | All three are in the results file | Must | Dec. 008 |
+| C7 | Pass the worked example: options of 30,360, 68,220 and 110,460 euros, with the split in plan section 4. It keeps its own toy values | An automatic test | Must | Plan 4 |
+| C8 | Never count fewer lost hours when one more road is closed. The extra kilometres may fall, because the route is the fastest one (C3) and a slower road can be shorter; the page shows them as they are | An automatic test with fixed inputs: lost time, plus trips that cannot be made at a fixed number of hours, never falls | Must | Plan 5; dec. 018 |
+| C9 | Count person-trips. Value of time per person-hour by country; cost per km per car divided by 1.7 people | The settings file holds each value with label and source | Must | FI 3 |
+| C10 | Count a trip that cannot be made at between the longest detour of any pair that still has a route (low) and 8 hours (high) | A test on a small network | Must | FI 18 |
+| C11 | Repeat the trial before any figure is shown: with the trial's inputs (`docs/reviews/2026-11-27-plan-review-and-model-proposal.md`, section 9.3, kept as a settings file), the most likely cost of 19 Feb falls between 6,430 and 20,030 euros per day and the same two roads south of Didymoteicho lead | The engine's output for Evros | Must | FI 19 |
 
 ### 3.4 Options and "check first"
 
 | # | The app must | Check | Priority | Source |
 |---|---|---|---|---|
-| O1 | Compare 2-3 options in every scenario. Evros: wait for the water to drain; keep the bypass street passable; reopen the main road if its bridge is found passable. Tsarevo: best order with one temporary bridge; best order with repairs only; a simple order. Gabrovo: no action; protect weak link 1; protect weak link 2 | The options are in the results file of each scenario | Must for Evros; Should for the others | Plan 3 |
-| O2 | Find the best order of repairs by trying all orders (up to 6 sites; one crew; at most one temporary bridge, Assumed) | No hand-written order is cheaper than the best order | Must for Tsarevo | Plan 3 |
+| O1 | Compare options. Evros, in full: wait for the water to drain; keep the bypass street passable; reopen the main road if its bridge is found passable. Tsarevo and Gabrovo: one comparison each | The options are in the results file of each scenario | Must for Evros; Should for the others | Plan 3; FI 7 |
+| O2 | Find the best order of repairs by trying all orders (up to 6 sites; one crew; at most one temporary bridge, Assumed). A destroyed bridge takes months, not days | No hand-written order is cheaper than the best order | Should | Plan 3; FI 10 |
 | O3 | Say how sure the choice is: "Option A is cheaper than option B in N % of the repeats" | The sentence is in the results file | Must | Plan 2 |
 | O4 | For each `unclear` section, say what we lose if we act on its wrong status. The largest loss is "check first" | For Evros, the main road with the bridge appears in the list | Must | Plan 3 |
-| O5 | Mark each field report as measured, replayed from a record, or simulated. Accept a report only if its position error is below half the distance to the nearest other candidate. If the phone reports signal interference, ask for a second report | A small test for each rule | Must | Plan 3 |
+| O5 | Mark each field report as measured, replayed from a record, or simulated. Accept a report only if its position error is below half the distance to the nearest other candidate crossing. If the phone reports signal interference, ask for a second report | A small test for each rule | Must | Plan 3 |
 | O6 | Add one sentence per option: "This action avoids X-Y euros per day, so a measure that costs less than K × X pays for itself in K days" | The sentence is on the screen | Should | Plan 2 |
 
 ### 3.5 The screen
@@ -97,75 +105,243 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | # | The app must | Check | Priority | Source |
 |---|---|---|---|---|
 | S1 | Be one page that opens without internet and without a server. It only shows the results file; it computes nothing | Opened from disk with the network off | Must | Plan 1 |
-| S2 | Use English on the screen | Read by a person | Must | Decision 013 |
-| S3 | Show the picture on the map: water in two depth classes; sections by status, with a line pattern and a colour; the more important closures drawn wider. No numbers on the map | Readable when printed in black and white | Must | Decision 009 |
-| S4 | Show the numbers in one chart and one table, split by the three parts of the cost, for each option | The table matches the results file | Must | Decision 009 |
-| S5 | Show a "check first" block with a button "confirmed open / confirmed closed" that switches between the two prepared results | Pressing the button changes the numbers | Must | Decision 011, point C |
+| S2 | Use English on the screen | Read by a person | Must | Dec. 013 |
+| S3 | Show the picture on the map: water in two depth classes; sections by status, with a line pattern and a colour; the more important closures drawn wider. No numbers on the map. No background map from the internet: the roads are drawn from our own map file | Readable when printed in black and white; drawn with the network off | Must | Dec. 009; FI 2 |
+| S4 | Show the numbers in one chart and one table, split by the three parts of the cost, for each option | The table matches the results file | Must | Dec. 009 |
+| S5 | Show a "check first" block with a button "confirmed open / confirmed closed" that switches between the two prepared results | Pressing the button changes the numbers | Must | Dec. 011 |
 | S6 | Have a scenario selector, a date slider for Evros, and a banner: "Real event" or "Hypothetical scenario" | Looked at for each scenario | Must | Plan 3 |
 | S7 | Show the label and the source of a number when the pointer is over it | Tried on five numbers | Must | Working rules |
 | S8 | Be understood in ten seconds by a person outside the team: "What does this flood cost per day, and where?" | Tried with one such person | Must | Interface concept 6 |
 | S9 | Export the table as a file for spreadsheets and offer a one-page print view | Both tried | Should | Plan 5 |
-
-The look of the screen (the "Signpost" design, one screen with a print view, the map drawing tool) is the teammate's proposal and not yet confirmed: question Q2.
+| S10 | Have a "For residents" view of the same page: no euros; for a chosen place, the extra minutes to the main town, or "no route" | Tried for two places | Should; cut first | FI 15 |
+| S11 | Export the closed sections as a closures file that a municipality can pass to navigation apps | The file opens and lists the closed sections | If time; cut first | FI 15 |
+| S12 | Follow the "Signpost" look of `docs/design/DESIGN.md`: one screen and a print view | Compared with the sketches by the designer | Must | Dec. 010; FI 2 |
 
 ### 3.6 Honesty
 
 | # | The app must | Check | Priority | Source |
 |---|---|---|---|---|
 | H1 | Carry one of the four labels on every number | A search of the results file finds no number without a label | Must | Working rules |
-| H2 | Say on every screen and in the pitch that the figure covers the detour cost only | Read by a person | Must | Plan 1 |
-| H3 | Leave the Galileo fields empty for reports replayed from records. Claim nothing about checking that a satellite signal is genuine | Read by a person | Must | Working rules |
+| H2 | Say on every screen and in the pitch: "detour cost, one part of the indirect loss" | Read by a person | Must | FI 13 |
+| H3 | Leave the Galileo fields empty for reports replayed from records. Claim nothing about checking that a satellite signal is genuine, and nothing about the high-accuracy service | Read by a person | Must | Final idea 5 |
+| H4 | Show a trial figure only until the engine has repeated it (C11). After that, only the engine's numbers | Read by a person before the pitch | Must | FI 19 |
 
 ### 3.7 Delivery
 
 | # | We must | Check | Priority | Source |
 |---|---|---|---|---|
-| X1 | Freeze the results file (section 4) before the two developers start. After that, fields are only added | The example file exists and both developers have read it | Must | Plan 4 |
-| X2 | Write all code new. From the earlier experiment only the downloaded data may be used | A person looks at the first commit of each code file | Must | Decisions 001 and 011 |
+| X1 | Freeze both agreements of section 4 (the scenario folder and the results file) before the two developers start. After that, fields are only added | Both example sets exist and both developers have read them | Must | Plan 4; dec. 017 |
+| X2 | Write all code new. From the earlier trials only the downloaded data may be used | A person looks at the first commit of each code file | Must | Dec. 001, 011 |
 | X3 | Use only libraries with permissive licences, and record each new library or data source in `docs/stack.md` before it is used | `docs/stack.md` has a row for each | Must | Working rules |
 | X4 | Have a README, the code in the main branch, and the repository public before the upload. Upload by 14:30 on Sunday; the deadline is 15:00 | Checked on Sunday at 13:00 | Must | Plan 6 |
-| X5 | Lead the demo with Evros 2026 and close with Gabrovo | The demo script | Must | Decision 013 |
+| X5 | Lead the demo with Evros 2026 and close with Gabrovo | The demo script | Must | Dec. 013 |
+| X6 | Keep raw downloads out of the repository. Only the small prepared files of a scenario folder are committed | No file over 20 MB; no archive or image file of raw data | Must | Plan 5 |
 
-## 4. The results file
+## 4. How it is built, and who owns what
 
-One file per scenario. This is the agreement between the calculation and the page.
+### 4.1 Three parts, two agreements
+
+```
+ DATA (Dimitar)                  ENGINE (Ivan)                    PAGE (Dimitar builds it; the look is Ivan's)
+ dimitar/data/          A        ivan/engine/            B        dimitar/web/
+ writes ──────────────────────►  reads A, writes ──────────────►  model ► view state ► views
+ dimitar/scenarios/<scenario>/   ivan/results/<scenario>.json                             ▲
+      │                                                              ▲                    │
+      └───────────────── map file (shapes only) ─────────────────────┘     ivan/design/ (stylesheet)
+```
+
+- **A, the scenario folder,** and **B, the results file,** are the two agreements. Each side is built and tested against the worked example in `contracts/`, without waiting for the other side.
+- Data and engine are a chain of steps: each reads files and writes files, in one direction. The three layers of section 4.5 apply to the page only.
+- The engine never reads the shapes of the map. The page never reads a scenario folder, except its map file.
+
+### 4.2 The branch, the two work folders and their owners
+
+**All code is written on the branch `build`, in two work folders** (decision 017). Each person writes only inside their own folder and may read everything. So the two can work at the same time and never edit the same file.
+
+| Folder | What it holds | Who writes |
+|---|---|---|
+| `ivan/engine/`, `ivan/tests/` | The calculation, its settings file, its tests | Ivan |
+| `ivan/results/` | The results files that the engine writes | Ivan |
+| `ivan/design/` | The look: the "Signpost" stylesheet, the typeface, and a specimen page that shows each element with its class name | Ivan |
+| `ivan/TASKS.md` | Ivan's tasks and their status | Ivan |
+| `dimitar/data/`, `dimitar/tests/` | The code that prepares the data, its tests | Dimitar |
+| `dimitar/scenarios/` | The scenario folders | Dimitar |
+| `dimitar/web/`, `dimitar/publish.py` | The page: structure and behaviour; the tool that packs data for the page | Dimitar |
+| `dimitar/TASKS.md` | Dimitar's tasks and their status | Dimitar |
+| `contracts/` | The two examples of the agreements, written from the worked example. Frozen after task T1c | The example of A by Dimitar, the example of B by Ivan; the reader of each approves it |
+| `docs/`, `README.md` | Shared documents. `docs/design/` is Ivan's | Both; one editor at a time (section 8.5) |
+
+The folders carry names of people, not of jobs, because each person has two jobs. They may be renamed after the weekend.
+
+### 4.3 Agreement A: the scenario folder `dimitar/scenarios/<scenario>/`
+
+| File | What it holds | Read by |
+|---|---|---|
+| `scenario.json` | id, name, kind (`real` or `hypothetical`), banner text, country, dates, the main town, sources | Engine |
+| `network.json` | Junctions: id and position. Road pieces: id, from, to, length in metres, speed in km/h, section id, road type, bridge yes or no, name | Engine |
+| `places.json` | id, name, nearest junction, number of people; label and source | Engine |
+| `flood.json` | Per date and section: metres under water; metres under water 0.3 m deep or more, or "unknown" where there is no depth; evidence (`observed` or `modelled`); whether a bridge of the section lies over the water | Engine |
+| `options.json` | The options to compare (requirement O1): id, name, and the steps in order. Each step names the sections whose status it sets (`open`, `slow`, `closed`) and, where the option is a sequence of repairs, how many days it lasts, with label and source | Engine |
+| `trips.json` (only where trips are given) | Trips per day between pairs of places, with label and source. If the file exists, the engine uses it and skips the trip estimate. Today: the worked example only | Engine |
+| `records.json` | Closure records and field reports: section id, position (latitude and longitude), open or closed, kind (`measured`, `replay_of_record`, `simulated`), source, time, position error in metres, interference flag, Galileo fields (satellite systems used, number of Galileo satellites; empty for records) | Engine |
+| `counts.json` | Traffic counts: section id, vehicles per day (also by vehicle class where the source gives it), year, month, label, source, and whether it is fitted to or only an upper limit | Engine |
+| `map.json` | The line of each section by id; the water areas per date in two depth classes; the positions of place names, by place id | Page |
+
+- The data work reports what was measured: metres under water. **The engine alone decides the status** (rule P1), so the rule lives in one place.
+- "Unknown" is written as an empty value (`null`), never as 0 (requirement D8).
+
+### 4.4 Agreement B: the results file `ivan/results/<scenario>.json`
 
 | Block | What it holds |
 |---|---|
-| `scenario` | id, name, kind (`real` or `hypothetical`), banner text, dates, sources |
+| `contract_version` | A number that rises when a field is added |
+| `scenario` | id, name, kind, banner text, dates, sources |
+| `inputs` | Each uncertain input: low / most likely / high, label, source |
+| `fit` | The two fitted values of the trip estimate; the counts used; our traffic next to the counted traffic at each station |
 | `sections` (per date) | id, name, status, evidence (`field`, `record`, `observed`, `modelled`), depth class, flooded metres, bridge, importance (`high`, `medium`, `low`) |
 | `states` (per date or step) | lost time, extra km and trips that cannot be made in euros (`p10`, `p50`, `p90` each); total; trips that cannot be made per day; rise of total travel cost in % |
-| `options` | id, name, actions; totals for the three parts of the cost (`p10`, `p50`, `p90`); share of repeats in which it is cheaper than each other option; euros avoided per day |
-| `check_first` | section id, loss if wrong, the result if open and the result if closed, one sentence |
-| `field_reports` | section id, kind (`measured`, `replay_of_record`, `simulated`), source, position error in metres, interference flag, Galileo fields (empty for records) |
+| `places` (per date) | id, name, extra minutes to the main town, route yes or no. It serves the "For residents" view (S10) |
+| `options` | id, name, actions; totals for the three parts of the cost (`p10`, `p50`, `p90`): per date where the scenario has dates, over the steps where the option is a sequence of repairs; share of repeats in which it is cheaper than each other option; euros avoided per day; the "pays for itself" sentence |
+| `check_first` (per date) | section id, loss if wrong, the result if open and the result if closed, each in the form of an entry of `states` and of `options`; one sentence |
+| `field_reports` | As in `records.json`, with the engine's verdict: accepted, or second report needed |
 | Every number | label and source |
+
+- Every sum, rank and sentence is made by the engine. A value the engine could not compute is `null`, and the page shows "not computed".
+- The engine is started with one command per scenario folder and gives the same file for the same inputs (the 1,000 repeats use a fixed starting number). The command also names the settings file. The worked example has its own, `contracts/worked-example.settings.json`, with its toy values (C7); the trial's inputs are a third one (C11).
+- The routes are searched once per state; the 1,000 repeats only redo the arithmetic. Target: a full Evros run in under five minutes on a laptop (Assumed target). If it is slower, use fewer places before anything else.
+
+### 4.5 The page in three layers
+
+| Layer | File | What it does | What it must not do |
+|---|---|---|---|
+| Model | `dimitar/web/js/model.js` | Holds the results file and the map file exactly as loaded | Change them |
+| View state | `dimitar/web/js/viewstate.js` | Remembers the choices: scenario, date, option, audience (`decision` or `residents`), the answer to "check first", the chosen place. From the model and the choices it prepares what the screen shows: banner, lead number and its sentence, option rows, table rows, the line style of each section, the label and source of each number | Touch the screen or the map tool. Add up money |
+| Views | `dimitar/web/js/views/` (map, headline, chart, table, check first, residents, export) | Draw what the view state prepared, with the class names of `ivan/design/`. Pass every click back to the view state | Arithmetic; reading the results file directly |
+
+- After each choice the view state prepares the screen again and every view redraws. No part of the page keeps its own copy of a choice.
+- **Opening from disk.** A browser does not let a page opened from disk read data files or load scripts that import each other (known behaviour of Chrome; to check in the first ten minutes of task T5a). So the layers are plain script files loaded in order from `index.html`, and `dimitar/publish.py` copies each results file and map file into `dimitar/web/data/` as a script file. The `.json` file stays the agreement; the script file is packaging.
+- The map tool (Leaflet) is stored in `dimitar/web/vendor/` as one plain script, not as scripts that import each other; the stylesheet and the typeface in `ivan/design/`, which the page links by a path inside the repository. Nothing is loaded from the internet. The ten-minute check of task T5a also covers the stylesheet and the typeface, because they sit in another folder: if the browser refuses them from disk, `dimitar/publish.py` copies them into `dimitar/web/`.
+- **Look and behaviour meet at the class names.** `ivan/design/specimen.html` shows every element of `docs/design/DESIGN.md`, section 7, with its class name. The views use these names and add no colours or sizes of their own.
+
+### 4.6 Tests per part
+
+| Part | Tested through | With what |
+|---|---|---|
+| Data | The scenario folder it writes: D3 (flooded km against the service's figures), D6 (people against a known total) | A Python test tool, to record in `docs/stack.md` at first use |
+| Engine | The cost of one state: C1, C3, C7, C8, C10. The whole run: `contracts/worked-example/` gives `contracts/worked-example.results.json` | The same test tool |
+| View state | The example results file goes in; the prepared screen comes out. No browser needed | The test runner built into Node.js; nothing to install |
+| Views | A person, in a browser with the network off: S1, S3, S7, S8 | - |
+
+Libraries expected, each needing its row in `docs/stack.md` before first use: a road-network library and a number library for Python (the team guide prefers OSMnx and networkx), Leaflet, the Python test tool.
+
+### 4.7 Limits of this structure
+
+- Redrawing every view by hand after each choice is fine for one screen. With several screens, a library that redraws by itself would pay off.
+- Files as agreements suit results that are computed once. A user who uploads a new flood map needs a server: the roadmap, not this weekend.
+- One results file per scenario holds all dates. With many dates it would be split per date.
 
 ## 5. What we do not build
 
 - Access to hospitals. A score for the importance of a road from the shape of the network. Direct damage to buildings and roads. Other hazards. Data from mobile phone networks.
 - Lost working time and stopped business.
-- Our own flood maps from satellite images.
+- Our own flood maps from satellite images. The Copernicus global flood monitoring maps as an input: one sentence in the pitch (FI 11). Flood forecasts.
 - A server that computes while the user waits. Text written by a language model.
 - Planning for more than one repair crew.
+- New functions to match a competitor: we stay the one layer the others lack (FI 16). Prices and the business model are in the final idea, section 6, not in the app.
 
 Ideas that are kept for later are in the "Later" list of `docs/TASKS.md`.
 
 ## 6. Open questions
 
-| # | Question, in plain words | Options and the manager's suggestion | Who answers | It blocks |
+Answered by decisions 014 and 017, and removed from this list: Q1 (roles), Q2 (the look), Q3 (money values), Q4 (the Tsarevo closures; the flood was on 5 Sep 2023), Q6 (branch `prototype`), Q7 (English, to confirm), Q8 (the two values stay Assumed).
+
+| # | Question, in plain words | Suggestion | Who answers | It blocks |
 |---|---|---|---|---|
-| Q1 | Which of the two developers takes the calculation, and which takes the data and the page? | Suggestion: the developer of this working folder takes the calculation, because the experiment here already dealt with it; the teammate takes the data and the page, because the teammate drew the screen | Both developers | All tasks after T1 |
-| Q2 | Does the teammate confirm the look of the screen ("Signpost"), one screen with a print view, and a ready map drawing tool for the page? | Suggestion: yes to all three | The teammate | T5a |
-| Q3 | Which money values do we assume? Value of one hour of travel; cost of one kilometre; trips per person per day; hours counted for a trip that cannot be made | Suggestion: the ranges of the teammate's test (4 / 8 / 14 euros per hour; 0.15 / 0.25 / 0.40 euros per km; 0.15 / 0.30 / 0.60 trips per person per day), and 1 / 3 / 6 hours for a trip that cannot be made. None has a source yet; all are Assumed | Both developers; sources by a person | T4 |
-| Q4 | Who collects the Tsarevo closures with their sources, and what was the date of the flood? | - | The team | T6a |
-| Q5 | Who measures a position on a bridge in Gabrovo, and with which phone app? | - | The team | T6d |
-| Q6 | In which branch and folders of the repository does the code go? | Suggestion: the working branch (`prototype`), with the calculation in `src/` and the page in `web/`, so that the two developers do not edit the same files | Both developers | T1 |
-| Q7 | In which language is the pitch? | - | The team | The pitch |
-| Q8 | Who reads the study behind the 0.3 m threshold and the slow speed, to confirm both numbers? | - | The team | Nothing; the values stay labelled Assumed until then |
+| Q5 | Who measures a position on a Yantra bridge in Gabrovo, and with which phone app? | Anyone with an Android phone; GPSTest or GnssLogger | The team | T6d |
 | Q9 | How many hours can each developer work today and on Sunday morning? | - | Both developers | The risk estimate only |
+| Q10 | Does Dimitar say yes to: the roles, the branch `build` and the two work folders of decision 017; the two agreements and the three-layer page; the way of working of section 8; the early cut (FI 7); no background map (FI 2); the "For residents" view and the closures file in Dimitar's column (decision 015); the corrections of decision 018, with `options.json` and `trips.json` added to agreement A? | Yes to all seven | Dimitar | T1c |
+| Q11 | What do the organisers say about the pitch language, and about code written before the event? | Ask at the next mentor slot | The coordinator | The pitch |
+| Q12 | Who opens the Dnevnik article in a browser and places the five Tsarevo records on the map? | A person who does not write code | The team | T6a |
+| Q13 | In Evros the trip rate fitted to the counts can break the limit of 5.6 km per person per day, because the road graph stops before Alexandroupoli and misses the through traffic. Which of the two holds, and what does the page say then? | Keep the fitted value and write the limit and the excess in `fit`. The Eurostat page could not be re-opened in the review (server error), so what the 5.6 km covers is also to check | Ivan | T4 |
+| Q14 | Two facts of the road 51 counts (re-read in the review). (a) February 2016 at station 32: 2,137 vehicles, of which 1,678 are in vehicle class 2; the table has no legend of the classes. Is the trip estimate, which counts people in cars, fitted to all vehicles or to cars? (b) Both stations report together only in May to August 2016 (ratio 1.6 to 2.0); station 33 has no February. Is that ratio used for a February flood, and how is it said? | (a) Class 2, once a person confirms in the operator's legend that it means passenger cars. (b) Use it and say "ratio of May to August 2016" on the page | Ivan | T4 |
+| Q15 | Which label does a computed number carry when its inputs have different labels (a euro figure rests on Observed, fitted and Assumed inputs)? Is "Fitted" a fifth label for requirement H1? Which of the labels do the handbook values of the final idea, section 2, carry (value of time, people per car, cost per km)? They have a source and no label | The weakest label among the inputs; "Fitted" as a fifth label | Ivan and Dimitar | T1b |
 
 ## 7. Change log
 
 | When | What changed | Why |
 |---|---|---|
 | 28 Nov 2026, 11:20 | Version 1 | Built from plan revision 4 and decisions 011-013 |
+| 28 Nov 2026, 13:05 | Version 2. New: section 4 (parts, owners, both agreements, the three-layer page, tests); D7, D8, C9-C11, S10-S12, H4, X6; blocks `contract_version`, `inputs`, `fit`, `places`. Changed: C4 (fitted to counts, no longer only Assumed), C5 (age of the counts), O1 and O2 (Tsarevo and Gabrovo light), P3, S3 (no background map), H2 (wording), X1 (two agreements). "Indirect cost" is now "detour cost". Questions Q1-Q4 and Q6-Q8 closed; Q10-Q12 opened | The final idea (decisions 014-016) and decision 017 |
+| 28 Nov 2026, 13:15 | Version 3. Section 4.2: the branch `build` and the two work folders; all paths of section 4 follow. The task board is split in three. New section 8: slices, plans, the one review, working in parallel, the first prompts. Q10 widened | Ivan's instruction in chat; decision 017 |
+| 28 Nov 2026, after the review | Version 4. Agreement A gains `options.json` and `trips.json`, a bridge field in `flood.json`, the position in `records.json`, vehicle classes in `counts.json`; a settings file per run. Agreement B: `options` and `check_first` per date. Changed: D3 (accepted before T4), P1 (kind `real`, not "Evros"), C4 (labelled by what was done), C8 (lost hours, not total cost), C11 (names the trial's inputs). Section 4.5: Leaflet as one plain script; the stylesheet and typeface in the disk check. Q10 widened; Q13-Q15 opened | The document review of 28 Nov 2026; decision 018 |
+
+## 8. How a part gets built: slices, plans, one review
+
+**The team guide is the frame:** `howto/kak-rabotim-na-hakatona.qmd` (in Bulgarian) and its commands in `howto/commands/hk-*.md`. Its core rule stands: **the AI writes fast; a person is responsible; nothing is done until a person has tried it.** Its five steps (goal, plan without code, check of the plan, build one step, verify) each need a person's go. This section says how the two developers apply those steps side by side. Ivan's assistant follows three written working methods for them (`slice-workflow`, `write-plan`, `review-slice`); Dimitar's assistant uses the guide's commands. Both leave the same files in the same places.
+
+### 8.1 Sizes
+
+| Size | When | Plan | Review |
+|---|---|---|---|
+| **S** | One area, undone with one git command, about 150 changed lines or fewer | A checklist of at most five lines in the chat, approved by the person | The task's tests pass; the person reads the changes |
+| **M** | A feature of several tasks, or numbers that reach the pitch | A plan file | One review of the whole slice |
+
+A slice is sized by what breaks, and for whom, if it is wrong. It is not sized by how long it takes. Most fixes are S.
+
+### 8.2 The steps
+
+| Step | What happens | What it leaves | Ivan's assistant | Dimitar's assistant |
+|---|---|---|---|---|
+| 1. Choose | Take the next slice of your task board whose "needs first" is done | "Now" in your `TASKS.md` | `slice-workflow` | The person states the goal (step 1 of the guide) |
+| 2. Plan, no code | Size S: the checklist. Size M: a plan file with the goal in one sentence; the questions asked once, at the start, with the answers; for each task the files, what it reads and writes (names and types), what must be true afterwards, the tests by name with what each one proves, and the command that shows it is done; 3-7 checks for the whole slice; what is left out. **A plan holds no code.** It says what to build and how to know it is right | `docs/plan/<date>-<person>-<slice>.md` | `write-plan` | `/hk-plan` |
+| 3. Check the plan | Size M only, ten minutes. Does every requirement of the slice have a task? Do the names match the two agreements? Is every claim about data or a library checked, not guessed? What is cut if we fall 30 % behind? The person reads the plan and writes "approved" | "approved" in the chat | The self-check of `write-plan` | `/hk-risk`, `/hk-review-plan` |
+| 4. Build one task | The failing test first, then the code, only in your own folder. One commit per task. A surprise that the plan did not foresee: stop and ask. If the plan was wrong, correct its text in the same commit | Code, tests, a commit | The session, task by task | `/hk-execute <plan> <n>` |
+| 5. Verify the task | Run the task's tests and show the output. A check that could not run is reported as "not run", never as passed | The output in the chat | The task's tests | `/hk-verify <plan> <n>` |
+| 6. Review the slice, once | Size M only, in a new session, so that the work is not judged by the session that wrote it. Run the checks of the plan; read the changed logic; run all tests once. Then a person tries the result by hand | `docs/reviews/<date>-<slice>.md`, one page | `review-slice` | `/hk-verify` for the whole slice, in a new session |
+| 7. Close | Status in your `TASKS.md`; one line in `docs/log/<date>-<person>.md`; a decision record if a choice was made; a row in `docs/stack.md` for each new library or data source | The updated files | - | `/hk-decision`, `/hk-stack-add`; `/hk-report` at a checkpoint |
+
+### 8.3 The one review
+
+Each finding first says in one line **how it happens in normal use**. Then it gets a grade:
+
+| Grade | What it is | What happens |
+|---|---|---|
+| **A** | A wrong number, lost data or a crash on a path that normal use reaches | Fixed before the slice is accepted |
+| **B** | The same, but it needs unusual input that a user could plausibly give | Fixed now if the fix is about 50 lines or fewer; otherwise it becomes a task |
+| **C** | Wording, style, a nicer design, an input nobody would give | One line in `docs/backlog.md`. It never gets a task of its own |
+
+- **One round.** A fix is reviewed again only if the review found an A. A second round of fixes needs a person's word.
+- A slice with no open A is accepted. The review also says plainly what is fine and what it did not check.
+
+### 8.4 The slices of this weekend
+
+| Slice | Tasks | Who | Size | Plan | Review |
+|---|---|---|---|---|---|
+| 0. The two agreements | T1a, T1b, T1c | Both | S | Checklist | Each reads the other's example and says yes |
+| I1. The look | T5c | Ivan | S | Checklist | Looked at with the network off |
+| I2. The engine | T3, T4 | Ivan | M: its numbers reach the pitch | One plan | One review after T4 |
+| I3. The two light cases | T6e | Ivan | S | Checklist | The task's check |
+| D1. The Evros data | T2a, T2b | Dimitar | M: every number downstream rests on it | One plan | One review: flooded kilometres against the service's figures |
+| D2. The page | T5a, T5b | Dimitar | M | One plan | One review after T5b, and the ten-second test with a person outside the team |
+| D3. Data of the two light cases | T6b, T6c | Dimitar | S | Checklist | The engine reads both folders |
+| D4. Residents view and exports | T8, T9 | Dimitar | S | Checklist | Each tried once |
+| Joint | T7a, T7b, T7c | Both | - | `docs/TASKS.md` | The demo, with the network off |
+
+### 8.5 Working side by side
+
+- **Write only in your own folder; read anywhere.** Until the other person's part is ready, work against the worked example in `contracts/`.
+- **Shared files** (`contracts/`, `docs/SPEC.md`, `docs/TASKS.md`, `docs/stack.md`, `README.md`): say it in the team chat, pull, edit, commit and push at once. One editor at a time.
+- **`git pull --rebase` before every push.** Small commits. Never a forced push.
+- **You need something from the other person:** write it under "Needs from the other" in your own `TASKS.md`. Each person reads the other's list when starting a task.
+- **A new decision record** takes the next free number after a pull. If two records get the same number, the later one is renumbered.
+
+### 8.6 The first prompts
+
+Before the first session, each person fetches the branch: `git fetch`, then `git switch build`.
+
+| Who | First prompt |
+|---|---|
+| Ivan | `Read docs/SPEC.md and ivan/TASKS.md and continue with task T1b.` |
+| Dimitar | `Read docs/SPEC.md and dimitar/TASKS.md and continue with task T1a.` |
+
+Every later session starts with the same line and the next task. A prompt carries no facts: the facts are in the files it names, so the prompt cannot go out of date.

@@ -1,7 +1,7 @@
 # 013. Evros 2026 leads the demo; the screen is in English; one main user
 
 - Date and time: 28 Nov 2026, 11:20 EET
-- Status: accepted (a team member's answers to three questions in chat on 28 Nov 2026). The teammate has not yet seen it. Point 3 replaces point 7 of decision 009.
+- Status: accepted (a team member's answers to three questions in chat on 28 Nov 2026). The teammate has not yet seen it. Point 3 replaces point 7 of decision 009. **For the business model, point 3 is widened by decision 015 (three audiences). The pitch language: decision 014, point 5, to confirm with the organisers.**
 - Context:
   - Three questions had been open since the teammate's review and plan revision 4: which case leads the demo and the pitch, in which language the screen is, and for whom the screen is made first.
   - Decision 009, point 7, named two groups of users as equal: state institutions and private companies.

@@ -1,7 +1,7 @@
 # 012. We work from one specification and one task board, managed by the AI assistant
 
 - Date and time: 28 Nov 2026, 11:20 EET
-- Status: accepted (a team member's request and answers in chat on 28 Nov 2026). The teammate has not yet seen it.
+- Status: accepted (a team member's request and answers in chat on 28 Nov 2026). The teammate has not yet seen it. **Decision 017, point 6, splits the task board in three: `ivan/TASKS.md`, `dimitar/TASKS.md` and `docs/TASKS.md`.**
 - Context:
   - By Saturday 11:20 the project had eleven decision records, two plan revisions, three reviews and no code.
   - The team member asked for a way of working that does not get stuck in one place and does not go round in circles, and that does not lose the idea.

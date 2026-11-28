@@ -5,6 +5,9 @@
   the best decisions"). They are recorded in `docs/decisions/014-final-idea.md`, `015-three-audiences-two-ways-to-pay.md` and
   `016-rules-that-close-four-gaps.md`. The other developer has not
   yet seen them. Decision 7 changes how decision 003 is applied and waits for that developer's yes.
+- Corrected on 28 Nov 2026, 13:31, after the document review (decision record 018): section 0, row 8;
+  section 4, the road 51 counts; section 8b, gaps 1 and 3. Open after the review: questions Q13-Q15 of
+  `docs/SPEC.md`.
 - Why one more file: the specification says what to build. It does not hold the business model, a checked list
   of the space data, or the two models written out once. This file adds those three. Everything else points to
   `docs/SPEC.md`, `docs/TASKS.md` and decisions 001-013.
@@ -18,14 +21,14 @@
 
 | # | Decision | Reason | Answers |
 |---|---|---|---|
-| 1 | The teammate takes the data and the page; the other developer takes the calculation | Each already did that part in the trials | Q1 |
+| 1 | The teammate takes the data and the page; the other developer takes the calculation. **Replaced by decision record 017, which names the people: Ivan the engine and the look, Dimitar the data and the page** | Each already did that part in the trials | Q1 |
 | 2 | Yes to the "Signpost" look, one screen with a print view, and Leaflet for the map. **No background map tiles:** roads are drawn from our own file | Tiles need the internet, and requirement S1 says the page opens with the network off | Q2, point G |
 | 3 | Count **person-trips**. Value of time per person-hour from the EU handbook, by country. Cost per km per vehicle, divided by 1.7 people per car (section 2) | The two registers in the repository disagree because one is per person (4 / 8 / 14) and one per vehicle (8 / 12 / 18). Sourced figures exist per person | Q3 |
-| 4 | Code goes on `prototype`: calculation in `src/`, page in `web/` | The two developers never edit the same files | Q6 |
+| 4 | Code goes on `prototype`: calculation in `src/`, page in `web/`. **Replaced by decision record 017: the branch `build`, with the folders `ivan/` and `dimitar/`** | The two developers never edit the same files | Q6 |
 | 5 | The pitch is in English; questions are answered in the language they are asked in | Demo Day, the screen and the repository are in English. To confirm with the organisers | Q7 |
 | 6 | The 0.3 m threshold and 20 km/h stay Assumed and are said so | It blocks nothing; a person who does not write code reads the study | Q8 |
 | 7 | **Decide the 15:00 cut now:** Evros 2026 in full. Tsarevo 2023 and Gabrovo light from the start: the map and one comparison. Two cheap items stay: the Tsarevo closure list and the one measured Galileo position | There is no code yet. The worked example cannot pass by 15:00 (tasks T1 and T3 take 195 minutes), so the cut rule fires anyway | Decision 003; TASKS "cut first" |
-| 8 | **The trip rate `r` is fitted to real traffic in all three cases** (section 4): Evros to the counts on road 51 at the Soufli bypass and north of Didymoteicho; Tsarevo to the count on road II-99; Gabrovo to the traffic on road I-5. Each fitted road is labelled with its source and year | Counts for all three were found and read. This is the real anchor that decision 008 asked for | N1, requirement C4 |
+| 8 | **The trip rate `r` is fitted to real traffic in all three cases** (section 4): Evros to the counts on road 51 at the Soufli bypass and north of Didymoteicho; Tsarevo to the count on road II-99; Gabrovo to the traffic on road I-5. Each fitted road is labelled with its source and year. **Corrected by decision record 018:** the Tsarevo count is an upper limit, not a fit; each value is labelled by what was done (requirement C4) | Counts for all three were found and read. This is the real anchor that decision 008 asked for | N1, requirement C4 |
 | 9 | Tsarevo uses the closure records of section 3 | Five are read and sourced; requirement D4 asks for three | Q4, T6a |
 | 10 | For a destroyed bridge, permanent repair is counted in **months**, not days | The Tsarevo - Ahtopol bridge: the temporary bridge was still in use six months later (section 3). The 10-45 days of the trial were too short | Parameter register |
 | 11 | GFM is one sentence and one date in the pitch. It is not an input of the calculation | It saw less than half the water and cannot judge 64 % of the roads | Stack row "GFM" |
@@ -173,7 +176,7 @@ with a temporary bridge in between whose opening date we did not find.
 | "Gabrovo - Shipka Highway Project, Cost Benefit Analysis" (AECOM, May 2012, written for an EU funding application) | Daily traffic on road I-5 through Gabrovo: **1,788 to 9,205 vehicles per day by section in 2008**; 2,215 to 11,914 forecast for 2020 without the project. Car running cost per km | Checked: tables 5.1 and 7.4. The flows come from a traffic model fitted to counts on 114 road sections, so the label is Modelled | **Gabrovo:** our trip estimate on I-5 must fall in this range, or `r` is adjusted and the road is labelled as fitted to this source |
 | Bulgarian Road Infrastructure Agency, `traffic.api.bg` | Live road state, closures, average speeds from cameras and counting stations; free for third parties | Checked: the page is live and the news report says so. Its data address refused a scripted request (HTTP 403). We did not try to get around it | A person reads the Tsarevo roads in the browser, 30 minutes. Ask the agency for access after the weekend |
 | Bulgarian Road Infrastructure Agency, automatic counters (news report of 28 Aug 2014) | **Road II-99, Chernomorets - Primorsko: 10,000 to 15,000 vehicles per day.** 120 counters on second- and third-class roads | Checked. Observed. It is the section north of Primorsko - Tsarevo, so it is an upper limit for our section; the season is not stated | **Tsarevo:** the model's traffic on II-99 north of Tsarevo may not exceed it |
-| Egnatia Odos SA, "Monthly mean daily traffic at the new counting stations", 2016 | **Road 51, station 32, Soufli bypass:** 2,009 (Jan), 2,137 (Feb), 2,405 (Mar) up to 3,591 (Aug) vehicles per day. **Road 51, station 33, Didymoteicho - Thourio:** 4,954 (Dec 2015) to 5,889 (Jul 2016). Road 52, Kastanies - Krios: 1,772 to 2,748. Shares by vehicle type are given | Checked. Observed. The operator calls the figures a first analysis, and notes that farmers' protests affected some stations in February | **Evros:** `r` is fitted so that the model's traffic at these two stations matches the February and yearly level |
+| Egnatia Odos SA, "Monthly mean daily traffic at the new counting stations", 2016 | **Road 51, station 32, Soufli bypass:** 2,009 (Jan), 2,137 (Feb), 2,405 (Mar) up to 3,591 (Aug) vehicles per day. **Road 51, station 33, Didymoteicho - Thourio:** 4,954 (Dec 2015) to 5,889 (Jul 2016). Road 52, Kastanies - Krios: 1,772 to 2,748. Shares by vehicle type are given | Checked. Observed. The operator calls the figures a first analysis, and notes that farmers' protests affected some stations in February | **Evros:** `β` from the ratio of the two stations, `r` from the February level at station 32. Re-read on 28 Nov in the review: station 33 has figures for Dec 2015 and May to Aug 2016 only, so there is no February pair and no yearly level; of the 2,137 vehicles of February at station 32, 1,678 are in vehicle class 2 (the table has no legend). Questions Q14 of `docs/SPEC.md` |
 
 ## 5. Galileo: what we build and what we say
 
@@ -309,7 +312,7 @@ what each produces is labelled as said below.
 - *How fast trips fall with travel time (`β`).* We have two counted points on road 51. The ratio of traffic
   between them does not depend on the trip rate, only on `β`. So the calculation tries values of `β` until the
   model's ratio between the two stations matches the counted one (1.6 to 2.0 in the months that both stations
-  report), and then sets the trip rate `r` from the level. Two unknowns, two counts. After that both carry the
+  report: May to August 2016, not February), and then sets the trip rate `r` from the level. Two unknowns, two counts. After that both carry the
   label "fitted to two counts of 2016" and are no longer Assumed. Gabrovo can do the same step with the several
   sections of road I-5. Tsarevo has one count, so it reuses the Evros `β` and says so.
 - *Hours counted for a trip that cannot be made.* The 1 / 3 / 6 hours are replaced by limits that have a
@@ -335,7 +338,8 @@ what each produces is labelled as said below.
     and 2,378 to 12,433 for 2030. A straight line between them gives about 2,310 to 12,230 for 2026
     (Modelled, from the source).
   - Evros and Tsarevo: the count is scaled by the change of population in the area between the 2015 and 2025
-    layers of the population grid (Derived), with 20 % either way (Assumed).
+    layers of the population grid (Modelled: the grid is a modelled product, see `docs/stack.md`; corrected
+    from "Derived" by decision record 018), with 20 % either way (Assumed).
 - After the weekend: ask both road operators for current counts. The Bulgarian agency's page has been live
   since Oct 2026, and the Greek stations have been running since 2016.
 

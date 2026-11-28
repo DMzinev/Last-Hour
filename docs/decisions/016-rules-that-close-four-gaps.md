@@ -3,7 +3,8 @@
 - Date and time: 28 Nov 2026, 12:49 EET
 - Status: accepted (a team member's instruction in chat on 28 Nov 2026: "save all the decisions; fill in the
   gaps"). The other developer has not yet seen it. Nothing here is computed yet: these are rules for the code
-  of task T4 and for the pitch.
+  of task T4 and for the pitch. **Corrected by decision 018: in point 20 the population scaling is
+  Modelled, not Derived; in point 17 the ratio of the two stations exists only for May to August 2016.**
 - Context:
   - After decisions 014 and 015 four gaps were still open: two model inputs were assumed; the Evros figures
     came from trial scripts; the traffic counts are 10 to 18 years old; the business model had no amounts.

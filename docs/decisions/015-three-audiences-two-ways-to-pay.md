@@ -5,6 +5,7 @@
   developer has not yet seen it. **Corrected at 12:36 the same day:** the first text said "no subscription"; the
   team member's instruction is that both ways to pay are offered. It replaces point 12 of decision 014. For the business model it widens point 3
   of decision 013 ("one main user"); the decision screen of the specification does not change.
+  **"No amounts are set" (point 2) is replaced by decision 016, point 21 (the price rule).**
 - Context:
   - A mentor told the team on 28 Nov 2026 that the use case and the user base are too narrow, that a competing
     team with five functions in one could push the project aside, and that a subscription is not an effective

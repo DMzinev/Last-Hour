@@ -1,7 +1,7 @@
 # 010. The look of the interface: the "Signpost" design system
 
 - Date and time: 28 Nov 2026, night
-- Status: **proposed** (drafted by an AI assistant at a team member's request; to be confirmed by the team).
+- Status: **proposed** (drafted by an AI assistant at a team member's request; to be confirmed by the team). **Confirmed by one team member in decision 014, point 2 (28 Nov 2026); Dimitar's yes is question Q10 of `docs/SPEC.md`. The typeface is stored in the repository and is not loaded from the internet (`docs/SPEC.md`, section 4.5).**
 - Context:
   - Decision 009 fixed what the screen shows: the map for the picture, charts and tables for the numbers, by
     cost type. `docs/spec/2026-11-28-interface-concept.md` gives the layout.

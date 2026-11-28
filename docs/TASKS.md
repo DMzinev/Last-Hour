@@ -1,58 +1,64 @@
-# Task board
+# Task board: what both share
 
-- Managed by the AI assistant of the team's working folder (decision 012). Updated after every finished task and at every checkpoint.
-- What the app must do is in `docs/SPEC.md`. The numbers in the "Serves" column are its requirements.
-- Last update: 28 Nov 2026, 11:20 EET.
+- Managed by the AI assistant of the team's working folder (decision 012). Updated at every checkpoint.
+- **Each person's tasks are in that person's folder:** `ivan/TASKS.md` and `dimitar/TASKS.md`. This file holds only what both share: the rules, the joint tasks, the work for people who do not write code, the cut order and the "Later" list.
+- What the app must do, who owns which folder and how a part gets built is in `docs/SPEC.md` (sections 3, 4 and 8).
+- Last update: 28 Nov 2026, 13:15 EET (decision 017). **Dimitar has not yet seen this version.**
 
 ## Now
 
-- **Next task:** T1, the results file and the example.
-- **Waiting for answers:** Q1 (who takes what) and Q6 (where the code goes), both in `docs/SPEC.md`, section 6.
+- **Next:** slice 0, the two agreements: T1a (Dimitar) and T1b (Ivan) at the same time, then T1c together.
+- **Waiting for an answer:** Q10 in `docs/SPEC.md`, section 6: Dimitar's yes to the roles, the branch, the two folders and the way of working.
 - **No code exists yet.**
 
 ## Rules that keep us moving
 
 1. **One task in progress per person.**
-2. **Every task has a time box.** When the time is over and the task is not done, stop and tell the manager. Then we cut it, split it or ask. Nobody runs over in silence.
+2. **Every task has a time box.** When the time is over and the task is not done, stop and say so. Then we cut it, split it or ask. Nobody runs over in silence.
 3. **A new idea goes to the "Later" list below.** It does not go into the task in progress.
-4. **A blocked task is marked "blocked" with the number of its question.** The person takes the next task that is not blocked.
-5. **A task is done only when its check passes** and the manager has written one line in the log.
-6. **Checkpoints:** Saturday 15:00 and 23:00; Sunday 11:00. At each one the manager writes a short report and the team decides what to cut.
+4. **A blocked task is marked "blocked" with what it waits for.** The person takes the next task that is not blocked.
+5. **A task is done only when its check passes** and a person has tried the result.
+6. **A person writes only in their own folder** (`docs/SPEC.md`, sections 4.2 and 8.5).
+7. **Checkpoints:** Saturday 15:00 and 23:00; Sunday 11:00. At each one a short report is written and the team decides what to cut.
 
-## Tasks
+## Joint tasks
 
-Status: `to do`, `in progress`, `blocked`, `done`. Time boxes are from plan revision 4; the split of T6 and T7 is the manager's (Assumed).
+Time boxes are from plan revision 4; the box of T1c is the manager's (Assumed).
 
 | # | Task | Serves | Who | Minutes | Needs first | Done when | Status |
 |---|---|---|---|---|---|---|---|
-| T1 | Agree the results file and write an example of it from the worked example | X1, C7 | Both developers | 45 | Q6 | The example file exists and both developers have read it | to do |
-| T2a | Evros 2026 data for 19 Feb: sections, bridges, water, people | D1, D2, D3, D6 | Data and page | 80 | T1, Q1 | Our flooded kilometres are compared with the service's figures and the difference is written down | to do |
-| T2b | Evros 2026 data for 24 Feb, then 26 and 27 Feb | D3 | Data and page | 40 | T2a | The bypass street is dry on 24 Feb | to do |
-| T3 | Calculation, part 1: status of sections, cost of one state in three parts | P1-P3, C1-C3, C7, C8 | Calculation | 150 | T1, Q1 | The worked example and the automatic tests pass | to do |
-| T4 | Calculation, part 2: trip estimate, ranges, options, best order, "check first", the results file | C4-C6, O1-O5 | Calculation | 150 | T3, T2a, Q3 | The results file for Evros exists; the two roads south of Didymoteicho carry most of the cost, as in both earlier tests | to do |
-| T5a | The page, filled from the example file: layout, map, headline, chart, table | S1-S4, S7 | Data and page | 120 | T1, Q2 | It opens with the network off; one person outside the team passes the ten-second test | to do |
-| T5b | The page on real results: scenario selector, date slider, "check first" block and button | S5, S6, S8 | Data and page | 120 | T4, T5a | Looked at in a browser for each scenario that has a results file | to do |
-| T6a | Tsarevo 2023: list of real closures with sources | D4 | A person, not a developer | 60 | Q4 | At least 3 closures with a source | to do |
-| T6b | Tsarevo 2023: scenario folder and results file | D4, O1, O2 | Data and page | 50 | T4, T6a | The best order is shown; no simple order is cheaper | to do |
-| T6c | Gabrovo: scenario folder and results file | D5, O1 | Data and page | 50 | T4 | "Hypothetical scenario" is on every view | to do |
-| T6d | Gabrovo: one position measured by phone on a bridge | O5, H3 | A person, not a developer | 20 | Q5 | One report in the scenario folder, marked "measured" | to do |
+| T1c | Each reads the other's example in `contracts/` and says yes or asks for a change. After the two yeses, fields are only added | X1 | Ivan and Dimitar | 15 | T1a, T1b | Both examples are approved and the freeze is written in the log | to do |
 | T7a | Put it together: all tests pass, the demo runs with the network off, a backup video is recorded | S1, X5 | All | 90 | T5b | Saturday 23:00: the first complete demo | to do |
-| T7b | README, and the working branch merged into the main branch | X4 | A person writes the README | 45 | T7a | Sunday 11:00: the main branch holds the code | to do |
-| T7c | Final checks, repository made public, upload | X4, H1-H3 | All | 45 | T7b | Uploaded by Sunday 14:30 | to do |
+| T7b | README, and the branch `build` merged into the main branch | X4 | A person writes the README | 45 | T7a | Sunday 11:00: the main branch holds the code | to do |
+| T7c | Final checks, repository made public, upload | X2-X4, X6, H1-H4 | All | 45 | T7b | Uploaded by Sunday 14:30 | to do |
 
-**Other work for people who do not write code:**
+## Work for people who do not write code
 
-| # | Task | Serves | Done when |
-|---|---|---|---|
-| N1 | Look for one real traffic count on a main road of each scenario, at most 1 hour per scenario | C4 | A count with its source, or "not found" |
-| N2 | The pitch: 3 minutes, Evros first, Gabrovo last | X5, H2 | Rehearsed three times |
-| N3 | Sources for the money values of question Q3 | C4 | A source for each value, or it stays Assumed |
+| # | Task | Serves | Minutes | Done when | Status |
+|---|---|---|---|---|---|
+| T6a | Tsarevo 2023: place the five closure records that were read on the map; open the Dnevnik article in a browser | D4 | 30 | At least 3 closures with a source and a section | to do |
+| T6d | Gabrovo: one position measured by phone on a Yantra bridge | O5, H3 | 20 | One report, marked "measured", handed to Dimitar for the scenario folder | to do |
+| N2 | The pitch: Evros first, Gabrovo last; "detour cost, one part of the indirect loss" every time | X5, H2 | - | Rehearsed three times | to do |
+| N4 | Ask the organisers: pitch language; code written before the event (Q11) | - | 5 | Both answers are in a decision record | to do |
+| N5 | Optional: read today's state of the Tsarevo roads on the road agency's traffic page | D4 | 30 | Written down with the time, or skipped | to do |
+
+## Load (Saturday)
+
+Sums of the Must and Should tasks of each person's board, T1c included. The plan and the review of a size M slice are inside the time boxes of its tasks.
+
+| Who | Tasks | Minutes |
+|---|---|---|
+| Ivan | T1b, T1c, T5c, T3, T4, T6e | 405 |
+| Dimitar | T1a, T1c, T2a, T2b, T5a, T5b, T6b, T6c | 475 |
+
+Neither column has spare time before the 23:00 checkpoint, and Dimitar's is the longer one. The first relief is point 3 of the cut order.
 
 ## What we cut first if we are late
 
-1. Everything marked "If time", then everything marked "Should" in `docs/SPEC.md`.
-2. **At Saturday 15:00:** Tsarevo 2023 and Gabrovo become light: the map and one comparison, without "check first" and without the field report.
-3. Never cut: the real Evros case, the labels, the "Hypothetical scenario" banner, the three parts of the cost, the upload.
+1. T9 (the closures file first), then T8. Then everything else marked "If time" and "Should" in `docs/SPEC.md`.
+2. **Already cut (decision 014, point 7):** Tsarevo 2023 and Gabrovo are light: the map and one comparison. The Tsarevo closure list and the measured position stay.
+3. Next: the Evros dates 26 and 27 Feb; then T6b, T6c and T6e move to Sunday morning.
+4. Never cut: the real Evros case, the labels, the "Hypothetical scenario" banner, the three parts of the cost, the upload by 14:30.
 
 ## Later (ideas we keep and do not build now)
 
@@ -66,10 +72,16 @@ Status: `to do`, `in progress`, `blocked`, `done`. Time boxes are from plan revi
 | The cost split by settlement ("who bears the cost") | Our refinement of 28 Nov | Decision 009: out of scope |
 | "At risk next": roads near the water's edge | The teammate's plan | Decision 009: out of scope |
 | More than one repair crew | The first technical solution | Adds complexity |
-| A special view for carriers and insurers | The independent review | After the hackathon |
+| A special view for carriers and insurers | The independent review | After the hackathon; they use the exported table |
+| "The next hour" as a forecast, from the Copernicus flood forecasts | The final idea, section 4 | After the hackathon |
+| Other causes of cut roads: landslides, fires, snow, damage from conflict | The final idea, section 6 | The same steps; no data prepared |
+| Field reports with a checked satellite signal | The final idea, section 5 | No claim this weekend |
+| The second mapped area of the Evros flood (Feres) | The final idea, section 3 | Not this weekend |
+| Current traffic counts from both road operators | The final idea, section 8b | Ask after the weekend |
 
 ## Done
 
 | When | Task | Result |
 |---|---|---|
-| - | - | Nothing yet |
+| 28 Nov, about 12:30 | N1: one real traffic count per scenario | Found and read for all three: road 51 (Evros, 2016), road II-99 (Tsarevo, 2014), road I-5 (Gabrovo, 2008). Final idea, section 4 |
+| 28 Nov, about 12:30 | N3: sources for the money values | Value of time, people per car and cost per km have sources. Final idea, section 2 |

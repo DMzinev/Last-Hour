@@ -187,3 +187,17 @@ From this stage on it does.
 
 **Still missing, for a person to do:** `README.md`; `docs/plan/00-goal.md` (the goal in 3-5 sentences, written
 by a person); owners and licences in `docs/stack.md`; plan revision 4 with the 15:00 deadline.
+
+## Stage 6. 28 Nov, 12:55 - 13:15: specification versions 2 and 3
+
+- Ivan's instruction in chat: spec-driven work, the jobs split by name, three parts (data, engine, presentation).
+- `docs/SPEC.md` version 2 brings in the final idea (decisions 014-016) and adds section 4: parts, owners, the
+  two agreements and the three-layer page. `docs/TASKS.md` follows it. Decision 017 records the roles and the
+  structure. Nothing is checked by running: no code exists yet.
+- Version 3, after a second instruction: the branch `build` with the work folders `ivan/` and `dimitar/`, a
+  task board in each, the examples of the agreements in `contracts/`, and section 8 of the specification
+  (slices, plans, one review, the guide's commands for each step, the first prompts).
+- Remaining: Dimitar's yes (question Q10), then tasks T1a and T1b.
+- 13:31, one document review: `docs/reviews/2026-11-28-spec-stack-decisions.md`. One A and thirteen B findings.
+  Fixed in `docs/SPEC.md` version 4, the final idea, status lines on ten decisions and decision 018. Remaining:
+  questions Q13-Q15 (Ivan) and Q10 (Dimitar).

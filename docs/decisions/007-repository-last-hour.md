@@ -1,7 +1,7 @@
 # 007. The hackathon repository is DMzinev/Last-Hour
 
 - Date and time: 27 Nov 2026, evening
-- Status: accepted (confirmed in chat by a team member on 27 Nov 2026). `docs/` and `howto/` were pushed to `prototype` on 27 Nov 2026 (commit `be925ec`).
+- Status: accepted (confirmed in chat by a team member on 27 Nov 2026). `docs/` and `howto/` were pushed to `prototype` on 27 Nov 2026 (commit `be925ec`). **Decision 017, point 6 (28 Nov 2026), puts the code on the branch `build`.**
 - Context:
   - The repository `DMzinev/Last-Hour` was created on 27 Nov 2026.
     - It is private and has the MIT licence.

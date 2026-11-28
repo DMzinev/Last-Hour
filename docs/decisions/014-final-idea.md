@@ -3,7 +3,7 @@
 - Date and time: 28 Nov 2026, about 12:15 EET
 - Status: accepted (a team member's instruction in chat on 28 Nov 2026: "take the best decisions"). The other
   developer has not yet seen it. **Point 7 changes how decision 003 is applied and waits for that developer's
-  yes.** The number 014 was free on `prototype` when this was written; renumber if another 014 exists.
+  yes.** **Points 1 and 4 are replaced by decision 017 (roles by name; the branch `build` and two work folders).** **Point 12 is replaced by decision 015. "Still Assumed" in the consequences is changed by decision 016 (points 17 and 18). Point 8 is corrected by decision 018: only Evros is fitted.** The number 014 was free on `prototype` when this was written; renumber if another 014 exists.
 - Context:
   - By Saturday noon the project had thirteen decisions, a specification with nine open questions and no code.
   - The specification had no business model, and every money input was Assumed with no source.
