@@ -97,7 +97,7 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | C10 | Let every euro be recomputed by hand: the results file holds, for each corridor and state, the vehicles, the extra minutes, the extra kilometres and the unit values that give it | A person recomputes one corridor with a calculator and gets the same most likely figure | Should | Dec. 019 |
 | C11 | Compare the result for 19 Feb with the two earlier trials (6,430 to 20,030 euros per day; about 8,400) and write the difference and its reason down | The comparison is in the log | Should | FI 19; dec. 019 |
 | C12 | Compute the output exposed of a state: people cut off × the region's output per person per day (D10). Label it an upper bound; never add it to the detour cost | The results file holds the people, the value per person and the product | Should | Dec. 020 |
-| C13 | Estimate the repair cost of flooded roads: flooded metres per road type × the cost per km × the share for that depth, with the values of van Ginkel et al. (2021). Direct damage, shown apart; no bridges | One section recomputed by hand | If time; needs Q17 | Dec. 020 |
+| C13 | Estimate the repair cost of flooded roads: flooded metres per road type × the cost per km × the share for that depth, with the values of van Ginkel et al. (2021). Direct damage, shown apart; no bridges. Built as a ceiling ("at most"), because the flood data holds depth classes and not depths (decision 036) | One section recomputed by hand | If time; built 29 Nov | Dec. 020, 036 |
 
 ### 3.4 Options and "check first"
 
@@ -265,7 +265,7 @@ The folders carry names of people, not of jobs, because each person has two jobs
 | `check_first` (per date) | section id, loss if wrong, the result if open and the result if closed, each in the form of an entry of `states` and of `options`; one sentence; `if_closed_minus_if_open` (vehicles a day with no route, people cut off, detour cost per day) and `answer_changes_the_result`. Sorted by the larger loss; entries with the same loss by how much the answer moves those figures (decision 031) |
 | `field_reports` | As in `records.json`, with the engine's verdict (accepted, or second report needed) and its reason. Only an accepted report decides its section (P1) |
 | `repair_order` (per date; `null` without `repairs.json`) | The repairs as read; how many orders were tried; the best order in the form of an entry of `options`, with its steps; the listed options that rank ahead of it, if any; one sentence (O2) |
-| `road_repair` (if time) | Per date and road type: flooded metres, cost per km, share, euros; label and source (C13) |
+| `road_repair` (`null` where the folder has no flood rows) | Per date and road type: the sections, the flooded metres by depth class (shallow, deep, of unknown depth), the cost per km (low and high), the damage per km at most, the curves used, the euros at most (the article's high-flow curve) and at its low-flow curve; the totals; what was left out (bridges); the notes that say its limits; label and source (C13, decision 036) |
 | Every number | label and source. The `label` and `source` of an object cover every number inside it that has no label of its own |
 
 - Every sum, rank and sentence is made by the engine. A value the engine could not compute is `null`, and the page shows "not computed".
@@ -347,7 +347,7 @@ Q16 (does the published forest pass the check against our counts?): answered by 
 | Q9 | How many hours can each developer work today and on Sunday morning? | - | Both developers | The risk estimate only |
 | Q11 | What do the organisers say about the pitch language, and about code written before the event? | Ask at the next mentor slot | The coordinator | The pitch |
 | Q12 | Who opens the Dnevnik article in a browser and places the five Tsarevo records on the map? | A person who does not write code | The team | T6a |
-| Q17 | Who reads, in the tables of van Ginkel et al. (2021), the cost per km and the damage shares for ordinary roads (requirement C13)? | A person with the paper open; without it C13 is not built | The team | C13 |
+| Q17 | Who reads, in the tables of van Ginkel et al. (2021), the cost per km and the damage shares for ordinary roads (requirement C13)? | **Read on 28 Nov 2026 by the assistant** from the publisher's text of the article and its supplement, and each value checked a second time against that text (`docs/experiments/2026-11-28-van-ginkel-road-damage-tables.md`, decision 036). A person with the paper open still has to look once | The team | - |
 
 ## 7. Change log
 
@@ -375,6 +375,7 @@ Q16 (does the published forest pass the check against our counts?): answered by 
 | 28 Nov 2026, 22:50 | After the one review of Ivan's side: P1 (metres of unknown depth are never shallow), C2 (vehicles with no route are unknown where people are cut off and no count covers them), O4 (a section found closed stays closed in an option's first step; the sentence names options, says "at most", and says so when the answer changes nothing). Gabrovo's traffic figure is the pass, 4,379 | The review found that the "if closed" answer reopened the bridge just found closed (the real cause of every Evros loss being 0), that 34 Evros rows with water of unknown depth read slow, that Tsarevo showed 0 vehicles beside 480 people cut off, and that 1,788 is another stretch of road I-5. Decisions 032, 033; `docs/reviews/2026-11-28-ivan-side-review.md` |
 | 28 Nov 2026, 23:25 | O6 and agreement B (`contract_version` 4): each option says what it avoids per day against no action, or why no euros are given; each section holds what returns when it alone is reopened, and its importance by rank, with no class limit | Both were "not computed": O6 had no baseline and the importance had no limit with a source. The page already reads both fields. Decision 034 |
 | 28 Nov 2026, 23:55 | O2 and both agreements (`contract_version` 5): an optional `repairs.json` in the scenario folder; the block `repair_order` in the results file, `null` without it | O2 was not built. No folder holds repair days for more than one site and none may be invented (decision 024), so the order is computed only where the folder gives the repairs. Decision 035 |
+| 29 Nov 2026, 00:40 | C13 and agreement B (`contract_version` 6): the block `road_repair` holds a ceiling for the repair cost of the flooded roads per date and road type; Q17 answered | Ivan: "we need to do C13 as well". The values are those of van Ginkel et al. (2021); the result is "at most", never an estimate, because the flood data holds depth classes and not depths. Decision 036 |
 
 ## 8. How a part gets built: slices, plans, one review
 

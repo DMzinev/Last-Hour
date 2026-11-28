@@ -915,8 +915,7 @@ class RepairOrder(unittest.TestCase):
         self.assertIsNone(self.without["repair_order"])
         keys = list(self.without)
         self.assertEqual(keys.index("repair_order"), keys.index("field_reports") + 1)
-        self.assertIsNone(self.without["road_repair"])
-        self.assertEqual(self.without["contract_version"], 5)
+        self.assertEqual(self.without["contract_version"], 6)
         # The file only adds the states of the orders, after those of the run without it.
         for key in self.without:
             if key not in ("states", "repair_order"):

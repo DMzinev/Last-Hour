@@ -65,7 +65,9 @@ flowchart LR
    slow, open, or unclear when a bridge is over the water), finds the fastest detour for each counted road,
    and prices it: vehicles × people per car × extra hours × value of time, plus vehicles × extra km × cost per
    km. The arithmetic is repeated 1,000 times over the published ranges of the inputs, so every euro is a
-   range. A road with no route is counted (vehicles, people cut off), never given a price. Each option row holds
+   range. A road with no route is counted (vehicles, people cut off), never given a price. Apart from the detour cost, and
+   never added to it, the file holds a ceiling ("at most") for the repair cost of the flooded roads, from the
+   published tables of van Ginkel et al. (2021); the page does not show it yet. Each option row holds
    what it avoids per day against no action, with one sentence; each cut section holds its importance (high,
    medium or low, by rank, with no invented limit).
 3. **The page** (`dimitar/web/`, plain JavaScript and Leaflet) only shows the results file: the map (three line

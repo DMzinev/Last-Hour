@@ -17,7 +17,7 @@ ranked by it.
 
 What an option avoids per day (O6) is measured against "no action": the roads as they are on the option's date,
 or under the "check first" answer that its options start from. Written as "not computed" (null): the depth
-class of a section, the repair cost of roads (C13).
+class of a section. The repair cost of flooded roads (C13) is a ceiling from ivan/engine/repair.py, shown apart.
 """
 import argparse
 import itertools
@@ -30,13 +30,15 @@ from typing import Any
 
 from ivan.engine.cost import corridor_euros, state_cost
 from ivan.engine.gravity import gravity_corridors
+from ivan.engine.repair import road_repair
 from ivan.engine.status import section_status
 
-CONTRACT_VERSION = 5  # 2: the gravity estimate (`gravity`, `modelled` lines; requirement C4)
+CONTRACT_VERSION = 6  # 2: the gravity estimate (`gravity`, `modelled` lines; requirement C4)
                       # 3: the main corridor of a state, what a check-first answer changes (decision 031)
                       # 4: what an option avoids per day (O6), what returns when a section alone is reopened and
                       #    its importance (decision 034)
                       # 5: the best order of repairs from an optional repairs.json (requirement O2)
+                      # 6: a ceiling for the repair cost of flooded roads (requirement C13, decision 036)
 
 # From the strongest to the weakest way of knowing a number (docs/SPEC.md, section 2).
 LABELS = ["Observed", "Derived", "Modelled", "Declared", "Assumed"]
@@ -1343,7 +1345,9 @@ def run(folder, settings):
         "check_first": check_first,
         "field_reports": engine.field_reports,
         "repair_order": repair_order,
-        "road_repair": None,
+        # Direct damage, a ceiling: its own block, never added to the detour cost (requirement C13).
+        "road_repair": road_repair(data["network"], data["flood"], [date["id"] for date in scenario["dates"]],
+                                   weakest([data["flood"]["label"], "Modelled"])),
     })
 
 

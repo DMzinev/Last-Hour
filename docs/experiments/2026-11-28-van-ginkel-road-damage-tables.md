@@ -2,12 +2,15 @@
 
 - Date: 28 Nov 2026, late evening. Read by a research agent of Ivan's assistant from the publisher's files, as
   text taken out of the PDF by a program. **Not yet read by a person with the paper open** (requirement V3):
-  the caveats at the end say what to check by eye. Nothing here is used by the engine: C13 is not built.
-- Why it is not built tonight: our flood data holds two depth classes (below 0.3 m, and 0.3 m or deeper),
-  not depths, so the curves below can only give an upper bound ("at most"); the paper scales its costs by
-  each country's GDP per head, and those figures were not read; and the page has no place that shows a
-  repair cost. With these tables the step is: flooded metres per road type (no bridges) x the cost per km of
-  the type x the share for the depth, labelled Modelled and "at most".
+  the caveats at the end say what to check by eye. **Since 29 Nov 2026 the engine uses these tables**
+  (`ivan/engine/repair.py`, decision 036); a second agent compared every value of the code with the same
+  text. The comments of the code name lines of `paper.txt` and `si.txt`: those are the article and its
+  supplement as text taken out of the publisher's PDFs with `pdftotext -layout`; they are not in the
+  repository.
+- How it is used (decision 036): our flood data holds depth classes (below 0.3 m; 0.3 m or deeper; unknown),
+  not depths, so the curves give a ceiling and not an estimate: shallow metres take the share at 50 cm, the
+  others the share at 600 cm, at the top of the cost range; nothing is interpolated. The article's scaling to
+  a country by its GDP per head is not applied. The page has no place that shows the figure yet.
 
 ## The paper
 

@@ -1,5 +1,5 @@
 {
- "contract_version": 5,
+ "contract_version": 6,
  "scenario": {
   "id": "worked-example",
   "name": "Worked example",
@@ -2235,5 +2235,62 @@
   }
  ],
  "repair_order": null,
- "road_repair": null
+ "road_repair": [
+  {
+   "date": "day-0",
+   "rows": [
+    {
+     "road_type": "secondary",
+     "sections": 1,
+     "flooded_m": {
+      "shallow": 50,
+      "deep": 150,
+      "depth_unknown": 0
+     },
+     "construction_cost_eur_per_km": {
+      "low": 500000,
+      "high": 1500000
+     },
+     "damage_at_most_eur_per_km": {
+      "low_flow": {
+       "shallow": 22500.0,
+       "deep_or_unknown": 75000.0
+      },
+      "high_flow": {
+       "shallow": 180000.0,
+       "deep_or_unknown": 525000.0
+      }
+     },
+     "curves": [
+      "C5",
+      "C6"
+     ],
+     "eur_at_most": 87750.0,
+     "eur_at_most_low_flow": 12375.0
+    }
+   ],
+   "total_eur_at_most": 87750.0,
+   "total_eur_at_most_low_flow": 12375.0,
+   "left_out": {
+    "bridge_sections": 1,
+    "bridge_m": 120,
+    "no_damage_type_sections": 0,
+    "no_damage_type_m": 0,
+    "mixed_type_sections": 0
+   },
+   "at_most": true,
+   "label": "Assumed",
+   "source": "Engine: flooded metres of flood.json by road type of network.json x the tables of van Ginkel et al. (2021), doi 10.5194/nhess-21-1011-2021 (CC BY 4.0): construction cost per km (supplement, Table S11), damage curves (Table 2; supplement, Table S13), road types (supplement, Table S3)",
+   "notes": [
+    "A ceiling, not an estimate: flood.json holds the metres below the depth limit, at or above it and of unknown depth, not the depth of each metre, so shallow metres take the share at the first tabulated depth at or above the limit and the others the share at the deepest tabulated depth (600 cm). No value is interpolated.",
+    "For river floods the article takes the damage to lie between its low-flow and high-flow curves, and its central figure is their average. eur_at_most uses the high-flow curve, the ceiling for a river flood; eur_at_most_low_flow uses the low-flow curve, the bottom of that range, and is a ceiling only if the water barely moved.",
+    "Flash floods in small steep catchments can move faster than the article's high-flow curve allows, and then the damage can pass eur_at_most (the article, section 4).",
+    "Prices are 2015 euros at the average level of the former EU-28. The article's scaling to a country by its real GDP per head is not applied.",
+    "The default number of lanes of each road type is assumed, because the network holds no lane count. More lanes cost more: 25 % per lane in the article.",
+    "For motorway and trunk the larger of the two road designs (with and without accessories such as lighting) is taken, because the network does not say whether a road has lighting.",
+    "Bridges are left out, as in the article. A section that holds a bridge is left out whole, its road metres too, because flood.json gives the metres of a section and not of each piece.",
+    "Direct damage to the road only, never added to the detour cost."
+   ]
+  }
+ ]
 }
