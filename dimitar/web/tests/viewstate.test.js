@@ -2361,3 +2361,39 @@ test("the help: a tab of its own, with a text for every part of the page and non
     assert.ok(JSON.stringify(vs.TEXT).includes(word), word + " is a word of the page");
   });
 });
+// ---- The design work (docs/plan/2026-11-28-dimitar-react-front-end.md, way A, step 5) ----
+
+test("the cost by date: one row per date, each number read from that date's own state, the bar against the largest", () => {
+  // The worked example has one date: no strip.
+  assert.equal(screenWith(null).strip.show, false);
+  const model = modelApi.create((() => { const data = freshData(); withTwoDates(data.results[WORKED]); return data; })());
+  const start = vs.initial(model);
+  const screen = vs.prepare(model, start);
+  const results = model.results[WORKED];
+  assert.equal(screen.strip.show, true);
+  assert.equal(screen.strip.heading, "Detour cost per day, date by date");
+  assert.equal(screen.strip.rows.length, results.scenario.dates.length);
+  screen.strip.rows.forEach((row, index) => {
+    const date = results.scenario.dates[index];
+    const state = results.states.find((one) => one.id === date.state);
+    const cost = state.totals.detour_cost_eur_per_day.likely;
+    assert.equal(row.id, date.id);
+    assert.equal(row.value.text, vs.format.integer(cost), "the number of " + date.id + " is the file's");
+    assert.equal(row.value.label, "Assumed");
+    assert.deepEqual(row.action, { type: "choose_date", id: date.id });
+    assert.equal(row.chosen, index === 0);
+  });
+  // S0 costs 0 a day and S2 costs 2,370: the larger one has the full bar.
+  assert.deepEqual(screen.strip.rows.map((row) => row.width), ["0%", "100%"]);
+  // A press on a row is the choice of its date.
+  const later = vs.prepare(model, vs.reduce(start, screen.strip.rows[1].action));
+  assert.equal(later.chosen.date, "day-1");
+  assert.deepEqual(later.strip.rows.map((row) => row.chosen), [false, true]);
+  // A date whose state holds no cost: "not computed", and no bar.
+  const hole = screenWith((results2) => {
+    withTwoDates(results2);
+    results2.states.find((one) => one.id === "S2").totals.detour_cost_eur_per_day = null;
+  });
+  assert.equal(hole.strip.rows[1].value.text, NOT_COMPUTED);
+  assert.equal(hole.strip.rows[1].width, "0%");
+});

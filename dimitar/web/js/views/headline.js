@@ -137,7 +137,7 @@
     });
   }
 
-  function drawLead(screen) {
+  function drawLead(screen, send) {
     var mount = dom.mount("view-lead");
     if (!mount) {
       return;
@@ -207,6 +207,35 @@
     });
     mount.appendChild(second);
 
+    // The detour cost of every date, side by side; a press chooses the date.
+    var strip = screen.strip;
+    if (strip && strip.show) {
+      var stripBox = dom.el("div", "strip");
+      stripBox.appendChild(dom.el("h3", "item-heading", strip.heading));
+      var stripList = dom.el("ul", "strip-list");
+      strip.rows.forEach(function (row) {
+        var entry = dom.el("li", "");
+        var key = [strip.name, row.id].join(":");
+        var button = dom.button("", "strip-row", row.action, send, key, row.chosen);
+        button.title = row.label;
+        if (row.chosen) {
+          button.classList.add("is-current");
+        }
+        button.appendChild(dom.el("span", "strip-date", row.main));
+        var track = dom.el("span", "strip-track");
+        var bar = dom.el("span", "strip-bar");
+        bar.style.width = row.width;
+        track.appendChild(bar);
+        button.appendChild(track);
+        button.appendChild(dom.figure(row.value, "strip-value", "full"));
+        entry.appendChild(button);
+        stripList.appendChild(entry);
+      });
+      stripBox.appendChild(stripList);
+      stripBox.appendChild(dom.el("p", "note", strip.note));
+      mount.appendChild(stripBox);
+    }
+
     // The sentence that must be on the page: what the euros are and are not.
     mount.appendChild(dom.el("p", "scope-line", lead.scope));
 
@@ -221,6 +250,6 @@
     drawTop(screen, send);
     drawDates(screen, send);
     drawTabs(screen, send);
-    drawLead(screen);
+    drawLead(screen, send);
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

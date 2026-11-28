@@ -451,6 +451,9 @@
       ["What the page does not do", "It computes nothing: every number is read from a results file made by the calculation. \"Not computed\" means that the file holds no value; it never means zero. A scenario without a results file shows its map, its records and its options, and no cost."]
     ],    legendHeading: "Legend",
     datesName: "Date",
+    stripHeading: "Detour cost per day, date by date",
+    stripNote: "Each bar is the detour cost per day of its date, drawn against the largest of the dates. Press a date to choose it.",
+    stripName: "Cost by date",
     pickShow: "Show on the map",
     pickHide: "Shown on the map",
     mapInfoEmpty: "Press a marked road on the map, or \"Show on the map\" in the list, to read what we know about it.",
@@ -1206,6 +1209,44 @@
           action: { type: "choose_date", id: date.id }
         };
       })
+    };
+  }
+
+  // The detour cost per day of every date of the scenario, side by side: one
+  // row per date, with a bar. Each number is read from the totals of that
+  // date's own state, as the lead number of that date is; the bar is that
+  // number against the largest of the dates (the same scaling as the bars of
+  // the options: the one scaling of numbers on the page). A press on a row
+  // chooses its date. A scenario with one date, or without a results file,
+  // has no such strip.
+  function buildStrip(results, dates, chosenId, calculated) {
+    var numbers = [];
+    var rows = dates.map(function (date) {
+      var totals = read(stateById(results, date.state), F.stateTotals);
+      numbers.push(central(read(totals, F.detourPerDay)));
+      return {
+        id: date.id,
+        main: twoLines(date.label).main,
+        label: date.label,
+        chosen: date.id === chosenId,
+        value: held(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger),
+        action: { type: "choose_date", id: date.id }
+      };
+    });
+    var largest = null;
+    numbers.forEach(function (number) {
+      if (isNumber(number) && (largest === null || number > largest)) { largest = number; }
+    });
+    rows.forEach(function (row, index) {
+      row.share = shareOf(numbers[index], largest !== null && largest > 0 ? largest : null);
+      row.width = row.share === null ? "0%" : formatCssPercent(row.share);
+    });
+    return {
+      show: calculated && rows.length > 1 && numbers.some(isNumber),
+      name: TEXT.stripName,
+      heading: TEXT.stripHeading,
+      note: TEXT.stripNote,
+      rows: rows
     };
   }
 
@@ -3059,6 +3100,7 @@
       notice: buildNotice(results),
       scenarios: buildScenarios(model, scenarioId),
       dates: buildDates(dates, dateId),
+      strip: buildStrip(results, dates, dateId, has),
       story: buildStory(scenarioId !== null ? storyOf(model, scenarioId) : { story: null, testData: false }),
       lead: lead,
       second: buildSecond(shown, lead.kind, why),

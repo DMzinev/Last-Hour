@@ -876,23 +876,104 @@ a:focus-visible,
   font-size: var(--size-note);
 }
 
+/* The numbers beside the lead number: figures in two columns, each with its
+   words under it, over a rule. They stand side by side and are never added. */
 .second {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin-top: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-5);
+  margin-top: var(--space-3);
 }
 
 .second-item {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+}
+
+.second-name {
+  font-size: var(--size-note);
+  color: var(--muted);
+}
+
+/* The detour cost of every date, side by side: the date, a bar, the number.
+   The bar of the chosen date is yellow, the others are grey: one bar says
+   "look here". A row is a button that chooses its date. */
+.strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.strip-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.strip-row {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr) minmax(11em, auto);
+  align-items: center;
   gap: 0 var(--space-3);
+  width: 100%;
+  min-height: 32px;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  font-size: var(--size-note);
+  text-align: left;
+  cursor: pointer;
+}
+
+.strip-date {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.strip-track {
+  display: block;
+  height: var(--key-size);
+}
+
+.strip-bar {
+  display: block;
+  min-width: var(--space-0);
+  height: 100%;
+  border-radius: 0 var(--space-0) var(--space-0) 0;
+  background: var(--muted);
+}
+
+.strip-value {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.strip-row:hover .strip-date,
+.strip-row.is-current .strip-date {
+  color: var(--text);
+}
+
+.strip-row:hover .strip-bar {
+  background: var(--text);
+}
+
+.strip-row.is-current .strip-bar {
+  background: var(--yellow);
+}
+
+.strip-row.is-current .strip-value {
+  font-weight: 600;
 }
 
 .second-value {
   font-size: var(--size-section);
   font-weight: 500;
+  line-height: 1.2;
 }
 
 /* The short words beside a second number carry their full sentence as hover text. */
@@ -966,8 +1047,19 @@ a:focus-visible,
 .option-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
   margin-top: var(--space-3);
+}
+
+/* One option under a rule; the chosen one stands on the panel. */
+.option {
+  padding: var(--space-3) 0 var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.option.option-chosen {
+  margin-inline: calc(-1 * var(--space-3));
+  padding-inline: var(--space-3);
+  background: var(--panel);
 }
 
 .option-list + .note {
@@ -1018,8 +1110,20 @@ a:focus-visible,
   font-size: var(--size-note);
 }
 
+/* The words on the left, the number on the right, so that the numbers of the
+   options stand under each other. */
+.option-numbers .option-line,
+.option-numbers .option-range {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+}
+
 .option-line .fig {
   font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .option-line-first,
@@ -1601,6 +1705,19 @@ thead th.col-chosen {
 
   .map-fit-button {
     min-height: 44px;
+  }
+
+  .second {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .strip-row {
+    grid-template-columns: 6em minmax(0, 1fr);
+  }
+
+  .strip-value {
+    grid-column: 1 / -1;
+    text-align: left;
   }
 
   /* A section to check: the buttons go under its numbers. */

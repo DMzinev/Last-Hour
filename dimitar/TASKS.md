@@ -7,6 +7,7 @@
 
 ## Now
 
+- **21:06: pushed at Dimitar's word:** `6ee5b61` (the "Help" tab, `docs/help/the-page.md`, the top, tabs and dates set in order). `origin/build` and `origin/build-dimitar` are at it. This line is local until the next push.
 - **20:54: pushed at Dimitar's word.** `origin/build` and `origin/build-dimitar` are at `aade18f` (step 4, first half: the lists and the map answer each other). Before it, at 20:49: `82a10b4` and `bbc7e0e` (the simpler page, the boards, the checked outside assessment). The words "not committed, not pushed" in the blocks below describe the time before these pushes. This line itself is local until the next push.
 - **State at 20:59. A "Help" tab, and a second pass of the look by the Hallmark rules. Local: not committed, not pushed.** Dimitar asked in chat for both, and to see the page (the Browser pane was opened on it).
   - **Help:** a fifth tab, "Help", with nine short texts: what the page shows, scenario and date, the map, each of the tabs, the five labels, and what the page does not do. The words say only what the page has; a test checks that every tab is explained and that the buttons the help names exist. The same words are in `docs/help/the-page.md` (the guide's command `/hk-help`). The help is not printed.
