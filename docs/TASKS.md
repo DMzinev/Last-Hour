@@ -29,6 +29,7 @@ Time boxes are from plan revision 4; the box of T1c is the manager's (Assumed).
 |---|---|---|---|---|---|---|---|
 | T1c | Each reads the other's example in `contracts/` and says yes or asks for a change. After the two yeses, fields are only added | X1 | Ivan and Dimitar | 15 | T1a, T1b | Both examples are approved and the freeze is written in the log | to do |
 | T2c | Evros places with no population tag: the number of the European population grid (D6), or null until the grid is in. No default by type of place. The engine refuses the folder until then (decision 024) | D6, H7 | Dimitar | 30 | - | No place in `places.json` has people labelled Assumed; the engine runs on the folder | to do |
+| T2d | Evros `traffic.json` (agreement A, spec version 5 and later), in place of `counts.json` for the engine. One row per count: `id`, `from` and `to` (place ids), `vehicles_per_day` with `value`, `low`, `high`, then `year`, `month`, `kind` ("count"), `provider`, `label`, `source`. The two ends come from the source, never chosen by us (decision 024): station 33 is "between Didymoteicho and Thourio" in Egnatia's wording (4,954 a day, Dec 2015; range 4,954 to 5,889 over its months); station 32 names only "the Soufli bypass", so it is left out unless a source names its other end | C4, D7, H7 | Dimitar | 20 | T2c | The engine runs on `dimitar/scenarios/evros-2026/` | to do |
 | T7a | Put it together: all tests pass, the demo runs with the network off, a backup video is recorded | S1, X5 | All | 90 | T5b | Saturday 23:00: the first complete demo | to do |
 | T7b | README, and the branch `build` merged into the main branch | X4 | A person writes the README | 45 | T7a | Sunday 11:00: the main branch holds the code | to do |
 | T7c | Final checks, repository made public, upload | X2-X4, X6, H1-H4 | All | 45 | T7b | Uploaded by Sunday 14:30 | to do |
@@ -38,7 +39,7 @@ Time boxes are from plan revision 4; the box of T1c is the manager's (Assumed).
 | # | Task | Serves | Minutes | Done when | Status |
 |---|---|---|---|---|---|
 | T6a | Tsarevo 2023: place the five closure records that were read on the map; open the Dnevnik article in a browser | D4 | 30 | At least 3 closures with a source and a section | to do |
-| T6d | Gabrovo: one position measured by phone on a Yantra bridge | O5, H3, X7 | 20 | One report, marked "measured", handed to Dimitar for the scenario folder | **done** 28 Nov: `docs/experiments/2026-11-28-galileo-report-yantra-bridge.md`; section id and status still open |
+| T6d | Gabrovo: one position measured by phone on a Yantra bridge | O5, H3, X7 | 20 | One report, marked "measured", handed to Dimitar for the scenario folder | **done** 28 Nov: `docs/experiments/2026-11-28-galileo-report-yantra-bridge.md`, a ready `records.json` row for Dimitar (T6c). Still open: the section id of the bridge (Dimitar) and its status in the scenario (the team) |
 | N2 | The pitch: Evros first, Gabrovo last; "detour cost, one part of the indirect loss" every time | X5, H2 | - | Rehearsed three times | to do |
 | N4 | Ask the organisers: pitch language; code written before the event (Q11) | - | 5 | Both answers are in a decision record | to do |
 | N5 | Optional: read today's state of the Tsarevo roads on the road agency's traffic page | D4 | 30 | Written down with the time, or skipped | to do |

@@ -7,7 +7,7 @@
 ## Now
 
 - **Next task:** T4, second half: the Evros run. Dimitar's folder is on `origin/build`; it waits for T2c (no
-  made-up population, decision 024). The first half is
+  made-up population, decision 024) and T2d (`traffic.json`). The first half is
   built on the worked example: `likely` in every range (the figure of the most likely inputs; Ivan, 28 Nov),
   options per date, "check first" as a decision tree with its regret and sentence (O4), the verdict on field
   reports (O5). O6 is cut until its baseline is decided (`docs/backlog.md`). Ivan has not tried the command by hand.
@@ -92,6 +92,7 @@ Status: `to do`, `in progress`, `blocked`, `done`. Time boxes are from plan revi
 | In `records.json`: the id of the date a record belongs to. `time` is free text, so the engine applies a record to every date and refuses two records for one section | T4 | T2b |
 | `dimitar/scenarios/evros-2026/` for 19 Feb, with the two traffic counts | T4 | T2a |
 | Evros `places.json` with no made-up population: grid or null (decision 024). Until then the engine refuses the folder | T4 | T2c |
+| Evros `traffic.json`, the two ends of each corridor from the count's source | T4 | T2d |
 | `dimitar/scenarios/tsarevo-2023/` and `dimitar/scenarios/gabrovo-hypothetical/` | T6e | T6b, T6c |
 
 ## Done
