@@ -256,12 +256,28 @@
    },
    "sections": [
     {
+     "date": "day-0",
      "id": "X1",
+     "name": "Road A - B (crossing X1)",
+     "depth_class": null,
+     "flooded_m": 200,
+     "bridge": false,
+     "importance": null,
+     "label": "Assumed",
+     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)",
      "status": "confirmed_closed",
      "evidence": "field"
     },
     {
+     "date": "day-0",
      "id": "X2",
+     "name": "Road A - C (crossing X2)",
+     "depth_class": null,
+     "flooded_m": 120,
+     "bridge": true,
+     "importance": null,
+     "label": "Assumed",
+     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)",
      "status": "unclear",
      "evidence": "observed"
     }
@@ -269,11 +285,19 @@
    "places": [
     {
      "id": "B",
+     "name": "Village B",
+     "people": 400,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6",
      "route": false,
      "extra_minutes_to_main_town": null
     },
     {
      "id": "C",
+     "name": "Village C",
+     "people": 300,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6",
      "route": false,
      "extra_minutes_to_main_town": null
     }
@@ -1542,8 +1566,8 @@
     "detour cost"
    ],
    "ranks_ahead_of_share_pct": {
-    "O2": 100.0,
-    "O3": 0.0
+    "O3": 0.0,
+    "O2": 100.0
    }
   },
   {
@@ -1595,8 +1619,8 @@
     "detour cost"
    ],
    "ranks_ahead_of_share_pct": {
-    "O1": 0.0,
-    "O3": 0.0
+    "O3": 0.0,
+    "O1": 0.0
    }
   }
  ],
@@ -1743,8 +1767,8 @@
        "detour cost"
       ],
       "ranks_ahead_of_share_pct": {
-       "O2": 100.0,
-       "O3": 0.0
+       "O3": 0.0,
+       "O2": 100.0
       }
      },
      {
@@ -1796,8 +1820,8 @@
        "detour cost"
       ],
       "ranks_ahead_of_share_pct": {
-       "O1": 0.0,
-       "O3": 0.0
+       "O3": 0.0,
+       "O1": 0.0
       }
      }
     ]
@@ -1888,8 +1912,8 @@
        "detour cost"
       ],
       "ranks_ahead_of_share_pct": {
-       "O1": 100.0,
-       "O2": 100.0
+       "O2": 100.0,
+       "O1": 100.0
       }
      },
      {
@@ -1941,8 +1965,8 @@
        "detour cost"
       ],
       "ranks_ahead_of_share_pct": {
-       "O1": 100.0,
-       "O3": 0.0
+       "O3": 0.0,
+       "O1": 100.0
       }
      },
      {
@@ -1994,8 +2018,8 @@
        "detour cost"
       ],
       "ranks_ahead_of_share_pct": {
-       "O2": 0.0,
-       "O3": 0.0
+       "O3": 0.0,
+       "O2": 0.0
       }
      }
     ]

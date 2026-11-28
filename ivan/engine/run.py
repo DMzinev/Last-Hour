@@ -551,11 +551,14 @@ def _rank(rows, runs):
         return (row["vehicle_days_with_no_route"],)
 
     for row in rows:
-        if row not in ranked:
+        if row in ranked:
+            row.update(rank=1 + sum(key(other) < key(row) for other in ranked), ranked_by=ranked_by)
+        else:
             row.update(rank=None, ranked_by=[], ranks_ahead_of_share_pct=None)
-            continue
-        row["rank"] = 1 + sum(key(other) < key(row) for other in ranked)
-        row["ranked_by"] = ranked_by
+    # Ranked options first, by rank; equal ranks and unranked options keep the order of options.json.
+    rows.sort(key=lambda row: (row["rank"] is None, row["rank"] or 0))
+    ranked.sort(key=lambda row: row["rank"])
+    for row in ranked:
         mine = runs[row["id"]]
         if not by_detour or mine is None or any(runs[other["id"]] is None for other in ranked):
             row["ranks_ahead_of_share_pct"] = None
@@ -565,8 +568,6 @@ def _rank(rows, runs):
             other["id"]: round(100 * sum(a < b for a, b in zip(mine[1:], runs[other["id"]][1:])) / repeats, 1)
             for other in ranked if other is not row
         }
-    # Ranked options first, by rank; equal ranks and unranked options keep the order of options.json.
-    rows.sort(key=lambda row: (row["rank"] is None, row["rank"] or 0))
 
 
 def _regret(planned_rows, true_rows):
@@ -657,10 +658,25 @@ def run(folder, settings):
     drawn = {date["state"] for date in dates}
     drawn |= {step["state"] for option in options for step in option["steps"]}
     drawn |= {entry[side]["state"] for entry in check_first for side in ("if_closed", "if_open")}
-    states = [
-        state if state["id"] in drawn else {**state, "sections": None, "places": None}
-        for state in engine.states.values()
+    # The state of a date writes its sections and places in full (the page draws from it); every other state
+    # writes only what changes: status and evidence, route and extra minutes.
+    place_rows = [
+        {"id": place["id"], "name": place["name"], "people": place["people"],
+         "label": weakest([place["label"], engine.network["label"]]), "source": place["source"]}
+        for place in data["places"] if place["id"] != scenario["main_town"]
     ]
+    in_full = {date["state"]: date["id"] for date in dates}
+    states = []
+    for state in engine.states.values():
+        if state["id"] in in_full:
+            about = {row["id"]: row for row in sections if row["date"] == in_full[state["id"]]}
+            places_about = {row["id"]: row for row in place_rows}
+            state = {**state,
+                     "sections": [{**about[row["id"]], **row} for row in state["sections"]],
+                     "places": [{**places_about[row["id"]], **row} for row in state["places"]]}
+        elif state["id"] not in drawn:
+            state = {**state, "sections": None, "places": None}
+        states.append(state)
 
     return _tidy({
         "contract_version": CONTRACT_VERSION,
@@ -693,11 +709,7 @@ def run(folder, settings):
             for row in data["traffic"]
         ],
         "sections": sections,
-        "places": [
-            {"id": place["id"], "name": place["name"], "people": place["people"],
-             "label": weakest([place["label"], engine.network["label"]]), "source": place["source"]}
-            for place in data["places"] if place["id"] != scenario["main_town"]
-        ],
+        "places": place_rows,
         "states": states,
         "options": options,
         "check_first": check_first,
