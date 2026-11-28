@@ -1,7 +1,7 @@
 # 008. Indirect costs are the key result; hospital access is secondary
 
 - Date and time: 28 Nov 2026, early morning
-- Status: accepted (a team member's answers in chat on 28 Nov 2026). It replaces parts of decisions 004 and 006 and the "lead criterion" in the approved plan (revision 3). **Points 3 (hospital flag) and 5 (NACH in the core) are replaced by `009-focus-and-interface.md`:** no hospital access in the demo; NACH only if time.
+- Status: accepted (a team member's answers in chat on 28 Nov 2026). It replaces parts of decisions 004 and 006 and the "lead criterion" in the approved plan (revision 3). **Points 3 (hospital flag) and 5 (NACH in the core) are replaced by `009-focus-and-interface.md`:** no hospital access in the demo; NACH only if time. **Point 2 (detour cost only) is widened by decision 020: the output exposed in places cut off, and the repair cost of roads if time. Point 4 (the gravity proxy) is replaced by decision 019.**
 - Context:
   - The approved plan (revision 3) and the refined proposal made "people without timely hospital access" the lead criterion, with money second.
   - The team corrected this: the key idea is to estimate the **indirect costs** of a flood. Hospital access is a next feature of the app.

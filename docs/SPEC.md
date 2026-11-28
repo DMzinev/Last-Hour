@@ -1,8 +1,8 @@
 # Specification: what the app must do, how it is built, and who builds what
 
-- Version 5, 28 Nov 2026, after a mentor's feedback on the method (decision 019). **Living document.**
-- Managed by the AI assistant of the team's working folder (decision 012). Versions 2 and 3 were written at Ivan's request in chat on 28 Nov 2026. **Dimitar has not yet seen them.**
-- **Source of truth for the method: decision 019 and section 3 of this file.** For the cases and the business model: `docs/spec/2026-11-28-final-idea.md` (version 8); its sections 2, 4 and 8b on the trip estimate are replaced by decision 019. The published basis of each step: `docs/spec/2026-11-28-method-basis-and-data.md`. Roles and structure: decision 017.
+- Version 6, 28 Nov 2026, late afternoon: the whole file brought in step with decisions 019 and 020. **Living document.**
+- Managed by the AI assistant of the team's working folder (decision 012). Versions 2 to 6 were written at Ivan's request in chat on 28 Nov 2026. **Dimitar has not read them; Ivan answered yes for him (section 6, Q10).**
+- **Source of truth for the scope, the method and the architecture: decisions 019 and 020, and sections 3 and 4 of this file.** For the cases and the business model: `docs/spec/2026-11-28-final-idea.md` (version 8); its sections 2, 4 and 8b on the trip estimate are replaced by decision 019. The published basis of each step and the data found: `docs/spec/2026-11-28-method-basis-and-data.md`. Roles and folders: decision 017.
 - Written in plain words. Short technical names are explained in section 2.
 
 ## 0. How we work with this file
@@ -19,10 +19,12 @@
 ## 1. The idea, so that we do not lose it
 
 - A flood closes roads. People and goods then drive longer routes, or cannot travel at all. This costs money every day, also in places that stay dry.
-- The app takes a satellite flood map, finds the closed road sections, and says what the closures cost per day: as a range, split into lost time and extra kilometres, next to the vehicles a day that have no route and the people cut off. It compares two or three actions and names **the one uncertain crossing to check first** in the field.
+- The app takes a satellite flood map, finds the closed road sections, and says what the closures cost per day: as a range, split into lost time and extra kilometres. Where a place is cut off altogether it says how many people that is and how much of the region's output a day of standstill would be worth. It compares two or three actions and names **the one uncertain crossing to check first** in the field.
 - **Satellite flood maps** from the European Union's Copernicus programme say where the water is. A position from **Galileo**, the European Union's satellite navigation system, shows where the person who checked the crossing was standing. Galileo gives no road or damage data.
 - **One map, three questions** (decision 015). A resident asks: can I get there, and how much longer does it take? An institution asks: what does this cost per day, and what do we check or reopen first? A company asks: what does this closure cost my routes? All three answers come from the same calculation.
 - **Three cases:** Evros 2026 (a real flood in Greece, with satellite maps) is built in full and leads the demo. Tsarevo 2023 (a real flood in Bulgaria) and Gabrovo (a flood that has not happened) are light: the map and one comparison each (decision 014, point 7).
+- **Three computed parts and two named gaps** (decision 020). Computed: the detour cost; the output exposed in places cut off (an upper bound); and, if time, the repair cost of flooded roads. Not computed, and said so: business interruption at flooded sites, and supply-chain effects in other regions.
+- **What is new.** (1) The cost that flood maps leave out: what cut roads cost per day where it stays dry. (2) "Check first": the one crossing whose check in the field changes the decision most, with a Galileo position to show where the check was made. (3) Every euro can be recomputed with a calculator; there is no hidden model. (4) We tested a ready-made trained traffic model against counts and show why we do not use it.
 
 ## 2. Words we use
 
@@ -36,6 +38,8 @@
 | Option | A set of actions that is compared with other sets, for example "keep the bypass street passable" |
 | Corridor | A road between two named places, with its daily traffic. The cost is computed corridor by corridor (decision 019). A car carries 1.7 people |
 | Traffic of a corridor | Vehicles per day on it. First choice: a count on that road (Observed). Second: the value of a transport study of that road (Modelled). Otherwise "unknown", and the corridor gets no euros |
+| People cut off | The people of the places that have no route to the main town in a state |
+| Output exposed | People cut off × the region's output per person per day, from Eurostat's regional accounts. An upper bound: what a day of full standstill would be worth. Never called a loss, and never added to the detour cost (decision 020) |
 | Value of time | How many euros one hour of one person's travel is worth |
 | Range: low / most likely / high | The calculation is repeated 1,000 times with different values of the uncertain inputs. "Low" is the result that 1 in 10 repeats falls below; "high" is the one that 1 in 10 exceeds. In the files: `p10`, `p50`, `p90` |
 | Labels | Every number says how we know it. **Observed:** seen or measured. **Derived:** computed from observed data. **Modelled:** produced by someone's computer model. **Assumed:** our own assumption. A number computed from several inputs carries the label of its weakest input, in that order (decisions 018 and 019) |
@@ -64,6 +68,7 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | D7 | Keep the traffic of each corridor in the scenario folder: vehicles per day with low and high, year, month, vehicle classes where given, label, provider and source | Evros: road 51 (two stations) and road 52. Tsarevo: road II-99. Gabrovo: road I-5 | Must for Evros; Should for the others | Dec. 019 |
 | D8 | Write a missing value as "unknown", never as zero | A search of the scenario folder by a person | Must | Working rules |
 | D9 | Do not price a road from the published random forest (ETH Zürich, 2015, CC BY 4.0). It was checked against our counts on 28 Nov 2026: its 5 %-95 % range spans a factor of 10 to 50 for a single road, and its middle value was 2 to 7 times off on five of six roads. It may appear only as background, labelled Modelled | The comparison is in `docs/experiments/2026-11-28-forest-against-counts.md` | Must | Dec. 019; the check |
+| D10 | Take the region's output per person per day from Eurostat's regional accounts (gross value added and population of the NUTS 3 region; the year is stated). For 2023: Evros 34.5 euros, Burgas 27.2, Gabrovo 29.8 | The scenario folder holds the value with its two source figures; a person recomputes it | Should | Dec. 020 |
 
 ### 3.2 Which roads are passable
 
@@ -78,16 +83,18 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | # | The app must | Check | Priority | Source |
 |---|---|---|---|---|
 | C1 | Keep the two parts of the cost apart: lost time and extra kilometres. Vehicles with no route and people cut off are counts, not euros | The two parts add up to the total (automatic test) | Must | Dec. 009, 019 |
-| C2 | Report, for every state, the vehicles a day that have no route and the people of the places cut off. A corridor with no route is never given an endless cost, and no hours are assumed for it | Both numbers are in the results file | Must | Dec. 019 |
+| C2 | Report, for every state, the vehicles a day that have no route, the people cut off, and the output exposed (C12). A corridor with no route is never given an endless cost, and no hours are assumed for it | The numbers are in the results file | Must | Dec. 019, 020 |
 | C3 | Measure the extra time and the extra distance of a corridor on the same route: the fastest one between its two ends, with the closures applied | A test on a small network | Must | Plan 2 |
-| C4 | Take the traffic of a corridor in this order: a count on that road; else the value of a transport study of that road, labelled Modelled (Gabrovo: the Gabrovo - Shipka report); else "unknown". A count on a neighbouring section of the same road gives only an upper limit, shown as "at most" (Tsarevo: road II-99), and then the corridor gets no euros. Each counted vehicle is taken as a car with the people-per-car setting (Assumed, said on the page) | The results file names, for every corridor, which of the three was used, with provider and year | Must | Dec. 019 |
+| C4 | Take the traffic of a corridor in this order: a count on that road (Observed); else the value of a transport study of that road (Modelled; Gabrovo: the Gabrovo - Shipka report); else "unknown", and then the corridor gets no euros. A count on a neighbouring section of the same road is only an upper limit, shown as "at most" (Tsarevo: road II-99). Each counted vehicle is taken as a car with the people-per-car setting (Assumed, said on the page) | The results file names, for every corridor, which of these was used, with provider and year | Must | Dec. 019 |
 | C5 | Give every money figure as a range from 1,000 repeats, the same for all options. Only inputs whose range has a source are varied: the traffic, the value of time, the cost per km | Two runs give the same numbers | Must | Dec. 019 |
-| C6 | Show three headline numbers: detour cost per day in euros; vehicles a day with no route, with the people cut off; extra minutes on the main corridor | All three are in the results file | Must | Dec. 019 |
-| C7 | Pass the worked example with its own toy values: O3 costs 12,360 euros with 500 trip-days with no route; O1 14,220 with 1,500; O2 2,460 with 3,000; the order is O3, O1, O2 | An automatic test | Must | Dec. 019 |
+| C6 | Show three headline numbers: detour cost per day in euros; people cut off, with the vehicles a day that have no route and the output exposed; extra minutes on the main corridor | All three are in the results file | Must | Dec. 019, 020 |
+| C7 | Pass the worked example with its own toy values. O3: 12,360 euros of detour cost, 500 trip-days with no route, 700 person-days cut off, 21,000 euros of output exposed. O1: 14,220; 1,500; 2,100; 63,000. O2: 2,460; 3,000; 4,200; 126,000. The order is O3, O1, O2 | An automatic test | Must | Dec. 019, 020 |
 | C8 | Never count fewer lost hours, or fewer vehicles with no route, when one more road is closed. The extra kilometres may fall, because the route is the fastest one (C3) and a slower road can be shorter | An automatic test with fixed inputs | Must | Dec. 018, 019 |
 | C9 | Value of time per person-hour by country; cost per km per car; 1.7 people per car | The settings file holds each value with label and source | Must | FI 3 |
 | C10 | Let every euro be recomputed by hand: the results file holds, for each corridor and state, the vehicles, the extra minutes, the extra kilometres and the unit values that give it | A person recomputes one corridor with a calculator and gets the same most likely figure | Must | Dec. 019 |
 | C11 | Compare the result for 19 Feb with the two earlier trials (6,430 to 20,030 euros per day; about 8,400) and write the difference and its reason down | The comparison is in the log | Should | FI 19; dec. 019 |
+| C12 | Compute the output exposed of a state: people cut off × the region's output per person per day (D10). Label it an upper bound; never add it to the detour cost | The results file holds the people, the value per person and the product | Should | Dec. 020 |
+| C13 | Estimate the repair cost of flooded roads: flooded metres per road type × the cost per km × the share for that depth, with the values of van Ginkel et al. (2021). Direct damage, shown apart; no bridges | One section recomputed by hand | If time; needs Q17 | Dec. 020 |
 
 ### 3.4 Options and "check first"
 
@@ -107,7 +114,7 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | S1 | Be one page that opens without internet and without a server. It only shows the results file; it computes nothing | Opened from disk with the network off | Must | Plan 1 |
 | S2 | Use English on the screen | Read by a person | Must | Dec. 013 |
 | S3 | Show the picture on the map: water in two depth classes; sections by status, with a line pattern and a colour; the more important closures drawn wider. No numbers on the map. No background map from the internet: the roads are drawn from our own map file | Readable when printed in black and white; drawn with the network off | Must | Dec. 009; FI 2 |
-| S4 | Show the numbers in one chart and one table, split into lost time and extra kilometres, with the vehicles that have no route as a count, for each option | The table matches the results file | Must | Dec. 009, 019 |
+| S4 | Show the numbers in one chart and one table, split into lost time and extra kilometres, for each option. The vehicles with no route, the people cut off and the output exposed stand next to them as their own lines and are never added in | The table matches the results file | Must | Dec. 009, 019, 020 |
 | S5 | Show a "check first" block with a button "confirmed open / confirmed closed" that switches between the two prepared results | Pressing the button changes the numbers | Must | Dec. 011 |
 | S6 | Have a scenario selector, a date slider for Evros, and a banner: "Real event" or "Hypothetical scenario" | Looked at for each scenario | Must | Plan 3 |
 | S7 | Show the label and the source of a number when the pointer is over it | Tried on five numbers | Must | Working rules |
@@ -124,7 +131,9 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | H1 | Carry one of the four labels of section 2 on every number; a computed number carries the label of its weakest input | A search of the results file finds no number without a label | Must | Working rules |
 | H2 | Say on every screen and in the pitch: "detour cost, one part of the indirect loss" | Read by a person | Must | FI 13 |
 | H3 | Leave the Galileo fields empty for reports replayed from records. Claim nothing about checking that a satellite signal is genuine, and nothing about the high-accuracy service | Read by a person | Must | Final idea 5 |
-| H4 | Show a trial figure only until the engine has repeated it (C11). After that, only the engine's numbers | Read by a person before the pitch | Must | FI 19 |
+| H4 | Show a figure from the earlier trials only until the engine has produced its own (C11). After that, only the engine's numbers | Read by a person before the pitch | Must | FI 19 |
+| H5 | Call the output exposed "an upper bound: what a day of full standstill would be worth". Never call it a loss | Read by a person | Must | Dec. 020 |
+| H6 | Name in the pitch and in the README the two parts we do not compute (business interruption at flooded sites; supply-chain effects) and the data that would close each | Read by a person | Must | Dec. 020 |
 
 ### 3.7 Delivery
 
@@ -140,13 +149,13 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 
 ### 3.8 Verifiable at five points
 
-Decision 019. Each point has a check that can fail; a failed check is said on the page and in the pitch.
+Decisions 019 and 020. Each point has a check that can fail; a failed check is said on the page and in the pitch.
 
 | # | What must be verifiable | Check | Priority |
 |---|---|---|---|
 | V1 | **The input.** Every raw file has a provider, an address, a licence, the date of download and a checksum, so that anyone can fetch the same file | `sources.json` is complete for the scenario; one file is downloaded again by a person and its checksum matches | Must |
-| V2 | **The data.** Each prepared layer is compared with a figure we did not produce: flooded kilometres with the Copernicus service's own (D3); people with a known total (D6); the forest's traffic range with our counts (D9) | The three comparisons are written in the scenario folder, with the difference | Must for D3; Should for the others |
-| V3 | **The method.** Every step has a published source, and the ones cited in the pitch were opened by a person | The table of `docs/spec/2026-11-28-method-basis-and-data.md`, sections 2 and 8, marks each source as opened or not | Must |
+| V2 | **The data.** Each prepared layer is compared with a figure we did not produce: flooded kilometres with the Copernicus service's own (D3); people with a known total (D6); a ready-made traffic model with our counts (D9; done, and the model was rejected) | The three comparisons are written in the scenario folder, with the difference | Must for D3; Should for the others |
+| V3 | **The method.** Every step has a published source, and the ones cited in the pitch were opened by a person | The table of `docs/spec/2026-11-28-method-basis-and-data.md`, sections 2, 8 and 9, marks each source as opened or not | Must |
 | V4 | **The processing.** One command per scenario; the same input gives the same output; the arithmetic is checked on the worked example by hand | C5, C7, C8 | Must |
 | V5 | **The output.** Every number has its label, its source and the factors it was computed from | C10, H1 | Must |
 
@@ -190,13 +199,13 @@ The folders carry names of people, not of jobs, because each person has two jobs
 
 | File | What it holds | Read by |
 |---|---|---|
-| `scenario.json` | id, name, kind (`real` or `hypothetical`), banner text, country, dates, the main town, sources | Engine |
+| `scenario.json` | id, name, kind (`real` or `hypothetical`), banner text, country, dates, the main town; the region (NUTS 3 code) with its output per person per day, the year and the two Eurostat figures behind it | Engine |
 | `network.json` | Junctions: id and position. Road pieces: id, from, to, length in metres, speed in km/h, section id, road type, bridge yes or no, name | Engine |
 | `places.json` | id, name, nearest junction, number of people; label and source | Engine |
 | `flood.json` | Per date and section: metres under water; metres under water 0.3 m deep or more, or "unknown" where there is no depth; evidence (`observed` or `modelled`); whether a bridge of the section lies over the water | Engine |
 | `options.json` | The options to compare (requirement O1): id, name, and the steps in order. Each step names the sections whose status it sets (`open`, `slow`, `closed`) and, where the option is a sequence of repairs, how many days it lasts, with label and source | Engine |
 | `records.json` | Closure records and field reports: section id, position (latitude and longitude), open or closed, kind (`measured`, `replay_of_record`, `simulated`), source, time, position error in metres, interference flag, Galileo fields (satellite systems used, number of Galileo satellites; empty for records) | Engine |
-| `traffic.json` | One row per corridor: id, the two places at its ends, vehicles per day (value, low, high), vehicle classes where given, year, month, label, provider, source, and how the value was chosen: a count on the road, or the published forest. In the worked example the rows are its three trip flows | Engine |
+| `traffic.json` | One row per corridor: id, the two places at its ends, vehicles per day (value, low, high), vehicle classes where given, year, month, label, provider, source, and what the value is: a count on the road, a transport study of the road, or only an upper limit from a neighbouring section. In the worked example the rows are its three trip flows | Engine |
 | `sources.json` | For every raw input of the folder: provider, address, licence, date of download and a checksum of the downloaded file | Engine, copied into the results file |
 | `map.json` | The line of each section by id; the water areas per date in two depth classes; the positions of place names, by place id | Page |
 
@@ -211,13 +220,14 @@ The folders carry names of people, not of jobs, because each person has two jobs
 | `scenario` | id, name, kind, banner text, dates, sources |
 | `inputs` | Each uncertain input: low / most likely / high, label, source |
 | `sources` | The `sources.json` of the scenario folder, unchanged |
-| `traffic` | Per corridor: the vehicles per day used, low and high, label, provider and year; where the forest was used, its range next to our nearest count |
-| `sections` (per date) | id, name, status, evidence (`field`, `record`, `observed`, `modelled`), depth class, flooded metres, bridge, importance (`high`, `medium`, `low`) |
-| `states` (per date or step) | Per corridor: vehicles per day, extra minutes, extra km, lost time and extra km in euros (`p10`, `p50`, `p90` each), or "no route". Totals: detour cost per day; vehicles a day with no route; people cut off |
+| `traffic` | Per corridor: the vehicles per day used, low and high, label, provider and year, and which kind of value it is (C4) |
+| `sections` (per date) | id, name, status, evidence (`field`, `record`, `observed`, `modelled`), depth class, flooded metres, bridge, importance (`high`, `medium`, `low`: from the detour cost that returns when this section alone is reopened; the class limits are a setting) |
+| `states` (per date or step) | Per corridor: vehicles per day, extra minutes, extra km, lost time and extra km in euros (`p10`, `p50`, `p90` each), or "no route". Totals: detour cost per day; vehicles a day with no route; people cut off; output exposed, with the value per person behind it |
 | `places` (per date) | id, name, extra minutes to the main town, route yes or no. It serves the "For residents" view (S10) |
-| `options` | id, name, actions; per date where the scenario has dates, over the steps where the option is a sequence of repairs: lost time and extra km in euros (`p10`, `p50`, `p90`), vehicle-days with no route, rank; share of repeats in which it is cheaper than each other option; euros avoided per day; the "pays for itself" sentence |
+| `options` | id, name, actions; per date where the scenario has dates, over the steps where the option is a sequence of repairs: lost time and extra km in euros (`p10`, `p50`, `p90`), vehicle-days with no route, person-days cut off, output exposed, rank; share of repeats in which it is cheaper than each other option; euros avoided per day; the "pays for itself" sentence |
 | `check_first` (per date) | section id, loss if wrong, the result if open and the result if closed, each in the form of an entry of `states` and of `options`; one sentence |
 | `field_reports` | As in `records.json`, with the engine's verdict: accepted, or second report needed |
+| `road_repair` (if time) | Per date and road type: flooded metres, cost per km, share, euros; label and source (C13) |
 | Every number | label and source |
 
 - Every sum, rank and sentence is made by the engine. A value the engine could not compute is `null`, and the page shows "not computed".
@@ -246,7 +256,7 @@ The folders carry names of people, not of jobs, because each person has two jobs
 | View state | The example results file goes in; the prepared screen comes out. No browser needed | The test runner built into Node.js; nothing to install |
 | Views | A person, in a browser with the network off: S1, S3, S7, S8 | - |
 
-Libraries expected, each needing its row in `docs/stack.md` before first use: a road-network library and a number library for Python (the team guide prefers OSMnx and networkx), Leaflet, the Python test tool.
+Libraries expected, each needing its row in `docs/stack.md` before first use: a road-network library and a number library for Python (the team guide prefers OSMnx and networkx), a reader for the flood and population grids, Leaflet, the Python test tool. No library for machine learning: no model is trained or run (decision 020).
 
 ### 4.7 Limits of this structure
 
@@ -254,11 +264,28 @@ Libraries expected, each needing its row in `docs/stack.md` before first use: a 
 - Files as agreements suit results that are computed once. A user who uploads a new flood map needs a server: the roadmap, not this weekend.
 - One results file per scenario holds all dates. With many dates it would be split per date.
 
+### 4.8 The architecture choices, and why
+
+Decision 020, part C. Each line is a choice that the code must keep.
+
+| Choice | Why |
+|---|---|
+| Three parts joined by two file agreements, each with an example | Two people build at the same time; each part is tested alone |
+| A scenario is a folder of data; rules go by its kind, never by its name | The same code runs on every case and on the worked example (D1) |
+| The unit of computation is the corridor | Each euro is a product of four numbers that the results file holds (C10) |
+| The engine is a chain of steps from files to files: one command, the same output for the same input | The processing can be repeated and checked (V4) |
+| No trained model and no trip estimate inside the calculation | The ready-made one failed our check (D9); nothing in the chain is a black box |
+| The origin of every raw file travels with the data, from `sources.json` into the results file | The input can be fetched again and compared (V1) |
+| The page computes nothing; both results of "check first" are prepared by the engine | One place for every sum (S1, S5) |
+| Plain script files in three layers, no framework, no build step; data as script files; no background map; the typeface in the repository | The page must open from disk with the network off (S1) |
+| The look and the behaviour meet at class names | Two people never edit the same file |
+| A cost and an exposure are never added | They are different quantities (H5) |
+
 ## 5. What we do not build
 
-- Access to hospitals. A score for the importance of a road from the shape of the network. Direct damage to buildings and roads. Other hazards. Data from mobile phone networks.
-- Lost working time and stopped business.
-- A trip estimate between all places (gravity model), and a model trained by us (decision 019). The published forest is used ready-made; our own goes to the "Later" list.
+- Access to hospitals. A score for the importance of a road from the shape of the network. Direct damage to buildings and to bridges. Other hazards. Data from mobile phone networks.
+- Business interruption at flooded sites, and supply-chain effects in other regions. They are the two named gaps (requirement H6): the first needs company statements by address, the second regional input-output tables.
+- A trip estimate between all places (gravity model): decision 019. A trained model inside the calculation: the ready-made traffic forest was tested and is not used (D9); a model trained by us is on the "Later" list.
 - Our own flood maps from satellite images. The Copernicus global flood monitoring maps as an input: one sentence in the pitch (FI 11). Flood forecasts.
 - A server that computes while the user waits. Text written by a language model.
 - Planning for more than one repair crew.
@@ -270,7 +297,7 @@ Ideas that are kept for later are in the "Later" list of `docs/TASKS.md`.
 
 Answered by decisions 014 and 017, and removed from this list: Q1 (roles), Q2 (the look), Q3 (money values), Q4 (the Tsarevo closures; the flood was on 5 Sep 2023), Q6 (branch `prototype`), Q7 (English, to confirm), Q8 (the two values stay Assumed).
 
-Raised by the document review of 28 Nov 2026 and answered by decision 018, points 10-12: Q13 (the limit of 5.6 km per person per day is withdrawn: its source covers urban trips only), Q14 (the fit uses all counted vehicles and says so; which months a ratio comes from is said with the count), Q15 (five labels; the weakest input decides). Ivan left the choice to the reviewer in chat, on the test "most realistic to develop and back up"; the reasons are in decision 018.
+Raised by the document review of 28 Nov 2026 and answered by decision 018, points 10-12: Q13 (the limit of 5.6 km per person per day is withdrawn: its source covers urban trips only), Q14 (the fit uses all counted vehicles and says so; which months a ratio comes from is said with the count), Q15 (five labels; the weakest input decides). Ivan left the choice to the reviewer in chat, on the test "most realistic to develop and back up"; the reasons are in decision 018. Later the same day decision 019 removed the fit and the fifth label, so Q14 and Q15 no longer apply.
 
 Q10 (yes to seven points of decisions 011-018): Ivan answered yes on Dimitar's behalf in chat on 28 Nov 2026 ("take my word as Dimitar's"). Dimitar has not confirmed it himself; if he objects, the point returns to this list.
 
@@ -282,6 +309,7 @@ Q16 (does the published forest pass the check against our counts?): answered by 
 | Q9 | How many hours can each developer work today and on Sunday morning? | - | Both developers | The risk estimate only |
 | Q11 | What do the organisers say about the pitch language, and about code written before the event? | Ask at the next mentor slot | The coordinator | The pitch |
 | Q12 | Who opens the Dnevnik article in a browser and places the five Tsarevo records on the map? | A person who does not write code | The team | T6a |
+| Q17 | Who reads, in the tables of van Ginkel et al. (2021), the cost per km and the damage shares for ordinary roads (requirement C13)? | A person with the paper open; without it C13 is not built | The team | C13 |
 
 ## 7. Change log
 
@@ -293,6 +321,7 @@ Q16 (does the published forest pass the check against our counts?): answered by 
 | 28 Nov 2026, after the review | Version 4. Agreement A gains `options.json` and `trips.json`, a bridge field in `flood.json`, the position in `records.json`, vehicle classes in `counts.json`; a settings file per run. Agreement B: `options` and `check_first` per date. Changed: D3 (accepted before T4), P1 (kind `real`, not "Evros"), C4 (written for any scenario; labelled by what was done; the 5.6 km limit withdrawn), C8 (lost hours, not total cost), C11 (names the trial's inputs). Section 4.5: Leaflet as one plain script; the stylesheet and typeface in the disk check. The labels: "Fitted" is a fifth label, and a computed number takes the label of its weakest input (section 2, H1). New: X7 (Copernicus and Galileo are used, with a check). Q10 answered by Ivan for Dimitar. The design follows in task T5d (`docs/design/DESIGN.md`, section 7). Q10 widened; Q13-Q15 raised and answered | The document review of 28 Nov 2026; decision 018 |
 | 28 Nov 2026, afternoon | Version 5. The method: traffic per road times its detour, no trip estimate between places. Changed: section 2 (corridor, traffic of a corridor, four labels), D7, C1-C11, O1 (ranking), S4, H1; `counts.json` and `trips.json` become `traffic.json`; new `sources.json`; blocks `traffic` and `sources`. New: D9, section 3.8 (V1-V5), Q16. Gone: the fit, the hours for a trip that cannot be made, the headline "rise of total travel cost" | A mentor's feedback; decision 019 |
 | 28 Nov 2026, later | D9 and C4 after the forest was checked against our counts: it is not used for euros. A count on a neighbouring section gives an upper limit. Q16 closed | `docs/experiments/2026-11-28-forest-against-counts.md` |
+| 28 Nov 2026, late afternoon | Version 6. The whole file read again and brought in step. New: the two section 1 bullets (three computed parts and two named gaps; what is new); "people cut off" and "output exposed" in section 2; D10, C12, C13, H5, H6; block `road_repair`; section 4.8 (architecture choices); Q17. Changed: C2, C4, C6, C7, S4, H4, V2, V3; `scenario.json`, `traffic.json`, `traffic`, `sections`, `states`, `options`; sections 4.6 and 5; the header | Ivan: the mentor meant the whole indirect cost, and the architecture choices must be marked. Decision 020 |
 
 ## 8. How a part gets built: slices, plans, one review
 

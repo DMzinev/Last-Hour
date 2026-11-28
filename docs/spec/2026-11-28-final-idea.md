@@ -10,7 +10,8 @@
 - **Replaced in part by decision record 019 (28 Nov 2026):** the trip estimate between places (gravity model), its
   fit to the counts and the hours for a trip that cannot be made no longer describe the method. This concerns
   section 0, rows 8, 17, 18 and 20, and sections 2, 4 (the use of the counts) and 8b. The cases, the sources
-  and the business model stand.
+  and the business model stand. Decision record 020 adds the output exposed in places cut off and names the
+  two parts that are not computed.
 - Why one more file: the specification says what to build. It does not hold the business model, a checked list
   of the space data, or the two models written out once. This file adds those three. Everything else points to
   `docs/SPEC.md`, `docs/TASKS.md` and decisions 001-013.

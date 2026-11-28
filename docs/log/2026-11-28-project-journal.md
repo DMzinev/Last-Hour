@@ -207,3 +207,7 @@ by a person); owners and licences in `docs/stack.md`; plan revision 4 with the 1
 - A mentor's feedback on the method, twice. Research brief: `docs/spec/2026-11-28-method-basis-and-data.md`.
   Decision 019 and `docs/SPEC.md` version 5: traffic per road times its detour, no trip estimate between
   places; verifiable at five points (section 3.8). Open: Q16, the published forest against our counts.
+- The forest was checked against our counts and is not used for euros
+  (`docs/experiments/2026-11-28-forest-against-counts.md`). Decision 020 and `docs/SPEC.md` version 6: three
+  computed parts (detour cost; output exposed in places cut off, from Eurostat; road repair cost if time) and
+  two named gaps; the architecture choices in one table; what is new for the pitch.

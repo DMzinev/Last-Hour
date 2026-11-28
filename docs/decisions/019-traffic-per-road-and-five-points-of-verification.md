@@ -9,6 +9,8 @@
 - Later the same day: the second choice of point 2, the published forest, was checked against our counts and
   is **not used for euros** (`docs/experiments/2026-11-28-forest-against-counts.md`; requirement D9). The order
   is now: a count on the road; a transport study of that road; otherwise "unknown".
+- Later: decision 020 completes point 4 (a place cut off also shows the regional output exposed per day) and
+  records the architecture choices.
 - Context:
   - A mentor told the team twice on 28 Nov 2026: the general loss is very hard to estimate; the trip estimate
     between places (gravity model) has too few inputs here and becomes made up; the 1,000 repeats over assumed
