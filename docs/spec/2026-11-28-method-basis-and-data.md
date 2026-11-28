@@ -15,8 +15,9 @@
 2. **Right: data is our weak point.** The trips are estimated, not measured, so every euro is labelled Assumed.
 3. **Not supported by what we found: that our method is made up.** Each step is a published, standard method
    (section 2). What is weak is the data behind it, not the method.
-4. **Machine learning is backed up for another question** (damage and business interruption of single
-   companies) and needs survey data that do not exist openly for Bulgaria or Greece (section 3).
+4. **Machine learning is backed up for two things.** For the loss of single companies it needs survey data
+   that do not exist openly for Bulgaria or Greece (section 3). **For the traffic on each road it is published,
+   Europe-wide and partly ready to use (section 8): this is the way around the gravity model.**
 5. **Cheap to add now:** one diagram (section 5), a check against a count we did not fit to (section 4), and
    the references of section 2 in the pitch.
 
@@ -91,7 +92,53 @@ Every box is a file or a requirement in `docs/SPEC.md`; none is hidden.
 | **Our traffic at a third station** | **A count not used for fitting (road 52)** | **Proposed; needs Ivan's yes** |
 | The product code | Two earlier trials | C11 |
 
+## 8. The way around the gravity model: traffic per road from counts and a published random forest
+
+Added after a second round of the mentor's feedback (the gravity model has too few inputs here) and a search
+limited to Europe. Search summaries unless marked "opened".
+
+**The idea.** Do not estimate trips between places at all. Take the daily traffic on the cut road itself, and
+price its detour.
+
+| Step | What | Published basis |
+|---|---|---|
+| 1. Traffic on a road, first choice | A count on that road (Observed) | Road 51 has two stations; road I-5 and road II-99 have figures |
+| 2. Traffic on a road, second choice | A published random-forest estimate with its own range | Global series of traffic on extra-urban roads, Scientific Data 2024 (**opened** in its open-access copy): a quantile regression forest gives, per road section, the median daily traffic and a 5 %-95 % range for 2015; trained on 99,328 counted sections, Bulgaria among them (UNECE census 2015); 92 % of held-out counts fall inside its 90 % range; pseudo-R² 0.74. Data: ETH Zürich, DOI 10.3929/ethz-b-000666313 |
+| 3. Cost of the closure | Vehicles × people per car × extra hours × value of time, plus vehicles × extra km × cost per km | The road user cost of a detour: FHWA, "Work Zone Road User Costs" (FHWA-HOP-12-005); Indiana design manual, chapter 81 (vehicle cost = unit cost × daily traffic × detour length) |
+| 4. Check | The forest's range against our own counts (road 51 stations 32 and 33, road 52 station 34, the Bulgarian figures) | Our counts, opened |
+
+**Why this answers the feedback.** The method has three factors that anyone can check. The traffic is counted,
+or comes from a peer-reviewed forest with a measured error, so the range is the model's own and not our guess.
+No trip rate and no decay are assumed.
+
+**That random forests and XGBoost work for this in Europe is also published:** Sheehan, Jephcote and Gulliver
+(2026, Environment International): 4,744 open count sites in 7 European countries, 51 predictors (road type,
+connectivity, population, drive time, land use), R² 0.85-0.86 for both. Its modelled traffic is on Zenodo
+(record 17700124, **opened**): 453 MB, licence CC BY-NC 4.0 (**non-commercial**), coverage "the study areas";
+Bulgaria and Greece not confirmed. A second Europe-wide forest (Atmospheric Environment 2024) has open code.
+
+**Counts in Europe to train our own forest on, later:**
+
+| Source | Size | Status |
+|---|---|---|
+| Great Britain, Department for Transport | 46,754 count points, CSV, 2000-2025 | Licence not confirmed in the search |
+| Czechia, national traffic census 2020 | 6,465 sections, XLSX | Open pages |
+| Poland, general traffic measurement 2020/21 | National and regional roads, XLS | Open pages |
+| UNECE E-Road census 2015 | Shapefiles for nine countries, **Bulgaria among them** | The page refused our request; a person opens it |
+| France, Switzerland, Germany, Netherlands | National count data | Listed in an open collection; licences not stated |
+
+**What changes if this is taken.** Trips that cannot be made become "people cut off", without euros. The second
+headline (rise of total travel cost in the area) needs all trips, so it goes or is replaced. Requirement C4
+(fit to counts) becomes "count first, published forest second, checked against our counts".
+
+**Go or no-go, first hour of the next session.** (1) Download the ETH data; read its licence and size. (2) Do
+road 51, road I-5 and road II-99 have a value? (3) Do our counts fall inside its range? Three yeses: use it.
+Otherwise: counts only, and roads without a count say "traffic unknown".
+
+**Not for this weekend:** training our own forest. It needs features for thousands of count points.
+
 ## 7. Not checked
 
-No paper in section 2 or 3 was opened in full. Whether the ETISplus and OpenTransportMap downloads still work.
+No paper in section 2 or 3 was opened in full. Section 8: the ETH data set itself (licence, size, whether our
+roads are in it, its 2026 correction); the licences of the national count data. Whether the ETISplus and OpenTransportMap downloads still work.
 Whether the UNECE file has a counting post on road I-5 near Gabrovo. Licences of ENACT-POP and gridded GDP.

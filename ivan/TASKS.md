@@ -6,6 +6,7 @@
 
 ## Now
 
+- **Before the engine (T1b, T3, T4): the method question.** A mentor's feedback on 28 Nov says the gravity model has too few inputs here. `docs/spec/2026-11-28-method-basis-and-data.md`, section 8, proposes traffic per road from counts and a published random forest, with a go or no-go check. It needs Ivan's decision, a decision record and a change of requirement C4.
 - **Next task:** T5d, then T5c, then T1b.
 - **First prompt:** `Read docs/SPEC.md and ivan/TASKS.md and continue with task T5d.`
 
