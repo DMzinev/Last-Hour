@@ -1,7 +1,7 @@
 # 010. The look of the interface: the "Signpost" design system
 
 - Date and time: 28 Nov 2026, night
-- Status: **proposed** (drafted by an AI assistant at a team member's request; to be confirmed by the team). **Confirmed by one team member in decision 014, point 2 (28 Nov 2026); Dimitar's yes is question Q10 of `docs/SPEC.md`. The typeface is stored in the repository and is not loaded from the internet (`docs/SPEC.md`, section 4.5).** **Task T5d (28 Nov 2026) brought `docs/design/DESIGN.md` in step with specification version 4: one screen, a print view and a component for every screen requirement. The look did not change.**
+- Status: **proposed** (drafted by an AI assistant at a team member's request; to be confirmed by the team). **Confirmed by one team member in decision 014, point 2 (28 Nov 2026); Dimitar's yes is question Q10 of `docs/SPEC.md`. The typeface is stored in the repository and is not loaded from the internet (`docs/SPEC.md`, section 4.5).** **Task T5d (28 Nov 2026) brought `docs/design/DESIGN.md` in step with specification version 4: one screen, a print view and a component for every screen requirement. The look did not change.** **Decision 022 (28 Nov 2026, evening) replaces the screen part: a dark dashboard with the real map first. The white look stays for the print view.**
 - Context:
   - Decision 009 fixed what the screen shows: the map for the picture, charts and tables for the numbers, by
     cost type. `docs/spec/2026-11-28-interface-concept.md` gives the layout.

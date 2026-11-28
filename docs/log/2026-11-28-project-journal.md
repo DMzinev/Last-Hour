@@ -221,3 +221,6 @@ by a person); owners and licences in `docs/stack.md`; plan revision 4 with the 1
   for three readers and the business calculator. Engine started (task T3): the status rule and the cost of one
   state, with Python's standard library only; 19 tests pass. Left in T3: reading a scenario folder, options,
   the results file.
+- Decision 022: the screen is a dark dashboard with the real map first. Sketch on the real Evros roads from
+  OpenStreetMap, with a timeline, pointing, option marks, zoom and drag; looked at in a browser. No flood water
+  drawn yet.

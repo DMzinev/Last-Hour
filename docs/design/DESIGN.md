@@ -12,6 +12,34 @@
   the four earlier ones (history). They are
   sketches for choosing the look, **not application code**, and they do not run outside the canvas.
 
+## 0. The look since decision 022: a dark dashboard with the map first
+
+Ivan chose this on 28 Nov 2026 after seeing the white screen. **Sections 1 to 6 below describe the white
+"Signpost" look. It still holds for the print view; for the screen, this section replaces it.** Section 7 (the
+components and their class names) and section 8 (the writing rules) hold for both.
+
+| Token | Value | Use |
+|---|---|---|
+| `--ground` | `#15171C` | The page |
+| `--panel` | `#1C1F26` | The map field, the information line, inputs |
+| `--line` | `#2C313B` | Rules between groups |
+| `--text` | `#E9ECF1` | All text |
+| `--muted` | `#9BA5B5` | Secondary text, notes, column heads |
+| `--yellow` | `#FFD500` | What needs attention: closed and unclear roads, "check first", the chosen date, the main button |
+| `--river` | `#3D7DD8` | Rivers; later the flood water |
+| `--bar` | `#5AA2F5` | A bar of one series |
+
+- **The map takes about half of the screen** and shows the real roads, rivers and places of the case. Road 51
+  is white and 3 px; other main roads grey; secondary roads darker grey.
+- **Yellow means "look here"** and nothing else. No second accent colour.
+- **Groups are separated by a rule or by space.** The one outlined block is "check first".
+- **Interactive parts:** a timeline of the dates with a play button under the map; an information line that
+  says what the pointed-at road, station or place is and how we know it, with the same items as a list of
+  buttons for the keyboard; a ring on the road an option reopens; buttons to zoom, and dragging to move.
+- **Nothing is drawn that we do not have.** Without a processed Copernicus map the legend says "flood water is
+  not drawn yet". A mark placed by hand says so.
+- **Not checked yet:** the colours of the two-part cost bars on the dark ground. The sketch uses one series.
+
 ## 1. Overview
 
 The app is about roads that a flood has cut. The screen therefore borrows from road signs: **one blue field
@@ -134,8 +162,9 @@ shown as "Not computed" or "unknown".
 
 | File in `docs/design/canvas-v2/` | What it shows |
 |---|---|
-| `Main.dc.html` | The one screen. The switch "For decisions / For residents" changes the right column; the three buttons of "check first" switch between the two prepared results |
+| `Main.dc.html` | The earlier, white screen on the worked example. The switch "For decisions / For residents" changes the right column; the three buttons of "check first" switch between the two prepared results |
 | `Briefing.dc.html` | The print view, one A4 page |
+| `Dashboard.dc.html` | **The current screen** (decision 022): the dark dashboard on the real Evros map, with the timeline, the pointing, the option marks, zoom and drag. Its figures are preliminary and labelled so; no flood water is drawn yet |
 
 Both show the team's worked example as it stands after decisions 019 and 020 (`contracts/worked-example.results.json`):
 **illustrative numbers, all assumed.** While both crossings are closed, 700 people are cut off, 500 vehicles a

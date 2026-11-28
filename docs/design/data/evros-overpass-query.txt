@@ -1,0 +1,8 @@
+[out:json][timeout:90];
+(
+  way["highway"~"^(motorway|trunk|primary|secondary)$"](41.05,26.15,41.75,26.70);
+  way["waterway"="river"](41.05,26.15,41.75,26.70);
+  node["place"~"^(city|town)$"](41.05,26.15,41.75,26.70);
+  node["place"="village"]["name"~"^(Λάβαρα|Καστανιές|Θούριο|Σοφικό|Πύθιο|Μεταξάδες)$"](41.05,26.15,41.75,26.70);
+);
+out geom;

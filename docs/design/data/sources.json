@@ -1,0 +1,18 @@
+[
+ {
+  "file": "evros-roads-sketch.json",
+  "what": "Main roads, rivers and towns of the Evros area between Soufli and Edirne, simplified to drawing paths for a design sketch (560 x 950 units)",
+  "provider": "OpenStreetMap contributors, through the Overpass API",
+  "address": "https://overpass-api.de/api/interpreter",
+  "query": "evros-overpass-query.txt",
+  "licence": "Open Database License (ODbL); credit: © OpenStreetMap contributors",
+  "downloaded": "2026-11-28",
+  "osm_data_time": "2026-11-28T14:18:05Z",
+  "raw_size_bytes": 2651989,
+  "raw_sha256": "915d6e6f1168cddd9a1bb3f761c5cd53ef9094dc8fc98644ffbaf16aa543313f",
+  "raw_note": "The raw answer (2.7 MB) is not in the repository; the query is.",
+  "sha256": "37fbec7c30b9a1287e970b245de651352168329622580efc171d5d810134768a",
+  "made_by": "docs/design/code/simplify_osm_for_sketch.py",
+  "label": "Observed (map); simplified for drawing, not for measuring"
+ }
+]

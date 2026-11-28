@@ -15,7 +15,7 @@
    "y": 0,
    "w": 1360,
    "h": 1640,
-   "title": "One screen: decisions, residents, a business",
+   "title": "Earlier look (white): worked example, three readers",
    "expand": "fill",
    "is_interactive": true
   },
@@ -26,11 +26,21 @@
    "h": 1123,
    "title": "Print view, A4",
    "paper": "a4"
+  },
+  "Dashboard.dc.html": {
+   "x": 2320,
+   "y": 0,
+   "w": 1440,
+   "h": 1180,
+   "title": "Dashboard, dark: Evros 2026 on the real map",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
   "Main.dc.html",
-  "Briefing.dc.html"
+  "Briefing.dc.html",
+  "Dashboard.dc.html"
  ],
  "notes": {},
  "designSystems": []

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Next Hour: dashboard, Evros 2026</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--ground:#15171c;--panel:#1c1f26;--line:#2c313b;--text:#e9ecf1;--muted:#9ba5b5;--yellow:#ffd500;--river:#3d7dd8;--bar:#5aa2f5;--face:"Sofia Sans","DIN Next","Helvetica Neue",Arial,sans-serif}
+body{margin:0;background:#15171c}
+a{color:#e9ecf1}a:hover{color:#ffd500}
+::selection{background:#ffd500;color:#15171c}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd500;outline-offset:3px}
+</style>
+</helmet>
+<div style="font-family: var(--face); color: var(--text); background: var(--ground); min-height: 1180px; box-sizing: border-box; padding: 22px 28px 28px; font-variant-numeric: tabular-nums">
+  <div style="max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+    <header style="display: flex; flex-wrap: wrap; gap: 4px 36px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 6px">
+      <div style="font-size: 17px; font-weight: 600">The Next Hour</div>
+      <nav aria-label="Scenario" style="display: flex; flex-wrap: wrap; gap: 0 22px">
+        <sc-for list="{{ scenarios }}" as="s" hint-placeholder-count="4">
+          <button disabled="{{ s.off }}" aria-pressed="{{ s.on }}" title="{{ s.tip }}" style="background: none; border: 0; border-bottom: 3px solid {{ s.line }}; padding: 4px 0; min-height: 44px; color: {{ s.ink }}; font: {{ s.weight }} 16px var(--face); cursor: pointer">{{ s.name }}</button>
+        </sc-for>
+      </nav>
+      <div role="group" aria-label="Who is reading" style="display: flex; flex-wrap: wrap; gap: 0 22px">
+        <sc-for list="{{ audiences }}" as="a" hint-placeholder-count="3">
+          <button onClick="{{ a.pick }}" aria-pressed="{{ a.on }}" style="background: none; border: 0; border-bottom: 3px solid {{ a.line }}; padding: 4px 0; min-height: 44px; color: var(--text); font: {{ a.weight }} 16px var(--face); cursor: pointer">{{ a.name }}</button>
+        </sc-for>
+      </div>
+    </header>
+    <div style="align-self: flex-start; border: 1px solid var(--yellow); color: var(--yellow); border-radius: 4px; padding: 5px 10px; font-size: 15px; font-weight: 500">Proof of concept. Real event, Evros, February 2026. Figures are preliminary: one by hand from a count, the rest from the earlier trials. The engine has not produced them yet.</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: flex-start">
+      <section aria-label="Map" style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+        <div style="position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden">
+          <svg viewBox="{{ map.viewBox }}" role="img" aria-label="Map of the Evros area between Soufli and Edirne: roads, rivers and towns from OpenStreetMap" onMouseDown="{{ map.down }}" onMouseMove="{{ map.move }}" onMouseUp="{{ map.up }}" onMouseLeave="{{ map.up }}" style="display: block; width: 100%; height: 760px; cursor: grab; user-select: none">
+            <path d="M183 -3 182 38 184 46M68 76 79 67 83 53M-3 266 22 267 29 264 29 260 19 253 21 250 29 244 50 241 59 237 58 217 70 218 95 228 124 229 139 220 151 195 159 189 197 187 211 183 220 177 228 182 261 175 283 161 291 143 299 142 312 129 332 131 341 124 352 121M159 340 166 369 163 398 165 424 173 427 180 449 184 450 196 447 199 456 214 466 220 475 232 475 246 492 254 493 273 508 291 515 305 527 318 527 339 535 342 546 362 558 366 567 366 573M136 687 146 690 156 695 160 701 173 703 175 708M86 696 98 684 117 656 134 658 144 647 152 655 165 653M-24 616 -16 611 21 615 25 618 30 616 33 618 37 613 48 619 54 618 57 623 67 626 73 622 84 624 89 619 96 623 102 621 105 626 112 630 122 629 152 645 164 643 165 653 174 652 189 660 192 667M70 534 76 533 88 537 104 525 123 524 133 516 155 511 156 507 166 498 174 502 180 501 199 518 210 523 224 520 236 523 244 518 262 516 274 509M943 544 930 554 907 555 880 546 875 547 868 528 858 525 851 530 845 526 838 529 838 539 834 545 806 563 792 560 786 563 780 562 753 550 746 552 736 562 718 568 707 567 690 580 682 582 673 577 655 584 628 581 603 586 581 604 565 630 542 636 531 644 519 664 505 678 492 674 487 679 465 691 451 710 433 723 415 750 385 776 366 804 361 816 339 834 321 880 293 889 268 909 252 910 242 925 226 922 216 929 207 941 209 966 214 982M435 270 430 283 434 300 433 312 437 324 433 333 431 362 440 390 445 398 443 404 447 438 462 457 483 471M108 374 118 388 125 412 108 417 90 414 79 425 73 424 66 412 60 413 52 423 49 421 27 391 5 373M405 -15 417 -12 424 -3 412 5 414 10 405 13 406 25 412 29 410 42 391 52 393 60 400 69 411 71 416 76 411 88 399 94M305 750 293 757 282 770 274 764 242 769 236 764 220 762 186 762 175 768M-11 507 -5 508 3 491 8 488 7 478 15 464 10 447 18 443 26 429 33 429 39 423 48 427 52 423M-21 22 -9 20 11 6 23 2 29 12 53 22 66 25 78 13" fill="none" stroke="#2c4f86" stroke-width="1"/>
+            <path d="M-68 -158 -67 -147 -60 -134 -56 -121 -42 -114 -27 -101 -25 -95 -20 -90 -17 -82 -11 -82 -8 -84 -4 -84 4 -79 6 -65 13 -44 17 -42 31 -41 40 -35 46 -14 46 -6 50 3 62 6 65 8 70 9 76 13 84 14 101 36 105 37 112 42 129 50 152 55 160 54 165 56 177 48 188 47 199 51 201 53 206 53 211 56 216 57 223 55 229 60 231 73 240 80 248 82 255 86 262 85 266 91 277 90 285 94 290 93 294 86 297 85 308 94 313 102 325 109 333 108 343 104 349 105 351 110 349 118 351 121 372 112 382 110 396 115 411 118 418 121 426 133 428 155 430 161 436 166 447 171 450 176 453 189 452 194 453 208 458 228 455 232 448 238 445 244 452 250 449 264 457 278 449 303 451 309 455 315 456 322 460 329 463 350 456 365 471 390 472 396 470 402 472 413 470 418 469 428 472 442 475 445 484 447 488 450 489 474 494 495 492 504 491 524 486 546 484 551 474 563 467 564 457 574 442 581 427 577 421 570 418 563 401 554 385 561 376 557 373 560 373 569 370 572 362 573 356 571 354 572 347 586 346 599 343 605 340 607 330 607 321 610 320 616 321 625 318 634 311 637 302 636 297 639 291 640 284 649 266 662 262 673 253 675 247 679 234 676 218 677 211 679 208 678 202 668 196 666 193 667 190 671 181 671 176 674 175 681 170 689 170 696 177 712 183 718 184 721 177 729 172 745 173 752 176 762 175 768 164 770 161 775 159 781 166 794 168 802 185 811 190 823 187 830 174 835 176 850 165 853 160 856 156 860 156 864 160 871 167 871 179 867 186 868 189 871 189 874 184 888 181 892 172 896 166 903 163 909 165 919 169 929 178 940 183 949 184 955 180 959 180 962 193 964 196 967 200 977 214 982" fill="none" stroke="#3d7dd8" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M552 622 545 632 525 643 484 678 471 684 420 691 406 701 385 700 360 714 329 724 317 733 290 742 268 767 261 769 257 776 259 785 242 808 231 817 229 828 220 840 213 861 206 866 203 878 203 897 209 921 218 930 210 944 241 954M341 581 323 602 294 619 288 630 267 646 246 652 224 652M224 652 199 653 187 657M503 313 529 203M503 576 520 597 533 620 535 641 547 656M342 581 351 570 346 560 354 542 392 530 429 537 433 542 468 554 471 535 470 517 471 511 478 512 479 509 470 496 440 477 428 474 422 441 413 439M62 46 67 44 84 53 102 76 120 85 124 85 130 72 137 70 141 62 147 62 167 77 169 97 176 103 184 121 181 133 169 140 187 160 187 167 179 169 167 180 158 175 127 184 98 202 85 215 81 216 75 209 70 212 67 233 84 243 94 255 112 239 126 240 137 225 152 218 157 212 181 216 232 188 271 178M166 215 191 241 208 287 232 294 246 294 319 325 334 338 361 349 382 335M371 256 372 246 390 236 400 225M345 538 335 519 302 506 295 496 276 488 231 450 210 438 172 418 153 414 149 404 137 402 127 409 115 405 94 374 75 364 71 353 76 344 82 278 87 262 94 255M404 396 416 416 415 437M-14 302 10 289 24 276 66 255 82 242M470 72 487 65 516 66 533 70 586 73M-22 607 -19 611 14 613 56 620 66 625 101 618 110 626 121 627 142 637 158 638 171 648 181 647 186 656M382 312 381 295 372 257 364 253 351 223 337 203 335 161M496 876 468 891 448 893 432 906 433 920 426 925 425 939 418 943 407 965 396 978 380 985 370 999 362 1004M520 812 506 807 477 820 444 824M144 969 131 943 133 937 148 923 155 886 142 871 141 865" fill="none" stroke="#5a6372" stroke-width="1.1"/>
+            <path d="M81 -15 96 2 120 10 132 18 139 29 146 34 152 35 168 32 176 33 190 40 214 45 221 49 254 62 288 70 303 78 330 87 335 87M402 99 413 99 430 113 471 157 505 189 531 205 566 221M386 70 391 83 393 97 392 102 373 121 360 122 345 131M381 312 382 321 390 321 389 344 391 359M616 153 572 158 552 163 545 168 528 185 519 197 503 187 451 135M618 148 608 144 596 133 587 129 549 120 505 119 485 122 479 121 456 102 452 95 447 74 441 68 425 69 407 66 369 69 349 65 345 68 334 86 328 86M335 87 359 88 370 91 387 100M477 156 486 137 484 127M561 679 547 700 547 713 545 721 540 729 538 741 523 764 523 770 530 795 522 812 516 846 509 864 500 870 498 874 500 894 497 913 500 936 492 965 498 1055M68 -9 82 -6 87 3 96 8 101 10 105 9 115 19 129 29 152 36 197 42M572 664 572 653 553 625 553 618 561 607 573 601 577 595 598 574 622 559 627 545 638 534 639 518 645 505 670 481 673 473 684 458M457 78 467 75 481 63 487 50 493 46 501 34 511 14 522 0 532 -23" fill="none" stroke="#8e98a8" stroke-width="1.7"/>
+            <path d="M151 771 161 758 162 754 164 743 166 737 165 733 168 718 169 686 175 669 177 666 186 657 197 654 223 652 239 656 256 652 266 647 287 631 293 622 303 612 324 602 333 589 347 577 353 568 362 561 372 540 368 525 372 509 374 492 384 473 391 468 396 463 398 457 403 454 409 447 414 437 410 422 400 410 400 405 404 397 404 394 401 385 394 374 391 359 387 355 380 353 374 338 376 321 382 306M110 969 109 955 111 948 112 939 124 905 131 889 137 881 139 864 137 854 145 844 147 825 155 810 155 807 150 794 149 789M17 -7 17 13 30 27 31 37 37 43 64 45 74 48 103 62 111 69 116 71 121 71 133 68 157 72 203 99 205 102 207 117 214 123 220 124 240 119 250 119 266 113 293 111 297 113 324 154 333 163 335 159 332 147 330 145 331 142M151 771 149 775 149 789M382 306 380 297 375 287 376 277 375 269 372 266 367 262 363 258 362 254 362 247 359 240 351 223 340 211 336 202 335 184 336 177 334 162" fill="none" stroke="#f2f4f7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" onMouseEnter="{{ info.road }}" onClick="{{ info.road }}" style="cursor: pointer"/>
+            <path d="M343 581 347 577 353 568 362 561" fill="none" stroke-linecap="round" onMouseEnter="{{ info.cut }}" onClick="{{ info.cut }}" style="cursor: pointer; stroke: {{ cut.stroke }}; stroke-width: {{ cut.width }}; stroke-dasharray: {{ cut.dash }}"/>
+            <sc-if value="{{ v.ring }}" hint-placeholder-val="{{ false }}">
+              <circle cx="353" cy="569" r="13" fill="none" stroke-width="2.5" style="stroke: {{ cut.stroke }}"/>
+            </sc-if>
+            <sc-if value="{{ v.bypassMark }}" hint-placeholder-val="{{ false }}">
+              <circle cx="353" cy="544" r="12" fill="none" stroke="#ffd500" stroke-width="2.5" stroke-dasharray="3 4"/>
+            </sc-if>
+            <rect x="158" y="750" width="8" height="8" fill="#15171c" stroke="#ffd500" stroke-width="2" onMouseEnter="{{ info.st32 }}" onClick="{{ info.st32 }}" style="cursor: pointer"/>
+            <rect x="392" y="459" width="8" height="8" fill="#15171c" stroke="#ffd500" stroke-width="2" onMouseEnter="{{ info.st33 }}" onClick="{{ info.st33 }}" style="cursor: pointer"/>
+            <g onMouseEnter="{{ info.edirne }}" onClick="{{ info.edirne }}" style="cursor: pointer"><circle cx="416" cy="101" r="5" fill="#e9ecf1" stroke="#15171c" stroke-width="1.5"/><text x="426" y="106" font-size="17" font-weight="500" fill="#e9ecf1">Edirne</text></g>
+            <g onMouseEnter="{{ info.kastanies }}" onClick="{{ info.kastanies }}" style="cursor: pointer"><circle cx="331" cy="142" r="3.5" fill="#e9ecf1" stroke="#15171c" stroke-width="1.5"/><text x="262" y="138" font-size="14" fill="#e9ecf1">Kastanies</text></g>
+            <g onMouseEnter="{{ info.orestiada }}" onClick="{{ info.orestiada }}" style="cursor: pointer"><circle cx="390" cy="335" r="5" fill="#e9ecf1" stroke="#15171c" stroke-width="1.5"/><text x="312" y="330" font-size="17" font-weight="500" fill="#e9ecf1">Orestiada</text></g>
+            <g onMouseEnter="{{ info.thourio }}" onClick="{{ info.thourio }}" style="cursor: pointer"><circle cx="417" cy="430" r="3.5" fill="#e9ecf1" stroke="#15171c" stroke-width="1.5"/><text x="426" y="425" font-size="14" fill="#e9ecf1">Thourio</text></g>
+            <g onMouseEnter="{{ info.didymoteicho }}" onClick="{{ info.didymoteicho }}" style="cursor: pointer"><circle cx="353" cy="544" r="5" fill="#e9ecf1" stroke="#15171c" stroke-width="1.5"/><text x="237" y="536" font-size="17" font-weight="500" fill="#e9ecf1">Didymoteicho</text></g>
+            <g onMouseEnter="{{ info.lavara }}" onClick="{{ info.lavara }}" style="cursor: pointer"><circle cx="240" cy="652" r="3.5" fill="#e9ecf1" stroke="#15171c" stroke-width="1.5"/><text x="250" y="674" font-size="14" fill="#e9ecf1">Lavara</text></g>
+            <g onMouseEnter="{{ info.soufli }}" onClick="{{ info.soufli }}" style="cursor: pointer"><circle cx="155" cy="754" r="5" fill="#e9ecf1" stroke="#15171c" stroke-width="1.5"/><text x="98" y="748" font-size="17" font-weight="500" fill="#e9ecf1">Soufli</text></g>
+            <g onMouseEnter="{{ info.uzunkopru }}" onClick="{{ info.uzunkopru }}" style="cursor: pointer"><circle cx="545" cy="662" r="3.5" fill="#e9ecf1" stroke="#15171c" stroke-width="1.5"/><text x="462" y="684" font-size="14" fill="#e9ecf1">Uzunköprü</text></g>
+          </svg>
+          <div style="position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px">
+            <button onClick="{{ map.zoomIn }}" aria-label="Zoom in" style="width: 44px; height: 44px; border-radius: 4px; border: 1px solid var(--line); background: var(--ground); color: var(--text); font: 500 22px var(--face); cursor: pointer">+</button>
+            <button onClick="{{ map.zoomOut }}" aria-label="Zoom out" style="width: 44px; height: 44px; border-radius: 4px; border: 1px solid var(--line); background: var(--ground); color: var(--text); font: 500 22px var(--face); cursor: pointer">−</button>
+            <button onClick="{{ map.reset }}" aria-label="Show the whole area" style="width: 44px; height: 44px; border-radius: 4px; border: 1px solid var(--line); background: var(--ground); color: var(--text); font: 500 13px var(--face); cursor: pointer">All</button>
+          </div>
+          <div style="position: absolute; left: 12px; bottom: 10px; right: 70px; font-size: 13px; line-height: 1.35; color: var(--muted)">Flood water is not drawn yet: it comes from the Copernicus emergency maps (task T2a). The closure on road 51 is placed by hand from the trial's description.</div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center">
+          <button onClick="{{ time.toggle }}" aria-pressed="{{ time.playing }}" style="min-height: 44px; padding: 0 16px; border-radius: 4px; border: 0; background: var(--yellow); color: #15171c; font: 600 15px var(--face); cursor: pointer">{{ time.playLabel }}</button>
+          <sc-for list="{{ dates }}" as="d" hint-placeholder-count="4">
+            <button onClick="{{ d.pick }}" aria-pressed="{{ d.on }}" style="min-height: 44px; padding: 0 14px; border-radius: 4px; border: 1px solid {{ d.border }}; background: {{ d.bg }}; color: {{ d.fg }}; font: {{ d.weight }} 15px var(--face); cursor: pointer">{{ d.label }}</button>
+          </sc-for>
+          <span style="font-size: 14px; color: var(--muted)">{{ time.sensor }}</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; font-size: 13px; color: var(--muted)">
+          <span><span style="color: #f2f4f7">White line:</span> road 51 (E85)</span><span><span style="color: #3d7dd8">Blue line:</span> the river Evros</span>
+          <span><span style="color: #ffd500">Yellow dots:</span> unclear, not yet checked</span><span><span style="color: #ffd500">Yellow dashes:</span> closed</span>
+          <span><span style="color: #ffd500">Yellow square:</span> a traffic counting station</span><span><span style="color: #ffd500">Ring:</span> a field report, or the road an option reopens</span>
+        </div>
+        <p aria-live="polite" style="margin: 0; padding: 10px 12px; min-height: 64px; background: var(--panel); border-left: 3px solid var(--yellow); font-size: 15px; line-height: 1.4">{{ v.info }}</p>
+        <div role="group" aria-label="What is on the map" style="display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px">
+          <sc-for list="{{ items }}" as="it" hint-placeholder-count="5">
+            <button onClick="{{ it.show }}" style="background: none; border: 0; border-bottom: 1px solid var(--muted); padding: 2px 0; min-height: 32px; color: var(--muted); font: 400 14px var(--face); cursor: pointer">{{ it.name }}</button>
+          </sc-for>
+        </div>
+      </section>
+      <div style="flex: 1 1 480px; min-width: 0">
+        <sc-if value="{{ v.isDecision }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 22px">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div style="font-size: 15px; color: var(--muted)">{{ day.label }} 2026, detour cost</div>
+              <div style="font-size: 54px; font-weight: 500; line-height: 1; letter-spacing: -0.01em">{{ day.lead }}</div>
+              <p style="margin: 0; font-size: 16px; line-height: 1.45; color: var(--muted)">{{ day.note }}</p>
+              <p style="margin: 4px 0 0; font-size: 19px">{{ day.second }}</p>
+              <p style="margin: 0; font-size: 19px">{{ day.third }}</p>
+            </div>
+            <section style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 14px">
+              <h2 style="margin: 0; font-size: 15px; font-weight: 400; color: var(--muted)">Detour cost by date</h2>
+              <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: end; height: 96px">
+                <sc-for list="{{ strip }}" as="b" hint-placeholder-count="4">
+                  <button onClick="{{ b.pick }}" title="{{ b.tip }}" style="display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; height: 96px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--text); font: 400 13px var(--face)">
+                    <span>{{ b.value }}</span>
+                    <span style="display: block; height: {{ b.h }}; background: {{ b.bg }}; border-radius: 3px 3px 0 0"></span>
+                  </button>
+                </sc-for>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 4px">
+                <span>19 Feb</span><span>24 Feb</span><span>26 Feb</span><span>27 Feb</span>
+              </div>
+            </section>
+            <section style="display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--yellow); border-radius: 6px; padding: 14px 16px">
+              <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between">
+                <h2 style="margin: 0; font-size: 20px; font-weight: 600; color: var(--yellow)">Check first: the bridge on road 51</h2>
+                <div style="font-size: 15px">{{ v.checkStatus }}</div>
+              </div>
+              <p style="margin: 0; font-size: 15px; line-height: 1.45">{{ v.checkNote }}</p>
+              <div role="group" aria-label="Report for the bridge" style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{ reports }}" as="b" hint-placeholder-count="3">
+                  <button onClick="{{ b.pick }}" aria-pressed="{{ b.on }}" style="min-height: 44px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--yellow); background: {{ b.bg }}; color: {{ b.fg }}; font: 500 15px var(--face); cursor: pointer">{{ b.name }}</button>
+                </sc-for>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted)">{{ v.reportNote }}</p>
+            </section>
+            <section style="display: flex; flex-direction: column; gap: 8px">
+              <h2 style="margin: 0; font-size: 20px; font-weight: 500">The options</h2>
+              <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
+                <div style="display: flex; flex-direction: column; gap: 4px">
+                  <div style="display: flex; gap: 12px; align-items: baseline; justify-content: space-between">
+                    <button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="background: none; border: 0; border-bottom: 3px solid {{ o.line }}; padding: 4px 0; min-height: 44px; text-align: left; color: var(--text); font: {{ o.weight }} 16px var(--face); cursor: pointer">{{ o.name }}</button>
+                    <div style="font-size: 15px; white-space: nowrap">{{ o.value }}</div>
+                  </div>
+                  <div style="height: 10px; background: var(--panel); border-radius: 3px"><div style="width: {{ o.w }}; height: 10px; background: var(--bar); border-radius: 3px"></div></div>
+                </div>
+              </sc-for>
+              <p style="margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted)">Share of the day's detour cost that each option avoids on 19 Feb. From the second trial, which used an estimate of trips with assumed inputs; shown only until the engine has its own figures. Picking an option marks its road on the map.</p>
+            </section>
+            <section style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 14px; line-height: 1.45; color: var(--muted)">
+              <span><span style="color: var(--text)">Observed:</span> 2,137 vehicles a day at the Soufli bypass, Feb 2016 (Egnatia Odos SA); roads and places (OpenStreetMap).</span>
+              <span><span style="color: var(--text)">Modelled:</span> value of time, 4.1 to 11.4 EUR per person-hour (EU handbook, table 87).</span>
+              <span><span style="color: var(--text)">Assumed:</span> 1.7 people per car; every counted vehicle passes the cut; the trial's detour times.</span>
+            </section>
+          </div>
+        </sc-if>
+        <sc-if value="{{ v.isResidents }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <div style="font-size: 15px; color: var(--muted)">{{ day.label }} 2026</div>
+              <h2 style="margin: 0; font-size: 40px; font-weight: 500; line-height: 1.1">Can I get to the hospital in Didymoteicho?</h2>
+            </div>
+            <sc-for list="{{ residents }}" as="p" hint-placeholder-count="3">
+              <div style="display: flex; gap: 16px; align-items: baseline; justify-content: space-between; border-top: 1px solid var(--line); padding: 10px 0">
+                <span style="font-size: 20px">{{ p.name }}</span><span style="font-size: 20px; font-weight: 500; text-align: right">{{ p.status }}</span>
+              </div>
+            </sc-for>
+            <p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted)">Times are from the first trial and are preliminary. Places with "not computed" have no figure yet; that does not mean there is no delay.</p>
+          </div>
+        </sc-if>
+        <sc-if value="{{ v.isBusiness }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 20px">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <h2 style="margin: 0; font-size: 40px; font-weight: 500; line-height: 1.1">What this costs your business</h2>
+              <p style="margin: 0; font-size: 16px; line-height: 1.45; color: var(--muted)">You bring your figures. We bring the days your road was cut and the detour. Nothing you type leaves this page.</p>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <label for="btrips" style="font-size: 14px; color: var(--muted)">Your vehicle trips a day between Soufli and Didymoteicho</label>
+                <input id="btrips" type="number" min="0" value="{{ biz.trips }}" onChange="{{ biz.setTrips }}" style="min-height: 44px; padding: 0 10px; border: 1px solid var(--muted); border-radius: 4px; background: var(--panel); font: 400 17px var(--face); color: var(--text)">
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <label for="bhour" style="font-size: 14px; color: var(--muted)">Your cost of one vehicle-hour, EUR</label>
+                <input id="bhour" type="number" min="0" value="{{ biz.hour }}" onChange="{{ biz.setHour }}" style="min-height: 44px; padding: 0 10px; border: 1px solid var(--muted); border-radius: 4px; background: var(--panel); font: 400 17px var(--face); color: var(--text)">
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <label for="bprofit" style="font-size: 14px; color: var(--muted)">Your gross profit a day, EUR (from your income statement)</label>
+                <input id="bprofit" type="number" min="0" value="{{ biz.profit }}" onChange="{{ biz.setProfit }}" style="min-height: 44px; padding: 0 10px; border: 1px solid var(--muted); border-radius: 4px; background: var(--panel); font: 400 17px var(--face); color: var(--text)">
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <label for="bstock" style="font-size: 14px; color: var(--muted)">Days you can work from stock</label>
+                <input id="bstock" type="number" min="0" value="{{ biz.stock }}" onChange="{{ biz.setStock }}" style="min-height: 44px; padding: 0 10px; border: 1px solid var(--muted); border-radius: 4px; background: var(--panel); font: 400 17px var(--face); color: var(--text)">
+              </div>
+            </div>
+            <div aria-live="polite" style="display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; gap: 16px; align-items: baseline; justify-content: space-between; border-top: 2px solid var(--text); padding-top: 10px">
+                <span style="font-size: 19px">Extra cost of working, {{ day.label }}</span><span style="font-size: 19px; font-weight: 600; white-space: nowrap">{{ biz.cost }}</span>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted)">{{ biz.costNote }}</p>
+              <div style="display: flex; gap: 16px; align-items: baseline; justify-content: space-between; border-top: 2px solid var(--text); padding-top: 10px">
+                <span style="font-size: 19px">Gross profit at risk</span><span style="font-size: 19px; font-weight: 600; white-space: nowrap">{{ biz.risk }}</span>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted)">No place is known to be cut off on this date, so no day is at risk yet. The figure fills in when the engine reports places with no road. Your figures are labelled Declared.</p>
+              <div><button style="min-height: 44px; padding: 0 16px; border-radius: 4px; border: 0; background: var(--yellow); color: #15171c; font: 600 15px var(--face); cursor: pointer">Save the evidence file</button></div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+    <p style="margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px">Roads, rivers and places: © OpenStreetMap contributors, fetched 28 Nov 2026. Flood maps: Copernicus Emergency Management Service (© 2026 European Union), [EMSR868]; not drawn in this sketch yet. Traffic count: Egnatia Odos SA, 2016. The Next Hour supports a decision; it is not an official damage assessment.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+// A sketch of the dashboard on the real Evros case. Roads, rivers and places are real (OpenStreetMap).
+// The figures are preliminary and labelled so: one worked by hand from a traffic count, the others from the two
+// earlier trials. No flood water is drawn, because the Copernicus maps are not processed yet (task T2a).
+// The closure on road 51 is placed by hand from the trial's description ("south of Didymoteicho").
+data() {
+return {
+dates: [
+{ id: '19', label: '19 Feb', sensor: 'Copernicus map from Sentinel-1', cost: 12000, lead: 'About 12,000 EUR a day',
+note: 'Lost time on the Soufli - Didymoteicho road: 2,137 vehicles a day (counted, Feb 2016) × 1.7 people × 25.5 extra minutes × 7.8 EUR an hour. Between 6,300 and 17,600 across the range of the value of time. Worked by hand; extra kilometres not included.',
+second: '+25.5 minutes from Soufli to Didymoteicho: 20.5 becomes 46', third: 'People cut off: not computed', cut: 'unclear', bypass: 'closed' },
+{ id: '24', label: '24 Feb', sensor: 'Copernicus map from Sentinel-1', cost: 0, lead: 'About 0 EUR a day',
+note: 'In the first trial the delay is gone: the bypass street in Didymoteicho is dry again. Road 51 is still under water on the map.',
+second: 'So is the bridge on road 51 really impassable? Check it first', third: 'People cut off: not computed', cut: 'unclear', bypass: 'open' },
+{ id: '26', label: '26 Feb', sensor: 'Copernicus map from TerraSAR-X', cost: null, lead: 'Not computed', note: 'The map of 26 Feb is not processed yet.', second: 'No detour figure for this date', third: 'People cut off: not computed', cut: 'unknown', bypass: 'unknown' },
+{ id: '27', label: '27 Feb', sensor: 'Copernicus map from ICEYE', cost: null, lead: 'Not computed', note: 'The map of 27 Feb is not processed yet.', second: 'No detour figure for this date', third: 'People cut off: not computed', cut: 'unknown', bypass: 'unknown' }
+],
+options: [
+{ id: 'wait', name: 'Wait for the water to drain', share: 0 },
+{ id: 'bypass', name: 'Keep the bypass street in Didymoteicho passable', share: 94 },
+{ id: 'bridge', name: 'Reopen road 51 if its bridge is found passable', share: 87 }
+],
+towns: [ ['Edirne', 416, 101, true], ['Soufli', 155, 754, true], ['Didymoteicho', 353, 544, true], ['Orestiada', 390, 335, true], ['Kastanies', 331, 142, false], ['Lavara', 240, 652, false], ['Thourio', 417, 430, false], ['Uzunköprü', 545, 662, false] ],
+townInfo: {
+Soufli: 'Soufli. On 19 Feb the trip to Didymoteicho takes 46 minutes, not 20.5 (trial). A counting station on the bypass: 2,137 vehicles a day in Feb 2016.',
+Lavara: 'Lavara. On 19 Feb the trip to the hospital in Didymoteicho takes 47 minutes, not 8 (trial).',
+Didymoteicho: 'Didymoteicho, the main town with the hospital. Its bypass street was 157 m under water on 19 Feb and dry on 24 Feb (trial). The street is not placed on this sketch.',
+Orestiada: 'Orestiada. No figure computed yet.', Edirne: 'Edirne, Turkey. Outside the case.', Kastanies: 'Kastanies. Road 52 starts here: 1,772 to 2,748 vehicles a day (counted, 2015-16).', Thourio: 'Thourio. The counting station between Didymoteicho and Thourio: 4,954 to 5,889 vehicles a day (2015-16).', 'Uzunköprü': 'Uzunköprü, Turkey. Outside the case.'
+}
+};
+}
+num(n) { return (n === null || n === undefined) ? 'Not computed' : n.toLocaleString('en-US'); }
+typed(v) { const n = parseFloat(v); return (v === '' || v === null || v === undefined || isNaN(n) || n < 0) ? null : n; }
+componentWillUnmount() { if (this.timer) clearInterval(this.timer); }
+renderVals() {
+const d = this.data();
+const st = this.state || {};
+const dateId = st.date || '19';
+const day = d.dates.find((x) => x.id === dateId);
+const audience = st.audience || 'decision';
+const report = st.report || 'none';
+const picked = st.option || null;
+const zoom = st.zoom || 1;
+const W = 560, H = 950;
+const vw = W / zoom, vh = H / zoom;
+const cx = Math.min(W - vw / 2, Math.max(vw / 2, st.cx === undefined ? W / 2 : st.cx));
+const cy = Math.min(H - vh / 2, Math.max(vh / 2, st.cy === undefined ? H / 2 : st.cy));
+const on = (flag) => ({ on: flag, line: flag ? '#ffd500' : 'transparent', weight: flag ? 600 : 400 });
+const say = (text) => () => this.setState({ info: text });
+const cutStatus = report === 'open' ? 'confirmed_open' : report === 'closed' ? 'confirmed_closed' : day.cut;
+const look = { unclear: { stroke: '#ffd500', dash: '1 9', width: 7 }, confirmed_closed: { stroke: '#ffd500', dash: '9 7', width: 7 }, confirmed_open: { stroke: '#f2f4f7', dash: 'none', width: 5 }, unknown: { stroke: '#9ba5b5', dash: '1 9', width: 5 } }[cutStatus];
+const stopTimer = () => { if (this.timer) { clearInterval(this.timer); this.timer = null; } };
+const toggle = () => {
+if (this.timer) { stopTimer(); this.setState({ playing: false }); return; }
+this.timer = setInterval(() => {
+const ids = d.dates.map((x) => x.id); const now = (this.state && this.state.date) || '19';
+this.setState({ date: ids[(ids.indexOf(now) + 1) % ids.length] });
+}, 1600);
+this.setState({ playing: true });
+};
+const maxCost = 12000;
+const trips = this.typed(st.bTrips === undefined ? '20' : st.bTrips);
+const hour = this.typed(st.bHour === undefined ? '13.26' : st.bHour);
+const extraMin = day.id === '19' ? 25.5 : day.id === '24' ? 0 : null;
+const cost = (trips === null || hour === null || extraMin === null) ? null : Math.round(trips * extraMin / 60 * hour * 100) / 100;
+return {
+day: day,
+scenarios: [ ['Evros 2026', true], ['Tsarevo 2023', false], ['Gabrovo', false], ['Worked example', false] ].map((s) => ({ name: s[0], off: !s[1], on: s[1], tip: s[1] ? '' : 'Not drawn on this artboard', line: s[1] ? '#ffd500' : 'transparent', ink: s[1] ? '#e9ecf1' : '#6f7a8b', weight: s[1] ? 600 : 400 })),
+audiences: [ ['decision', 'For decisions'], ['residents', 'For residents'], ['business', 'For a business'] ].map((a) => Object.assign({ name: a[1], pick: () => this.setState({ audience: a[0] }) }, on(audience === a[0]))),
+map: {
+viewBox: (cx - vw / 2).toFixed(1) + ' ' + (cy - vh / 2).toFixed(1) + ' ' + vw.toFixed(1) + ' ' + vh.toFixed(1),
+zoomIn: () => this.setState({ zoom: Math.min(6, zoom * 1.6), cx: cx, cy: zoom === 1 ? 560 : cy }),
+zoomOut: () => this.setState({ zoom: Math.max(1, zoom / 1.6) }),
+reset: () => this.setState({ zoom: 1, cx: W / 2, cy: H / 2 }),
+down: (e) => { this.drag = { x: e.clientX, y: e.clientY, cx: cx, cy: cy, k: vw / e.currentTarget.getBoundingClientRect().width }; },
+move: (e) => { if (!this.drag) return; this.setState({ cx: this.drag.cx - (e.clientX - this.drag.x) * this.drag.k, cy: this.drag.cy - (e.clientY - this.drag.y) * this.drag.k }); },
+up: () => { this.drag = null; }
+},
+cut: look,
+info: {
+edirne: say(d.townInfo.Edirne), kastanies: say(d.townInfo.Kastanies), orestiada: say(d.townInfo.Orestiada), thourio: say(d.townInfo.Thourio),
+didymoteicho: say(d.townInfo.Didymoteicho), lavara: say(d.townInfo.Lavara), soufli: say(d.townInfo.Soufli), uzunkopru: say(d.townInfo['Uzunköprü']),
+road: say('Road 51 (E85), the main road of the area. Two counting stations: 2,137 vehicles a day at the Soufli bypass in Feb 2016, and 4,954 to 5,889 between Didymoteicho and Thourio in 2015-16 (Egnatia Odos SA). Observed.'),
+cut: say('Road 51 south of Didymoteicho: about 500 m under water on 19 Feb, with a bridge (first trial). A bridge over the water is "unclear" until someone checks it. The place on this sketch is approximate.'),
+st32: say('Counting station 32, Soufli bypass: 2,009 vehicles a day in Jan 2016, 2,137 in Feb, up to 3,591 in Aug (Egnatia Odos SA). Observed. The square is placed by hand.'),
+st33: say('Counting station 33, Didymoteicho - Thourio: 4,954 vehicles a day in Dec 2015 to 5,889 in Jul 2016; no figures for Jan to Apr (Egnatia Odos SA). Observed. The square is placed by hand.')
+},
+items: [ ['Road 51', 'road'], ['The closure on road 51', 'cut'], ['Station at Soufli', 'st32'], ['Station near Thourio', 'st33'] ].map((it) => ({ name: it[0], show: null, key: it[1] })).map((it) => ({ name: it.name, show: it.key === 'road' ? say('Road 51 (E85), the main road of the area. Two counting stations: 2,137 vehicles a day at the Soufli bypass in Feb 2016, and 4,954 to 5,889 between Didymoteicho and Thourio in 2015-16 (Egnatia Odos SA). Observed.') : it.key === 'cut' ? say('Road 51 south of Didymoteicho: about 500 m under water on 19 Feb, with a bridge (first trial). A bridge over the water is "unclear" until someone checks it. The place on this sketch is approximate.') : it.key === 'st32' ? say('Counting station 32, Soufli bypass: 2,137 vehicles a day in Feb 2016 (Egnatia Odos SA). Observed.') : say('Counting station 33, Didymoteicho - Thourio: 4,954 to 5,889 vehicles a day in 2015-16 (Egnatia Odos SA). Observed.') })),
+time: { toggle: toggle, playing: !!st.playing, playLabel: st.playing ? 'Pause' : 'Play the four dates', sensor: day.sensor },
+dates: d.dates.map((x) => ({ label: x.label, on: x.id === dateId, border: x.id === dateId ? '#ffd500' : '#2c313b', bg: x.id === dateId ? '#ffd500' : 'transparent', fg: x.id === dateId ? '#15171c' : '#e9ecf1', weight: x.id === dateId ? 600 : 400, pick: () => { stopTimer(); this.setState({ date: x.id, playing: false }); } })),
+strip: d.dates.map((x) => ({ value: x.cost === null ? 'Not computed' : this.num(x.cost), h: x.cost === null ? '2px' : Math.max(2, Math.round(62 * x.cost / maxCost)) + 'px', bg: x.cost === null ? '#2c313b' : x.id === dateId ? '#ffd500' : '#5aa2f5', tip: x.label + ': ' + (x.cost === null ? 'not computed' : 'about ' + this.num(x.cost) + ' EUR a day, preliminary'), pick: () => { stopTimer(); this.setState({ date: x.id, playing: false }); } })),
+reports: [ ['open', 'Confirmed open'], ['closed', 'Confirmed closed'], ['none', 'No report'] ].map((b) => ({ name: b[1], on: report === b[0], bg: report === b[0] ? '#ffd500' : 'transparent', fg: report === b[0] ? '#15171c' : '#ffd500', pick: () => this.setState({ report: b[0] }) })),
+options: d.options.map((o) => Object.assign({ name: o.name, value: o.share + ' % avoided', w: Math.max(0.8, o.share) + '%', pick: () => this.setState({ option: picked === o.id ? null : o.id }) }, on(picked === o.id))),
+residents: [
+{ name: 'From Soufli', status: day.id === '19' ? '46 minutes, not 20.5' : day.id === '24' ? 'No delay' : 'Not computed' },
+{ name: 'From Lavara', status: day.id === '19' ? '47 minutes, not 8' : day.id === '24' ? 'No delay' : 'Not computed' },
+{ name: 'From Orestiada', status: 'Not computed' }
+],
+biz: {
+trips: st.bTrips === undefined ? '20' : st.bTrips, hour: st.bHour === undefined ? '13.26' : st.bHour, profit: st.bProfit === undefined ? '1000' : st.bProfit, stock: st.bStock === undefined ? '2' : st.bStock,
+setTrips: (e) => this.setState({ bTrips: e.target.value }), setHour: (e) => this.setState({ bHour: e.target.value }), setProfit: (e) => this.setState({ bProfit: e.target.value }), setStock: (e) => this.setState({ bStock: e.target.value }),
+cost: cost === null ? (extraMin === null ? 'Not computed' : 'Not entered') : this.num(cost) + ' EUR a day',
+costNote: extraMin === null ? 'This date has no detour figure yet.' : (trips === null || hour === null) ? 'Enter your trips and your cost of one vehicle-hour.' : trips + ' trips × ' + extraMin + ' extra minutes × ' + hour + ' EUR an hour. Extra kilometres are not included yet. 13.26 EUR is 1.7 people × 7.8 EUR; replace it with your own figure.',
+risk: '0 EUR'
+},
+v: {
+isDecision: audience === 'decision', isResidents: audience === 'residents', isBusiness: audience === 'business',
+ring: report !== 'none' || picked === 'bridge', bypassMark: picked === 'bypass',
+info: st.info || 'Point at a road, a yellow square or a place to see what we know about it and how we know it. Drag the map to move it.',
+checkStatus: cutStatus === 'confirmed_open' ? 'Confirmed open' : cutStatus === 'confirmed_closed' ? 'Confirmed closed' : cutStatus === 'unknown' ? 'Not known for this date' : 'Unclear: no report yet',
+checkNote: report === 'open' ? 'With the bridge open, about 87 % of the detour cost of 19 Feb goes away (second trial: 7,375 of 8,434 EUR a day).' : report === 'closed' ? 'With the bridge closed, the traffic of road 51 depends on the bypass street in Didymoteicho.' : 'A bridge stands over the water, and the map cannot show whether it still carries traffic. One check on the spot settles the largest open question.',
+reportNote: report === 'none' ? 'A report carries a position from a Galileo-enabled phone, its accuracy, and the number of Galileo satellites used.' : 'Report simulated for this sketch. Position: [latitude, longitude], accurate to [metres]. Galileo satellites used: [number].'
+}
+};
+}
+}
+</script>
+</body>
+</html>

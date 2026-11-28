@@ -119,13 +119,16 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | S3 | Show the picture on the map: water in two depth classes; sections by status, with a line pattern and a colour; the more important closures drawn wider. No numbers on the map. No background map from the internet: the roads are drawn from our own map file | Readable when printed in black and white; drawn with the network off | Must | Dec. 009; FI 2 |
 | S4 | Show the numbers in one chart and one table, split into lost time and extra kilometres, for each option. The vehicles with no route, the people cut off and the output exposed stand next to them as their own lines and are never added in | The table matches the results file | Must | Dec. 009, 019, 020 |
 | S5 | Show a "check first" block with a button "confirmed open / confirmed closed" that switches between the two prepared results | Pressing the button changes the numbers | Must | Dec. 011 |
-| S6 | Have a scenario selector, a date slider for Evros, and a banner: "Real event" or "Hypothetical scenario" | Looked at for each scenario | Must | Plan 3 |
+| S6 | Have a scenario selector, a timeline of the dates with a play button (Evros has four dates), and a banner: "Real event" or "Hypothetical scenario" | Looked at for each scenario | Must | Plan 3 |
 | S7 | Show the label and the source of a number when the pointer is over it | Tried on five numbers | Must | Working rules |
 | S8 | Be understood in ten seconds by a person outside the team: "What does this flood cost per day, and where?" | Tried with one such person | Must | Interface concept 6 |
 | S9 | Export the table as a file for spreadsheets and offer a one-page print view | Both tried | Should | Plan 5 |
 | S10 | Have three readers on the same page, chosen by one switch: "For decisions", "For residents" and "For a business" (section 3.9). The "For residents" view: no euros; for a chosen place, the extra minutes to the main town, or "no route" | Tried for two places | Should; cut first | FI 15 |
 | S11 | Export the closed sections as a closures file that a municipality can pass to navigation apps | The file opens and lists the closed sections | If time; cut first | FI 15 |
-| S12 | Follow the "Signpost" look of `docs/design/DESIGN.md`: one screen and a print view | Compared with the sketches by the designer | Must | Dec. 010; FI 2 |
+| S12 | Follow the look of `docs/design/DESIGN.md`: a dark dashboard with the map first (decision 022), and a white print view | Compared with the sketches by the designer | Must | Dec. 010, 022 |
+| S13 | Show, when a road, a counting station or a place is pointed at or chosen from a list, what we know about it and how we know it: status, flooded metres, the count, label and source | Tried on one road, one station and one place, also with the keyboard | Should | Dec. 022 |
+| S14 | Mark on the map the road that the chosen option reopens | Tried for two options | Should | Dec. 022 |
+| S15 | Let the map be dragged and zoomed, and draw the real roads, rivers and places of the case. Water is drawn only from a Copernicus map; a mark placed by hand says so | Tried; the legend names every mark | Must | Dec. 022 |
 
 ### 3.6 Honesty
 
@@ -358,6 +361,7 @@ Q16 (does the published forest pass the check against our counts?): answered by 
 | 28 Nov 2026, evening | Version 7. New: section 3.9 (B1-B4), the label "Declared", the folder `ivan/calc/`. Changed: section 1, S1, H1, H6, sections 4.5, 4.8 and 5 (one exception to "the page computes nothing"). The model is final: no machine learning, no trip estimate | Ivan: let the business put in its own data. Decision 021 |
 | 28 Nov 2026, evening | B1 asks for gross profit per day; new B5 (level of verification), B6 (evidence file), B7 (event ledger, if time) | The original idea compared with today's evidence: `docs/spec/2026-11-28-verifiable-indirect-cost-system.md` |
 | 28 Nov 2026, evening | Version 8. Section 1 says it is a proof of concept; new section 3.10 (what must run on Sunday, in cut order); C6 (which number leads); S10 (three readers on one switch) | Ivan: "proof of concept for indirect costs based on floods; we begin the development" |
+| 28 Nov 2026, evening | S6 (a timeline with a play button), S12 (a dark dashboard with the map first), new S13-S15 (pointing at the map, the option on the map, dragging and zooming a real map) | Ivan's three answers after seeing the white screen. Decision 022 |
 
 ## 8. How a part gets built: slices, plans, one review
 
