@@ -2,7 +2,7 @@
 
 - Written: 28 Nov 2026, 22:35 EET, by Dimitar's assistant.
 - Why: Dimitar looked at the page and wrote: "the numbers are not reflecting the accurate data, and where are you pulling the data from?"
-- How: five independent auditors (assistant runs that changed no file and used no network), each with code of its own, not the engine's: one recomputed the routes and the cost, one the status of every road, one the zeros, one traced every input to its source, one compared the results file with today's folder. A sixth run, a skeptic, tried to refute the findings of the first auditor that say "wrong or misleading": all five stood. The skeptics of the other four auditors were still running when this was written; their findings repeat each other across auditors, and the ones used below were each reached by at least two auditors on their own.
+- How: five independent auditors (assistant runs that changed no file and used no network), each with code of its own, not the engine's: one recomputed the routes and the cost, one the status of every road, one the zeros, one traced every input to its source, one compared the results file with today's folder. Then five skeptics, one per auditor, tried to refute every finding that says "wrong or misleading", each with code of its own again. **Of 37 such findings 34 stood, 2 fell and 1 could not be told (added at 22:36, when the last skeptic ended).** The two that fell are not used below: a reading of "junctions that lose every route" as stranded streets (most of them are joints inside the flooded stretches themselves), and one auditor's reason why every loss in "check first" is 0 (the true reason: the loss measures only a change of the chosen option, and the best option is the same under both answers in all 227 entries). The one that could not be told: whether a fresh results file breaks the 20 MB limit depends on how a megabyte is counted.
 - The engine was also run again on today's folder (Ivan's own command, output outside the repository).
 - Nobody of the team has read this yet. Nothing in `ivan/` was changed.
 
@@ -76,7 +76,7 @@ Also found: on 27 Feb our data hold 0.15 km less of seen water on the main road 
 3. The main corridor: break the tie by the larger detour, or write the name of the corridor into the totals.
 4. An option that only opens roads should not cost more than the state it starts from: route by cost, or cap it.
 5. Say whether "slow" slows the whole piece or the metres in water.
-6. Run the engine again on today's folder (the label of the upper-limit corridor). A fresh file is 20.1 million bytes: at the limit of requirement X6.
+6. Run the engine again on today's folder (the label of the upper-limit corridor). A fresh file is 20.1 million bytes on this computer (19.5 million with the committed file's line ends): at the limit of requirement X6.
 7. Order "check first" by the difference between "if closed" and "if open" when every loss is 0.
 
 ## 7. What a person must do
@@ -109,4 +109,4 @@ Also found: on 27 Feb our data hold 0.15 km less of seen water on the main road 
 - The metres of `flood.json` piece by piece against the raw map layers (only their sums by road type).
 - Which of the service's two depth sources is right on 24 and 27 Feb.
 - The page as a person sees it when it is opened from disk.
-- The skeptics' runs on four of the five auditors' findings (running at 22:35).
+- Whether a fresh results file of 20,105,569 bytes is over the limit of requirement X6: it is over 20 million bytes and under 20 x 1,024 x 1,024 (19.17 by that count); the specification does not say which is meant. On this computer the fresh file also has longer line ends than the committed one (19,481,558 bytes without them).
