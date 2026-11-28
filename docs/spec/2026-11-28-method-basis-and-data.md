@@ -142,6 +142,26 @@ roads (`docs/experiments/2026-11-28-forest-against-counts.md`). So: counts, the 
 
 **Not for this weekend:** training our own forest. It needs features for thousands of count points.
 
+## 9. The indirect cost as a whole: what can be computed, and what cannot
+
+Added after Ivan's point that the mentor questioned the whole estimate, businesses and infrastructure included,
+and not only the traffic.
+
+| Part of the cost of a flood | Published way | Data it needs | Do we have it? |
+|---|---|---|---|
+| Detour cost of traffic on cut roads (indirect) | Road user cost of a detour | Counts on the road; the road network; unit values | **Yes.** Computed (decision 019) |
+| Places cut off: people and businesses with no route (indirect) | Economic output exposed: people × regional output per person per day | Population grid; Eurostat regional accounts | **Yes, as an upper bound.** Eurostat 2023 (**opened**, tables `nama_10r_3gva`, `nama_10r_3popgdp`, `nama_10r_3empers`): Evros 34.5 EUR per person per day (81.8 per employed person); Burgas 27.2 (52.6); Gabrovo 29.8 (53.3) |
+| Business interruption at flooded sites (direct or indirect, by author) | Models trained on company surveys (section 3) | Where the companies are, their output, how long they stop | **No.** The route is company financial statements by address; not checked whether the Bulgarian register can be read in bulk |
+| Supply-chain effects in other regions (indirect) | Input-output models: ARIO, MRIA | Regional supply-and-use tables; the direct loss | **No.** In published cases the indirect loss is from under 1 % to 64 % of the direct one, so no rule of thumb is safe |
+| Damage to roads (direct, not indirect) | van Ginkel et al. 2021 (**opened**): flooded length × construction cost × a share that depends on depth and flow | Flooded metres per section and road type (we compute these); cost per km by road type | **Partly.** In the text: motorways cost 11.4 million EUR per km on EU average; clean-up is 1-4 % of that in slow water, repair 10-35 % in fast water; one check against a real flood (Deggendorf 2013: 3.4 million modelled, 3.8 million paid). The values for other road types are in tables we could not read. Bridges are excluded by the paper |
+
+- The first two rows can be computed by Sunday with data that has a named provider. The second is an amount
+  exposed, not a loss: it says what a day of full standstill would be worth, which is an upper bound.
+- The same paper notes that the cost of disrupted transport can exceed the direct damage to the road, and
+  leaves that cost to later work. That is the part we compute.
+- The mentor's point stands for rows three and four: they cannot be estimated here without data nobody has
+  published.
+
 ## 7. Not checked
 
 No paper in section 2 or 3 was opened in full. Section 8: the ETH data set itself (licence, size, whether our
