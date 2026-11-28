@@ -4,8 +4,16 @@
 - Status:
   - Approved by the team on 27 Nov 2026.
   - Revision 2 applied decisions 001 and 002.
-  - Revision 3 applies decisions 003-007, confirmed by the team in chat on 27 Nov 2026.
+  - Revision 3 applies decisions 003-007, confirmed in chat by a team member on 27 Nov 2026.
   - **The detailed text of revisions 2 and 3 (steps, hours, timeline) has not yet been reviewed by the team.**
+- **Note, 28 Nov 2026: parts of this plan are out of date.**
+  - Decision 008 makes the indirect cost the lead result (this plan says hospital access leads).
+  - Decision 009 replaces more of it:
+    - the base plan is now the teammate's review (`docs/reviews/2026-11-27-plan-review-and-model-proposal.md`);
+    - floods and indirect costs only, with water depth;
+    - no hospital access in the demo; NACH only if time; priority F dropped;
+    - the numbers are broken down by cost type.
+  - Revision 4 has not been written. Until then, read this plan together with decisions 008 and 009.
 - Challenge: 2, space-enabled crisis response and civil resilience
 - Background:
   - `context/cassini12-hackathon-facts.md`

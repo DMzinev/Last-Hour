@@ -1,7 +1,7 @@
 # 004. Traffic: a gravity-model proxy only
 
 - Date and time: 27 Nov 2026, evening
-- Status: accepted (confirmed by the team in chat on 27 Nov 2026)
+- Status: accepted (confirmed in chat by a team member on 27 Nov 2026), **partly replaced by `008-indirect-costs-lead.md`** (28 Nov 2026): up to 1 h per scenario is now spent looking for a real traffic value on the main roads to calibrate the proxy.
 - Context:
   - Indicator B (generalised travel cost) needs the number of trips on each road.
   - On 27 Nov 2026 we found no open traffic counts for the three study areas.

@@ -1,7 +1,7 @@
 # 003. Three scenarios, each with the full loop
 
 - Date and time: 27 Nov 2026, evening
-- Status: accepted (confirmed by the team in chat on 27 Nov 2026). It replaces the "no modelled scenarios" part of `002-real-past-event-only.md`.
+- Status: accepted (confirmed in chat by a team member on 27 Nov 2026). The teammate's plan review (`docs/reviews/2026-11-27-plan-review-and-model-proposal.md`, section 6) proposes "one engine, three modes" instead of the full loop everywhere; decision 009 makes that review the base plan, but the modes were not decided one by one. It replaces the "no modelled scenarios" part of `002-real-past-event-only.md`.
 - Context:
   - Decision 002 kept only one real past event (EMSR868, Evros) and dropped Tsarevo and Gabrovo.
   - The team wants three scenarios that tell one story: a past event in Bulgaria, a recent event across the border, and a "what if" for the host city.

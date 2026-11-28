@@ -1,7 +1,7 @@
 # 005. No mobile cell data
 
 - Date and time: 27 Nov 2026, evening
-- Status: accepted (confirmed by the team in chat on 27 Nov 2026)
+- Status: accepted (confirmed in chat by a team member on 27 Nov 2026)
 - Context:
   - The team asked about a link to mobile cells.
   - No earlier document or plan mentions mobile cells. The only phone link is the field report with Galileo metadata.

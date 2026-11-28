@@ -1,0 +1,101 @@
+# Session log: 28 Nov 2026, night (decisions, tests and documents)
+
+- **What it covers:** the second part of the planning session of a team member with an AI assistant. The first part is in `docs/log/2026-11-27-session-log.md`.
+- **The teammate's journal:** `docs/log/2026-11-28-project-journal.md` covers the parallel review session. This log does not change it.
+- **What it records:**
+  - what the team member asked and answered;
+  - what the assistant checked and produced.
+- Exact times were not recorded.
+
+## 1. Requests and answers, in order
+
+| # | Request by the team member | What was done | Answer or decision |
+|---|---|---|---|
+| 1 | Run A/B tests on what works best across the scenarios; add nothing to GitHub yet; a teammate is working on a plan revision | Four test groups proposed. Questions on downloads and on igraph (GPL) | Chosen: only "decision robustness" (number of Monte Carlo draws, traffic formula). Downloads allowed: about 350 MB. igraph not used |
+| 2 | A summary of the latest plan, with names that make sense instead of E1, T1, G1 | Summary given in chat | Names: **Evros 2026**, **Tsarevo 2023**, **Gabrovo (hypothetical)**. Agreed: rename the codes in the documents after the teammate's plan revision. **Not done yet** |
+| 3 | Refine the technical proposal; no code yet; practices that clean up the idea so the team does not go round in circles | Draft: `docs/spec/2026-11-28-technical-proposal-refined.md` | Not reviewed by the team |
+| 4 | "Our key idea is the indirect costs of floods; hospital access is the next feature of the app" | Four questions | **Decision 008**: indirect cost in EUR leads; hospital access secondary; detour cost only; up to 1 h per scenario for a real traffic value; NACH back in the core |
+| 5 | Take the plan from the `prototype` branch; follow it; compare with our proposal; refine; look for extensions that do not add complexity | The teammate's review read in full and copied to the local folder unchanged. Comparison written: `docs/reviews/2026-11-28-refinement-of-plan-review.md`. A/B test finished for Evros | No decision at this step |
+| 6 | Follow the colleague's plan without bloating it; floods and indirect costs, with depth and precision; simple for professional organisations (state institutions and private companies); interface: qualitative on the map, quantitative in charts and tables for breakdown | Three questions. The message said "direct costs" (преките разходи); the question clarified it | **Decision 009**: indirect costs only, with water depth; no hospital access; NACH only if time; breakdown by cost type. A proposal for the screen: `docs/spec/2026-11-28-interface-concept.md` |
+| 7 | Push the decision notes of the whole session and the latest refined plan to GitHub, without conflicts with the teammate's files, objectively and without filling gaps | This log; wording of earlier records corrected (section 5); one commit on `prototype` | The teammate's files are not changed |
+
+## 2. Decisions
+
+| Decision | Content | How it was taken |
+|---|---|---|
+| **008** Indirect costs lead | The key result is the indirect (detour) cost in EUR, as a range; options are ranked by it. Up to 1 h per scenario to find a real traffic value on the main roads. (Its points on the hospital flag and NACH were replaced by 009) | Answers to four questions in chat |
+| **009** Focus and interface | Base plan: the teammate's review, kept small. Floods and indirect costs only. Water depth decides passability (below 0.3 m slow, 0.3 m or more closed). No hospital access. NACH only if time. Users: state institutions and private companies. Map = qualitative picture; charts and tables = numbers broken down by cost type (lost time, extra km, trips that cannot be made) | Stated and chosen in chat. Two points follow from the base plan and were not asked separately: priority F dropped; the 20 m rule for a section under water |
+
+**Effect on earlier decisions:**
+
+- **004:** the search for a real traffic value is added.
+- **006:** NACH went back into the core (008) and then out again (009). So "NACH only if time" applies.
+- **003:** the base plan proposes "one engine, three modes" instead of the full loop in every scenario. This was not decided one by one.
+
+## 3. Facts checked on 28 Nov 2026 (Observed)
+
+| Topic | Result | Source |
+|---|---|---|
+| EMSR868 Orestiada packages | 19 Feb: 9.2 MB; 24 Feb: 9.5 MB; 26 Feb: 9.8 MB; 27 Feb (ICEYE, 13:43): 10.1 MB | CEMS Rapid Mapping public API and downloads |
+| JRC 100-year flood map | `floodMap_RP100.zip`, 163.5 MB, one Europe-wide GeoTIFF, 100 m; licence CC BY 4.0 | `jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/FLOODS/EuropeanMaps/` and its `copyright.txt` |
+| Geofabrik extracts (not downloaded) | Greece 328 MB, Bulgaria 170 MB | `download.geofabrik.de` |
+| CEMS depth, Evros 19 Feb | A raster of continuous depth in metres, about 0.00031° pixels. The vector has 5 classes: below 0.50 m (794 polygons), 0.50-1.00 (267), 1.00-2.00 (404), 2.00-4.00 (443), above 4.00 (35). Method: "Modelling" | The 19 Feb package |
+| JRC depth, Gabrovo study area | 582 wet pixels; depth 0.10-7.67 m, median 1.67 m; 5.5 % below 0.3 m | The JRC GeoTIFF |
+| OSM population tags | Evros 29 of 68 places; Tsarevo 18 of 20; Gabrovo 21 of 211 | OSM through Overpass (osmnx) |
+| OSM `amenity=hospital` | Evros: 4, of which one general hospital (Didymoteicho); the others a health centre, a local surgery and a military hospital. Tsarevo: 4 (a polyclinic and three without a name). Gabrovo: 9 (one is a historic partisan medical dugout) | Same |
+
+## 4. Test results (preliminary; all parameters Assumed)
+
+Full tables and limits: `docs/experiments/2026-11-28-ab-robustness-results.md`. The code is kept outside the repository.
+
+- **Monte Carlo draws:**
+  - the recommended option was the same at 100, 250 and 1,000 draws as with 20,000;
+  - the noise in P50 is 2.4-3 % at 250 draws and 1-1.5 % at 1,000;
+  - the draws take under 1 ms once the network states are cached.
+- **Traffic formula** (1/d, 1/d², exp(-d/10 km)):
+  - the same ranking of options in all three scenarios;
+  - the P50 of the best option changed by 30 % (Evros), 17 % (Tsarevo) and 2.6x (Gabrovo).
+- **The order "by the benefit of each crossing alone"** was never best: 3rd of 4 in Tsarevo and Gabrovo, 2nd in Evros.
+- **Evros, 19 Feb:**
+  - two roads carry almost all of the detour cost: Agias Paraskevis street and EO51 Ardanio - Orestiada (with a bridge);
+  - reopening either one recovers 87-94 % of about 8,400 EUR per day;
+  - the teammate's review found the same two roads with different code.
+- **The options tested were generic fixtures, not the team's options.** In Evros the repair days were invented, so there the test checks only the method.
+
+## 5. Documents created or changed in this part of the session
+
+| File | Change |
+|---|---|
+| `docs/decisions/008-indirect-costs-lead.md` | New |
+| `docs/decisions/009-focus-and-interface.md` | New |
+| `docs/decisions/003`, `004`, `005`, `006`, `007` | Status lines only: "a team member" instead of "the team"; links to the review, 008 and 009 where they replace parts |
+| `docs/plan/2026-11-27-approved-plan.md` | A note at the top: which parts decisions 008 and 009 replace; revision 4 not written |
+| `docs/spec/2026-11-28-technical-proposal-refined.md` | New (draft) |
+| `docs/spec/2026-11-28-interface-concept.md` | New (proposal; it marks what was decided and what is proposed) |
+| `docs/reviews/2026-11-28-refinement-of-plan-review.md` | New (proposal; its outcome note says what was decided, carried over or left open) |
+| `docs/experiments/2026-11-28-ab-robustness-results.md` | New |
+| `docs/log/2026-11-28-session-log.md` | This file |
+
+**Not changed:**
+
+- `docs/reviews/2026-11-27-plan-review-and-model-proposal.md` and `docs/log/2026-11-28-project-journal.md` (the teammate's files);
+- `howto/`.
+
+## 6. Not done and open
+
+- **Not done:**
+  - plan revision 4 has not been written;
+  - E1, T1, G1 are not yet renamed in the documents;
+  - nothing has been merged into `main`; the repository is still private;
+  - no app code.
+- **Open (team):**
+  - which case leads the demo;
+  - whether to cancel the Tsarevo Sentinel-1 time box;
+  - the population source (GHS-POP or OSM);
+  - the upload time before the 15:00 deadline;
+  - who owns each track and the Tsarevo closure list.
+- **To verify:**
+  - the 0.3 m threshold and the low speed below it (Pregnolato et al. 2017);
+  - the NACH formula (Hillier, Yang and Turner 2012);
+  - sources for the value of time and the cost per km;
+  - the Tsarevo flood date.

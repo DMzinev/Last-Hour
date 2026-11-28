@@ -1,7 +1,7 @@
 # 006. Plan changes after the review of github.com/cassinihackathons
 
 - Date and time: 27 Nov 2026, evening
-- Status: accepted (confirmed by the team in chat on 27 Nov 2026)
+- Status: accepted (confirmed in chat by a team member on 27 Nov 2026). On 28 Nov 2026 decision 008 put NACH back in the core scope; decision 009 then returned it to "only if time", so change 1 below applies again.
 - Context:
   - We reviewed the organisers' archive of earlier hackathon code (`docs/reviews/2026-11-27-cassinihackathons-review.md`).
   - The review proposed five changes to the plan. The team accepted three.
