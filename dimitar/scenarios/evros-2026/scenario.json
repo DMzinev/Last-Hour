@@ -1,0 +1,191 @@
+{
+  "contract_version": 2,
+  "id": "evros-2026",
+  "name": "Evros 2026",
+  "kind": "real",
+  "banner": "Real event",
+  "country": "GR",
+  "main_town": "node-299263482",
+  "dates": [
+    {
+      "id": "2026-02-19",
+      "label": "19 Feb 2026 (Sentinel-1, 16:07 UTC)",
+      "satellite": "Sentinel-1",
+      "time_utc": "16:07",
+      "product": "EMSR868_AOI01_DEL_PRODUCT"
+    },
+    {
+      "id": "2026-02-24",
+      "label": "24 Feb 2026 (Sentinel-1, 04:22 UTC)",
+      "satellite": "Sentinel-1",
+      "time_utc": "04:22",
+      "product": "EMSR868_AOI01_DEL_MONIT02"
+    },
+    {
+      "id": "2026-02-26",
+      "label": "26 Feb 2026 (TerraSAR-X, 16:07 UTC)",
+      "satellite": "TerraSAR-X",
+      "time_utc": "16:07",
+      "product": "EMSR868_AOI01_DEL_MONIT03"
+    },
+    {
+      "id": "2026-02-27",
+      "label": "27 Feb 2026 (ICEYE, 13:43 UTC)",
+      "satellite": "ICEYE",
+      "time_utc": "13:43",
+      "product": "EMSR868_AOI01_DEL_MONIT04"
+    }
+  ],
+  "sources": [
+    {
+      "what": "Water seen by the satellite, on four dates",
+      "label": "Observed",
+      "source": "Copernicus Emergency Management Service, rapid mapping activation EMSR868, area of interest 01 Orestiada: delineation product (19 Feb 2026, Sentinel-1) and monitoring products 02 (24 Feb, Sentinel-1), 03 (26 Feb, TerraSAR-X) and 04 (27 Feb, ICEYE), version 1, layer observedEventA"
+    },
+    {
+      "what": "Water added by the service's model, and every water depth",
+      "label": "Modelled",
+      "source": "The same four products, layers modelledEventA and floodDepthA (the depth picture and the areas of depth classes)"
+    },
+    {
+      "what": "Roads, bridges, place names and positions",
+      "label": "Observed",
+      "source": "OpenStreetMap contributors (ODbL), downloaded on 28 Nov 2026"
+    },
+    {
+      "what": "Speed of a road piece",
+      "label": "Assumed",
+      "source": "The speed limit tag of OpenStreetMap where there is one (Observed, speed_label of the piece); otherwise the default of the road library OSMnx for the road type, or for a type without any tagged speed the value of a similar type (Assumed; see the source text of network.json)"
+    },
+    {
+      "what": "Metres of each road piece under water",
+      "label": "Modelled",
+      "source": "Our measurement: OpenStreetMap road pieces laid over the service's water. Metres in water the satellite saw (observed_water_m) are Derived from Observed data; metres in any water and deep metres rest on the service's model"
+    },
+    {
+      "what": "Number of people of a place",
+      "label": "Assumed",
+      "source": "The OpenStreetMap population tag where there is one (Observed, label of the place); otherwise our default by type of place (Assumed)"
+    },
+    {
+      "what": "Traffic counts on road 51",
+      "label": "Observed",
+      "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr); read by the teammate on 28 Nov 2026. The place of each station on the road is Derived and to verify"
+    },
+    {
+      "what": "The options to compare",
+      "label": "Assumed",
+      "source": "Our own (docs/SPEC.md, requirement O1)"
+    }
+  ],
+  "notes": [
+    "The data only measure. Whether a section is open, slow, closed or unclear is decided by the engine (docs/SPEC.md, rule P1).",
+    "One piece of road is one section. A bridge is a piece of its own.",
+    "contract_version is 2 because flood.json has two fields more than the worked example (version 1), both waiting for the yes of the engine's author. observed_water_m: the metres of the piece in water that the satellite saw (under_water_m counts seen and modelled water together). depth_known_m: the metres of the piece's water for which the depth is known. counts.json has two optional fields more: use_note and range_vehicles_per_day.",
+    "TO AGREE BEFORE THE ENGINE READS deep_m: a number in deep_m (also 0.0) does not mean that the depth of all the piece's water is known. Where under_water_m - depth_known_m is 20 m or more, at least 20 m of water have no known depth, and rule P1 has no case for 'depth known for a part'. Our proposal: such metres count as 'no depth is known'. check_folder.py lists these rows as a warning.",
+    "TO VERIFY, depth: each package gives the depth twice, as a picture and as areas of depth classes, and on 24 and 27 Feb the two do not agree (measured on 28 Nov 2026; the service's documents were not read, so which one is right is not established). On 19 and 26 Feb the picture has a value for nearly all the road metres in water, its most frequent value on the roads is 0.05 m, and no road metre has a picture value below 0.3 m inside a class of 0.50 m or more. On 24 and 27 Feb the picture has a value for only a part of the water, its smallest value is 0.15 m (24,550 of its 58,617 cells on 24 Feb; 24,008 of 62,019 on 27 Feb), and on 2.54 km of road (24 Feb) and 1.12 km (27 Feb) it is below 0.3 m where the class is 0.50 m or more. deep_m and the deep water of map.json count a metre as deep when either source says so; the kilometres by each source and the kilometres of disagreement are in 'checks', one entry per date.",
+    "TO VERIFY, 27 Feb: in the package of 27 Feb the areas of depth classes and the water added by the model are the same as in the package of 26 Feb (1,624 class areas, the same area in every class; the modelled water differs by 0.003 ha of 4,983; measured on 28 Nov 2026), although the seen water differs. So on 27 Feb the classes and the modelled water describe 26 Feb.",
+    "A piece has a row in flood.json only on a date on which at least 0.1 m of it lies in water.",
+    "The service mapped water only inside its area of interest (map.json, mapped_area). Outside it the roads have no water in these data, which does not mean they were dry.",
+    "The study area is Greece only. The Turkish and Bulgarian sides of the border are not in the network.",
+    "There are no closure records and no field reports for this scenario yet: records.json is empty.",
+    "The place of the two counting stations is not known exactly: each is put on the piece of road 51 nearest to the described spot (to verify). Station 32 is 'at the Soufli bypass' in the source. In OpenStreetMap the road number ΕΟ51 lies both on the street through the town (road type secondary) and on the road around it (road type trunk, numbers Α21 and ΕΟ51), so the station is put on the nearest trunk piece of at least 100 m. Whether that trunk road is the bypass the source means must be confirmed by a person before the engine is fitted to it.",
+    "Only station 32 is marked 'fit' (the level of February 2016). Station 33 is marked 'check_range': it has no February figure, and the monthly figures of May to August 2016, from which the ratio of the two stations is to come (decision 018, points 7 and 11), are not read yet.",
+    "The main town (Orestiada) is named in the recipe of the scenario.",
+    "Address a piece by its id, never by its two junctions: 27 pairs of junctions are joined by more than one piece (54 pieces; their ids end in -0, -1, -2 ...), and 4 pieces start and end at the same junction. A road graph keyed by the two junctions would lose one of two parallel roads. Counted by the build from network.json."
+  ],
+  "checks": [
+    {
+      "what": "Flooded kilometres on 2026-02-19: Main road (OpenStreetMap type trunk; the service's class 'Highways')",
+      "ours_km": 1.59,
+      "service_km": 1.6,
+      "difference_km": -0.01,
+      "ours_seen_km": 0.53,
+      "service_seen_km": 0.5,
+      "within_tolerance": true,
+      "tolerance_km": 0.5,
+      "label": "Modelled",
+      "source": "Ours: the sum of under_water_m (seen and modelled water) of flood.json for the road types trunk. The service's: Copernicus Emergency Management Service, map sheet EMSR868_AOI01_DEL_PRODUCT_83000_map_v1.pdf (inside the product package), table 'Consequences within the AOI', rows Highways, Secondary Road and Local Road; read on 28 Nov 2026. The service counts its own road data, we count OpenStreetMap; which OpenStreetMap types match which class of the service is our assumption"
+    },
+    {
+      "what": "Flooded kilometres on 2026-02-19: Secondary road (type secondary; the service's class 'Secondary Road')",
+      "ours_km": 0.52,
+      "service_km": 0.5,
+      "difference_km": 0.02,
+      "ours_seen_km": 0.16,
+      "service_seen_km": 0.2,
+      "within_tolerance": true,
+      "tolerance_km": 0.5,
+      "label": "Modelled",
+      "source": "Ours: the sum of under_water_m (seen and modelled water) of flood.json for the road types secondary. The service's: Copernicus Emergency Management Service, map sheet EMSR868_AOI01_DEL_PRODUCT_83000_map_v1.pdf (inside the product package), table 'Consequences within the AOI', rows Highways, Secondary Road and Local Road; read on 28 Nov 2026. The service counts its own road data, we count OpenStreetMap; which OpenStreetMap types match which class of the service is our assumption"
+    },
+    {
+      "what": "Flooded kilometres on 2026-02-19: Local road (types tertiary and residential; the service's class 'Local Road')",
+      "ours_km": 4.86,
+      "service_km": 4.6,
+      "difference_km": 0.26,
+      "ours_seen_km": 0.33,
+      "service_seen_km": 0.3,
+      "within_tolerance": true,
+      "tolerance_km": 0.5,
+      "label": "Modelled",
+      "source": "Ours: the sum of under_water_m (seen and modelled water) of flood.json for the road types tertiary, residential. The service's: Copernicus Emergency Management Service, map sheet EMSR868_AOI01_DEL_PRODUCT_83000_map_v1.pdf (inside the product package), table 'Consequences within the AOI', rows Highways, Secondary Road and Local Road; read on 28 Nov 2026. The service counts its own road data, we count OpenStreetMap; which OpenStreetMap types match which class of the service is our assumption",
+      "cause_of_difference": "Measured on 28 Nov 2026 from the OpenStreetMap download: our figure is above the service's because of one piece, 4225119297-8038502583-0 (4,323.9 m). It joins a stretch tagged tertiary and a stretch tagged unclassified, and a piece of several types carries the most important one, so its water is counted as local road. Counted by the type of each stretch itself, tertiary and residential roads have 4.52 km in water on 19 Feb (3.38 + 1.14), which is 0.08 km below the service's 4.6 km. What is left of the difference is not explained: the service counts its own road data, we count OpenStreetMap"
+    },
+    {
+      "what": "People of our places inside the area that the service mapped",
+      "ours": 49151,
+      "of_which_assumed": 6150,
+      "places_counted": 50,
+      "service_estimate": 46000,
+      "difference": 3151,
+      "difference_share": 0.069,
+      "label": "Assumed",
+      "source": "Ours: the sum of people of places.json for the places inside mapped_area of map.json (population tags and our defaults). The service's: The same table, row 'Estimated population', column 'Total in AOI' (about 46,000); read on 28 Nov 2026. The sheet says that the estimate is based on the Copernicus Global Human Settlement Layer"
+    },
+    {
+      "what": "Depth sources on 2026-02-19: the depth picture against the depth classes, on the road pieces",
+      "under_water_km": 20.28,
+      "depth_known_km": 20.22,
+      "deep_km": 10.32,
+      "deep_by_picture_km": 10.32,
+      "deep_by_class_km": 5.94,
+      "sources_disagree_km": 0.0,
+      "label": "Modelled",
+      "source": "Our measurement on the road pieces, from two layers of the same package of the Copernicus Emergency Management Service (EMSR868, Orestiada): the depth picture (floodDepthA, the .tif file) and the areas of depth classes (floodDepthA, the .shp file). deep_km is the sum of deep_m of flood.json: a metre is deep when either source says at least depth_limit_m. sources_disagree_km: the picture has a value below the limit and the class starts at or above it. Which source is right is not established: to verify with the service's documents"
+    },
+    {
+      "what": "Depth sources on 2026-02-24: the depth picture against the depth classes, on the road pieces",
+      "under_water_km": 24.88,
+      "depth_known_km": 13.54,
+      "deep_km": 7.61,
+      "deep_by_picture_km": 3.99,
+      "deep_by_class_km": 6.35,
+      "sources_disagree_km": 2.54,
+      "label": "Modelled",
+      "source": "Our measurement on the road pieces, from two layers of the same package of the Copernicus Emergency Management Service (EMSR868, Orestiada): the depth picture (floodDepthA, the .tif file) and the areas of depth classes (floodDepthA, the .shp file). deep_km is the sum of deep_m of flood.json: a metre is deep when either source says at least depth_limit_m. sources_disagree_km: the picture has a value below the limit and the class starts at or above it. Which source is right is not established: to verify with the service's documents"
+    },
+    {
+      "what": "Depth sources on 2026-02-26: the depth picture against the depth classes, on the road pieces",
+      "under_water_km": 19.89,
+      "depth_known_km": 19.83,
+      "deep_km": 9.06,
+      "deep_by_picture_km": 9.06,
+      "deep_by_class_km": 4.86,
+      "sources_disagree_km": 0.0,
+      "label": "Modelled",
+      "source": "Our measurement on the road pieces, from two layers of the same package of the Copernicus Emergency Management Service (EMSR868, Orestiada): the depth picture (floodDepthA, the .tif file) and the areas of depth classes (floodDepthA, the .shp file). deep_km is the sum of deep_m of flood.json: a metre is deep when either source says at least depth_limit_m. sources_disagree_km: the picture has a value below the limit and the class starts at or above it. Which source is right is not established: to verify with the service's documents"
+    },
+    {
+      "what": "Depth sources on 2026-02-27: the depth picture against the depth classes, on the road pieces",
+      "under_water_km": 22.28,
+      "depth_known_km": 15.62,
+      "deep_km": 6.94,
+      "deep_by_picture_km": 5.43,
+      "deep_by_class_km": 4.86,
+      "sources_disagree_km": 1.12,
+      "label": "Modelled",
+      "source": "Our measurement on the road pieces, from two layers of the same package of the Copernicus Emergency Management Service (EMSR868, Orestiada): the depth picture (floodDepthA, the .tif file) and the areas of depth classes (floodDepthA, the .shp file). deep_km is the sum of deep_m of flood.json: a metre is deep when either source says at least depth_limit_m. sources_disagree_km: the picture has a value below the limit and the class starts at or above it. Which source is right is not established: to verify with the service's documents"
+    }
+  ]
+}
