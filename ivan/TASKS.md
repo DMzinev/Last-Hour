@@ -6,9 +6,34 @@
 
 ## Now
 
-- **Before the engine (T1b, T3, T4): the method question.** A mentor's feedback on 28 Nov says the gravity model has too few inputs here. `docs/spec/2026-11-28-method-basis-and-data.md`, section 8, proposes traffic per road from counts and a published random forest, with a go or no-go check. **Decided: decisions 019 and 020, and `docs/SPEC.md` version 6.** Q16 is answered: the forest is not used for euros (`docs/experiments/2026-11-28-forest-against-counts.md`).
-- **Next task:** finish T3 (read the scenario folder, options, write the results file), then T4. T1b and T10 are done; T5d waits for Ivan's yes on the canvas.
+- **Next task:** finish T3. The status rule and the cost of one state exist and are tested. Left: read a scenario
+  folder, apply options with their days, the 1,000 repeats, write the results file and compare it with
+  `contracts/worked-example.results.json`. Then T4 (Evros).
 - **First prompt:** `Read docs/SPEC.md and ivan/TASKS.md and continue with task T3.`
+- **Done on 28 Nov:** T1b (the example results file), T10 (the business calculator), the first part of T3.
+  T5d is drawn and waits for Ivan's yes.
+
+## Waiting on Ivan
+
+- **The push.** The branch `build` has many local commits that `origin` does not have. Dimitar sees none of the
+  specification from version 4 on, the decisions 018-022, the example file or the code until it is pushed.
+- **The bridge screenshots** for the one measured Galileo report (requirement X7, task T6d). Nine images arrived in
+  `Documents/Images` (outside this repository) on 28 Nov; nobody has read them yet.
+- **A yes on the dashboard sketch** (decision 022): `docs/design/canvas-v2/Dashboard.dc.html`, also on the design
+  canvas at https://claude.ai/code/artifact/aff0f40a-9ef9-44f9-8c1e-c520f747f294 (private to Ivan).
+- **A read of decisions 019 to 022.** Their wording is the assistant's.
+- **B8:** build the supply-chain ripple line, or leave it as a pitch sentence.
+
+## Known state
+
+- The proof of concept does not need to be fully verifiable: the checks of `docs/SPEC.md`, section 3.8, are goals,
+  not gates. A figure that has not passed its check is shown as "preliminary" or "illustrative".
+- Real Copernicus flood data for Evros (19 and 24 Feb) is on this machine in `../local-work/data/emsr868_del` and
+  `emsr868_m2`, outside the repository. A one-off overlay found 529 m of road 51 under the observed water
+  (`docs/experiments/2026-11-28-road-51-under-observed-water.md`). It is not in the engine yet.
+- The engine core needs only Python's standard library. `pytest` and `networkx` are not installed; tests run with
+  `python3 -m unittest ivan/tests/test_engine_core.py` and `node --test ivan/tests/business.test.js`.
+- Dimitar's board still names the files of an older agreement A. Only Dimitar writes in `dimitar/`.
 
 ## Folder
 
