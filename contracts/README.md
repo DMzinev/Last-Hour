@@ -9,13 +9,21 @@ form of the two agreements of `docs/SPEC.md`, section 4. **All its numbers are A
 | `worked-example.results.json` | B: a results file (`docs/SPEC.md`, section 4.4) | Ivan | Dimitar | T1b |
 | `worked-example.settings.json` | The toy values of the example, in the form of the engine's settings file (not part of an agreement) | Ivan | - | T1b |
 
-- **Written on 28 Nov 2026 (task T1b):** `worked-example.results.json` and `worked-example.settings.json`. The numbers were
-  worked out by hand from the example and typed in; a script only assembled the file and checked that the parts add
-  up to requirement C7. Dimitar has not approved them yet (task T1c).
+- **`worked-example.results.json` is the engine's own output** for `worked-example/` (written on 28 Nov 2026, task
+  T3; it replaced the file typed by hand in task T1b, at Ivan's word). The figures worked out by hand (requirement
+  C7) are typed into the engine's tests, so they are checked apart from this file. Dimitar has not approved it yet
+  (task T1c).
+- **How it was written:** `python3 -m ivan.engine.run <folder> --settings contracts/worked-example.settings.json
+  --out contracts/worked-example.results.json`, on a copy of `worked-example/` with `traffic.json` and
+  `sources.json` added (`ivan/tests/test_engine_run.py`, `folder_in_todays_form`). Once the folder itself has the
+  two files, the command runs on it directly.
 - **How to read a number:** the `label` and `source` of an object cover every number inside it that has no label of
   its own. A money figure is `p10` / `p50` / `p90`; in this example the three are equal, because its inputs have no
   range. `null` means "not computed".
-- **The five states** are `S0` (both crossings closed) to `S4`; an option is a list of states with days.
+- **The eight states:** `S0` is the day after the flood (X1 `confirmed_closed`, X2 `unclear`). `S1` and `S2` are
+  the two answers to "check first" for X2. `S3` to `S7` are the states of the option steps. Find a state by its id
+  from `scenario.dates`, `check_first` or an option's `steps`; never by its position. A value the engine has not
+  computed yet is `null`.
 - The engine's first test: reading `worked-example/` must give the numbers of `worked-example.results.json`.
 - The page's first test: `worked-example.results.json` goes in, the prepared screen comes out.
 - **After both yeses of task T1c the form is frozen:** fields are only added, never renamed or removed, and each

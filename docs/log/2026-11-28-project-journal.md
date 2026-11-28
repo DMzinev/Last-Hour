@@ -230,3 +230,6 @@ by a person); owners and licences in `docs/stack.md`; plan revision 4 with the 1
   worked example it gives every number of the hand-typed example (12,360 / 14,220 / 2,460 euros; order O3, O1,
   O2); 32 tests pass. Not checked: no person has run it by hand; the example folder is still in the form of
   specification version 4, so the test adds `traffic.json` and `sources.json` to a copy of it. Remaining: T4.
+- At Ivan's word the hand-typed `contracts/worked-example.results.json` was replaced by the engine's output: eight
+  states, the date `day-0`, the six statuses. The engine's tests now compare with it exactly (30 pass); the
+  calculator's tests still pass (9). Not checked: Dimitar has not read the new file (T1c).
