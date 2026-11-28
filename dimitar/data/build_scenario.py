@@ -1001,9 +1001,11 @@ def people_check(spec, places, mapped_area):
         "places_without_a_number": int(len(inside) - len(known)),
         "service_estimate": spec["service_estimate"], "difference": ours - spec["service_estimate"],
         "difference_share": round((ours - spec["service_estimate"]) / spec["service_estimate"], 3),
-        "label": "Derived",
+        "of_which_from_the_population_grid": int(known.loc[known["label"] == "Modelled", "people"].sum()),
+        "label": "Modelled" if (known["label"] == "Modelled").any() else "Derived",
         "source": "Ours: the sum of people of places.json for the places inside mapped_area of map.json that "
-                  "have a population tag in OpenStreetMap. No default is filled in for the others (decision 024). "
+                  "have a number: a population tag of OpenStreetMap, or the population grid where the recipe "
+                  "names one. No default is filled in for the others (decision 024). "
                   "The service's: " + spec["source"],
     }
 
@@ -1034,6 +1036,18 @@ def build(recipe_path, out=None, say=print):
     place_types = recipe["places"]["types"]
     places = people.tie_to_junctions(
         people.places_table(people.download_places(area, place_types), place_types, crs), junctions)
+    # Places without a population tag take their people from the population grid, where the recipe names one
+    # and its file is on this computer. Without the file they stay unknown: nothing is filled in.
+    grid_summary, grid = None, recipe["places"].get("grid")
+    if grid:
+        archive = (base / grid["file"]).resolve()
+        if archive.exists():
+            say("People from the population grid ...")
+            share, _, _ = people.grid_people_by_place(
+                places, f"/vsizip/{archive.as_posix()}/{grid['tif']}", area, crs)
+            places, grid_summary = people.fill_from_grid(places, share, grid)
+        else:
+            say(f"The population grid {archive.name} is not on this computer: places without a tag stay unknown")
 
     # A recipe without a "water" block has no flood map: flood.json then takes its head from the
     # "flood" block of the recipe and has no rows, and the map file has empty water for each date.
@@ -1102,6 +1116,8 @@ def build(recipe_path, out=None, say=print):
         checks.extend(flooded_km_check(c, rows_by_date[c["date"]], pieces))
     if "people_in_mapped_area" in recipe.get("checks", {}) and mapped_area is not None:
         checks.append(people_check(recipe["checks"]["people_in_mapped_area"], places, mapped_area))
+    if grid_summary is not None:
+        checks.append(grid_summary)
     if spec is not None and spec.get("depth_classes"):
         for date, rows in rows_by_date.items():
             checks.append(depth_sources_check(date, rows, spec["depth_classes"]["check_source"]))
@@ -1192,7 +1208,8 @@ def build(recipe_path, out=None, say=print):
         "pieces": int(len(pieces)), "bridge_pieces": int(pieces["bridge"].sum()), "junctions": int(len(junctions)),
         "pieces_with_a_tagged_speed": int((pieces["speed_label"] == "Observed").sum()),
         "places": int(len(places)), "people": int(places["people"].sum()),
-        "places_with_a_population_tag": int(places["people"].notna().sum()),
+        "places_with_a_number_of_people": int(places["people"].notna().sum()),
+        "places_with_a_population_tag": int((places["source"] == people.OBSERVED_SOURCE).sum()),
         "places_without_a_number_of_people": int(places["people"].isna().sum()),
         "main_town": main_town,
         "per_date": per_date,

@@ -17,6 +17,7 @@ import numpy as np
 import osmnx as ox
 import pandas as pd
 import pytest
+import rasterio
 import shapely
 from rasterio.transform import from_origin
 from shapely.geometry import LineString, Point, box
@@ -364,6 +365,57 @@ def test_a_place_gets_its_nearest_junction():
                               "y": [here["y"] + 40, here["y"]]})
     tied = people.tie_to_junctions(table, junctions)
     assert tied.iloc[0]["junction"] == "near" and tied.iloc[0]["junction_m"] == 50.0
+
+
+# ---------------------------------------------------------------- the population grid
+
+def hand_made_grid(folder):
+    """A grid of 2 rows and 4 columns of 100 m cells, in the metric coordinate system itself.
+
+    Row at the top:    10  20  30  40
+    Row at the bottom:  1   2   -   4      ("-" is a cell with no data)
+    Output: (the path of the file; the two places; the study area in longitude and latitude).
+    West stands in the middle of the first column, East in the middle of the last, Far 5 km to the north.
+    The study area covers the first three columns: the last column (40 and 4) lies outside it.
+    """
+    path = folder / "grid.tif"
+    values = np.array([[10, 20, 30, 40], [1, 2, -200, 4]], dtype="float32")
+    with rasterio.open(path, "w", driver="GTiff", height=2, width=4, count=1, dtype="float32", crs=METRIC,
+                       transform=from_origin(X0, Y0 + 200, 100, 100), nodata=-200) as out:
+        out.write(values, 1)
+    places = pd.DataFrame({
+        "id": ["west", "east", "far"], "x": [X0 + 50, X0 + 350, X0 + 150], "y": [Y0 + 100, Y0 + 100, Y0 + 5100],
+        "people": [np.nan, 500.0, np.nan], "label": ["Observed"] * 3,
+        "source": ["no tag", "OpenStreetMap population tag", "no tag"]})
+    area = gpd.GeoSeries([box(X0, Y0, X0 + 300, Y0 + 200)], crs=METRIC).to_crs("EPSG:4326").iloc[0]
+    return path, places, area
+
+
+def test_each_grid_cell_goes_to_its_nearest_place_and_only_inside_the_area(tmp_path):
+    path, places, area = hand_made_grid(tmp_path)
+    share, total, cells = people.grid_people_by_place(places, str(path), area, METRIC)
+    # Columns 1 and 2 are nearer to West (10 + 1 + 20 + 2); column 3 is nearer to East (30; its other cell
+    # has no data). Column 4 is outside the study area. Far is nearest to no cell.
+    assert list(share) == [33.0, 30.0, 0.0]
+    assert (total, cells) == (63.0, 5), "the cell without data and the cells outside the area are not counted"
+
+
+def test_only_a_place_without_a_tag_takes_the_grid_and_an_empty_share_stays_unknown(tmp_path):
+    path, places, area = hand_made_grid(tmp_path)
+    share, _, _ = people.grid_people_by_place(places, str(path), area, METRIC)
+    spec = {"name": "A hand-made grid", "label": "Modelled", "source": "Made up for this test"}
+    table, summary = people.fill_from_grid(places, share, spec)
+    table = table.set_index("id")
+    assert table.at["west", "people"] == 33 and table.at["west", "label"] == "Modelled"
+    assert "nearer to this place than to any other" in table.at["west", "source"]
+    assert table.at["east", "people"] == 500 and table.at["east", "label"] == "Observed", "a tag is kept"
+    assert pd.isna(table.at["far", "people"]), "no people in its cells: unknown, never zero"
+    assert "has no people in the cells nearest" in table.at["far", "source"]
+    assert summary["grid_people_in_study_area"] == 63 and summary["label"] == "Modelled"
+    assert (summary["places_filled_from_the_grid"], summary["people_filled_from_the_grid"]) == (1, 33)
+    assert summary["places_still_without_a_number"] == 1
+    assert (summary["their_people_by_tag"], summary["their_people_by_grid"]) == (500, 30)
+    assert pd.isna(places.loc[0, "people"]), "the table handed in is not changed"
 
 
 # ---------------------------------------------------------------- the files

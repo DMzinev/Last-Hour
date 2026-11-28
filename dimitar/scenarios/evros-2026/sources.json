@@ -55,6 +55,17 @@
     "note": "The map changes every day: the same question asked on another day can give another answer, so the checksum identifies our copy, not the map. The copy also holds the answers for the Tsarevo area."
   },
   {
+    "what": "People of the places that have no population tag: the population grid GHS-POP R2023A, estimate for 2025, 100 m cells, tile R5_C21",
+    "provider": "European Commission, Joint Research Centre (Global Human Settlement Layer)",
+    "address": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2025_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_POP_E2025_GLOBE_R2023A_54009_100_V1_0_R5_C21.zip",
+    "licence": "Free of charge, © European Union, 2023; reuse is authorised, provided the source is acknowledged (Commission Decision 2011/833/EU), as the data package document inside the archive says. To be cited as: Schiavina M., Freire S., Carioli A., MacManus K. (2023): GHS-POP R2023A - GHS population grid multitemporal (1975-2030). European Commission, Joint Research Centre (JRC). doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE",
+    "downloaded": "2026-11-28",
+    "checksum": "34a17a4c739081367d856cc9c5cd1210eb5236e6763cdaa6385a5be04352c388",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "GHS_POP_E2025_GLOBE_R2023A_54009_100_V1_0_R5_C21.zip",
+    "note": "Downloaded by us on 28 Nov 2026 at 18:16, with Dimitar's yes. The checksum was computed right after the download and is checked again at every build."
+  },
+  {
     "what": "Traffic counts on road 51 (stations 32 and 33): monthly mean daily traffic at the new counting stations, 2016",
     "provider": "Egnatia Odos SA, observatory",
     "address": "observatory.egnatia.gr; the address of the file itself is to verify with the teammate, who read it",
