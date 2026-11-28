@@ -30,7 +30,9 @@
   4. **Requirement C8** now tests lost hours, not total cost. The route is the fastest one (C3), so closing a
      fast road can shorten the kilometres, and the total can fall on a correct engine. This narrows a check;
      the alternative, choosing the route by cost, is a change of the model and was not taken.
-  5. **Requirement C4: each value is labelled by what was done.** Only Evros is fitted to two counts. The
+  5. **Requirement C4 is written for any scenario, and each value is labelled by what was done.** The
+     requirement names no station, month or country (Ivan, in chat: a general solution, not one tailored to
+     Greece); the facts of each case stay in the final idea and in the scenario folder. Only Evros is fitted to two counts. The
      Tsarevo count is an upper limit. Gabrovo is checked against a modelled range. A value that is not fitted
      stays Assumed. This corrects "fitted in all three cases" (decision 014, point 8).
   6. **Decision 016, point 20:** the scaling by population change is Modelled, not Derived, because the
@@ -39,14 +41,15 @@
      only in May to August 2016. Station 33 has no February figure and neither station has a full year.
   8. **Requirement D3:** the difference to the service's figures is accepted by Ivan before task T4.
   9. **Stack:** the typeface is stored in the repository (the register said "Google Fonts or self-hosted").
-  10. **A fitted trip rate holds against the limit of 5.6 km per person per day** (raised as Q13). The limit
-      was set for the Assumed range (decision 014); the fit is the later decision (016, point 17), and cutting
-      a fitted value would make "fitted to the counts" untrue. The results file shows the kilometres per person
-      per day next to the limit. Not taken: the limit cuts the fitted value.
+  10. **The limit of 5.6 km per person per day is withdrawn** (raised as Q13; decision 014, consequences).
+      Re-opened on 28 Nov: the Eurostat article gives 5.6 km for urban trips only, under 100 km inside one
+      urban area. The trip estimate counts trips between places, so the figure bounds another quantity. No
+      other limit replaces it. Not taken: keeping it as a check next to the fitted value.
   11. **The fit uses the counts as decision 014, point 8, names them** (raised as Q14): all 2,137 vehicles of
       February 2016 at station 32, each taken as a car with 1.7 people, and the ratio of May to August 2016.
       Both are said on the page; the first is labelled Assumed. Not taken: a fit to vehicle class 2 only
-      (1,678 vehicles, euros about 27 % lower), because the table has no legend and a search found none; it
+      (1,678 vehicles, euros about 27 % lower), because the table has no legend. One thesis says class 2 is
+      private cars and light vans (search summary, not opened); the operator's own legend was not found. It
       goes to the "Later" list.
   12. **Five labels; the weakest input decides** (raised as Q15). "Fitted" is a label of its own, as decision
       016 already asks ("fitted to counts of <year>"). A computed number carries the label of its weakest
@@ -59,8 +62,8 @@
   - Easier: T1a and T1b can be written; the engine needs no scenario name in its code.
   - Harder: Dimitar's T1a and T2a write one more file (`options.json`). The order of Modelled and Fitted in
     point 12 is the reviewer's reading; it changes no euro label.
-  - Not re-opened in the review: the Eurostat page behind the 5.6 km (server error) and table 87 of the EU
-    handbook.
+  - Re-opened and confirmed: tables 87 and 94 of the EU handbook; the direct-award limit; the road 51 counts.
+    Re-opened and not confirmed: the 5.6 km limit (point 10).
 - Related files:
   - `docs/reviews/2026-11-28-spec-stack-decisions.md`, `docs/backlog.md`
   - `docs/SPEC.md` (version 4), `docs/spec/2026-11-28-final-idea.md`, `docs/stack.md`

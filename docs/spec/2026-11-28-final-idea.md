@@ -91,7 +91,7 @@ low / most likely / high figures and "option A is cheaper than B in N % of the r
 | Value of time, Bulgaria (Tsarevo, Gabrovo) | 3.0 / 5.8 / 8.5 EUR per person-hour | The same table and rule (Checked). The Gabrovo - Shipka report uses 4.4 and 11.9, which agrees |
 | People per car | 1.7 | EU handbook, table 94, EU average (Checked) |
 | Cost per km, per car | 0.13 / 0.16 / 0.30 EUR | Low and likely: fuel plus other running costs for 2015 and 2020 in the Gabrovo - Shipka report, table 7.4 (Checked). High: a case study in the Commission's 2014 guide to cost-benefit analysis (search summary) |
-| Trips between places per person per day (`r`) | 0.15 / 0.30 / 0.60 | **Assumed, with one real limit.** Eurostat's travel surveys give 5.6 km travelled per person per day in Greece, the lowest of 13 countries (Checked). So in Evros `r` times the average trip length of the model may not exceed 5.6 km; a draw above it is cut back. No such figure exists for Bulgaria. It drives the euros most (rank correlation 0.79 in the trial) |
+| Trips between places per person per day (`r`) | 0.15 / 0.30 / 0.60 | **Assumed.** **The limit below is withdrawn by decision record 018, point 10:** re-opened on 28 Nov, the Eurostat figure covers urban trips only (under 100 km inside one urban area), so it does not bound trips between places. Earlier text: Eurostat's travel surveys give 5.6 km travelled per person per day in Greece, the lowest of 13 countries (Checked). So in Evros `r` times the average trip length of the model may not exceed 5.6 km; a draw above it is cut back. No such figure exists for Bulgaria. It drives the euros most (rank correlation 0.79 in the trial) |
 | `β`, per minute | Starting range 0.02 / 0.05 / 0.10 | **Fitted** to the ratio of the two counts on road 51 (decision 17). Until the code runs, the starting range is Assumed. Studies of commuting find 0.07-0.12 per minute, and lower values for longer trips (search summary) |
 | Hours counted for a trip that cannot be made | Low: the longest detour of any pair that still has a route. High: 8. Most likely: the middle | Low limit **Derived** from the network; high limit a stated convention, one working day (decision 18). These trips are also shown as a number per day (requirement C2) |
 | Speed on a "slow" section; depth threshold | 20 km/h; 0.3 m | **Assumed** (after Pregnolato et al. 2017, not read by us) |
@@ -109,8 +109,11 @@ Added by decision record 018 (points 10-12):
   was not opened).
 - "Fitted" is a label of its own, and a computed number carries the label of its weakest input. Every euro
   figure has Assumed inputs, so every euro figure is labelled Assumed.
-- The fit uses all counted vehicles, each taken as a car with 1.7 people (Assumed). Once `r` is fitted, the
-  5.6 km limit no longer cuts it: the limit bounds the Assumed range only, and the results file shows both.
+- The fit uses all counted vehicles, each taken as a car with 1.7 people (Assumed). The limit of 5.6 km per
+  person per day is withdrawn (see the table above).
+- Re-opened on 28 Nov and confirmed: table 87 of the handbook (inter-urban trips by car, 2016 euros per
+  person-hour: Greece 4.1 personal and 11.4 commuting-business; Bulgaria 3.0 and 8.5) and table 94 (1.7
+  people per car, EU28).
 
 The worked example of the specification (30,360 / 68,220 / 110,460 EUR) keeps its own toy values. It tests the
 arithmetic, not these inputs.
