@@ -9,13 +9,13 @@ A record of the planning session with the AI assistant: what was asked, what was
 | Repository `DMzinev/Last-Hour` exists: private, MIT licence, `main` with one initial commit (`3cace84`, the licence) | Repository page on github.com |
 | Branch `prototype` created from `main` | Branches page lists `main` and `prototype` |
 | Review of github.com/cassinihackathons against our plan | `docs/reviews/2026-11-27-cassinihackathons-review.md` |
-| Decisions 003-007 written after the team confirmed them in chat | `docs/decisions/` |
+| Decisions 003-007 written after a team member confirmed them in chat | `docs/decisions/` |
 | Plan revision 3 | `docs/plan/2026-11-27-approved-plan.md` |
 | `CLAUDE.md` updated; decision 002 marked as partly replaced | Files in this folder |
 
 The GitHub command-line tool (`gh`) is not installed on this computer. The repository work was done in the browser.
 
-## 2. Questions the team asked, and the answers
+## 2. Questions a team member asked, and the answers
 
 1. **Create a repository "last hour".** GitHub does not allow spaces in names. The repository is `DMzinev/Last-Hour`.
 2. **Create a branch `prototype` from `main`.** Done (section 1).
@@ -109,3 +109,9 @@ The cloud cover is for the whole tile, not only the study area.
 - State Agency for Road Safety report (API data sources): https://www.sars.gov.bg/wp-content/uploads/2025/09/Doklad-BDP_obsht.pdf
 - UNECE road traffic volumes (presentation): https://archive.unescwa.org/sites/www.unescwa.org/files/u1442/2_unece_road_traffic_volumes_and_sdgs-alexander_blackburn.pdf
 - OpenCelliD: https://wiki.openstreetmap.org/wiki/OpenCellID
+
+## 8. Addendum, 28 Nov 2026
+
+- **After this log was written:** `docs/` and `howto/` were pushed to `prototype` on 27 Nov 2026 at 23:33 (commit `be925ec`). This was step 1 of section 6, done with git from a temporary copy of the repository.
+- **Wording:** on 28 Nov "the team" was changed to "a team member" where one person confirmed something in chat. This applies to this log and to the status lines of decisions 003-007.
+- **What came next:** decisions 008 and 009 and the work of 28 Nov are in `docs/log/2026-11-28-session-log.md`.
