@@ -15,6 +15,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Next Hour</title>
+  <meta name="description" content="What a flood's road closures cost per day as detour cost, how many people are cut off, and which crossing to check first.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#15171C">
   <link rel="stylesheet" href="vendor/leaflet.css">
   <link rel="stylesheet" href="css/page.css">
 </head>
@@ -22,22 +25,27 @@
   <div class="page">
     <header id="view-top" class="top"></header>
 
-    <main class="main">
-      <div class="column">
+    <!-- The map stays in sight on the left. The right side shows one part at a
+         time: "data-in" names the tab that a part belongs to, and "data-panel"
+         on the main element (set by js/views/headline.js) names the tab on
+         show. The stylesheet hides the other parts; the print view shows all. -->
+    <main id="view-main" class="main" data-panel="now">
+      <div class="column column-map">
         <section id="view-map" aria-label="Map"></section>
-        <section id="view-table"></section>
+        <nav id="view-dates" class="timeline" aria-label="Date" hidden></nav>
       </div>
-      <div class="column">
-        <section id="view-story" class="story" hidden></section>
-        <section id="view-lead" class="lead"></section>
-        <section id="view-options"></section>
+      <div class="column column-side">
+        <nav id="view-tabs" class="tabs" aria-label="Parts of the page"></nav>
+        <section id="view-story" class="story" data-in="now" hidden></section>
+        <section id="view-lead" class="lead" data-in="now"></section>
+        <section id="view-checkfirst" data-in="check"></section>
+        <section id="view-reports" data-in="check"></section>
+        <section id="view-options" data-in="options"></section>
+        <section id="view-records" data-in="records" hidden></section>
+        <section id="view-table" data-in="numbers"></section>
+        <section id="view-sources" class="sources" data-in="numbers"></section>
       </div>
-      <section id="view-checkfirst"></section>
-      <section id="view-records" hidden></section>
-      <section id="view-reports"></section>
     </main>
-
-    <footer id="view-sources" class="sources"></footer>
   </div>
 
   <noscript>

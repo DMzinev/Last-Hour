@@ -1,6 +1,6 @@
-// What it does: draws the map on the blue field with Leaflet and no background
+// What it does: draws the map on its dark panel with Leaflet and no background
 //   map: the water of the chosen date in two hatches, the roads of our own map
-//   file in white, the sections of the results file (or, without one, the
+//   file as plain lines, the sections of the results file (or, without one, the
 //   sections that a record names) by their line style and width, a ring at the
 //   place of each record, the places as dots with their names, and the legend.
 //   The words of a section appear when the pointer is over it. No number is
@@ -12,7 +12,9 @@
 //   until the user zooms in or points at its dot.
 // What it reads: screen.map of js/viewstate.js (dimitar/web/SCREEN.md,
 //   section 12). Every colour, dash pattern and line width arrives ready, and
-//   so does the area to fit.
+//   so does the area to fit. The stylesheet sets the colour of a line again
+//   by its class (css/page.css, "Road states"): the same white and yellow on
+//   the screen, ink in the print view.
 // What it gives: NextHour.views.map(screen, send). It draws into the element
 //   "view-map" and sends the action of the fit button on a click. It holds no
 //   arithmetic and never reads the results file.
@@ -72,6 +74,10 @@
   // not laid out for a moment). The map tool cannot fit an area into no room,
   // so such a field is left as it is and fitted when it has room again.
   var FIT_SMALLEST_FIELD = [160, 64];
+  // A window at least this high, in px, has room for the map, its open legend
+  // and the timeline of the dates together (the stylesheet gives the map the
+  // window's height less 360).
+  var LEGEND_OPEN_FROM_HEIGHT = 1100;
 
   var kept = null;
 
@@ -87,7 +93,7 @@
     return nest.map(swap);
   }
 
-  // Makes the blue field, the Leaflet map, its panes and the fit button. Runs once.
+  // Makes the map field, the Leaflet map, its panes and the fit button. Runs once.
   function build(mount) {
     var L = root.L;
     dom.clear(mount);
@@ -96,6 +102,11 @@
     var canvas = dom.el("div", "map-canvas");
     var empty = dom.el("p", "map-empty");
     var legend = dom.el("div", "map-legend");
+    // The legend sits behind one line, so that the map with it is never
+    // taller than the window: open on a tall window, closed on a low one.
+    // It is decided once, here; after that the fold is the user's.
+    var legendFold = dom.folded("map-legend-fold", "", legend);
+    legendFold.open = !(root.innerHeight < LEGEND_OPEN_FROM_HEIGHT);
     var defs = dom.el("div", "map-defs-holder");
     defs.innerHTML = DEFS_MARKUP;
 
@@ -124,6 +135,7 @@
       canvas: canvas,
       empty: empty,
       legend: legend,
+      legendFold: legendFold,
       renderers: renderers,
       group: L.layerGroup().addTo(map),
       named: [],        // the dots of the places whose names are drawn, in the order of the screen object
@@ -141,7 +153,7 @@
         k.send(k.fitAction);
       }
     });
-    dom.add(field, [canvas, k.fitButton, empty, legend, defs]);
+    dom.add(field, [canvas, k.fitButton, empty, legendFold, defs]);
     mount.appendChild(field);
 
     // After a zoom the names sit elsewhere: decide again which ones have room.
@@ -157,6 +169,17 @@
       fit(k, k.bounds);
       declutter(k);
     });
+    // A map that was never fitted (the field had no room when the page was
+    // drawn) gets no "resize" from the map tool. When the window changes
+    // size, try the fit again; the lines drawn so far appear with it.
+    if (typeof root.addEventListener === "function") {
+      root.addEventListener("resize", function () {
+        if (k.fitted === null && !k.canvas.hidden) {
+          fit(k, k.bounds);
+          declutter(k);
+        }
+      });
+    }
     return k;
   }
 
@@ -201,6 +224,12 @@
   function fit(k, bounds) {
     var size = k.map.getSize();
     if (size.x < FIT_SMALLEST_FIELD[0] || size.y < FIT_SMALLEST_FIELD[1]) {
+      // The map tool remembers the size it measured and, until it has shown
+      // an area once, does not measure again by itself. So a page first
+      // loaded into a window of no size would keep an empty map for good.
+      // "_sizeChanged" is the map tool's own mark (Leaflet 1.9.4, the copy in
+      // vendor/) that makes its next getSize() measure the field anew.
+      k.map._sizeChanged = true;
       return;
     }
     var wanted = JSON.stringify([bounds, size.x, size.y]);
@@ -405,9 +434,14 @@
     return holder;
   }
 
-  function ringSample() {
+  // The ring of the legend, in the class that the screen object gives: the
+  // class of the status that all the records share, or the plain sample.
+  function ringSample(cssClass) {
     var holder = dom.el("span", "sample-holder");
     holder.innerHTML = RING_SAMPLE_MARKUP;
+    if (cssClass) {
+      holder.querySelector("circle").setAttribute("class", cssClass);
+    }
     return holder;
   }
 
@@ -424,7 +458,7 @@
       states.appendChild(legendEntry(lineSample(item.style), item.text));
     });
     if (view.markers_legend.show) {
-      states.appendChild(legendEntry(ringSample(), view.markers_legend.text));
+      states.appendChild(legendEntry(ringSample(view.markers_legend.css_class), view.markers_legend.text));
     }
     k.legend.appendChild(states);
 
@@ -469,7 +503,8 @@
     k.empty.textContent = view.empty_text;
     k.empty.hidden = view.available;
     k.canvas.hidden = !view.available;
-    k.legend.hidden = !view.available;
+    k.legendFold.hidden = !view.available;
+    k.legendFold.firstChild.textContent = view.legend_heading;
 
     // The fit button: its words and its action come from the screen object.
     var button = view.fit.button;

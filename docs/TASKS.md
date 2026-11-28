@@ -34,6 +34,48 @@ Hi Dimitar, `build` has T4 and the README. In order of priority:
 
 Decision numbers: your 025 and 026 stand; my "business figures are never stored" is now 027.
 
+### Message to Ivan (from Dimitar, 28 Nov 2026, 20:20; written by Dimitar's assistant at his request)
+
+Hi Ivan, `build` now has the page in the dark look of your decision 022, and the results of a hunt for bugs.
+The full list of what I need from you is in `dimitar/TASKS.md`, table "Needs from the other". In order of
+what the demo needs:
+
+1. **Look at the page and say whether it is your sketch** (requirement S12: "compared with the sketches by the
+   designer"). Start a server in `dimitar/web` or open `dimitar/web/index.html`. Yellow is kept for what needs
+   attention: closed and unclear roads, "Hypothetical scenario", the chosen date, a pressed answer, the outline
+   of "check first". "Real event" is grey. The print view is white. Not built: the timeline with a play
+   button, the information line (S13), the mark of the road an option reopens (S14). The typeface is the
+   fallback (Arial): Sofia Sans is to be in `ivan/design/`, which does not exist yet.
+2. **Three things in the Evros results** (found by running the page on `ivan/results/evros-2026.json`; no
+   number on the page differs from the file):
+   - The order of `check_first` ranks nothing: all 454 sides of `loss_if_wrong` are 0. The cost per day differs
+     between "if open" and "if closed" for 13 of the 227 entries (none on 19 Feb, 4 on 24 Feb, 6 on 26 Feb,
+     3 on 27 Feb; corrected at 20:30: the first version of this message said three). The three largest
+     differences stand at position 24 of 74 on 24 Feb (10,368 EUR a day) and at 49 and 54 of 54 on 26 Feb
+     (24,677 and 30,590 EUR a day). A tie could be broken by the difference between "if closed" and "if open". The
+     page no longer says "the first one is the one to check first" when the first entry's loss is 0.
+   - `extra_minutes_main_corridor` is 0 beside "at most 46,634 EUR per day": `ivan/engine/run.py`, line 214,
+     takes the first of two corridors with equal traffic; the costly one has 28.8 minutes.
+   - The `name` of a state made for an answer lists every section with its status (about 2,500 characters).
+     The page leaves out a name longer than 120 characters.
+3. **Please run the engine again** on Evros (the folder changed after your run) and on Gabrovo (it needs a
+   settings file for Bulgaria); see the rows of 19:32 in the same table. The engine still stops on Tsarevo.
+4. **`.gitignore` before the repository is public.** It does not stop `handoff/`, `CLAUDE.md`, `context/`,
+   `.claude/`, `dimitar/results/` or `results/`, and stops only the caches of `experiments/`,
+   `dimitar/engine/`, `src/`, `tests/` and `data/`. Nothing private is in any branch or in history today (all
+   78 commits of the four branches were searched; no key, token or password either). **Added at 20:24 at Dimitar's word, so that nothing gets mixed up; the file is shared, so change the
+   lines if you see a reason.** No file of any branch lies under one of them: `/handoff/`, `/CLAUDE.md`, `/context/`,
+   `/experiments/`, `/.claude/`, `/dimitar/data/raw/`, `/dimitar/engine/`, `/dimitar/results/`, `/src/`,
+   `/tests/`, `/results/`, `/data/`, `/web/`.
+5. **Your personal e-mail address is in the author field of 51 commits** (mine is in the first commit). It
+   cannot be taken out without rewriting history, which we do not do. If you want, set GitHub's "keep my
+   email addresses private" for the commits to come.
+6. **Terms of use still "to verify":** the Eurostat tables, the two map layers of the Joint Research Centre and
+   the traffic counts of Egnatia Odos (`docs/stack.md`, `README.md`). You opened those sources; the counts'
+   terms are the least certain.
+7. The decisions 025, 026 and 028 are mine; you have not seen them. The measured Galileo report stands on a
+   footbridge (028): a yes or no from you is asked in the table.
+
 ## Rules that keep us moving
 
 1. **One task in progress per person.**
@@ -51,8 +93,8 @@ Time boxes are from plan revision 4; the box of T1c is the manager's (Assumed).
 | # | Task | Serves | Who | Minutes | Needs first | Done when | Status |
 |---|---|---|---|---|---|---|---|
 | T1c | Each reads the other's example in `contracts/` and says yes or asks for a change. After the two yeses, fields are only added | X1 | Ivan and Dimitar | 15 | T1a, T1b | Both examples are approved and the freeze is written in the log | to do |
-| T2c | Evros places with no population tag: the number of the European population grid (D6), or null until the grid is in. No default by type of place. The engine refuses the folder until then (decision 024) | D6, H7 | Dimitar | 30 | - | No place in `places.json` has people labelled Assumed; the engine runs on the folder | to do |
-| T2d | Evros `traffic.json` (agreement A, spec version 5 and later), in place of `counts.json` for the engine. One row per count: `id`, `from` and `to` (place ids), `vehicles_per_day` with `value`, `low`, `high`, then `year`, `month`, `kind` ("count"), `provider`, `label`, `source`. The two ends come from the source, never chosen by us (decision 024): station 33 is "between Didymoteicho and Thourio" in Egnatia's wording (4,954 a day, Dec 2015; range 4,954 to 5,889 over its months); station 32 names only "the Soufli bypass", so it is left out unless a source names its other end | C4, D7, H7 | Dimitar | 20 | T2c | The engine runs on `dimitar/scenarios/evros-2026/` | to do |
+| T2c | Evros places with no population tag: the number of the European population grid (D6), or null until the grid is in. No default by type of place. The engine refuses the folder until then (decision 024) | D6, H7 | Dimitar | 30 | - | No place in `places.json` has people labelled Assumed; the engine runs on the folder | **done** 28 Nov, 18:24 (`5d63e0a`, `288c7b1`): 34 places by OpenStreetMap tag, 38 from the population grid GHS-POP R2023A (estimate for 2025, Modelled; decision 026); no default; the engine runs |
+| T2d | Evros `traffic.json` (agreement A, spec version 5 and later), in place of `counts.json` for the engine. One row per count: `id`, `from` and `to` (place ids), `vehicles_per_day` with `value`, `low`, `high`, then `year`, `month`, `kind` ("count"), `provider`, `label`, `source`. The two ends come from the source, never chosen by us (decision 024): station 33 is "between Didymoteicho and Thourio" in Egnatia's wording (4,954 a day, Dec 2015; range 4,954 to 5,889 over its months); station 32 names only "the Soufli bypass", so it is left out unless a source names its other end | C4, D7, H7 | Dimitar | 20 | T2c | The engine runs on `dimitar/scenarios/evros-2026/` | **done** 28 Nov, 18:13 (`5d63e0a`); since `7842042` Ivan's upper-limit row is written from the recipe as well |
 | T6b-fix | Tsarevo: the closure record of the state bridge on road III-9901 is matched to section `6275678124-6275678125-0`, which is not on the fastest Tsarevo - Ahtopol route: closed, slow or open, the corridor gains 0.0 minutes. Check the match (the bridge piece `6275678127-6275678126-0` lies next to it) or whether a parallel road bypasses it | D4, O1 | Dimitar | 20 | T6b | Closing the bridge gives the Tsarevo - Ahtopol corridor a detour | **checked 28 Nov, 19:10; the done-when cannot be met from the data.** The match is right: the record stands 0.0 m from the middle of `6275678124-6275678125-0`, the only bridge piece of road 9901 at that point; the piece `6275678127-6275678126-0` is another bridge 7.1 km away, and closing it leaves Tsarevo - Ahtopol with no route. A parallel street does bypass the state bridge: on today's map the fastest route (15.35 min) runs over the municipal street Нестинарка, the street of the detour of 2023, and is 0.46 min faster than the way over the state bridge (15.81 min); every speed on that street is Assumed. Without the street and the bridge there is no route. Details in `dimitar/TASKS.md` |
 | T5a-fix | The page with the slimmer results form (spec 4.4): in `viewstate.js`, `shownResult`, an answered "check first" replaces whole section entries with the answer state's, which now hold only `id`, `status`, `evidence`; merge them into the base entry instead (`Object.assign({}, entry, over[id])`), or names and bridges vanish in the answered view. Also: the comment of `perDate` says it returns null when the date has nothing, but for a list it returns an empty list | S5, S13 | Dimitar | 10 | - | An answered "check first" keeps every section's name | **done** 28 Nov, 19:05: the answer's entry is merged into the date's own entry; money from an upper limit reads "at most"; two tests. The page shows the engine's Evros results |
 | T7d | Pin the versions in `requirements.txt` from the computer that built the scenario folders (`pip freeze` for the libraries listed there) | X3 | Dimitar | 5 | - | Every line of `requirements.txt` has a version | **done** 28 Nov, 19:06 (Python 3.12.10 on Dimitar's computer) |

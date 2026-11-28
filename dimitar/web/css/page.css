@@ -1,26 +1,42 @@
+/* Hallmark · checked: 2026-11-28, by hand against references/gates.md (the linter sloplint was not run) · genre: modern-minimal (inferred) · scope: app screen
+ * fixed: 10 (23, 24a, 25, 26b, 34, 40, 49a, F3, F16, F23) · structural findings: listed in dimitar/TASKS.md, block 20:05
+ * built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · waive 7b · the print block sets the paper token to white · the print view is paper, as decision 022 of this project says */
 /*
-  What it does: the look of the page, after the "Signpost" design system
-    (docs/design/DESIGN.md): one blue field with a white inset line carries the
-    map; everything else is plain text on white. No shadows, no gradients, no
-    cards, no pills. It is the page's own small stylesheet until the shared one
-    exists.
+  What it does: the look of the page, after decision 022 and section 0 of
+    docs/design/DESIGN.md: a dark neutral screen with the map first. The map
+    sits on a panel that takes about half of the screen; everything else is
+    plain text on the dark ground. Yellow means "look here" and nothing else:
+    closed and unclear roads, "check first", the chosen item of a switch, a
+    pressed answer. No shadows, no gradients, no cards, no pills. The print
+    view is white, because it is paper (DESIGN.md, sections 1 to 6): there the
+    same ten colour tokens take the values of the white look, and what is
+    yellow on the screen is ink, told apart by its dash pattern.
+    It is the page's own small stylesheet until the shared one exists.
   What it reads: the class names that js/views/*.js put on the page, and the
     classes of the map tool (vendor/leaflet.css, loaded before this file).
-  What it gives: the colours of DESIGN.md section 2 as variables, the sizes of
-    section 3, the layout of section 4, the shapes of section 6 and the road
-    states of section 7. Only the fallback font stack is used: no font file is
-    loaded. One rule set for a phone width and one for print.
+  What it gives: the ten colour tokens below, used for every colour of the
+    page (the road colours that arrive from the screen object as attributes
+    are set again here by class, so that the print view can change them);
+    the sizes of DESIGN.md section 3; the layout; the road states of section
+    7. Only the fallback font stack is used: no font file is loaded. One rule
+    set for a phone width and one for print.
+  Checked: the three chart colours on the dark ground, with the palette
+    validator of the assistant's chart guide on 28 Nov 2026 (lightness,
+    colour-blind separation, contrast of 3:1 against #15171C: all pass; teal
+    and blue are close for one rare kind of colour blindness, so the 2 px gap
+    between the parts, the key and the table stay).
 */
 
-/* ---- Tokens (DESIGN.md, sections 2, 3 and 4) ---- */
+/* ---- Tokens: ten colours (DESIGN.md, section 0), then sizes and spaces ---- */
 :root {
-  --ground: #FFFFFF;
-  --ink: #10264D;
-  --muted: #4C5B78;
-  --rule: #D9DFEA;
-  --sign: #1B4FA8;
-  --sign-yellow: #FFD500;
-  --water: #9DC3F2;
+  --ground: #15171C;
+  --panel: #1C1F26;
+  --line: #2C313B;
+  --text: #E9ECF1;
+  --muted: #9BA5B5;
+  --yellow: #FFD500;
+  --water: #3D7DD8;
   --c-cannot: #D9730D;
   --c-time: #2F6FD0;
   --c-km: #2A9D8F;
@@ -34,6 +50,7 @@
   --size-note: 15px;
   --size-legend: 14px;
 
+  --space-0: 2px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -42,7 +59,17 @@
   --space-6: 32px;
   --space-7: 40px;
 
-  --map-height: 600px;
+  /* The map is never taller than the window lets it be: it stays in sight
+     while the right side is read. */
+  --map-height: clamp(300px, calc(100vh - 360px), 640px);
+
+  /* One radius for a control, one for a panel; the side of a colour key. */
+  --radius-control: 4px;
+  --radius-panel: 6px;
+  --key-size: 12px;
+
+  /* The browser's own parts (scroll bars, the mark of a folded text) follow. */
+  color-scheme: dark;
 }
 
 /* ---- Base ---- */
@@ -55,15 +82,36 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  background: var(--ground);
+  overflow-x: clip;
+  scrollbar-color: var(--line) var(--ground);
 }
 
 body {
   margin: 0;
   background: var(--ground);
-  color: var(--ink);
+  color: var(--text);
   font: 400 var(--size-body)/1.4 var(--face);
   font-variant-numeric: tabular-nums;
   overflow-wrap: break-word;
+  overflow-x: clip;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--yellow);
+  color: var(--ground);
+}
+
+a {
+  color: var(--text);
+}
+
+a:hover {
+  color: var(--yellow);
 }
 
 [hidden] {
@@ -88,7 +136,7 @@ ol {
 }
 
 .page {
-  max-width: 1240px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: var(--space-5) var(--space-5) var(--space-7);
 }
@@ -99,12 +147,14 @@ ol {
   font-weight: 500;
   line-height: 1.1;
   text-wrap: balance;
+  min-width: 0;
 }
 
 .section-heading {
   font-size: var(--size-section);
   font-weight: 500;
   line-height: 1.25;
+  text-wrap: balance;
 }
 
 .item-heading {
@@ -141,7 +191,7 @@ ol {
   color: var(--muted);
 }
 
-/* ---- Buttons and switches (DESIGN.md, sections 6 and 7) ---- */
+/* ---- Buttons and switches (DESIGN.md, sections 0 and 7) ---- */
 button {
   font: inherit;
   color: inherit;
@@ -149,7 +199,7 @@ button {
 
 .text-button {
   min-height: 44px;
-  padding: 8px 0 5px;
+  padding: var(--space-2) 0 var(--space-1);
   border: 0;
   border-bottom: 3px solid transparent;
   border-radius: 0;
@@ -158,32 +208,68 @@ button {
   cursor: pointer;
 }
 
-.text-button.is-current {
-  border-bottom-color: var(--ink);
+/* Under the pointer and while pressed: a grey line, so that yellow stays the
+   mark of the chosen item alone. */
+.text-button:hover {
+  border-bottom-color: var(--line);
 }
 
+.text-button:active {
+  border-bottom-color: var(--muted);
+}
+
+/* The chosen item of a switch: the one yellow line under it. */
+.text-button.is-current,
+.text-button.is-current:hover {
+  border-bottom-color: var(--yellow);
+}
+
+/* The name of a scenario or a date stays on one line. */
+.switch-button {
+  white-space: nowrap;
+}
+
+/* An answer to "check first". Its edge is grey until it is pressed: yellow is
+   kept for the answer that was given. */
 .answer-button {
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: 1px solid var(--ink);
-  border-radius: 6px;
-  background: var(--ground);
-  color: var(--ink);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
   font-size: var(--size-note);
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.answer-button.is-pressed {
-  background: var(--ink);
+.answer-button:hover {
+  border-color: var(--text);
+}
+
+.answer-button:active {
+  background: var(--panel);
+}
+
+.answer-button.is-pressed,
+.answer-button.is-pressed:hover {
+  border-color: var(--yellow);
+  background: var(--yellow);
   color: var(--ground);
 }
 
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 button:focus-visible,
+a:focus-visible,
 .leaflet-container a:focus-visible,
 .leaflet-container:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
 }
 
 .switch {
@@ -202,27 +288,44 @@ button:focus-visible,
 .top {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-2);
 }
 
+/* The name of the page and the scenarios, over a rule across the page. */
 .topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  align-self: stretch;
   gap: 0 var(--space-7);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
 }
 
 .brand {
   font-weight: 600;
 }
 
+/* What kind of scenario this is, always in sight, in an outline. "Real event"
+   is grey; "Hypothetical scenario" is yellow, because it must not be missed. */
 .banner {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font-size: var(--size-note);
   font-weight: 500;
+}
+
+.banner-hypothetical {
+  border-color: var(--yellow);
+  color: var(--yellow);
 }
 
 /* Test data: one short sentence. */
 .notice {
-  max-width: 100ch;
+  max-width: 75ch;
   margin-top: var(--space-2);
   font-size: var(--size-note);
   font-weight: 500;
@@ -265,60 +368,139 @@ button:focus-visible,
   font-weight: 500;
 }
 
-/* ---- Layout: the map and the table on the left, the lead number and the
-        options on the right; "check first" and the reports across the page ---- */
+/* ---- Layout: the map first, on the left half, and in sight while the page
+        is scrolled; on the right the tabs and the one part on show ---- */
 .main {
   display: grid;
-  grid-template-columns: minmax(0, 11fr) minmax(0, 12fr);
-  gap: var(--space-7);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-6);
   align-items: start;
-  margin-top: var(--space-6);
+  margin-top: var(--space-5);
 }
 
 .column {
   display: flex;
   flex-direction: column;
-  gap: var(--space-7);
+  gap: var(--space-6);
   min-width: 0;
 }
 
-#view-checkfirst,
-#view-records,
-#view-reports {
-  grid-column: 1 / -1;
-  min-width: 0;
+/* The map, its legend and the timeline of the dates stay in sight together.
+   Where an open legend makes them taller than the window, the column scrolls
+   by itself, so that the timeline can always be reached. */
+.column-map {
+  position: sticky;
+  top: var(--space-4);
+  gap: var(--space-3);
+  max-height: calc(100vh - var(--space-6));
+  overflow-y: auto;
 }
 
-/* ---- The map field: the one blue surface (DESIGN.md, sections 1 and 6) ---- */
+/* The timeline of the dates, under the map: one outlined button per date, in
+   the order of the file; the chosen date is filled with yellow. */
+.timeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.timeline-dates {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.date-button {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.date-button:hover {
+  border-color: var(--text);
+}
+
+.date-button:active {
+  background: var(--panel);
+}
+
+.date-main {
+  font-size: var(--size-note);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.date-sub {
+  font-size: var(--size-legend);
+  color: var(--muted);
+}
+
+.date-button.is-current,
+.date-button.is-current:hover {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: var(--ground);
+}
+
+.date-button.is-current .date-sub {
+  color: var(--ground);
+}
+
+/* The tabs: the same text buttons as the switches at the top, over a rule. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.tab-button {
+  font-weight: 500;
+}
+
+/* One part at a time, on a screen: the main element names the tab on show
+   ("data-panel"), each part names its tab ("data-in"), and the parts of the
+   other tabs take no room. Paper shows every part. */
+@media screen {
+  .main[data-panel="now"] [data-in]:not([data-in="now"]),
+  .main[data-panel="check"] [data-in]:not([data-in="check"]),
+  .main[data-panel="options"] [data-in]:not([data-in="options"]),
+  .main[data-panel="records"] [data-in]:not([data-in="records"]),
+  .main[data-panel="numbers"] [data-in]:not([data-in="numbers"]) {
+    display: none;
+  }
+}
+/* ---- The map field: the one panel of the page (DESIGN.md, section 0) ---- */
 .map-field {
   position: relative;
-  padding: 13px;
-  border-radius: 16px;
-  background: var(--sign);
-  color: var(--ground);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  color: var(--text);
   font-size: var(--size-legend);
-}
-
-/* The white line of a road sign: 3 px wide, its inner edge 13 px inside. */
-.map-field::after {
-  content: "";
-  position: absolute;
-  inset: 10px;
-  border: 3px solid var(--ground);
-  border-radius: 7px;
-  pointer-events: none;
-  z-index: 1000;
 }
 
 .map-canvas {
   height: var(--map-height);
-  border-radius: 4px;
 }
 
 .map-canvas.leaflet-container {
-  background: var(--sign);
+  background: var(--panel);
   font: inherit;
-  color: var(--ink);
+  color: var(--text);
 }
 
 .map-empty {
@@ -334,25 +516,30 @@ button:focus-visible,
 }
 
 /* The one button of the map: it switches between the affected part and the
-   whole area. It sits inside the white line, in the top right corner. */
+   whole area. It sits in the top right corner of the panel. */
 .map-fit-button {
   position: absolute;
-  top: 23px;
-  right: 23px;
+  top: var(--space-3);
+  right: var(--space-3);
   z-index: 1001;
   min-height: 36px;
   padding: 0 var(--space-3);
-  border: 0;
-  border-radius: 6px;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-control);
   background: var(--ground);
-  color: var(--ink);
+  color: var(--text);
   font-size: var(--size-legend);
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.map-fit-button:focus-visible {
-  outline-color: var(--ground);
+.map-fit-button:hover {
+  border-color: var(--text);
+}
+
+.map-fit-button:active {
+  background: var(--panel);
 }
 
 /* The map tool's panes, from the bottom up: water, roads, sections, the rings
@@ -377,33 +564,38 @@ button:focus-visible,
 }
 
 .area-outline {
-  stroke: var(--ground);
+  stroke: var(--muted);
   stroke-width: 1;
-  stroke-opacity: 0.45;
+  stroke-opacity: 0.6;
   stroke-dasharray: 2 6;
 }
 
-/* Road states (DESIGN.md, section 7). The colour, the dash pattern and the
-   width of each line arrive from the screen object; these rules only name
-   them, so that the states are in one place of the stylesheet too. */
+/* Road states (DESIGN.md, section 7). The dash pattern and the width of each
+   line arrive from the screen object. Its colour arrives too, as an attribute
+   (white or yellow); the rules below set it again from the tokens, so that
+   the print view can draw the same lines in ink. */
 .road {
   fill: none;
 }
 
 .road-open,
-.road-confirmed_open {
-  stroke: var(--ground);
+.road-confirmed-open,
+.road-unknown {
+  stroke: var(--text);
 }
 
 .road-slow,
 .road-closed,
 .road-unclear,
-.road-confirmed_closed {
-  stroke: var(--sign-yellow);
+.road-confirmed-closed {
+  stroke: var(--yellow);
 }
 
+/* A plain road of the map file, which no result names: grey, so that the
+   sections of the results stand out. */
 .road-base {
-  stroke-opacity: 0.8;
+  stroke: var(--muted);
+  stroke-opacity: 0.55;
 }
 
 .road-hit {
@@ -412,7 +604,9 @@ button:focus-visible,
 }
 
 .place-dot {
-  fill: var(--ground);
+  fill: var(--text);
+  stroke: var(--panel);
+  stroke-width: 1.5;
 }
 
 .place-unnamed {
@@ -424,32 +618,58 @@ button:focus-visible,
   fill-opacity: 0.45;
 }
 
-/* The ring at the place of a record. Its colour arrives from the screen
-   object; the inside is empty but answers to the pointer. */
+/* The ring at the place of a record: the colour of the line of its status.
+   The inside is empty but answers to the pointer. */
 .record-mark {
   cursor: help;
 }
 
+.record-mark-open,
+.record-mark-confirmed-open,
+.record-mark-unknown {
+  stroke: var(--text);
+}
+
+.record-mark-slow,
+.record-mark-closed,
+.record-mark-unclear,
+.record-mark-confirmed-closed {
+  stroke: var(--yellow);
+}
+
 .record-mark-sample {
   fill: none;
-  stroke: var(--sign-yellow);
+  stroke: var(--yellow);
+  stroke-width: 3;
+}
+
+/* The ring of the legend where all records say the same: the colour of that
+   status comes from the rules above. */
+.record-mark-in-legend {
+  fill: none;
   stroke-width: 3;
 }
 
 /* The name of a place. Its box starts left of its dot and keeps a little room
    around the text: the map view compares these boxes, so two names never
    touch and no name is written over the dot of a name that is shown. The
-   text itself stays right of the dot. */
+   text itself stays right of the dot. The thin edge in the colour of the
+   panel keeps a name readable where a road runs under it. */
 .leaflet-tooltip.place-label {
-  padding: 3px var(--space-2) 3px 18px;
+  padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--space-4) + var(--space-0));
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
-  color: var(--ground);
+  color: var(--text);
   font-size: var(--size-legend);
   font-weight: 500;
   line-height: 1.1;
+  text-shadow:
+    -1px -1px 0 var(--panel),
+    1px -1px 0 var(--panel),
+    -1px 1px 0 var(--panel),
+    1px 1px 0 var(--panel);
 }
 
 /* A name that would be written over another one: hidden until the user zooms
@@ -458,11 +678,11 @@ button:focus-visible,
   visibility: hidden;
 }
 
-/* Shown under the pointer: the blue is laid under the text only, not over the dot. */
+/* Shown under the pointer: the panel is laid under the text only, not over the dot. */
 .leaflet-tooltip.place-label.label-hidden.label-show {
   visibility: visible;
   z-index: 1;
-  background: var(--sign);
+  background: var(--panel);
   background-clip: content-box;
 }
 
@@ -470,15 +690,16 @@ button:focus-visible,
   cursor: help;
 }
 
+/* What we know about the road or the record under the pointer. */
 .leaflet-tooltip.map-hover {
   width: max-content;
   max-width: 260px;
   padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: var(--ground);
   box-shadow: none;
-  color: var(--ink);
+  color: var(--text);
   font-size: var(--size-legend);
   line-height: 1.35;
   white-space: normal;
@@ -489,37 +710,68 @@ button:focus-visible,
   display: none;
 }
 
-/* The zoom buttons of the map tool, without its shadow. */
+/* The zoom buttons of the map tool, without its shadow and its white, as far
+   from the corner as the fit button. */
+.leaflet-container .leaflet-top .leaflet-control {
+  margin-top: var(--space-3);
+}
+
+.leaflet-container .leaflet-left .leaflet-control {
+  margin-left: var(--space-3);
+}
+
 .leaflet-container .leaflet-bar {
-  border: 0;
-  border-radius: 6px;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-control);
   box-shadow: none;
 }
 
-.leaflet-container .leaflet-bar a {
+.leaflet-container .leaflet-bar a,
+.leaflet-container .leaflet-bar a:hover,
+.leaflet-container .leaflet-bar a:focus {
   width: 36px;
   height: 36px;
   line-height: 36px;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--line);
   background: var(--ground);
-  color: var(--ink);
+  color: var(--text);
+}
+
+.leaflet-container .leaflet-bar a:hover {
+  color: var(--yellow);
+}
+
+.leaflet-container .leaflet-bar a.leaflet-disabled,
+.leaflet-container .leaflet-bar a.leaflet-disabled:hover {
+  background: var(--ground);
+  color: var(--muted);
 }
 
 .leaflet-container .leaflet-bar a:first-child {
-  border-radius: 6px 6px 0 0;
+  border-radius: 3px 3px 0 0;
 }
 
 .leaflet-container .leaflet-bar a:last-child {
   border-bottom: 0;
-  border-radius: 0 0 6px 6px;
+  border-radius: 0 0 3px 3px;
 }
 
-/* The legend, inside the blue field: yellow never sits on white. */
+/* The legend, inside the panel, under a rule, behind one line: open on a
+   tall window, closed on a low one (js/views/map.js decides once). */
+.map-legend-fold {
+  border-top: 1px solid var(--line);
+}
+
+.map-legend-fold > .fold-line {
+  padding: var(--space-2) var(--space-3);
+  font-weight: 500;
+}
+
 .map-legend {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-3) var(--space-2);
+  padding: 0 var(--space-3) var(--space-2);
 }
 
 .legend-list {
@@ -532,6 +784,10 @@ button:focus-visible,
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+}
+
+.legend-note {
+  color: var(--muted);
 }
 
 .sample-holder {
@@ -599,6 +855,11 @@ button:focus-visible,
   font-weight: 500;
 }
 
+/* The short words beside a second number carry their full sentence as hover text. */
+.second-name.has-hint {
+  cursor: help;
+}
+
 .second-value.fig-missing {
   font-size: var(--size-body);
   font-weight: 400;
@@ -639,9 +900,9 @@ button:focus-visible,
 .key {
   display: inline-block;
   flex: none;
-  width: 12px;
-  height: 12px;
-  border-radius: 2px;
+  width: var(--key-size);
+  height: var(--key-size);
+  border-radius: var(--space-0);
 }
 
 /* The three chart colours: fixed, never used for text. The first is the count
@@ -741,14 +1002,14 @@ button:focus-visible,
 
 .bar-track {
   display: flex;
-  gap: 2px;
+  gap: var(--space-0);
   height: 20px;
 }
 
 .bar-part {
   flex: 0 1 auto;
   min-width: 2px;
-  border-radius: 3px;
+  border-radius: var(--space-0);
   cursor: help;
 }
 
@@ -756,14 +1017,14 @@ button:focus-visible,
 .range-track {
   position: relative;
   height: 10px;
-  margin-top: 2px;
+  margin-top: var(--space-0);
 }
 
 .range-line {
   position: absolute;
   top: 4px;
   height: 2px;
-  background: var(--ink);
+  background: var(--text);
   cursor: help;
 }
 
@@ -774,7 +1035,7 @@ button:focus-visible,
   top: -3px;
   width: 2px;
   height: 8px;
-  background: var(--ink);
+  background: var(--text);
 }
 
 .range-line::before {
@@ -810,7 +1071,7 @@ button:focus-visible,
 /* An option of a scenario whose calculation has not run: its name is plain
    text, and its steps carry their days. */
 .option-name-plain {
-  padding: 8px 0 0;
+  padding: var(--space-2) 0 0;
   font-size: var(--size-body);
 }
 
@@ -851,7 +1112,7 @@ button:focus-visible,
 }
 
 .fold-line:focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--yellow);
   outline-offset: 2px;
 }
 
@@ -878,7 +1139,7 @@ table {
 th,
 td {
   padding: var(--space-2) 0 var(--space-2) var(--space-3);
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--line);
   font-weight: 400;
   text-align: right;
   vertical-align: top;
@@ -911,8 +1172,8 @@ thead th {
 
 /* A long name of a cost type wraps under its own text, not under its colour key. */
 .cost-table .row-name {
-  padding-left: 20px;
-  text-indent: -20px;
+  padding-left: calc(var(--key-size) + var(--space-2));
+  text-indent: calc(-1 * (var(--key-size) + var(--space-2)));
 }
 
 .input-table td {
@@ -921,8 +1182,8 @@ thead th {
 
 /* The column of the chosen option: the same 3 px line as the chosen switch. */
 thead th.col-chosen {
-  border-bottom: 3px solid var(--ink);
-  color: var(--ink);
+  border-bottom: 3px solid var(--yellow);
+  color: var(--text);
 }
 
 .row-name .key {
@@ -931,7 +1192,7 @@ thead th.col-chosen {
 
 .row-total th,
 .row-total td {
-  border-top-color: var(--ink);
+  border-top-color: var(--muted);
   font-weight: 600;
 }
 
@@ -948,7 +1209,7 @@ thead th.col-chosen {
    rows above, which are never added to it. */
 .row-beside + .row-cost th,
 .row-beside + .row-cost td {
-  border-top-color: var(--ink);
+  border-top-color: var(--muted);
 }
 
 .table-note {
@@ -956,14 +1217,24 @@ thead th.col-chosen {
   margin-top: var(--space-2);
 }
 
-/* ---- Check first ---- */
+/* ---- Check first: the one outlined block of the page ---- */
+#view-checkfirst {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border: 1px solid var(--yellow);
+  border-radius: var(--radius-panel);
+}
+
+#view-checkfirst > .section-heading {
+  color: var(--yellow);
+}
+
 .section-intro {
   max-width: 70ch;
   margin-top: var(--space-2);
   font-size: var(--size-note);
 }
 
-.check-list,
+/* The field reports stand side by side where there is room. */
 .report-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
@@ -971,7 +1242,6 @@ thead th.col-chosen {
   margin-top: var(--space-4);
 }
 
-.check-item,
 .report {
   display: flex;
   flex-direction: column;
@@ -979,14 +1249,69 @@ thead th.col-chosen {
   font-size: var(--size-note);
 }
 
+/* The sections to check: one short row each, under a rule. Left: the name
+   and the two prepared results. Right: the two answer buttons. Under both:
+   the line "Details". */
+.check-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-3);
+}
+
+.check-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-5);
+  align-items: start;
+  padding: var(--space-3) 0 var(--space-1);
+  border-top: 1px solid var(--line);
+  font-size: var(--size-note);
+}
+
+/* The name stands beside the buttons; the two prepared results run under
+   both, across the whole row, so that they are not squeezed. */
+.check-facts {
+  display: contents;
+}
+
+.check-facts > .item-heading {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  min-width: 0;
+}
+
+.check-facts > p {
+  grid-column: 1 / -1;
+}
+
 .check-buttons {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-2) var(--space-3);
-  margin-top: var(--space-2);
+  grid-column: 2;
+  grid-row: 1;
 }
 
+.check-details {
+  grid-column: 1 / -1;
+}
+
+.check-details > .fold-line,
+.plan-roads > .fold-line {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.check-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 70ch;
+  padding-bottom: var(--space-2);
+}
 .undo-button {
   margin-left: var(--space-2);
 }
@@ -1004,7 +1329,7 @@ thead th.col-chosen {
   flex-direction: column;
   gap: var(--space-2);
   padding-left: var(--space-4);
-  border-left: 1px solid var(--rule);
+  border-left: 1px solid var(--line);
 }
 
 .check-side-name {
@@ -1063,9 +1388,8 @@ thead th.col-chosen {
 
 /* ---- Where the numbers come from ---- */
 .sources {
-  margin-top: var(--space-7);
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--rule);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
 }
 
 .scope-sentence {
@@ -1075,8 +1399,8 @@ thead th.col-chosen {
 
 .sources-columns {
   display: grid;
-  grid-template-columns: minmax(0, 11fr) minmax(0, 12fr);
-  gap: var(--space-7);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
   margin-top: var(--space-5);
 }
 
@@ -1139,10 +1463,10 @@ thead th.col-chosen {
     padding: var(--space-4) var(--space-4) var(--space-6);
   }
 
-  /* One column. The story and the lead number come first, then the map, then
-     the rest. A part that the scenario does not have is hidden and leaves no
-     gap, which is why this is a column of blocks in an order, not a grid of
-     named rows. */
+  /* One column. The map comes first (decision 022), then the story and the
+     lead number, then the rest. A part that the scenario does not have is
+     hidden and leaves no gap, which is why this is a column of blocks in an
+     order, not a grid of named rows. */
   .main {
     display: flex;
     flex-direction: column;
@@ -1159,17 +1483,54 @@ thead th.col-chosen {
     min-width: 0;
   }
 
-  #view-story { order: 1; }
-  #view-lead { order: 2; }
-  #view-map { order: 3; }
-  #view-options { order: 4; }
-  #view-table { order: 5; }
-  #view-checkfirst { order: 6; }
-  #view-records { order: 7; }
-  #view-reports { order: 8; }
+  .column-map {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  #view-map { order: 1; }
+  #view-dates { order: 1; }
+  #view-tabs { order: 2; }
+  #view-story { order: 3; }
+  #view-lead { order: 4; }
+  #view-checkfirst { order: 5; }
+  #view-reports { order: 6; }
+  #view-options { order: 7; }
+  #view-records { order: 8; }
+  #view-table { order: 9; }
+  #view-sources { order: 10; }
+
+  #view-checkfirst {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
 
   .map-fit-button {
     min-height: 44px;
+  }
+
+  /* A section to check: the buttons go under its numbers. */
+  .check-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .check-buttons {
+    justify-content: flex-start;
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .check-facts > .item-heading {
+    grid-row: auto;
+  }
+
+  /* The table scrolls sideways in its own box; the column that names the
+     rows stays in sight. */
+  .cost-table th:first-child,
+  .input-table th:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--ground);
   }
 
   .sources-columns {
@@ -1183,9 +1544,30 @@ thead th.col-chosen {
   }
 }
 
-/* ---- Print: no buttons; the blue field and the bars keep their colours ---- */
+/* ---- Print: white paper (decision 022; DESIGN.md, sections 1 to 6 and the
+        sketch Briefing.dc.html). The ten tokens take the values of the white
+        look. Yellow cannot be read on white, so what is yellow on the screen
+        is ink on paper: a closed, a slow and an unclear road are told apart
+        by their dash patterns, as in the legend. No buttons. ---- */
 @media print {
+  :root {
+    --ground: #FFFFFF;
+    --panel: #FFFFFF;
+    --line: #D9DFEA;
+    --text: #10264D;
+    --muted: #4C5B78;
+    --yellow: #10264D;
+    --water: #4C5B78;
+    --c-cannot: #D9730D;
+    --c-time: #2F6FD0;
+    --c-km: #2A9D8F;
+
+    color-scheme: light;
+  }
+
   .switch,
+  .tabs,
+  .timeline,
   .check-buttons,
   .leaflet-control-container,
   button:not(.option-name) {
@@ -1202,6 +1584,24 @@ thead th.col-chosen {
   .column > *,
   .sources-columns > * {
     margin-top: var(--space-5);
+  }
+
+  /* Paper shows every part, whatever tab was on show (the rule that hides
+     the other parts holds on a screen only), and nothing sticks. */
+  .column-map {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  /* The outline of the sign around the map, in ink. */
+  .map-field {
+    border: 2px solid var(--text);
+    border-radius: 14px;
+  }
+
+  .banner {
+    border-width: 2px;
   }
 
   .map-field,

@@ -62,27 +62,37 @@
     return box;
   }
 
-  function item(entry, send) {
+  // One section to check, as a short row: on the left its name and the two
+  // prepared results side by side ("if closed", "if open"); on the right the
+  // two answer buttons. The engine's sentence, the note and what we lose if
+  // we act on the wrong status sit behind one line, "Details".
+  function item(entry, send, detailsHeading) {
     var box = dom.el("li", "check-item");
     if (entry.answer) {
       box.classList.add("check-answered");
     }
 
-    box.appendChild(dom.el("h3", "item-heading", entry.name));
+    var facts = dom.el("div", "check-facts");
+    facts.appendChild(dom.el("h3", "item-heading", entry.name));
+    facts.appendChild(branch(entry.if_closed));
+    facts.appendChild(branch(entry.if_open));
+    box.appendChild(facts);
+
+    var details = dom.el("div", "check-details-body");
     // The engine's own sentence, as written; "not computed" where it gave none.
     var sentence = dom.el("p", "check-sentence");
     sentence.appendChild(dom.figure(entry.sentence, "", "text"));
-    box.appendChild(sentence);
-    box.appendChild(dom.el("p", "note", entry.shown_as_text));
-
-    box.appendChild(branch(entry.if_closed));
-    box.appendChild(branch(entry.if_open));
-    box.appendChild(loss(entry.loss));
+    details.appendChild(sentence);
+    details.appendChild(dom.el("p", "note", entry.shown_as_text));
+    details.appendChild(loss(entry.loss));
 
     var buttons = dom.el("div", "check-buttons");
     entry.buttons.forEach(function (button) {
       var key = ["check", entry.section, button.id].join(":");
       var node = dom.button(button.text, "answer-button", button.action, send, key, button.pressed);
+      // Every card has the same two buttons: the name read aloud says which
+      // section the button answers for.
+      node.setAttribute("aria-label", [button.text, entry.name].join(": "));
       if (button.pressed) {
         node.classList.add("is-pressed");
       }
@@ -94,14 +104,19 @@
     }
     box.appendChild(buttons);
 
-    box.appendChild(dom.el("p", "answer-text", entry.answer_text));
+    // "No answer yet" is said by the two unpressed buttons; the line is
+    // written only for an answer that was given.
+    if (entry.answer) {
+      facts.appendChild(dom.el("p", "answer-text", entry.answer_text));
+    }
+    box.appendChild(dom.folded("check-details", detailsHeading, details));
     return box;
   }
 
-  function listOf(entries, send) {
+  function listOf(entries, send, detailsHeading) {
     var list = dom.el("ul", "check-list");
     entries.forEach(function (entry) {
-      list.appendChild(item(entry, send));
+      list.appendChild(item(entry, send, detailsHeading));
     });
     return list;
   }
@@ -116,6 +131,13 @@
     if (!dom.showMount(mount, view.show)) {
       return;
     }
+    // A fold that the user opened stays open over a redraw of the same list
+    // (an answer taken back, an option chosen): whether it is open is how the
+    // block is drawn, not a choice, and is read from the block itself. The
+    // number of folded sections tells one list from another (another date).
+    var oldFold = typeof mount.querySelector === "function" ? mount.querySelector(".check-fold") : null;
+    var wasOpen = oldFold !== null && oldFold !== undefined && oldFold.open === true
+      && oldFold.getAttribute("data-count") === String(view.more.length);
     dom.clear(mount);
 
     mount.appendChild(dom.el("h2", "section-heading", view.heading));
@@ -126,13 +148,14 @@
       mount.appendChild(dom.el("p", "note", view.empty_text));
     }
 
-    mount.appendChild(listOf(view.items, send));
+    mount.appendChild(listOf(view.items, send, view.details_heading));
 
     // The further sections, folded behind one line. The fold stays open
     // while one of them carries an answer.
     if (view.more.length) {
-      var fold = dom.folded("check-fold", view.more_heading, listOf(view.more, send));
-      fold.open = view.more_open;
+      var fold = dom.folded("check-fold", view.more_heading, listOf(view.more, send, view.details_heading));
+      fold.open = view.more_open || wasOpen;
+      fold.setAttribute("data-count", String(view.more.length));
       mount.appendChild(fold);
     }
   };
