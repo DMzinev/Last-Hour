@@ -214,3 +214,6 @@ by a person); owners and licences in `docs/stack.md`; plan revision 4 with the 1
 - Task T1b done: `contracts/worked-example.results.json` and `contracts/worked-example.settings.json`, with every
   block of agreement B. Check: the parts add up to requirement C7 (12,360 / 14,220 / 2,460 euros; order O3, O1,
   O2). Not checked: Dimitar has not read it (T1c). Remaining for Ivan: T3.
+- Decision 021 and `docs/SPEC.md` version 7: a business enters its own figures. Task T10 done: the calculator
+  `ivan/calc/business.js`, nine tests pass. The original idea of 11 Aug was compared with the day's evidence in
+  `docs/spec/2026-11-28-verifiable-indirect-cost-system.md`, with four diagrams; requirements B5-B7 follow from it.

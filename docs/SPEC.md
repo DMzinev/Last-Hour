@@ -163,14 +163,17 @@ Decisions 019 and 020. Each point has a check that can fail; a failed check is s
 
 ### 3.9 The business's own figures
 
-Decision 021. The calculator is the one place where the page does arithmetic.
+Decision 021, and `docs/spec/2026-11-28-verifiable-indirect-cost-system.md` for the reasons and the diagrams. The calculator is the one place where the page does arithmetic. It follows the insurers' worksheet for one business: extra cost of working, and gross profit at risk.
 
 | # | The app must | Check | Priority | Source |
 |---|---|---|---|---|
-| B1 | Let a business enter: its place; its own vehicle trips per day and the corridor they use; its own figure per day (revenue or value added); optionally its days of stock and its own cost per vehicle-hour and per km. Each field says where the number comes from, for example "yearly revenue from your statement, divided by the days you work" | The form has these fields and hints | Should | Dec. 021 |
+| B1 | Let a business enter: its place; its own vehicle trips per day and the corridor they use; its gross profit per day (turnover minus the costs that stop when it stops, from its income statement); optionally its days of stock and its own cost per vehicle-hour and per km. Each field says where the number comes from, for example "gross profit of last year from your income statement, divided by the days you work" | The form has these fields and hints | Should | Dec. 021 |
 | B2 | Compute for the chosen option: the detour cost of the business's own trips on the days with a route; the days its place has no road; the days at risk (those days minus the days of stock, never below zero); the amount at risk (days at risk × its figure per day). On a day with no road its trips are not priced | An automatic test on the worked example: a business in Village C with 20 trips a day to Town A, 1,000 euros a day and 2 days of stock gets, under O3, 426 euros and 0 days at risk; under O1, 0 euros and 1 day (1,000 euros); under O2, 246 euros and 4 days (4,000 euros) | Should | Dec. 021 |
 | B3 | Show every result line with its two factors and their labels: "your figure" (Declared) and "our detour" | A person recomputes one line with a calculator | Should | Dec. 021 |
 | B4 | Send nothing the business types anywhere, and keep nothing after the page is closed. A missing figure gives "not entered", never zero | It works with the network off; after a reload the form is empty | Should | Dec. 021 |
+| B5 | Show next to every figure the business entered how far it was verified: Declared (typed), Documented (the document and page are named and the file's checksum is recorded), Confirmed (signed off by a named third party). Never show a higher level than was reached | Tried with one figure at each level | Should | The verifiable-system note, 4.3 |
+| B6 | Let the business save an evidence file for one flood: its figures with their levels, our facts (which road, which days, the detour) with their sources, and every result line. The file is saved on its own computer | The file opens and a person recomputes one line from it | Should | The same note, 4.1 |
+| B7 | Load several evidence files and show an event ledger: one line per source with its level; totals only over lines of the same kind | Three files give three lines and one total | If time | The same note, 4.4 |
 
 ## 4. How it is built, and who owns what
 
@@ -338,6 +341,7 @@ Q16 (does the published forest pass the check against our counts?): answered by 
 | 28 Nov 2026, late afternoon | Version 6. The whole file read again and brought in step. New: the two section 1 bullets (three computed parts and two named gaps; what is new); "people cut off" and "output exposed" in section 2; D10, C12, C13, H5, H6; block `road_repair`; section 4.8 (architecture choices); Q17. Changed: C2, C4, C6, C7, S4, H4, V2, V3; `scenario.json`, `traffic.json`, `traffic`, `sections`, `states`, `options`; sections 4.6 and 5; the header | Ivan: the mentor meant the whole indirect cost, and the architecture choices must be marked. Decision 020 |
 | 28 Nov 2026, evening | While writing the example of agreement B (task T1b): D11 (the forest as background, if time); O3 and `options` say "ranks ahead", because options are ranked first by vehicle-days with no route; `sections` importance counts those vehicles too; an object's label and source cover its numbers | Task T1b |
 | 28 Nov 2026, evening | Version 7. New: section 3.9 (B1-B4), the label "Declared", the folder `ivan/calc/`. Changed: section 1, S1, H1, H6, sections 4.5, 4.8 and 5 (one exception to "the page computes nothing"). The model is final: no machine learning, no trip estimate | Ivan: let the business put in its own data. Decision 021 |
+| 28 Nov 2026, evening | B1 asks for gross profit per day; new B5 (level of verification), B6 (evidence file), B7 (event ledger, if time) | The original idea compared with today's evidence: `docs/spec/2026-11-28-verifiable-indirect-cost-system.md` |
 
 ## 8. How a part gets built: slices, plans, one review
 

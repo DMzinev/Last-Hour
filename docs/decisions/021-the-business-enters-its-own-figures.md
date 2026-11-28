@@ -6,6 +6,10 @@
   development." The definition and the wording are the reviewer's (an AI assistant); **Ivan has not yet read
   each point and Dimitar has not seen it.** It narrows gap 4 of decision 020 and makes one exception to its
   architecture choice 18 ("the page computes nothing").
+- Later the same evening: the note `docs/spec/2026-11-28-verifiable-indirect-cost-system.md` compares the original
+  idea with the day's evidence and adds three requirements around the calculator: the level of verification of
+  each figure (B5), an evidence file (B6) and an event ledger (B7, if time). "Its own figure per day" is now its
+  gross profit per day, as in the insurers' worksheet.
 - Context:
   - Decision 020 left the loss of a single business as a named gap: no open data say where companies are,
     what they produce and how long they stop. A mentor's hint pointed at financial statements.
