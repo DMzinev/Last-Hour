@@ -2303,7 +2303,7 @@ test("a picked section: the list and the map answer each other, and a second pre
   const first = vs.prepare(model, start);
   assert.equal(first.map.picked, null);
   assert.equal(first.chosen.picked, null);
-  assert.match(first.map.info_empty_text, /Show on the map/);
+  assert.match(first.map.info_empty_text, /Press a yellow road/);
   const row = first.check_first.items[0];
   assert.equal(row.section, "X2");
   assert.equal(row.picked, false);
@@ -2652,4 +2652,29 @@ test("a press on the ring of a record picks the road of that record", () => {
     }
   });
   assert.ok(screen.map.markers.some((marker) => marker.pick_action !== null), "at least one ring lies on a road that can be picked");
+});
+
+// ---- After the critique by outside rule sets (28 Nov 2026, 23:25) ----
+
+test("the line under the map is a short key of the map; a row of \"check first\" gives its name and its id apart", () => {
+  const screen = vs.prepare(freshModel(), vs.initial(freshModel()));
+  assert.match(screen.map.info_empty_text, /^Yellow line: a road that is slow, closed or unclear\. White line: open\./);
+  assert.match(screen.map.info_empty_text, /Press a yellow road to read what we know about it\.$/);
+  // The sentence on the hatching is said only where the map file holds water for the date.
+  assert.equal(/Blue hatching/.test(screen.map.info_empty_text), screen.map.water.has_water);
+  // A scenario shown from its folder has no statuses of its own: other words.
+  const folder = folderScreen().screen.map;
+  assert.match(folder.info_empty_text, /^A line is a road\./);
+  assert.doesNotMatch(folder.info_empty_text, /Yellow line/);
+  // The lead number names the words that stand before its label.
+  assert.equal(screen.lead.label_name, "Label of this number");
+  // A row: the bold name, and the id only where the name does not tell the rows apart.
+  screen.check_first.items.concat(screen.check_first.more).forEach((item) => {
+    assert.ok(item.name.startsWith(item.title), item.section);
+    assert.equal(item.name, item.id_text ? item.title + " (" + item.id_text + ")" : item.title);
+  });
+  const unnamed = screenWith((results, data) => { delete data.maps[WORKED].section_names; results.states.forEach((state) => (state.sections || []).forEach((entry) => { delete entry.name; })); });
+  unnamed.check_first.items.forEach((item) => {
+    if (item.title === "Unnamed road") { assert.equal(item.id_text, "section " + item.section); }
+  });
 });

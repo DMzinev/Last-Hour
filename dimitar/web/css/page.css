@@ -61,7 +61,7 @@
 
   /* The map is never taller than the window lets it be: it stays in sight
      while the right side is read. */
-  --map-height: clamp(300px, calc(100vh - 420px), 640px);
+  --map-height: clamp(240px, calc(100vh - 350px), 720px);
 
   /* One radius for a control, one for a panel; the side of a colour key. */
   --radius-control: 4px;
@@ -646,7 +646,7 @@ a:focus-visible,
    sections of the results stand out. */
 .road-base {
   stroke: var(--muted);
-  stroke-opacity: 0.55;
+  stroke-opacity: 0.75;
 }
 
 .road-hit {
@@ -841,6 +841,22 @@ a:focus-visible,
   stroke-width: 2;
 }
 
+/* On a screen the rings of the chosen option are drawn on the tab "Options"
+   only: on the other tabs nothing says what they are, and yellow would point
+   at roads that are not the news. Paper shows them. Two rules, so that a
+   browser without ":has" still applies the first. */
+@media screen {
+  .main:not([data-panel="options"]) .option-ring {
+    display: none;
+  }
+}
+
+@media screen {
+  .main:not([data-panel="options"]) .legend-item:has(.option-ring-sample) {
+    display: none;
+  }
+}
+
 /* The ring of a record takes a press: it picks the road under it. */
 .record-mark.is-pickable {
   cursor: pointer;
@@ -993,10 +1009,16 @@ a:focus-visible,
 
 .second-item {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) 0;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  padding: var(--space-2) 0;
   border-top: 1px solid var(--line);
+}
+
+.second-item .second-range {
+  flex-basis: 100%;
 }
 
 .second-name {
@@ -1078,9 +1100,9 @@ a:focus-visible,
 }
 
 .second-value {
-  font-size: var(--size-section);
-  font-weight: 500;
-  line-height: 1.2;
+  font-size: var(--size-body);
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 /* The short words beside a second number carry their full sentence as hover text. */
@@ -1101,13 +1123,23 @@ a:focus-visible,
 }
 
 .lead-meaning {
-  max-width: 60ch;
+  max-width: none;
+}
+
+/* How we know the lead number: the label of the file, in sight. */
+.lead-label {
+  font-size: var(--size-note);
 }
 
 .case-line {
   max-width: 70ch;
   margin-top: var(--space-2);
   font-size: var(--size-note);
+}
+
+/* Under an answer the line stands with the date sentence, directly under the number. */
+.lead-sentence + .case-line {
+  margin-top: 0;
 }
 
 /* ---- Options: one row per option, with a stacked bar ---- */
@@ -1249,6 +1281,11 @@ a:focus-visible,
 /* The bar of a count is lower than the bar of the cost. */
 .bar-count .bar-track {
   height: 12px;
+}
+
+/* An option with no vehicle-days draws no part: the empty track takes no room. */
+.bar-count .bar-track:empty {
+  height: 0;
 }
 
 .bar-track {
@@ -1529,8 +1566,17 @@ thead th.col-chosen {
 
 .check-facts > .item-heading {
   order: 1;
-  flex: 1 1 15rem;
+  flex: 1 1 12rem;
   min-width: 0;
+}
+
+/* The id of a section, where the name alone does not tell the rows apart. */
+.check-id {
+  display: block;
+  font-size: var(--size-legend);
+  font-weight: 400;
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .check-buttons {
@@ -1947,7 +1993,8 @@ thead th.col-chosen {
     cursor: default;
   }
 
-  .tab-notes {
+  .tab-notes,
+  .map-info:not(.has-pick) {
     display: none;
   }
 }

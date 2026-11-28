@@ -73,7 +73,14 @@
     }
 
     var facts = dom.el("div", "check-facts");
-    facts.appendChild(dom.el("h3", "item-heading", entry.name));
+    // The name in bold; the id of the section, where the row carries one, as
+    // a small line under it. The buttons keep the full name for a screen reader.
+    var heading = dom.el("h3", "item-heading", entry.title);
+    if (entry.id_text) {
+      heading.appendChild(dom.space());
+      heading.appendChild(dom.el("span", "check-id", entry.id_text));
+    }
+    facts.appendChild(heading);
     facts.appendChild(branch(entry.if_closed));
     facts.appendChild(branch(entry.if_open));
     box.appendChild(facts);

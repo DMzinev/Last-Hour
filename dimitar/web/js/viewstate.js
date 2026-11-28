@@ -463,7 +463,7 @@
     helpItems: [
       ["What the page shows", "A flood closes roads. This page shows what the closures cost per day as detour cost: the lost time and the extra kilometres of the traffic on the roads that are cut. Detour cost is one part of the indirect loss; lost working time and stopped business are not counted. People cut off and vehicles with no route are counted, never priced."],
       ["Scenario and date", "Choose a scenario at the top. A scenario with several dates has them under the map: the map and every number follow the chosen date. A hypothetical scenario is marked as such beside its name. The address of the page keeps the scenario, the date and the tab, so a reload or a copied address opens the same view."],
-      ["The map", "A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open \"Legend\" under the map). Hatching is the water of the chosen date. A dashed yellow ring marks a road whose status the chosen option changes; a larger dashed ring marks the road you picked. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - zoom; with a mouse the map can be dragged."],
+      ["The map", "A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open \"Legend\" under the map). Hatching is the water of the chosen date. On the tab \"Options\", a dashed yellow ring marks a road whose status the chosen option changes; a larger dashed ring marks the road you picked. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - zoom; with a mouse the map can be dragged."],
       ["Now", "The number that leads is the people cut off when there are any, otherwise the detour cost per day. \"At most\" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. \"Low to high\" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below \"low\" and 1 in 10 exceeds \"high\"."],
       ["What the number rests on", "Under the lead number, \"What this number rests on\" says in plain words what makes it a worst case: how many roads are unclear and counted as closed, whether the satellite saw water on them, and how many places keep a longer route. \"The corridors behind this cost\" lists each corridor with its extra minutes and kilometres. Where a scenario has several dates, a strip shows the detour cost per day of each date; press a date to choose it."],
       ["Check first", "The roads whose status is unclear. Each is counted as closed until a report arrives. \"Confirmed open\" or \"Confirmed closed\" switches the whole page to the result that the calculation prepared for that answer. One answer is kept at a time, and \"Take the answer back\" returns to the result of the date. \"Show on the map\" marks the road. While an answer is on show, a line under the tabs says so, and the strip of dates keeps every date as the file gives it. An answer on this page is not a field report."],
@@ -498,7 +498,14 @@
     calculatorHint: "Opens the business calculator, a page of its own (ivan/calc/business.html). It opens when this page is opened from the folder of the repository.",
     pickShow: "Show on the map",
     pickHide: "Shown on the map",
-    mapInfoEmpty: "Press a marked road on the map, or \"Show on the map\" in the list, to read what we know about it.",
+    leadLabelName: "Label of this number",
+    // The line under the map while no road is picked: a short key of the map
+    // (the legend is folded on a low window) and what a press does.
+    mapInfoKey: "Yellow line: a road that is slow, closed or unclear. White line: open.",
+    mapInfoWater: " Blue hatching: the water of this date.",
+    mapInfoPress: " Press a yellow road to read what we know about it.",
+    mapInfoFolder: "A line is a road. A ring marks the place of a record. Press the ring, or the road under it, to read what the record says.",
+    mapInfoFolderPlain: "A line is a road. A road has no status until a record gives it one.",
     panelsName: "Show",
     panelNames: {
       now: "Now",
@@ -1342,6 +1349,8 @@
       heading: peopleLead ? TEXT.leadHeadingPeople : TEXT.leadHeading,
       meaning: peopleLead ? TEXT.leadMeaningPeople : TEXT.leadMeaningCost,
       scope: TEXT.scopeShort,
+      // The words before the label of the lead number, where the file gives one.
+      label_name: TEXT.leadLabelName,
       calculated: true,
       no_calculation_text: "",
       value: value,
@@ -2259,6 +2268,11 @@
       return {
         section: section,
         name: heading,
+        // The same in two parts, for the heading of the row: the name in
+        // bold, and the id of the section (where the name alone does not tell
+        // the rows apart) as a small line under it.
+        title: isText(named) ? named : TEXT.checkUnnamed,
+        id_text: (!isText(named) || timesNamed[named] > 1) ? "section " + String(section) : "",
         // The engine's own sentence, as written.
         sentence: sentenceFigure(sentence, by, "the results file holds no sentence for this section"),
         shown_as_text: TEXT.checkShownAs,
@@ -2830,7 +2844,9 @@
       area_outline: Array.isArray(outline) && outline.length > 0 ? outline : null,
       sections: sections,
       picked: pickedOf(sections),
-      info_empty_text: TEXT.mapInfoEmpty,
+      info_empty_text: about.calculated
+        ? TEXT.mapInfoKey + ((deep.length > 0 || shallow.length > 0) ? TEXT.mapInfoWater : "") + TEXT.mapInfoPress
+        : (markers.length > 0 ? TEXT.mapInfoFolder : TEXT.mapInfoFolderPlain),
       // A dashed ring on every drawn section that the chosen option changes.
       option_marks: sections.filter(function (section) {
         return list(about.optionSections).indexOf(section.id) !== -1;

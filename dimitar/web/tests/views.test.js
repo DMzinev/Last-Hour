@@ -451,3 +451,33 @@ test("the map view reads only what the view state prepares for the map", () => {
     });
   });
 });
+
+// ---- After the critique by outside rule sets (28 Nov 2026, 23:25) ----
+
+test("the lead block of a cost: the label and the scope sentence under the range, the cost by date before the second numbers", () => {
+  const data = testData();
+  const results = data.results[WORKED];
+  // A second date on state S2, which cuts nobody off: its lead number is the detour cost.
+  results.scenario.dates.push({ id: "day-1", label: "A later day", state: "S2" });
+  const page = openPage(data);
+  page.button("Date:day-1").click();
+  noRubbish(page, "the worked example on its second date");
+  const lead = page.texts()["view-lead"];
+  assert.match(lead, /^Detour cost per day/);
+  const at = (words) => { const index = lead.indexOf(words); assert.ok(index !== -1, "the lead block holds: " + words); return index; };
+  const order = [
+    at("Low to high"), at("Label of this number: Assumed"), at("detour cost, one part of the indirect loss"),
+    at("Detour cost per day, date by date"), at("cut off from the main town")
+  ];
+  assert.deepEqual(order.slice().sort((a, b) => a - b), order, "the parts stand in this order");
+  assert.equal(lead.split("detour cost, one part of the indirect loss").length, 2, "the scope sentence is written once");
+});
+
+test("the lead block of people cut off keeps the scope sentence at its end, and a row of \"check first\" names its section in two parts", () => {
+  const page = openPage(testData());
+  const lead = page.texts()["view-lead"];
+  assert.ok(lead.indexOf("detour cost, one part of the indirect loss") > lead.indexOf("500 vehicles per day"));
+  assert.match(lead, /Label of this number: /);
+  const check = page.texts()["view-checkfirst"];
+  assert.match(check, /Road A - C \(crossing X2\)/, "the name of the section is in the row");
+});

@@ -79,8 +79,8 @@
   var FIT_SMALLEST_FIELD = [160, 64];
   // A window at least this high, in px, has room for the map, its open legend
   // and the timeline of the dates together (the stylesheet gives the map the
-  // window's height less 360).
-  var LEGEND_OPEN_FROM_HEIGHT = 1100;
+  // window's height less 350, at most 720).
+  var LEGEND_OPEN_FROM_HEIGHT = 1180;
 
   var kept = null;
 

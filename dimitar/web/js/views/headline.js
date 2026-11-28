@@ -184,10 +184,25 @@
       return;
     }
 
+    // The order of the lead block: the number; the date; the answer on show
+    // (when there is one); the range; the label of the number; what the euros
+    // are (for a cost); what the number counts; what it rests on; the cost of
+    // every date; the second numbers; the corridors. Blocks are moved, never
+    // reworded: the words and the numbers are the screen object's.
     mount.appendChild(dom.el("p", "lead-sentence", lead.sentence));
-    // What the lead number counts, in one sentence.
-    if (lead.meaning) {
-      mount.appendChild(dom.el("p", "note lead-meaning", lead.meaning));
+
+    // The line that says which case is on show. An answer of the user changes
+    // the number above, so it is said directly under it; without an answer
+    // the line closes the block.
+    function drawCaseLine() {
+      var caseLine = dom.el("p", "case-line", screen.case_line.text);
+      if (screen.case_line.answered) {
+        caseLine.classList.add("case-answered");
+      }
+      mount.appendChild(caseLine);
+    }
+    if (screen.case_line.answered) {
+      drawCaseLine();
     }
 
     // The range of the lead number: a cost has one, a count of people has none.
@@ -200,6 +215,24 @@
       }
       range.appendChild(rangeText);
       mount.appendChild(range);
+    }
+
+    // How we know the lead number: the label the file gives it, in sight and
+    // not only as hover text. A number without a label in the file gets no line.
+    if (lead.value.computed && lead.value.label) {
+      mount.appendChild(dom.line("lead-label", lead.label_name, lead.value, "label"));
+    }
+
+    // The sentence that must be on the page: what the euros are and are not.
+    // Under a cost it stands with the number; under a count of people it
+    // would read as if people were a cost, so there it closes the block.
+    if (lead.kind === "cost") {
+      mount.appendChild(dom.el("p", "scope-line", lead.scope));
+    }
+
+    // What the lead number counts, in one sentence.
+    if (lead.meaning) {
+      mount.appendChild(dom.el("p", "note lead-meaning", lead.meaning));
     }
 
     // What the lead number rests on: said in sight, right under the number.
@@ -216,61 +249,66 @@
     }
 
     // The second numbers stand beside the lead number, each on its own line;
-    // none of them is added to another.
-    var second = dom.el("ul", "second");
-    screen.second.forEach(function (item) {
-      var row = dom.el("li", "second-item");
-      row.appendChild(dom.figure(item.value, "second-value", "full"));
-      // The short words beside the number; the full sentence is their hover text.
-      // A number that is not computed has no unit before the words, so its
-      // full name is written.
-      var name = dom.el("span", "second-name", item.value.computed === false ? item.name : (item.label || item.name));
-      if (item.hint) {
-        name.title = item.hint;
-        name.classList.add("has-hint");
-      }
-      row.appendChild(name);
-      if (item.range && item.value.computed) {
-        var low = dom.el("span", "second-range");
-        low.appendChild(dom.el("span", "line-name", "Low to high: "));
-        low.appendChild(dom.figure(item.range, "", "full"));
-        row.appendChild(low);
-      }
-      second.appendChild(row);
-    });
-    mount.appendChild(second);
+    // none of them is added to another. Drawn after the cost of every date.
+    function drawSecond() {
+      var second = dom.el("ul", "second");
+      screen.second.forEach(function (item) {
+        var row = dom.el("li", "second-item");
+        row.appendChild(dom.figure(item.value, "second-value", "full"));
+        // The short words beside the number; the full sentence is their hover text.
+        // A number that is not computed has no unit before the words, so its
+        // full name is written.
+        var name = dom.el("span", "second-name", item.value.computed === false ? item.name : (item.label || item.name));
+        if (item.hint) {
+          name.title = item.hint;
+          name.classList.add("has-hint");
+        }
+        row.appendChild(name);
+        if (item.range && item.value.computed) {
+          var low = dom.el("span", "second-range");
+          low.appendChild(dom.el("span", "line-name", "Low to high: "));
+          low.appendChild(dom.figure(item.range, "", "full"));
+          row.appendChild(low);
+        }
+        second.appendChild(row);
+      });
+      mount.appendChild(second);
+    }
 
     // The corridors of the state on show: where the cost comes from.
-    var corridors = screen.corridors;
-    if (corridors && corridors.show) {
-      var corridorBox = dom.el("div", "corridors");
-      corridorBox.appendChild(dom.el("h3", "item-heading", corridors.heading));
-      var corridorList = dom.el("ul", "corridor-list");
-      corridors.rows.forEach(function (row) {
-        var entry = dom.el("li", "corridor");
-        var head = dom.el("p", "corridor-head");
-        head.appendChild(dom.el("span", "corridor-name", row.name));
-        head.appendChild(dom.figure(row.vehicles, "corridor-vehicles", "full"));
-        entry.appendChild(head);
-        if (!row.has_route) {
-          entry.appendChild(dom.el("p", "corridor-line", row.no_route_text));
-        } else {
-          var detour = dom.el("p", "corridor-line");
-          detour.appendChild(dom.figure(row.minutes, "", "full"));
-          detour.appendChild(dom.el("span", "line-name", ", "));
-          detour.appendChild(dom.figure(row.km, "", "full"));
-          entry.appendChild(detour);
-          entry.appendChild(dom.line("corridor-line", row.lost_name, row.lost, "full"));
-          entry.appendChild(dom.line("corridor-line", row.km_cost_name, row.km_cost, "full"));
-        }
-        corridorList.appendChild(entry);
-      });
-      corridorBox.appendChild(corridorList);
-      corridorBox.appendChild(dom.el("p", "note", corridors.note));
-      mount.appendChild(corridorBox);
+    function drawCorridors() {
+      var corridors = screen.corridors;
+      if (corridors && corridors.show) {
+        var corridorBox = dom.el("div", "corridors");
+        corridorBox.appendChild(dom.el("h3", "item-heading", corridors.heading));
+        var corridorList = dom.el("ul", "corridor-list");
+        corridors.rows.forEach(function (row) {
+          var entry = dom.el("li", "corridor");
+          var head = dom.el("p", "corridor-head");
+          head.appendChild(dom.el("span", "corridor-name", row.name));
+          head.appendChild(dom.figure(row.vehicles, "corridor-vehicles", "full"));
+          entry.appendChild(head);
+          if (!row.has_route) {
+            entry.appendChild(dom.el("p", "corridor-line", row.no_route_text));
+          } else {
+            var detour = dom.el("p", "corridor-line");
+            detour.appendChild(dom.figure(row.minutes, "", "full"));
+            detour.appendChild(dom.el("span", "line-name", ", "));
+            detour.appendChild(dom.figure(row.km, "", "full"));
+            entry.appendChild(detour);
+            entry.appendChild(dom.line("corridor-line", row.lost_name, row.lost, "full"));
+            entry.appendChild(dom.line("corridor-line", row.km_cost_name, row.km_cost, "full"));
+          }
+          corridorList.appendChild(entry);
+        });
+        corridorBox.appendChild(corridorList);
+        corridorBox.appendChild(dom.el("p", "note", corridors.note));
+        mount.appendChild(corridorBox);
+      }
     }
 
     // The detour cost of every date, side by side; a press chooses the date.
+    // It follows what the number rests on: how the number moved over the dates.
     var strip = screen.strip;
     if (strip && strip.show) {
       var stripBox = dom.el("div", "strip");
@@ -299,14 +337,15 @@
       mount.appendChild(stripBox);
     }
 
-    // The sentence that must be on the page: what the euros are and are not.
-    mount.appendChild(dom.el("p", "scope-line", lead.scope));
+    drawSecond();
+    drawCorridors();
 
-    var caseLine = dom.el("p", "case-line", screen.case_line.text);
-    if (screen.case_line.answered) {
-      caseLine.classList.add("case-answered");
+    if (lead.kind !== "cost") {
+      mount.appendChild(dom.el("p", "scope-line", lead.scope));
     }
-    mount.appendChild(caseLine);
+    if (!screen.case_line.answered) {
+      drawCaseLine();
+    }
   }
 
   views.headline = function (screen, send) {
