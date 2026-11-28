@@ -1,0 +1,38 @@
+# Secrets and local settings: never commit these (the repository becomes public on Sunday)
+.env
+.env.*
+*.key
+*.pem
+credentials*.json
+sh_config.json
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Downloaded data and caches that can be fetched again
+.cache/
+cache/
+*.zip
+*.tif
+*.tiff
+*.pbf
+
+# Editor and system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.~lock.*#

@@ -178,3 +178,12 @@ once `results/<scenario>.json` exists.
 **A working note.** Until this stage the review session followed the project's agent guide but not the team
 guide in `howto/` step by step: no decision records for its own choices, no stack register, no log lines.
 From this stage on it does.
+
+**Gaps closed against the guide (28 Nov, about 02:40):**
+
+- `.gitignore` added, before any code or keys arrive (secrets, local databases, environments, caches).
+- `docs/stack.md` extended with the two data sources the review tests used (OpenStreetMap, Copernicus EMS).
+- The review file's addendum now says which of its parts decisions 008 and 009 supersede.
+
+**Still missing, for a person to do:** `README.md`; `docs/plan/00-goal.md` (the goal in 3-5 sentences, written
+by a person); owners and licences in `docs/stack.md`; plan revision 4 with the 15:00 deadline.

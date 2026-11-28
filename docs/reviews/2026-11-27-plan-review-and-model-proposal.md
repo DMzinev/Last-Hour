@@ -210,6 +210,14 @@ Notes from the same review session. Proposals stay proposals. The test numbers i
 they come from one-off scripts kept outside the repository, with assumed parameters, and must be reproduced
 by the team's own code before they are shown to anyone.
 
+**Superseded in part (28 Nov 2026, night).** After this addendum the team recorded decisions 008 and 009.
+Where they differ from this file, the decisions apply:
+
+- Hospital access is out of the demo (decision 009), so the parts of 9.3, 9.6 and 9.7 that speak of minutes to
+  the hospital describe a next feature, not the demo.
+- The UI brief in 9.6 is replaced by `docs/spec/2026-11-28-interface-concept.md` and `docs/design/DESIGN.md`.
+- Section 6 of this file is merged with the decisions in `docs/reviews/2026-11-28-refinement-of-plan-review.md`.
+
 ### 9.1 Corrections to the sections above
 
 - Finding 3 ("Evros may show very little") is now tested (9.3): no settlement is cut off, but 16 settlements
