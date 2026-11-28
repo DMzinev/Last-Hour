@@ -1,0 +1,22 @@
+{
+  "contract_version": 1,
+  "id": "worked-example",
+  "name": "Worked example",
+  "kind": "hypothetical",
+  "banner": "Hypothetical scenario: worked example, all numbers are illustrative",
+  "country": "EX",
+  "dates": [
+    {"id": "day-0", "label": "The day after the flood"}
+  ],
+  "main_town": "A",
+  "sources": [
+    {"what": "The network, the trips, the repair days and every money value", "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6. Made up so that the arithmetic can be checked by hand"},
+    {"what": "Positions on the map", "label": "Assumed", "source": "Made up for this example; they match no real place"}
+  ],
+  "notes": [
+    "Country 'EX' is not a country: the money values of this example are its own toy values, in contracts/worked-example.settings.json (12 euros per hour, 0.30 euros per km, 3 hours for a trip that cannot be made).",
+    "The example has no traffic counts and no trip estimate: its three trip flows are given in trips.json.",
+    "A temporary bypass of the example runs at half speed. It is written in options.json as status 'slow' on X1. The example's numbers come out only if the settings file of the example sets the slow speed to 24 km/h (half of the 48 km/h of X1)."
+  ]
+}

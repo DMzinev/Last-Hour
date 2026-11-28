@@ -1,0 +1,11 @@
+{
+  "depth_limit_m": 0.3,
+  "label": "Assumed",
+  "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)",
+  "rows": [
+    {"date": "day-0", "section": "X1", "under_water_m": 200, "deep_m": 150,
+     "evidence": "observed", "bridge_over_water": false},
+    {"date": "day-0", "section": "X2", "under_water_m": 120, "deep_m": 120,
+     "evidence": "observed", "bridge_over_water": true}
+  ]
+}

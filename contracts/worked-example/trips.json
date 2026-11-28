@@ -1,0 +1,8 @@
+[
+  {"from": "A", "to": "B", "trips_per_day": 300, "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"},
+  {"from": "A", "to": "C", "trips_per_day": 200, "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"},
+  {"from": "B", "to": "C", "trips_per_day": 50, "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"}
+]

@@ -1,0 +1,15 @@
+[
+  {
+    "section": "X1",
+    "lat": 42.035,
+    "lon": 25.050,
+    "status": "closed",
+    "kind": "simulated",
+    "source": "Made up for this example: a report that agrees with the water map, so that it changes no number",
+    "time": "day-0 10:00",
+    "position_error_m": 8,
+    "interference": false,
+    "satellite_systems": ["GPS", "Galileo"],
+    "galileo_satellites": 7
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {"id": "A", "name": "Town A", "junction": "A", "people": null,
+   "label": "Assumed", "source": "The example gives no number of people for Town A: unknown, not zero"},
+  {"id": "B", "name": "Village B", "junction": "B", "people": 400,
+   "label": "Assumed", "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"},
+  {"id": "C", "name": "Village C", "junction": "C", "people": 300,
+   "label": "Assumed", "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"}
+]

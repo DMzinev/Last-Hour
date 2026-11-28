@@ -1,0 +1,20 @@
+{
+  "label": "Assumed",
+  "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6. Positions are made up",
+  "junctions": [
+    {"id": "A", "lon": 25.000, "lat": 42.000},
+    {"id": "B", "lon": 25.100, "lat": 42.070},
+    {"id": "C", "lon": 25.152, "lat": 41.929},
+    {"id": "J", "lon": 25.150, "lat": 41.930}
+  ],
+  "pieces": [
+    {"id": "X1-road", "from": "A", "to": "B", "length_m": 12000, "speed_kmh": 48, "section": "X1",
+     "road_type": "secondary", "bridge": false, "name": "Road A - B (crossing X1)"},
+    {"id": "X2-road", "from": "A", "to": "J", "length_m": 14800, "speed_kmh": 45, "section": "X2",
+     "road_type": "secondary", "bridge": false, "name": "Road A - C (crossing X2)"},
+    {"id": "X2-bridge", "from": "J", "to": "C", "length_m": 200, "speed_kmh": 45, "section": "X2",
+     "road_type": "secondary", "bridge": true, "name": "Bridge of crossing X2"},
+    {"id": "BC-road", "from": "B", "to": "C", "length_m": 10000, "speed_kmh": 40, "section": "BC",
+     "road_type": "tertiary", "bridge": false, "name": "Road B - C"}
+  ]
+}

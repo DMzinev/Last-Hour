@@ -1,0 +1,34 @@
+[
+  {
+    "id": "O1",
+    "name": "X2 first",
+    "steps": [
+      {"name": "Repair X2", "set": {"X1": "closed", "X2": "closed"}, "days": 3, "label": "Assumed",
+       "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"},
+      {"name": "Repair X1", "set": {"X1": "closed", "X2": "open"}, "days": 6, "label": "Assumed",
+       "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"}
+    ]
+  },
+  {
+    "id": "O2",
+    "name": "X1 first",
+    "steps": [
+      {"name": "Repair X1", "set": {"X1": "closed", "X2": "closed"}, "days": 6, "label": "Assumed",
+       "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"},
+      {"name": "Repair X2", "set": {"X1": "open", "X2": "closed"}, "days": 3, "label": "Assumed",
+       "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"}
+    ]
+  },
+  {
+    "id": "O3",
+    "name": "Temporary X1, then X2, then repair X1",
+    "steps": [
+      {"name": "Build a temporary bypass at X1", "set": {"X1": "closed", "X2": "closed"}, "days": 1, "label": "Assumed",
+       "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"},
+      {"name": "Repair X2", "set": {"X1": "slow", "X2": "closed"}, "days": 3, "label": "Assumed",
+       "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"},
+      {"name": "Repair X1", "set": {"X1": "slow", "X2": "open"}, "days": 6, "label": "Assumed",
+       "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"}
+    ]
+  }
+]
