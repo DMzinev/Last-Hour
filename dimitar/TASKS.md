@@ -8,7 +8,9 @@
 ## Now
 
 - **Question Q10** (`docs/SPEC.md`, section 6): Dimitar said in chat at 14:05 to work by the latest version of the specification. The seven points were not answered one by one. One reservation was raised at 14:00: three options to compare in Tsarevo and Gabrovo too, not one comparison (point 4 of Q10).
-- **T1a is done** (14:07), not yet committed to `build`. **Next: T1c** with Ivan (he reads `contracts/worked-example/`; Dimitar reads `contracts/worked-example.results.json` when it exists). After that: T2a.
+- **T1a is done** (14:07) and on `build` (commit `f914cac`, 14:10). **Next: T1c** with Ivan (he reads `contracts/worked-example/`; Dimitar reads `contracts/worked-example.results.json` when it exists). After that: T2a.
+- **Branch:** from 15:18 Dimitar's work goes to **`build-dimitar`** (made from `build` at Dimitar's request) and is merged into `build` when a task is done and checked. T1a is already on `build`.
+- **The plan of slice D1 is in execution since 15:18:** `docs/plan/2026-11-28-dimitar-evros-data.md`. Its section 5 holds six choices that Ivan must see; its section 9 the open questions.
 - **Prompt for the next session:** `Read docs/SPEC.md and dimitar/TASKS.md and continue with task T1c.`
 
 ## Folder
@@ -51,6 +53,8 @@ Status: `to do`, `in progress`, `blocked`, `done`. Time boxes are from plan revi
 | The results files of Tsarevo and Gabrovo | T5b, T7a | T6e |
 | In `contracts/worked-example.settings.json`: a slow speed of 24 km/h. The example's "temporary bypass at half speed" is written as status `slow` on X1 (48 km/h halved); with 20 km/h the example's numbers do not come out | T1c | T1b |
 | A yes or a change to the field names chosen in T1a (below) | T1c | T1c |
+| A yes or no to one more field in `flood.json`: metres in water the satellite saw, next to metres in any water (plan of slice D1, section 5, choice 2). Rule P1 needs both | T2a, step 3 | T1c |
+| The monthly figures of the two counting stations on road 51 for May to August 2016 (decision 018, point 7), or a word that the assistant should open the source | T2a, step 4 | - |
 
 ## What T1a chose where the specification names no field
 

@@ -79,6 +79,7 @@ Neither column has spare time before the 23:00 checkpoint, and Dimitar's is the 
 | The second mapped area of the Evros flood (Feres) | The final idea, section 3 | Not this weekend |
 | Current traffic counts from both road operators | The final idea, section 8b | Ask after the weekend |
 | Fit the trip estimate to passenger cars only (vehicle class 2 of the road 51 counts) | Decision 018, point 11 | The table has no legend of the classes; a person confirms it first |
+| Replace or correct the trip estimate with a model trained on data (a mentor named random forest and XGBoost) | A mentor, 28 Nov 2026; recorded at Dimitar's request | A trained model learns from many roads with counted traffic; we have counts at three places. It would predict the traffic on a road, not who travels where, so it can check or correct the trip estimate but not replace the routes. Realistic after the weekend, with the road agency's automatic counters (about 120 in Bulgaria). Training it on our own estimate would only repeat that estimate |
 
 ## Done
 
