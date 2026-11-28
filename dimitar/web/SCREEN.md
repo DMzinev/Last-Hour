@@ -233,7 +233,7 @@ One row:
 |---|---|---|
 | `show` | true / false | `false` for a scenario without a results file ("check first" is a result of the calculation): draw nothing |
 | `heading` | text | `"Check first"` |
-| `intro` | text | What an answer does, and that the sections stand in the order the calculation gave them; `""` when the list is empty |
+| `intro` | text | What an answer does, and that the sections stand in the order the calculation gave them; `""` when the list is empty. The words "the first one is the one to check first" are added only where the file holds a loss above zero for its first entry: where both sides of that loss are 0 or empty, the order ranks nothing that the page can show. A name of a section that several entries share is followed by "(section <id>)" in `items[].name` |
 | `empty_text` | text | Shown when there is nothing to check on this date; `""` otherwise |
 | `items[]` | list | The first five entries of the chosen date, **in the order of the file: the engine sorts them, and its first one is the one to check first** |
 | `more[]` | list | The further entries, in the same form. Drawn folded behind one line |
@@ -293,7 +293,7 @@ Where the report carries no label, `time`, `error`, `satellites` and `galileo` h
 
 | Field | Type | Meaning |
 |---|---|---|
-| `available` | true / false | `false`: the scenario has no map file. Show `empty_text` on the blue field and draw nothing else |
+| `available` | true / false | `false`: the scenario has no map file. Show `empty_text` on the map field and draw nothing else |
 | `empty_text` | text | `"No map file for this scenario."` or `""` |
 | `position_order` | text | `"longitude, latitude"`: the order of every position below |
 | `bounds` | `[[minLon, minLat], [maxLon, maxLat]]` or null | The whole area: every line, place and outline of the map file |
@@ -302,7 +302,15 @@ Where the report carries no label, `time`, `error`, `satellites` and `galileo` h
 | `area_outline` | nest of positions or null | The outline of the mapped area, when the map file holds one that is not empty |
 | `sections[]` | list | Every line of the map file |
 | `markers[]` | list | Only for a scenario without a results file: one ring per record that holds on the chosen date (below). Empty otherwise |
-| `markers_legend` | object | `show`, `text`: what the records behind the rings say (`"Ring: a record that says closed"`; `"Ring: a record, status not computed"`) |
+| `markers_legend` | object | `show`, `text`: what the records behind the rings say (`"Ring: a record that says closed"`; `"Ring: a record, status not computed"`); `css_class`: the class of the ring in the legend (where all records say the same, the class of the rings on the map plus `record-mark-in-legend`; where they differ, `record-mark record-mark-sample`) |
+
+Changes of 28 Nov 2026, 20:14, after the hunt for bugs (they hold for sections 5, 10 and 13 as well):
+
+- **The name of a state that is a listing.** The engine names a state made for an answer by listing every section with its status. A name longer than 120 characters is left out of `lead.sentence` and of `case_line.text`.
+- **Traffic rows of a results file.** A row of kind `upper_limit` that holds a value writes it with "at most" (`vehicles`, `range`), and its `kind_text` ends with "(a count on a neighbouring stretch of the same road)". Where both ends of a corridor are places of the state on show, `name` is "<place> to <place>"; otherwise the ids stay. `when_text` is "Counted in ..." for the kinds that begin with `count` or `upper_limit` (and where no kind is given), and "Year of the value: ..." for every other kind.
+- **Source rows of a results file.** Where the file gives `what`, it is the first line (`what`), and `details` begins with "Address: ..."; the file's `note` is the last entry of `details` ("Note: ..."). Without `what` the address is the first line, as before.
+- **The table.** `table.note` ends with one sentence that each figure is rounded on its own.
+- **The water note** without water reads "The map file holds no water: <label of the date>."
 | `water` | object | The water of the chosen date |
 | `places[]` | list | `id`, `name` (may be `""`), `named`, `position` `[lon, lat]`. Draw with a circle marker and a text label. **The order matters:** where two names would meet, the earlier one is written. First the main town of the scenario; then, for a scenario folder, the places by their number of people, larger first; then the rest as the map file has them. The number of people is used for this order only and is shown nowhere. **A results file lists the places of a state without the main town, so it holds no name for it: the page writes `"Main town"` there, which is what the file does say about that place.** A place without a name is drawn as an unnamed dot |
 | `legend[]` | list | The statuses that are on the map now: `status`, `text`, `style` (as below). Without a results file a plain road has status `"none"` and the text "Road (no status yet)", and a status reads "Closed, from a record" |
@@ -315,7 +323,7 @@ Where the report carries no label, `time`, `error`, `satellites` and `galileo` h
 | Field | Type | Meaning |
 |---|---|---|
 | `choice` | `"affected"` or `"whole"` | What the map is fitted to now. `"affected"` until the user presses the button, when there is an affected part that is smaller than the whole area |
-| `bounds` | a box or null | The area to fit: `affected.bounds` or `bounds`. The map view fits it when it is another area than at the last drawing, and again when the blue field changes size. A click on an option or on an answer to "check first" changes neither, so the user's zoom stays |
+| `bounds` | a box or null | The area to fit: `affected.bounds` or `bounds`. The map view fits it when it is another area than at the last drawing, and again when the map field changes size. A click on an option or on an answer to "check first" changes neither, so the user's zoom stays |
 | `note` | text | One sentence for the legend on which part is on show; `""` when there is only one fit |
 | `button.show` | true / false | `false`: there is one fit only (nothing is affected, or everything is) |
 | `button.text` | text | `"Whole area"` or `"Affected part"`: the fit the button switches to |
@@ -340,7 +348,7 @@ One section:
 | Field | Type | Meaning |
 |---|---|---|
 | `id`, `name` | text | The section; `name` is `""` for a road that the state does not list |
-| `in_results` | true / false | `true`: the state on show lists this section (the engine lists the flooded ones). `false`, unless `from_record` is true: a plain road of the map file, drawn thin and white, no hover |
+| `in_results` | true / false | `true`: the state on show lists this section (the engine lists the flooded ones). `false`, unless `from_record` is true: a plain road of the map file, drawn thin, no hover (the stylesheet draws it grey, by its class `road-base`) |
 | `from_record` | true / false | `true`: no results file, and a record that holds on the chosen date names this section. Draw it on its own, with its hover, like a section of the results file |
 | `status` | text | `open`, `slow`, `closed`, `unclear`, `confirmed_open`, `confirmed_closed`, or `unknown`. A road that the state does not list is `open`. For `from_record`: the status that the record gives |
 | `status_text` | text | `"Closed"`, `"Unclear"`, ...; for `from_record`: `"Closed, from a written record"`, `"Open, from a measured field report"` |
@@ -356,6 +364,8 @@ One section:
 | `hover` | text | Words only, no numbers: `"Road A - C (crossing X2). Unclear, shown as closed. Water the satellite saw. Depth class: not computed. Has a bridge. Importance: not computed."` The depth class and the importance are named also when the file leaves them empty |
 
 Status to style: open is solid white; slow is long yellow dashes; closed is short yellow dashes; unclear is yellow dots; confirmed open is solid white; confirmed closed is short yellow dashes.
+
+Since the dark look of decision 022 (28 Nov 2026) the stylesheet sets the colour of a line again by its class (`css/page.css`, "Road states"): on the screen the same white and yellow, on the dark panel; in the print view ink, where the dash pattern alone tells the states apart. `style.colour` stays what is drawn when no stylesheet is loaded.
 
 `water`:
 

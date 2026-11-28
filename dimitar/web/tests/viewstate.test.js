@@ -629,7 +629,7 @@ test("a scenario with several dates: each date shows its own state, its own opti
   assert.match(later.check_first.empty_text, /No section needs a check/);
   assert.deepEqual(later.map.sections.filter((section) => section.in_results).map((section) => section.id + " " + section.status).sort(),
     ["X1 closed", "X2 open"]);
-  assert.match(later.map.water.note, /no water for A later day/);
+  assert.match(later.map.water.note, /no water: A later day\.$/);
   // A date without any option row says so.
   const bare = freshData();
   withTwoDates(bare.results[WORKED]);
@@ -660,7 +660,15 @@ test("\"check first\": the engine's sentence as written, and what we lose if we 
     assert.equal(side.added.label, "Assumed");
   });
   assert.equal(item.if_open.has_options, true);
-  assert.match(screen.check_first.intro, /the first one is the one to check first/);
+  // The file holds a loss of 0 on both sides for its first section: the page then says only that the
+  // order is the calculation's, and does not call the first one "the one to check first".
+  assert.match(screen.check_first.intro, /The sections stand in the order the calculation gave them\.$/);
+  assert.doesNotMatch(screen.check_first.intro, /the one to check first/);
+  const ranked = screenWith((results) => {
+    results.check_first[0].loss_if_wrong.planned_for_open_found_closed.detour_cost_eur = 900;
+  });
+  assert.match(ranked.check_first.intro, /the first one is the one to check first\.$/,
+    "a loss above zero for the first section: the order ranks, and the page says so");
   assert.deepEqual(screen.check_first.more, []);
   // What the engine leaves empty reads "not computed"; the page writes no sentence and no loss of its own.
   const bare = screenWith((results) => {
@@ -2159,4 +2167,81 @@ test("money that rests on an upper limit reads \"at most\"; counts and unmarked 
   assert.deepEqual(["time", "km", "detour"].map((id) => cell(id, column)), ["at most 7,200", "at most 7,020", "at most 14,220"]);
   assert.deepEqual(["no_route", "cut_off", "exposed"].map((id) => cell(id, column)), ["1,500", "2,100", "63,000"]);
   assert.equal(JSON.stringify(plain).includes("at most"), false, "the contract file marks nothing");
+});
+
+// ---- Found by the hunt for bugs of 28 Nov 2026, 20:15 (handoff/records-2026-11-28-evening/review-outputs/) ----
+
+test("a state that the engine names by listing every section: the listing is written neither into the lead nor into the line of the case", () => {
+  const answer = [{ type: "answer_check_first", section: "X2", answer: "open" }];
+  const listing = Array.from({ length: 40 }, (unused, index) => "1306285916-13062904" + index + "-0 unclear").join(", ");
+  let shortName = null;
+  const long = screenWith((results) => {
+    const state = results.states.find((one) => one.id === results.check_first[0].if_open.state);
+    shortName = state.name;
+    state.name = listing;
+  }, answer);
+  assert.equal(typeof long.lead.sentence, "string");
+  assert.ok(!long.lead.sentence.includes("1306285916"), "the lead holds no listing of sections");
+  assert.ok(!long.case_line.text.includes("1306285916"), "the line of the case holds no listing of sections");
+  assert.match(long.case_line.text, /^On show: your answer, 'Road A - C \(crossing X2\)' confirmed open\. This is a result prepared/);
+  assert.doesNotMatch(long.case_line.text, / {2}/, "no double space where the name was left out");
+  // A short name of a state is still written, as before.
+  const short = screenWith(null, answer);
+  assert.ok(short.case_line.text.includes("confirmed open. " + shortName + ". This is a result prepared"));
+  assert.ok(short.lead.sentence.includes(shortName + "."));
+});
+
+test("traffic of a results file: an upper limit reads \"at most\", the ends are named by their places, and only a count is \"counted\"", () => {
+  const rows = screenWith((results) => {
+    // BC runs between two places of the file; it is priced from the count of a neighbouring stretch.
+    Object.assign(results.traffic[2], { kind: "upper_limit", year: 2015, month: "December" });
+    // AC is a value of a study, not a count.
+    Object.assign(results.traffic[1], { kind: "transport_study", year: 2008, month: null });
+  }).sources.traffic.rows;
+  assert.equal(rows[2].name, "Village B to Village C", "both ends are places of the file: their names");
+  assert.equal(rows[2].vehicles.full, "at most 50 vehicles per day");
+  assert.equal(rows[2].range.full, "at most 50 to 50 vehicles per day");
+  assert.equal(rows[2].kind_text, "Kind of value: upper limit (a count on a neighbouring stretch of the same road)");
+  assert.equal(rows[2].when_text, "Counted in December 2015");
+  assert.equal(rows[2].at_most, null, "the block of a scenario folder is not in a results file");
+  assert.equal(rows[1].when_text, "Year of the value: 2008", "a value of a study is not called counted");
+  assert.equal(rows[1].vehicles.full, "200 vehicles per day", "no \"at most\" on another kind");
+  assert.equal(rows[0].name, "AB: A to B", "the main town is not among the places of a state: the ids stay");
+});
+
+test("\"check first\": two sections with one name are told apart by their ids; the ring of the legend takes the class of the records", () => {
+  const screen = screenWith((results) => {
+    const entry = results.check_first[0];
+    const state = results.states.find((one) => one.id === "S0");
+    ["Y1", "Y2"].forEach((id) => {
+      const more = clone(entry);
+      more.section = id;
+      results.check_first.push(more);
+      state.sections.push({ id: id, name: "Road Y", status: "unclear", evidence: "observed",
+        depth_class: null, flooded_m: 30, bridge: true, importance: null, label: "Assumed", source: "a test" });
+    });
+  });
+  assert.deepEqual(screen.check_first.items.map((item) => item.name),
+    ["Road A - C (crossing X2)", "Road Y (section Y1)", "Road Y (section Y2)"]);
+  const legend = screen.map.markers_legend;
+  if (legend.show) {
+    assert.match(legend.css_class, /^record-mark record-mark-/);
+  }
+});
+
+test("the source list of a results file: what the source is stands first, then the address, and the file's note is shown", () => {
+  const plain = screenWith(null).sources.rows[0];
+  assert.match(plain.what, /technical-proposal-refined/, "without \"what\" the address is the first line, as before");
+  const row = screenWith((results) => {
+    results.sources[0].what = "Flood map of one day";
+    results.sources[0].note = "The address is written by a pattern: to verify";
+  }).sources.rows[0];
+  assert.equal(row.what, "Flood map of one day");
+  assert.equal(row.details[0], "Address: " + plain.what);
+  assert.equal(row.details[1], "Downloaded: not given in the file");
+  assert.equal(row.details[2], "Note: The address is written by a pattern: to verify");
+});
+
+test("the table says that each figure is rounded on its own", () => {
+  assert.match(screenWith(null).table.note, /rounded on its own, so two parts can differ from their total by 1\.$/);
 });

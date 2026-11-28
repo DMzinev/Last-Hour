@@ -83,6 +83,9 @@
     entry.buttons.forEach(function (button) {
       var key = ["check", entry.section, button.id].join(":");
       var node = dom.button(button.text, "answer-button", button.action, send, key, button.pressed);
+      // Every card has the same two buttons: the name read aloud says which
+      // section the button answers for.
+      node.setAttribute("aria-label", [button.text, entry.name].join(": "));
       if (button.pressed) {
         node.classList.add("is-pressed");
       }
@@ -116,6 +119,13 @@
     if (!dom.showMount(mount, view.show)) {
       return;
     }
+    // A fold that the user opened stays open over a redraw of the same list
+    // (an answer taken back, an option chosen): whether it is open is how the
+    // block is drawn, not a choice, and is read from the block itself. The
+    // number of folded sections tells one list from another (another date).
+    var oldFold = typeof mount.querySelector === "function" ? mount.querySelector(".check-fold") : null;
+    var wasOpen = oldFold !== null && oldFold !== undefined && oldFold.open === true
+      && oldFold.getAttribute("data-count") === String(view.more.length);
     dom.clear(mount);
 
     mount.appendChild(dom.el("h2", "section-heading", view.heading));
@@ -132,7 +142,8 @@
     // while one of them carries an answer.
     if (view.more.length) {
       var fold = dom.folded("check-fold", view.more_heading, listOf(view.more, send));
-      fold.open = view.more_open;
+      fold.open = view.more_open || wasOpen;
+      fold.setAttribute("data-count", String(view.more.length));
       mount.appendChild(fold);
     }
   };

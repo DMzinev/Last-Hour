@@ -218,6 +218,7 @@
     // scenario.json of a folder: its source list, each row with a label
     scenarioSources: "sources",
     sourceWhat: "what",
+    sourceNote: "note",
     // scenario.json of a folder: the notes that are written for the reader of
     // the screen. The list "notes" of a folder is the working notes of the data
     // build and is NOT put on the screen.
@@ -291,6 +292,10 @@
     kindReal: "real",
     kindHypothetical: "hypothetical",
     statusUnclear: "unclear",
+    // The kinds of a traffic value that begin with these words rest on a
+    // count: "count", "count_on_the_road"; "upper_limit", "upper_limit_from_neighbour".
+    trafficKindCount: "count",
+    trafficKindUpperLimit: "upper_limit",
     statuses: ["open", "slow", "closed", "unclear", "confirmed_open", "confirmed_closed"],
     importances: ["low", "medium", "high"],
     reportKinds: {
@@ -427,6 +432,11 @@
       + "They are not a field report and not a result of the calculation.",
     checkNone: "No section needs a check on this date.",
     checkOrder: "The sections stand in the order the calculation gave them: the first one is the one to check first.",
+    // Where the calculation found no loss in acting on the wrong status of
+    // its first section, its order ranks nothing, and the page claims none.
+    checkOrderPlain: "The sections stand in the order the calculation gave them.",
+    tableRounding: " Each figure is rounded on its own, so two parts can differ from their total by 1.",
+    trafficLimitKind: " (a count on a neighbouring stretch of the same road)",
     checkMore: "Further unclear sections",
     checkShownAs: "Shown as closed until a report arrives.",
     checkLoss: "What we lose if we act on its wrong status",
@@ -472,6 +482,10 @@
   var NO_ROUTE_BAR = { id: "no_route", cssClass: "part-noroute", token: "c-cannot" };
   // More sections to check than this are folded behind one line.
   var CHECKS_SHOWN = 5;
+  // The engine names a state that it made for an answer by listing every
+  // section with its status: thousands of characters for a real scenario. A
+  // name longer than this is such a listing and is not written as a sentence.
+  var STATE_NAME_LONGEST = 120;
   // The inputs of the calculation: the page's own words and unit for each id.
   // An id that is not listed here is shown by its id, without a unit.
   var INPUT_WORDS = {};
@@ -1128,7 +1142,7 @@
     if (dateLabel) { pieces.push(dateLabel + "."); }
     if (!isText(stateName)) {
       pieces.push(capital(TEXT.notComputed) + ".");
-    } else if (stateName !== dateLabel) {
+    } else if (stateName !== dateLabel && stateName.length <= STATE_NAME_LONGEST) {
       pieces.push(stateName + ".");
     }
     var rangeText = "";
@@ -1191,19 +1205,27 @@
   // true when the results file is test data: the sentence then does not call
   // its numbers a result of the calculation.
   function buildCaseLine(shown, names, testData) {
-    var about = isText(shown.name) ? shown.name + "." : capital(TEXT.notComputed) + ".";
+    // The name of the state on show; a name that is a listing of every
+    // section (see STATE_NAME_LONGEST) is left out.
+    var about = capital(TEXT.notComputed) + ".";
+    if (isText(shown.name)) {
+      about = shown.name.length <= STATE_NAME_LONGEST ? shown.name + "." : "";
+    }
     if (shown.answered === null) {
       var unclear = shown.sections.some(function (entry) {
         return read(entry, F.sectionStatus) === V.statusUnclear;
       });
-      return { answered: false, text: "On show: " + about + (unclear ? TEXT.unclearCounted : "") };
+      return {
+        answered: false,
+        text: ("On show: " + about + (unclear ? TEXT.unclearCounted : "")).replace(/ {2,}/g, " ")
+      };
     }
     var section = read(shown.answered, F.checkSection);
     return {
       answered: true,
-      text: "On show: your answer, '" + (isText(names[section]) ? names[section] : String(section))
+      text: ("On show: your answer, '" + (isText(names[section]) ? names[section] : String(section))
         + "' " + (shown.answer === "open" ? "confirmed open" : "confirmed closed") + ". " + about
-        + (testData ? TEXT.caseAnsweredTestData : TEXT.caseAnswered)
+        + (testData ? TEXT.caseAnsweredTestData : TEXT.caseAnswered)).replace(/ {2,}/g, " ")
     };
   }
 
@@ -1856,7 +1878,7 @@
         function (row) { return row.total; })
     });
     return {
-      show: true, caption: TEXT.tableCaption, scope: TEXT.scopeShort, note: TEXT.tableNote,
+      show: true, caption: TEXT.tableCaption, scope: TEXT.scopeShort, note: TEXT.tableNote + TEXT.tableRounding,
       head: head, rows: rows
     };
   }
@@ -1929,15 +1951,30 @@
   // those of the options of the date. The entries stay in the order of the
   // file: the engine sorts them, and its first one is the one to check first.
   function buildCheckFirst(shown, answer, results, about) {
+    // How many of the sections to check carry each name: two sections of one
+    // road have the same name, and their cards could not be told apart.
+    var timesNamed = {};
+    shown.checks.forEach(function (entry) {
+      var named = about.names[read(entry, F.checkSection)];
+      if (isText(named)) {
+        timesNamed[named] = (hasOwn(timesNamed, named) ? timesNamed[named] : 0) + 1;
+      }
+    });
     var all = shown.checks.map(function (entry) {
       var section = read(entry, F.checkSection);
       var sentence = read(entry, F.checkSentence);
       var by = cover(null, entry);
       var mine = answer !== null && answer.section === section ? answer.answer : null;
       var clear = { type: "clear_check_first", section: section };
+      var named = about.names[section];
+      var heading = String(section);
+      if (isText(named)) {
+        // A name that several sections share is followed by the id of the section.
+        heading = timesNamed[named] > 1 ? named + " (section " + String(section) + ")" : named;
+      }
       return {
         section: section,
-        name: isText(about.names[section]) ? about.names[section] : String(section),
+        name: heading,
         // The engine's own sentence, as written.
         sentence: sentenceFigure(sentence, by, "the results file holds no sentence for this section"),
         shown_as_text: TEXT.checkShownAs,
@@ -1965,7 +2002,18 @@
     var more = all.slice(CHECKS_SHOWN);
     var intro = "";
     if (all.length > 0) {
-      intro = (about.testData ? TEXT.checkIntroTestData : TEXT.checkIntro) + " " + TEXT.checkOrder;
+      // "The first one is the one to check first" is said only where the file
+      // holds a loss above zero for its first section. Where every side of
+      // that loss is 0 or empty, the order ranks nothing that the page can show.
+      var firstLoss = read(shown.checks[0], F.checkLoss);
+      var ranked = [F.lossClosedFoundOpen, F.lossOpenFoundClosed].some(function (key) {
+        var side = read(firstLoss, key);
+        var noRoute = central(read(side, F.lossNoRoute));
+        var detour = central(read(side, F.lossDetour));
+        return (noRoute !== null && noRoute !== 0) || (detour !== null && detour !== 0);
+      });
+      intro = (about.testData ? TEXT.checkIntroTestData : TEXT.checkIntro) + " "
+        + (ranked ? TEXT.checkOrder : TEXT.checkOrderPlain);
     }
     return {
       show: true,
@@ -2427,12 +2475,19 @@
       area_outline: Array.isArray(outline) && outline.length > 0 ? outline : null,
       sections: sections,
       markers: markers,
-      markers_legend: { show: markers.length > 0, text: ringWords.join("; ") },
+      // The ring of the legend is drawn as the rings on the map are: where
+      // all records say the same, in the class of that status; where they
+      // differ, in the plain sample class.
+      markers_legend: {
+        show: markers.length > 0,
+        text: ringWords.join("; "),
+        css_class: ringWords.length === 1 ? markers[0].css_class + " record-mark-in-legend" : "record-mark record-mark-sample"
+      },
       water: {
         date: dateId,
         note: (deep.length > 0 || shallow.length > 0)
           ? "Water as mapped" + (dateLabel ? " for " + dateLabel : "") + "."
-          : "The map file holds no water" + (dateLabel ? " for " + dateLabel : "") + ".",
+          : "The map file holds no water" + (dateLabel ? ": " + dateLabel : "") + ".",
         deep: deep,
         shallow: shallow,
         has_water: deep.length > 0 || shallow.length > 0,
@@ -2516,11 +2571,24 @@
       var licence = read(entry, F.sourceLicence);
       var downloaded = read(entry, F.sourceDownloaded);
       var checksum = read(entry, F.sourceChecksum);
+      // What the source is and the file's own note on it, where the file
+      // gives them: the first line then says what it is, and the address
+      // follows. Without them the address is the first line, as before.
+      var what = read(entry, F.sourceWhat);
+      var note = read(entry, F.sourceNote);
+      var addressText = isText(address) ? address : "Address " + TEXT.sourceNotGiven;
+      var details = ["Downloaded: " + (isText(downloaded) ? downloaded : TEXT.sourceNotGiven)];
+      if (isText(what)) {
+        details.unshift("Address: " + addressText);
+      }
+      if (isText(note)) {
+        details.push("Note: " + note);
+      }
       return {
         label: isText(provider) ? provider : "Provider " + TEXT.sourceNotGiven,
-        what: isText(address) ? address : "Address " + TEXT.sourceNotGiven,
+        what: isText(what) ? what : addressText,
         source: "Licence: " + (isText(licence) ? licence : TEXT.sourceNotGiven),
-        details: ["Downloaded: " + (isText(downloaded) ? downloaded : TEXT.sourceNotGiven)],
+        details: details,
         title: isText(checksum) ? "Checksum of the download: " + checksum : "",
         provider: isText(provider) ? provider : "",
         address: isText(address) ? address : ""
@@ -2576,7 +2644,10 @@
   // traffic.json of a scenario folder. A corridor without a value says "not
   // computed" and gets no euros; a count on a neighbouring stretch is only an
   // upper limit and is shown as "at most".
-  function buildTraffic(entries, emptyText) {
+  // "placeNames" are the names of the places of the file, by id: a results
+  // file gives the two ends of a corridor as ids of places.
+  function buildTraffic(entries, emptyText, placeNames) {
+    var known = isObject(placeNames) ? placeNames : {};
     var rows = list(entries).filter(isObject).map(function (entry) {
       var corridor = read(entry, F.trafficCorridor);
       if (corridor === undefined || corridor === null) {
@@ -2590,7 +2661,13 @@
       } else {
         from = read(entry, F.trafficFrom);
         to = read(entry, F.trafficTo);
-        name = [corridor, [from, to].filter(isText).join(" to ")].filter(isText).join(": ");
+        if (isText(from) && isText(to) && hasOwn(known, from) && hasOwn(known, to)
+            && isText(known[from]) && isText(known[to])) {
+          // Both ends are places of the file: their names, not their ids.
+          name = known[from] + " to " + known[to];
+        } else {
+          name = [corridor, [from, to].filter(isText).join(" to ")].filter(isText).join(": ");
+        }
       }
       var vehicles = read(entry, F.trafficVehicles);
       var by = cover(vehicles, entry);
@@ -2605,24 +2682,39 @@
       var when = [read(entry, F.trafficMonth), read(entry, F.trafficYear)].filter(function (piece) {
         return isText(piece) || isNumber(piece);
       }).join(" ");
+      // A results file marks a corridor priced from the count of a
+      // neighbouring stretch with the kind "upper_limit" and gives that count
+      // as its value: the value is then written with "at most", as the euros
+      // that rest on it are. (A scenario folder leaves the value empty and
+      // gives the limit in its own block, shown in the "At most" line below.)
+      var isLimit = kind === V.trafficKindUpperLimit && isNumber(value);
+      var atMost = isLimit ? TEXT.atMost + " " : "";
+      // "Counted in" is said of a count only. A value from a study, a model
+      // or the team's own example is not a count: it gets "Year of the value".
+      var counted = !isText(kind) || kind.indexOf(V.trafficKindCount) === 0
+        || kind.indexOf(V.trafficKindUpperLimit) === 0;
+      var kindText = "";
+      if (isText(kind)) {
+        kindText = "Kind of value: " + kind.replace(/_/g, " ") + (isLimit ? TEXT.trafficLimitKind : "");
+      }
       return {
         corridor: (isText(corridor) || isNumber(corridor)) ? String(corridor) : "",
         name: name,
         vehicles_name: "Vehicles per day",
         vehicles: isNumber(value)
-          ? figure(formatPlain(value), TEXT.unitVehiclesPerDay, by)
+          ? figure(atMost + formatPlain(value), TEXT.unitVehiclesPerDay, by)
           : notComputed(by, TEXT.trafficNoValue),
         range_name: "Low to high",
         range: (isNumber(low) && isNumber(high))
-          ? figure(formatPlain(low) + " to " + formatPlain(high), TEXT.unitVehiclesPerDay, by)
+          ? figure(atMost + formatPlain(low) + " to " + formatPlain(high), TEXT.unitVehiclesPerDay, by)
           : null,
         at_most_name: TEXT.trafficAtMost,
         at_most: (isNumber(limitLow) && isNumber(limitHigh))
           ? figure(formatPlain(limitLow) + " to " + formatPlain(limitHigh), TEXT.unitVehiclesPerDay, cover(limit, entry))
           : null,
-        kind_text: isText(kind) ? "Kind of value: " + kind.replace(/_/g, " ") : "",
+        kind_text: kindText,
         provider_text: isText(provider) ? "Provider: " + provider : "",
-        when_text: when ? "Counted in " + when : ""
+        when_text: when ? (counted ? "Counted in " : "Year of the value: ") + when : ""
       };
     });
     return {
@@ -2634,7 +2726,7 @@
     };
   }
 
-  function buildSources(results) {
+  function buildSources(results, placeNames) {
     return {
       heading: TEXT.sourcesHeading,
       rows_heading: TEXT.sourceRowsHeading,
@@ -2646,7 +2738,7 @@
       notes_heading: TEXT.notesHeading,
       notes_folded: false,
       inputs: { show: true, heading: TEXT.inputsHeading, rows: buildInputs(results) },
-      traffic: buildTraffic(read(results, F.traffic), TEXT.trafficNone),
+      traffic: buildTraffic(read(results, F.traffic), TEXT.trafficNone, placeNames),
       // The traffic counts of counts.json: filled only for a scenario folder
       // without a results file that has no traffic file.
       counts: { show: false, heading: TEXT.countsHeading, note: "", empty_text: "", rows: [] }
@@ -2715,7 +2807,13 @@
       names: sectionNames, optionNames: optionNames, dateId: dateId, testData: testData
     });
     var reports = buildReports(results, sectionNames);
-    var sources = buildSources(results);
+    // The names of the places of the date's state, by id: the two ends of a
+    // corridor of a results file are ids of places.
+    var placeNames = {};
+    list(shown.places).filter(isObject).forEach(function (place) {
+      placeNames[read(place, F.placeId)] = read(place, F.placeName);
+    });
+    var sources = buildSources(results, placeNames);
     var records = {
       show: false, heading: TEXT.recordsHeading, intro: "", honesty_note: "", empty_text: "",
       not_placed_text: "", not_stated_text: "", cards: []
