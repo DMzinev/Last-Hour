@@ -340,6 +340,13 @@
   // The backdrop: rivers and the state border, under the water and the roads.
   // The name of a river is written once, at the middle of its longest line.
   function drawBackdrop(k, view) {
+    // The built-up areas first, under everything: soft blocks, one shape.
+    if (view.settled.length) {
+      k.L.polygon(view.settled.map(function (ring) { return [swap(ring)]; }), {
+        pane: "nh-backdrop", renderer: k.renderers.backdrop, stroke: false, fillOpacity: 1,
+        className: "settled", interactive: false
+      }).addTo(k.group);
+    }
     view.border.forEach(function (line) {
       k.L.polyline(swap(line), {
         pane: "nh-backdrop", renderer: k.renderers.backdrop, weight: 1.5, className: "border-line", interactive: false
@@ -404,6 +411,16 @@
       var areas = rings.map(function (ring) {
         return [swap(ring)];
       });
+      // The water as colour, and its hatch over it: the hatch tells deep
+      // from shallow also where colour is not seen (paper, a weak projector).
+      k.L.polygon(areas, {
+        pane: "nh-water",
+        renderer: k.renderers.water,
+        stroke: false,
+        fillOpacity: 1,
+        className: "water-wash water-wash-" + cls.id,
+        interactive: false
+      }).addTo(k.group);
       k.L.polygon(areas, {
         pane: "nh-water",
         renderer: k.renderers.water,
@@ -693,9 +710,11 @@
         }), item.text));
       });
       view.backdrop_legend.forEach(function (item) {
-        base.appendChild(legendEntry(lineSample({
-          css_class: item.css_class, colour: "currentColor", weight: item.id === "stream" ? 1 : 2, line_cap: "round", dash: null
-        }), item.text));
+        // An area has a swatch, a line has a line.
+        var sample = item.id === "settled"
+          ? dom.el("span", "sample-holder " + item.css_class)
+          : lineSample({ css_class: item.css_class, colour: "currentColor", weight: item.id === "stream" ? 1 : 2, line_cap: "round", dash: null });
+        base.appendChild(legendEntry(sample, item.text));
       });
       k.legend.appendChild(base);
     }
@@ -721,7 +740,7 @@
       });
       k.legend.appendChild(water);
     }
-    [view.option_marks_note, view.widths_text, view.water.note, view.backdrop_note, view.fit.note, view.not_drawn_text].forEach(function (note) {
+    [view.option_marks_note, view.widths_text, view.water.note, view.backdrop_note, view.settled_note, view.fit.note, view.not_drawn_text].forEach(function (note) {
       if (note) {
         k.legend.appendChild(dom.el("p", "legend-note", note));
       }

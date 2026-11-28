@@ -41,6 +41,13 @@
   --c-time: #2F6FD0;
   --c-km: #2A9D8F;
 
+  /* The ground of the map, added on 29 Nov 2026 at Dimitar's word ("land in
+     green, towns and water in colour, as on the maps people know"; he allowed
+     going beyond the ten tokens of decision 022): the land is a dark green,
+     a built-up area a lighter slate. Water keeps the token above. */
+  --land: #17231E;
+  --urban: #2C3442;
+
   --face: "DIN Next", "Helvetica Neue", Arial, sans-serif;
 
   --size-lead: 58px;
@@ -576,7 +583,7 @@ a:focus-visible,
 }
 
 .map-canvas.leaflet-container {
-  background: var(--panel);
+  background: var(--land);
   font: inherit;
   color: var(--text);
 }
@@ -678,6 +685,79 @@ a:focus-visible,
   stroke-opacity: 0.75;
 }
 
+/* ---- Surfaces (29 Nov 2026, at Dimitar's word: "modern as a user interface") ----
+   Softer corners, a map that lifts off the page, controls that float over the
+   map on a blurred ground, and every control answering the pointer at once.
+   Screen only; paper keeps its plain rules. */
+@media screen {
+  .map-field {
+    border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  }
+
+  .map-fit-button,
+  .leaflet-container .leaflet-bar a,
+  .leaflet-container .leaflet-bar a:hover,
+  .leaflet-container .leaflet-bar a:focus {
+    background: rgba(21, 23, 28, 0.72);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .leaflet-container .leaflet-bar {
+    overflow: hidden;
+    border-radius: 10px;
+  }
+
+  .map-fit-button {
+    border-radius: 999px;
+  }
+
+  .rests,
+  #view-checkfirst,
+  .date-button,
+  .answer-button {
+    border-radius: 10px;
+  }
+
+  button,
+  .top-link,
+  .date-button,
+  .strip-row {
+    transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out, transform 140ms ease-out;
+  }
+
+  .date-button:hover,
+  .answer-button:hover {
+    transform: translateY(-1px);
+  }
+
+  .strip-row:hover .strip-bar {
+    filter: brightness(1.25);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  button,
+  .top-link,
+  .date-button,
+  .strip-row {
+    transition: none;
+  }
+
+  .date-button:hover,
+  .answer-button:hover {
+    transform: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
 /* ---- Motion: little, short, and only as an answer to what the user did ----
    The part of a tab rises in; the bars of the dates grow once; the ring of the
    picked road breathes; a road answers the pointer. Nothing moves by itself
@@ -821,8 +901,42 @@ a:focus-visible,
 /* The casing of a road: the colour of the map's ground, so that a road is
    parted from the roads it crosses. */
 .road-casing {
-  stroke: var(--panel);
+  stroke: var(--land);
   stroke-opacity: 1;
+}
+
+/* A built-up area: a soft block under the roads, as a road map draws a town. */
+.settled {
+  fill: var(--urban);
+  fill-opacity: 1;
+  stroke: none;
+}
+
+/* The flood water as colour under its hatch: deep water fuller than shallow. */
+.water-wash {
+  fill: var(--water);
+  stroke: none;
+}
+
+.water-wash-deep {
+  fill-opacity: 0.5;
+}
+
+.water-wash-shallow {
+  fill-opacity: 0.24;
+}
+
+/* The swatch of an area in the legend. */
+.swatch {
+  display: inline-block;
+  width: 24px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.swatch-settled {
+  background: var(--urban);
+  outline: 1px solid var(--line);
 }
 
 /* Far away the streets and the streams are left out, as on any road map;
@@ -876,7 +990,7 @@ a:focus-visible,
   font-style: italic;
   font-weight: 500;
   letter-spacing: 0.04em;
-  text-shadow: 0 0 3px var(--panel), 0 0 3px var(--panel);
+  text-shadow: 0 0 3px var(--land), 0 0 3px var(--land);
 }
 
 .road-shield > span {
@@ -896,21 +1010,48 @@ a:focus-visible,
 /* The name of a place by the kind of place: a city and a town in larger and
    heavier type, a hamlet in the muted colour. */
 .leaflet-tooltip.place-label.place-r1 {
-  font-size: var(--size-body);
+  font-size: 14px;
   font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 .leaflet-tooltip.place-label.place-r2 {
+  font-size: 13px;
   font-weight: 600;
 }
 
 .leaflet-tooltip.place-label.place-r3 {
-  font-size: var(--size-legend);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
 }
 
 .leaflet-tooltip.place-label.place-r4 {
-  font-size: var(--size-legend);
+  font-size: 11px;
+  font-weight: 400;
   color: var(--muted);
+}
+
+/* Far away only the cities and towns are named, as on any map; the villages
+   come in from the middle zoom and the hamlets when near. A place whose name
+   is not written keeps its dot, smaller and fainter, and shows the name
+   under the pointer. */
+.map-z-far .leaflet-tooltip.place-label.place-r3:not(.label-show),
+.map-z-far .leaflet-tooltip.place-label.place-r4:not(.label-show),
+.map-z-middle .leaflet-tooltip.place-label.place-r4:not(.label-show) {
+  display: none;
+}
+
+.map-z-far .place-dot.place-r3,
+.map-z-far .place-dot.place-r4,
+.map-z-middle .place-dot.place-r4 {
+  fill-opacity: 0.4;
+  stroke-opacity: 0;
+}
+
+.map-z-near .leaflet-tooltip.place-label.place-r3 {
+  font-size: 12px;
+  color: var(--text);
 }
 
 /* The scale bar and the credit line of the map tool, in the look of the page. */
@@ -937,7 +1078,7 @@ a:focus-visible,
 
 .place-dot {
   fill: var(--text);
-  stroke: var(--panel);
+  stroke: var(--land);
   stroke-width: 1.5;
 }
 
@@ -998,10 +1139,11 @@ a:focus-visible,
   font-weight: 500;
   line-height: 1.1;
   text-shadow:
-    -1px -1px 0 var(--panel),
-    1px -1px 0 var(--panel),
-    -1px 1px 0 var(--panel),
-    1px 1px 0 var(--panel);
+    -1px -1px 0 var(--land),
+    1px -1px 0 var(--land),
+    -1px 1px 0 var(--land),
+    1px 1px 0 var(--land),
+    0 0 4px var(--land);
 }
 
 /* A name that would be written over another one: hidden until the user zooms
@@ -2209,6 +2351,8 @@ thead th.col-chosen {
     --c-cannot: #D9730D;
     --c-time: #2F6FD0;
     --c-km: #2A9D8F;
+    --land: #FFFFFF;
+    --urban: #E4E6EA;
 
     color-scheme: light;
   }

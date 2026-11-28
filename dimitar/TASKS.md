@@ -9,6 +9,12 @@
 
 - **21:06: pushed at Dimitar's word:** `6ee5b61` (the "Help" tab, `docs/help/the-page.md`, the top, tabs and dates set in order). `origin/build` and `origin/build-dimitar` are at it. This line is local until the next push.
 - **20:54: pushed at Dimitar's word.** `origin/build` and `origin/build-dimitar` are at `aade18f` (step 4, first half: the lists and the map answer each other). Before it, at 20:49: `82a10b4` and `bbc7e0e` (the simpler page, the boards, the checked outside assessment). The words "not committed, not pushed" in the blocks below describe the time before these pushes. This line itself is local until the next push.
+- **State at 29 Nov, 00:51. `origin/build` is `674adb0` (pushed at 00:48 at Dimitar's word: "push everything to build").** Then, at his words of 00:45 (fewer and smaller place names when zoomed out; land in green, towns and water in colour; modern as a user interface, even beyond the specification), local until the next push:
+  - Decision `docs/decisions/029-the-map-as-a-road-map-offline-with-colour.md` (Dimitar's; Ivan has not seen it).
+  - Place names by kind in 14 / 13 / 11 px; far away only cities and towns are named (Evros opens with four names in place of about thirty).
+  - The land of the map is a dark green, flood water is blue colour under its hatch, built-up areas are soft blocks made from the population grid (a model; being added by a data step at 00:51).
+  - A surface pass: rounded map with a shadow, floating map buttons, quick hover answers.
+  - The independent check of the road-map data step ended at 00:21: 14 checks hold, nothing to fix.
 - **State at 29 Nov, 00:19. At Dimitar's words (23:38 to 00:13): the 23:00 report; a map that reads like a real map, offline, from our own data; where the data come from; a page that feels alive and keeps the zoom.** On the side branch.
   - **The 23:00 checkpoint report** is in `docs/log/2026-11-28-milestone.md`.
   - **Where every kind of data comes from:** `docs/reviews/2026-11-29-where-the-data-come-from.md` (20 rows traced in the project's files, each re-opened by a sceptic: 12 right, 8 partly; nothing was checked against the first source on the internet tonight). Under the map the page now names the flood map of the chosen date with its provider (Copernicus Emergency Management Service), the other providers, and for Gabrovo the measured report with the satellite systems (5 Galileo satellites).

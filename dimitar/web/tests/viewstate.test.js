@@ -40,7 +40,7 @@ const WORKED = "worked-example";
 // The only places of the screen object where a bare number may stand: scaling and positions.
 // "rank" orders what is drawn (a main road over a street, a town's name before a village's); "rivers" and "border" hold lines.
 const GEOMETRY_KEYS = ["share", "from_share", "to_share", "weight", "line", "position", "bounds",
-  "deep", "shallow", "area_outline", "rank", "rivers", "border"];
+  "deep", "shallow", "area_outline", "rank", "rivers", "border", "settled"];
 
 function readJson(file) {
   // A byte-order mark at the start of a file is not part of its data.

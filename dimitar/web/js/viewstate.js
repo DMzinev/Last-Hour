@@ -217,6 +217,8 @@
     mapBorder: "border",
     mapRoadLabels: "road_labels",
     mapBackdropNote: "backdrop_note",
+    mapSettled: "settled",
+    mapSettledNote: "settled_note",
 
     // the optional block "story" of the map file (the page alone reads it)
     mapStory: "story",
@@ -409,6 +411,7 @@
     riverText: "River",
     streamText: "Stream",
     borderText: "State border",
+    settledText: "Built-up area (from the population grid: a model)",
     chipsName: "Roads on the map by status: press one to bring it forward",
     mapCredit: "Roads, places and rivers: \u00a9 OpenStreetMap contributors",
     recordsNotDrawn: "Some records name a section that has no line in the map file; that section is not drawn.",
@@ -2785,6 +2788,8 @@
       sections: [],
       rivers: [],
       border: [],
+      settled: [],
+      settled_note: "",
       road_labels: [],
       roads_legend: [],
       backdrop_legend: [],
@@ -3103,6 +3108,10 @@
     if (rivers.some(function (river) { return river.kind === "river"; })) { backdropLegend.push({ id: "river", text: TEXT.riverText, css_class: "river river-river" }); }
     if (rivers.some(function (river) { return river.kind === "stream"; })) { backdropLegend.push({ id: "stream", text: TEXT.streamText, css_class: "river river-stream" }); }
     if (border.length > 0) { backdropLegend.push({ id: "border", text: TEXT.borderText, css_class: "border-line" }); }
+    // The built-up areas, as the map file gives them (outlines made from the
+    // population grid: a model, and the legend says so).
+    var settled = list(read(map, F.mapSettled)).filter(Array.isArray);
+    if (settled.length > 0) { backdropLegend.push({ id: "settled", text: TEXT.settledText, css_class: "swatch swatch-settled" }); }
     var roadsLegend = ROAD_GROUPS.slice().reverse().filter(function (group) { return groupsDrawn[group] === true; }).map(function (group) {
       return { group: group, text: TEXT.roadGroups[group], weight: WIDTH_GROUP[group], css_class: "road road-open road-base road-g-" + group };
     });
@@ -3169,6 +3178,8 @@
       sections: sections,
       rivers: rivers,
       border: border,
+      settled: settled,
+      settled_note: isText(read(map, F.mapSettledNote)) ? read(map, F.mapSettledNote) : "",
       road_labels: roadLabels,
       roads_legend: roadsLegend,
       backdrop_legend: backdropLegend,

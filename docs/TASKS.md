@@ -119,6 +119,11 @@ what the demo needs:
    Where every kind of data comes from, with what is still "to verify": `docs/reviews/2026-11-29-where-the-data-come-from.md`.
    One thing found there for you: the population grid is, by its own document, part of the Copernicus emergency
    service; `sources.json` and `docs/stack.md` name only the Joint Research Centre.
+13. **Added 29 Nov, 00:51: decision 029 (mine) goes beyond two of your rules; say no if you disagree.**
+   The stylesheet now has twelve colour tokens, not ten: `--land` (the ground of the map, a dark green) and
+   `--urban` (a built-up area). Flood water is blue colour under its hatch. Built-up areas are outlines made from
+   the population grid (a model, said in the legend). On a far map only cities and towns are named. Your design
+   files in `docs/design/` are not touched. `docs/decisions/029-the-map-as-a-road-map-offline-with-colour.md`.
 
 ## Rules that keep us moving
 
