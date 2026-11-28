@@ -17,8 +17,9 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from ivan.engine.run import _rank, main, run
+from ivan.engine.run import _rank, _sort_check_first, main, run
 
 CONTRACTS = Path(__file__).resolve().parents[2] / "contracts"
 EXAMPLE_SOURCE = "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
@@ -232,6 +233,72 @@ class WorkedExampleRun(unittest.TestCase):
         self.assertIn("not the choice: O3 is best either way", entry["sentence"])
         self.assertIn("12,360 euros if closed, 10,470 euros if open", entry["sentence"])
 
+    # The names and the main-corridor minutes of the example's states before decision 031 (read from
+    # contracts/worked-example.results.json at contract version 2); neither may change on the example.
+    EXAMPLE_STATES = {
+        "S0": ("The day after the flood", None), "S1": ("X1 closed, X2 closed", None),
+        "S2": ("X1 closed", 20.0), "S3": ("X2 closed", 0.0), "S4": ("X1 slow, X2 closed", 15.0),
+        "S5": ("X1 slow", 15.0), "S6": ("X1 confirmed closed, X2 confirmed closed", None),
+        "S7": ("X1 confirmed closed, X2 confirmed open", 20.0), "S8": ("X1 closed, X2 confirmed open", 20.0),
+        "S9": ("X2 confirmed open", 0.0), "S10": ("X1 slow, X2 confirmed open", 15.0),
+    }
+
+    def test_c6_the_main_corridor_of_the_example_is_ab_in_every_state(self):
+        """AB carries the most vehicles (300), so it is the main corridor of every state, with today's minutes."""
+        self.assertEqual(
+            {state["id"]: (state["totals"]["main_corridor"], state["totals"]["extra_minutes_main_corridor"])
+             for state in self.result["states"]},
+            {state_id: ("AB", minutes) for state_id, (_, minutes) in self.EXAMPLE_STATES.items()},
+        )
+
+    def test_c6_of_equal_corridors_the_cut_or_slowest_is_the_main_one(self):
+        """Decision 031: with AC as busy as AB (300 a day each), the main corridor of a state is the one that is
+        cut, else the one with the most extra minutes, else the first in traffic.json."""
+        folder = folder_in_todays_form(self.target / "equal-corridors")
+        traffic = read(folder / "traffic.json")
+        traffic[1]["vehicles_per_day"] = {"value": 300, "low": 300, "high": 300}   # corridor AC
+        write(folder / "traffic.json", traffic)
+        result = run(folder, self.settings)
+        main = {state["name"]: (state["totals"]["main_corridor"], state["totals"]["extra_minutes_main_corridor"])
+                for state in result["states"]}
+        self.assertEqual(main["X2 closed"], ("AC", 10.0))
+        self.assertEqual(main["X1 closed"], ("AB", 20.0))
+        # The date's own state: both crossings shut, AB and AC have no route; AB is the first of the two.
+        self.assertEqual(main["The day after the flood"], ("AB", None))
+
+    def test_o4_an_entry_says_what_the_answer_changes(self):
+        """The two answer states of X2 in contracts/worked-example.results.json: "if closed" (S6) has 500
+        vehicles a day with no route, 700 people cut off and 0 euros of detour; "if open" (S7) has 0, 0 and
+        2,370 euros. The differences are closed minus open."""
+        entry = self.result["check_first"][0]
+        self.assertEqual(entry["if_closed_minus_if_open"], {
+            "vehicles_per_day_with_no_route": 500, "people_cut_off": 700, "detour_cost_eur_per_day": -2370.0,
+        })
+        self.assertTrue(entry["answer_changes_the_result"])
+
+    def test_a_short_listing_stays_the_name_of_a_state(self):
+        self.assertEqual({state["id"]: state["name"] for state in self.result["states"]},
+                         {state_id: name for state_id, (name, _) in self.EXAMPLE_STATES.items()})
+
+    def test_a_long_listing_is_replaced_by_a_count(self):
+        """With the limit patched to 5 characters every listing is too long: a state is named by its count of
+        sections affected, and an answer state of "check first" by its section and the answer."""
+        with mock.patch("ivan.engine.run.STATE_NAME_LONGEST", 5):
+            result = run(self.folder, self.settings)
+        self.assertEqual({state["id"]: state["name"] for state in result["states"]}, {
+            "S0": "The day after the flood",
+            "S1": "2 sections affected: 2 closed",
+            "S2": "1 section affected: 1 closed",
+            "S3": "1 section affected: 1 closed",
+            "S4": "2 sections affected: 1 closed, 1 slow",
+            "S5": "1 section affected: 1 slow",
+            "S6": "Road A - C (crossing X2): confirmed closed",
+            "S7": "Road A - C (crossing X2): confirmed open",
+            "S8": "2 sections affected: 1 closed, 1 confirmed open",
+            "S9": "1 section affected: 1 confirmed open",
+            "S10": "2 sections affected: 1 slow, 1 confirmed open",
+        })
+
     def test_o5_the_example_report_is_accepted(self):
         report = self.result["field_reports"][0]
         self.assertEqual((report["section"], report["verdict"]), ("X1", "accepted"))
@@ -343,6 +410,36 @@ class Ranking(unittest.TestCase):
         runs = {"a": None, "b": [(0, 200)] * 3}
         _rank(rows, runs)
         self.assertEqual([(row["id"], row["rank"]) for row in rows], [("b", 1), ("a", None)])
+
+
+def check_entry(section, regret, vehicles, euros, people):
+    """One "check first" entry with only the fields its order reads. regret: (vehicle-days, euros) on both
+    sides, or None for an entry whose options cannot be ranked."""
+    loss = None if regret is None else {"plan": "O1", "best_plan": "O1", "vehicle_days_with_no_route": regret[0],
+                                        "detour_cost_eur": regret[1]}
+    return {"section": section,
+            "loss_if_wrong": {"planned_for_closed_found_open": loss, "planned_for_open_found_closed": loss},
+            "if_closed_minus_if_open": {"vehicles_per_day_with_no_route": vehicles, "detour_cost_eur_per_day": euros,
+                                        "people_cut_off": people}}
+
+
+class CheckFirstOrder(unittest.TestCase):
+    """Requirement O4 and decision 031: the larger regret first; among equal regrets, the larger difference the
+    answer makes to vehicles with no route, then to the detour cost, then to the people cut off."""
+
+    def test_a_regret_comes_first_and_equal_regrets_are_ordered_by_what_the_answer_changes(self):
+        entries = [
+            check_entry("late", None, 1000, 1000.0, 1000),
+            check_entry("people", (0, 0), 0, 0.0, -9),
+            check_entry("still", (0, 0), 0, 0.0, 0),
+            check_entry("real", (100, 50.0), 0, 0.0, 0),
+            check_entry("euros", (0, 0), 0, -300.0, 0),
+            check_entry("unknown", (0, 0), None, None, None),   # an unknown difference counts as 0 here
+            check_entry("vehicles", (0, 0), -200, 10.0, 0),
+        ]
+        _sort_check_first(entries)
+        self.assertEqual([entry["section"] for entry in entries],
+                         ["real", "vehicles", "euros", "people", "still", "unknown", "late"])
 
 
 if __name__ == "__main__":

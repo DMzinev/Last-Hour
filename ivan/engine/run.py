@@ -29,7 +29,8 @@ from ivan.engine.cost import corridor_euros, state_cost
 from ivan.engine.gravity import gravity_corridors
 from ivan.engine.status import section_status
 
-CONTRACT_VERSION = 2  # 2: the gravity estimate (`gravity`, `modelled` lines; requirement C4)
+CONTRACT_VERSION = 3  # 2: the gravity estimate (`gravity`, `modelled` lines; requirement C4)
+                      # 3: the main corridor of a state, what a check-first answer changes (decision 031)
 
 # From the strongest to the weakest way of knowing a number (docs/SPEC.md, section 2).
 LABELS = ["Observed", "Derived", "Modelled", "Declared", "Assumed"]
@@ -43,6 +44,13 @@ FILES = ("scenario", "network", "places", "flood", "options", "records", "traffi
 # The unit values that the repeats vary. Requirement C5: only inputs whose range has a source; the traffic of
 # each corridor is the third one. The slow speed is not varied, because it would change the routes.
 VARIED = ("value_of_time_eur_per_person_hour", "cost_per_km_eur_per_car")
+
+# The page (dimitar/web/js/viewstate.js) leaves out a longer state name, so a longer listing of sections is
+# replaced by a count.
+STATE_NAME_LONGEST = 120
+
+# The order in which a count name lists the statuses: from the worst for traffic to the best.
+NAME_ORDER = ("closed", "confirmed_closed", "slow", "unclear", "confirmed_open")
 
 EXPOSED_NOTE = (
     "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost."
@@ -219,10 +227,13 @@ class _Run:
         self.traffic_rows = {row["id"]: row for row in data["traffic"]}
         self.counted_traffic = [row for row in self.traffic if not row["modelled"]]
         self.has_gravity = len(self.counted_traffic) < len(self.traffic)
-        # Convention, not a requirement: "the main corridor" of requirement C6 is the one with the most
-        # counted traffic; of two equal ones, the first in traffic.json. A gravity corridor is never it.
+        # Convention, not a requirement (decision 031): the candidates for "the main corridor" of requirement C6
+        # are the counted corridors that share the most vehicles a day. Which one it is depends on the state
+        # (main_corridor): on Evros a count and an upper limit share the top figure, and only one of them carries the detour.
+        # A gravity corridor is never a candidate.
         counted = [row for row in self.traffic if row["vehicles_per_day"] is not None and not row["modelled"]]
-        self.main_corridor = max(counted, key=lambda row: row["vehicles_per_day"])["corridor"] if counted else None
+        most = max((row["vehicles_per_day"] for row in counted), default=None)
+        self.main_candidates = [row["corridor"] for row in counted if row["vehicles_per_day"] == most]
 
         unit_values = VARIED + ("people_per_car", "slow_speed_kmh")
         self.unit_label = weakest([self.network["label"]] + [settings[name]["label"] for name in unit_values])
@@ -301,6 +312,19 @@ class _Run:
                 f"Position error {record['position_error_m']} m is below half the {round(nearest)} m to the "
                 "nearest other candidate crossing"}
 
+    def main_corridor(self, corridors):
+        """The main corridor of one state (requirement C6, decision 031), or None if the run has no counted one.
+
+        In:  corridors  the corridor rows of the state, in the order of traffic.json
+        Rule: of the candidates, one with no route, if any, because being cut is worse than any delay; else the
+        one with the most extra minutes. Of equal ones the first in traffic.json (max keeps the first).
+        """
+        rows = [row for row in corridors if row["corridor"] in self.main_candidates]
+        if not rows:
+            return None
+        # Rounded as in the file (_tidy), so that float noise does not decide between two equal detours.
+        return max(rows, key=lambda row: (not row["route"], round(row["extra_minutes"] or 0, 6)))
+
     def add_modelled(self, row, sums, changed):
         """Add one gravity corridor of a state to the modelled sums, per repeat, if its route changes.
 
@@ -378,14 +402,15 @@ class _Run:
             )
         return statuses
 
-    def state(self, date, statuses, planned=(), name=None, modelled=True):
+    def state(self, date, statuses, planned=(), name=None, modelled=True, name_if_long=None):
         """Return the id of the state with these statuses on this date. A new state is costed once.
 
         In:
           statuses  {section: status}
           planned   the sections whose status is a plan or a "what if", not something seen: set by an option
                     step, or the answer tried for "check first". They get no evidence.
-          name      a name for the state; without one it is named by its statuses
+          name      a name for the state; without one it is named by its statuses (_state_name)
+          name_if_long  the name to use instead of a count when the listing of statuses is too long
           modelled  False for the states of "check first": they get no gravity line (null), because routing
                     every place for each of Evros's ~1,300 such states takes hours, and the line is never
                     used for the ranking or for "check first" (requirement C4)
@@ -446,7 +471,7 @@ class _Run:
         no_route_known = cost["totals"]["vehicles_per_day_with_no_route"] is not None
         self.runs[state_id] = (lost_time if priced else None, extra_km if priced else None,
                                no_route if no_route_known else None)
-        main = next((row for row in cost["corridors"] if row["corridor"] == self.main_corridor), None)
+        main = self.main_corridor(cost["corridors"])
         labels = [row["label"] for row in corridors] + [place["label"] for place in self.places]
         if self.region["label"] is not None:
             labels.append(self.region["label"])
@@ -461,6 +486,7 @@ class _Run:
             "output_exposed_note": EXPOSED_NOTE,
             # Every figure that uses the traffic of an upper-limit corridor is itself only an upper limit.
             "at_most": any(row["at_most"] and row["vehicles_per_day"] is not None for row in corridors),
+            "main_corridor": main["corridor"] if main else None,
             "extra_minutes_main_corridor": main["extra_minutes"] if main else None,
             "label": weakest(labels),
             "source": "Engine: the sum of the counted corridors of this state; the people of places.json; "
@@ -488,10 +514,9 @@ class _Run:
             for row in cost["places"]
         ]
 
-        by_statuses = ", ".join(f"{section} {status.replace('_', ' ')}" for section, status in not_open)
         self.states[state_id] = {
             "id": state_id,
-            "name": name or by_statuses or "Every road open",
+            "name": name or _state_name(not_open, name_if_long),
             "date": date,
             "corridors": corridors,
             "totals": totals,
@@ -527,7 +552,8 @@ class _Run:
         The loss if wrong is a decision tree with no probability (decision 023): the best plan under one
         answer, costed under the other answer, minus the best plan under that other answer (the regret).
         It is given both ways, in vehicle-days with no route and in detour euros (most likely figures).
-        The entries are sorted by their larger regret, with the ranking of O1: the first is "check first".
+        The entries are sorted by _sort_check_first: the first is "check first".
+        Each entry also says what the answer changes in the day's figures ("if closed" minus "if open").
         """
         entries = []
         for section, status in statuses.items():
@@ -537,19 +563,21 @@ class _Run:
             entry = {"date": date, "section": section}
             for side, answer in (("if_closed", "confirmed_closed"), ("if_open", "confirmed_open")):
                 answered = {**statuses, section: answer}
-                state_id = self.state(date, answered, planned={section}, modelled=False)
+                state_id = self.state(date, answered, planned={section}, modelled=False,
+                                      name_if_long=f"{name}: {answer.replace('_', ' ')}")
                 entry[side] = {"state": state_id, "totals": self.states[state_id]["totals"],
                                "options": self.options(date, answered, checked=section)}
             entry["loss_if_wrong"] = {
                 "planned_for_closed_found_open": _regret(entry["if_closed"]["options"], entry["if_open"]["options"]),
                 "planned_for_open_found_closed": _regret(entry["if_open"]["options"], entry["if_closed"]["options"]),
             }
+            entry.update(_answer_changes(entry["if_closed"]["totals"], entry["if_open"]["totals"]))
             entry["sentence"] = _check_first_sentence(name, entry)
             entry["label"] = weakest([entry["if_closed"]["totals"]["label"], entry["if_open"]["totals"]["label"]])
             entry["source"] = ("Engine: the same state and options costed twice, with this section closed and "
                                "with it open")
             entries.append(entry)
-        entries.sort(key=_loss_order, reverse=True)
+        _sort_check_first(entries)
         return entries
 
     def options(self, date, statuses, checked=None):
@@ -717,6 +745,81 @@ def _loss_order(entry):
         return (False, 0, 0)
     worst = max(losses, key=lambda loss: (loss["vehicle_days_with_no_route"], loss["detour_cost_eur"] or 0))
     return (True, worst["vehicle_days_with_no_route"], worst["detour_cost_eur"] or 0)
+
+
+# The totals that an answer can change, and how each is read from a state's totals.
+ANSWER_FIGURES = {
+    "vehicles_per_day_with_no_route": lambda totals: totals["vehicles_per_day_with_no_route"],
+    "people_cut_off": lambda totals: totals["people_cut_off"],
+    "detour_cost_eur_per_day": lambda totals: _likely(totals["detour_cost_eur_per_day"]),
+}
+
+
+def _answer_changes(closed, opened):
+    """What the answer for one unclear section changes in the day's figures (decision 031).
+
+    In:  closed, opened  the totals of the "if closed" and the "if open" answer states
+    Out: {"if_closed_minus_if_open": {figure: closed minus open, None where either side is None},
+          "answer_changes_the_result": True if at least one figure differs; None on both sides is equal,
+          None on one side only is a difference}
+    """
+    differences = {}
+    changes = False
+    for field, figure in ANSWER_FIGURES.items():
+        a, b = figure(closed), figure(opened)
+        if a is None or b is None:
+            differences[field] = None
+            changes = changes or (a is None) != (b is None)
+            continue
+        differences[field] = a - b
+        # Rounded as in the file (_tidy), so that float noise in two equal sums does not count as a change.
+        changes = changes or round(a - b, 6) != 0
+    return {"if_closed_minus_if_open": differences, "answer_changes_the_result": changes}
+
+
+def _check_order(entry):
+    """Sort key of a "check first" entry, see _sort_check_first. An unknown difference counts as 0 here only."""
+    moved = entry["if_closed_minus_if_open"]
+    return _loss_order(entry) + tuple(
+        abs(moved[field] or 0)
+        for field in ("vehicles_per_day_with_no_route", "detour_cost_eur_per_day", "people_cut_off")
+    )
+
+
+def _sort_check_first(entries):
+    """Sort the "check first" entries of one date in place (requirement O4).
+
+    First by the larger regret, with the ranking of O1 (_loss_order); an entry with no regret goes after those
+    with one. Among equal regrets (on Evros every regret is 0, because the best plan is the same under both
+    answers): the larger change the answer makes to the vehicles a day with no route, then to the most likely
+    detour cost per day, then to the people cut off. The tie-break is decision 031 and is not a regret: it
+    orders the checks by how much the answer moves the day's figures when it does not move the choice. Entries
+    still equal keep the order of network.json (the sort is stable, also in reverse).
+    """
+    entries.sort(key=_check_order, reverse=True)
+
+
+def _state_name(not_open, name_if_long=None):
+    """The name of a state that has no given name.
+
+    In:  not_open      ((section, status), ...) of the sections that are not open, sorted
+         name_if_long  the name to use when the listing is too long (an answer state of "check first")
+    Out: the listing "X1 closed, X2 confirmed open" if it has at most STATE_NAME_LONGEST characters; else
+         name_if_long, or a count: "104 sections affected: 71 closed, 3 slow, 30 unclear". "Affected", not
+         "not open": a section confirmed open by a report is listed too, and it is open.
+    """
+    listing = ", ".join(f"{section} {status.replace('_', ' ')}" for section, status in not_open)
+    if not listing:
+        return "Every road open"
+    if len(listing) <= STATE_NAME_LONGEST:
+        return listing
+    if name_if_long:
+        return name_if_long
+    statuses = [status for _, status in not_open]
+    counts = ", ".join(f"{statuses.count(status)} {status.replace('_', ' ')}"
+                       for status in NAME_ORDER if status in statuses)
+    noun = "section" if len(statuses) == 1 else "sections"
+    return f"{len(statuses)} {noun} affected: {counts}"
 
 
 def _check_first_sentence(name, entry):
