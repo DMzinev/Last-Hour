@@ -25,6 +25,7 @@ KINDS = {"measured", "replay_of_record", "simulated"}
 COUNT_USES = {"fit", "upper_limit", "check_range"}
 SCENARIO_FIELDS = ["id", "name", "kind", "banner", "country", "dates", "main_town", "sources"]
 PIECE_FIELDS = ["id", "from", "to", "length_m", "speed_kmh", "section", "road_type", "bridge"]
+PART_M = 20     # the 20 m of rule P1 (docs/SPEC.md): from so many metres of water a section changes its status
 
 
 def read(folder, name):
@@ -116,6 +117,17 @@ def check(folder):
              "Are roads cut at the ends of bridges?")
     if not has_label(net):
         err("network.json: the file needs a label and a source")
+    loops = [p["id"] for p in pieces if p["from"] == p["to"]]
+    between = {}
+    for p in pieces:
+        if p["from"] != p["to"]:
+            between.setdefault(frozenset((p["from"], p["to"])), []).append(p["id"])
+    shared = [ids for ids in between.values() if len(ids) > 1]
+    if loops or shared:
+        example = shared[0][0] if shared else loops[0]
+        warn(f"network.json: {len(shared)} pairs of junctions are joined by more than one piece "
+             f"({sum(len(ids) for ids in shared)} pieces) and {len(loops)} pieces start and end at the same junction, "
+             f"for example {example}. A piece must be addressed by its id, never by its two junctions")
     sections = {}
     for p in pieces:
         sections.setdefault(p["section"], []).append(p)
@@ -149,6 +161,21 @@ def check(folder):
     # ---- flood.json ----
     if not has_label(flood):
         err("flood.json: the file needs a label and a source")
+    # Rows where deep_m is a number although 20 m or more of the water have no known depth
+    # (only where the folder has the added field depth_known_m). Rule P1 has no case for them.
+    part_known = {}
+    for r in flood.get("rows", []):
+        water, deep, known = r.get("under_water_m"), r.get("deep_m"), r.get("depth_known_m")
+        if None not in (water, deep, known) and deep < PART_M and water - known >= PART_M:
+            part_known.setdefault(r.get("date"), []).append(r)
+    for date, found in sorted(part_known.items(), key=lambda item: str(item[0])):
+        plain_rows = [r for r in found if r.get("evidence") == "observed" and not r.get("bridge_over_water")]
+        worst = max(found, key=lambda r: r["under_water_m"] - r["depth_known_m"])
+        warn(f"flood.json, {date}: {len(found)} rows have a number in 'deep_m' below {PART_M} m although {PART_M} m "
+             f"or more of their water have no known depth ('under_water_m' - 'depth_known_m'); {len(plain_rows)} of "
+             f"them are neither a bridge nor water that only the model shows, so rule P1 would call them slow, not "
+             f"closed. For example {worst['section']}: {worst['under_water_m']} m under water, depth known for "
+             f"{worst['depth_known_m']} m. Agree with the engine's author how such a row is read")
     for n, r in enumerate(flood.get("rows", []), 1):
         where = f"flood.json, row {n} ({r.get('date')}, {r.get('section')})"
         if r.get("date") not in dates:
@@ -219,6 +246,11 @@ def check(folder):
             err(f"{where}: needs vehicles per day, a year, a label and a source")
         if c.get("use") not in COUNT_USES:
             err(f"{where}: 'use' must be one of {sorted(COUNT_USES)}")
+        span = c.get("range_vehicles_per_day")
+        if span is not None and not (isinstance(span, list) and len(span) == 2 and 0 < span[0] <= span[1]):
+            err(f"{where}: 'range_vehicles_per_day' must be [lowest, highest], both above zero")
+        if c.get("use") == "check_range" and span is None:
+            warn(f"{where}: a count marked 'check_range' gives no 'range_vehicles_per_day' to check against")
 
     # ---- map.json ----
     if not has_label(map_):

@@ -1,0 +1,191 @@
+{
+  "about": "Recipe of the scenario Evros 2026: everything that is special to this scenario. The code in dimitar/data/ is the same for every scenario. Paths are relative to the folder of this file. Run: python -X utf8 dimitar/data/build_scenario.py dimitar/data/recipes/evros-2026.json",
+
+  "scenario": {
+    "contract_version": 2,
+    "id": "evros-2026",
+    "name": "Evros 2026",
+    "kind": "real",
+    "banner": "Real event",
+    "country": "GR",
+    "main_town": "Orestiada"
+  },
+
+  "out": "../../scenarios/evros-2026",
+  "cache": "../raw/cache",
+  "metric_crs": "EPSG:32635",
+
+  "area": {
+    "file": "evros-2026.area.geojson",
+    "built_from": {
+      "union_of": [
+        {"file": "../../../experiments/ab-robustness/data/e1/area.geojson", "where": {"part": "network"}},
+        {"box": [26.20, 41.10, 26.42, 41.26]}
+      ],
+      "inside_country": "Greece"
+    },
+    "note": "The study area of the first trials, extended south to about 41.10 N so that the town of Soufli and road 51 around it are inside (the team's decision of 28 Nov 2026). Only the part inside Greece is kept; the border with Turkey is the river. The outline was built once, on 28 Nov 2026, and is read from the file since then."
+  },
+
+  "roads": {
+    "label": "Observed",
+    "source": "OpenStreetMap contributors (ODbL), drivable roads, downloaded on 28 Nov 2026 with OSMnx. Roads are cut at junctions and at the ends of bridges; one piece is one section. Lengths are Derived from the drawn lines. One-way streets are treated as two-way. A piece that joins stretches of several road types carries the most important of them. Speeds: where OpenStreetMap has a speed limit tag it is used (speed_label Observed); a piece without a tag gets the library's default for its road type, which is the mean of the tagged limits of that road type in this area (speed_label Assumed). A road type with no tagged limit anywhere in the area takes the value of the similar type named in speed_like of the recipe (a living street as a residential street, a link road as its road; speed_label Assumed, our own choice, to confirm): without it the library would give such a type the mean of the means of the other types, which made a living street faster than a residential street",
+    "speed_like": {"living_street": "residential", "motorway_link": "motorway", "trunk_link": "trunk",
+                   "primary_link": "primary", "secondary_link": "secondary", "tertiary_link": "tertiary"},
+    "speed_like_note": "Only for a road type that has no tagged speed anywhere in the area. Assumed, our own choice of 28 Nov 2026; it adds no new number: the type takes the assumed value of the named type. Delete the block to return to the library's default"
+  },
+
+  "places": {
+    "defaults": {"city": 20000, "town": 3000, "village": 300, "hamlet": 30},
+    "note": "People come from the OpenStreetMap population tag (Observed). A place without the tag gets the default of its type (Assumed, our own round numbers)."
+  },
+
+  "water": {
+    "kind": "cems_package",
+    "layers": {"seen": "observedEventA", "modelled": "modelledEventA", "depth": "floodDepthA",
+               "image": "imageFootprintA", "mapped_area": "areaOfInterestA"},
+    "depth_classes": {
+      "layer": "floodDepthA",
+      "column": "value",
+      "at_least_m": {"Below 0.50": 0.0, "0.50 to 1.00": 0.5, "1.00 to 2.00": 1.0, "2.00 to 4.00": 2.0, "Above 4.00": 4.0},
+      "note": "The areas of depth classes of the same package (the shapefile next to the depth picture). at_least_m is the smallest depth of each class, read from the class name. Only a class that starts at or above depth_limit_m says something sure about the limit",
+      "check_source": "Our measurement on the road pieces, from two layers of the same package of the Copernicus Emergency Management Service (EMSR868, Orestiada): the depth picture (floodDepthA, the .tif file) and the areas of depth classes (floodDepthA, the .shp file). deep_km is the sum of deep_m of flood.json: a metre is deep when either source says at least depth_limit_m. sources_disagree_km: the picture has a value below the limit and the class starts at or above it. Which source is right is not established: to verify with the service's documents"
+    },
+    "depth_limit_m": 0.3,
+    "sample_step_m": 5,
+    "observed_min_m": 20,
+    "label": "Modelled",
+    "source": "Copernicus Emergency Management Service, rapid mapping activation EMSR868, area of interest 01 Orestiada, delineation product and monitoring products 02-04. Road pieces from OpenStreetMap are laid over the water. observed_water_m uses the water the satellite saw (the service's layer observedEventA, Observed). under_water_m uses that water together with the water added by the service's model (modelledEventA, Modelled). deep_m uses the service's depth picture and its areas of depth classes (both in floodDepthA, Modelled)",
+    "fields": {
+      "under_water_m": {"label": "Modelled", "what": "Metres of the piece in any water: seen by the satellite or added by the service's model. At least 0.1 m, or the piece has no row"},
+      "observed_water_m": {"label": "Derived", "what": "Metres of the piece in water that the satellite saw. Empty (unknown) when the piece is not wholly inside the outline of the satellite image of that date. Not in the worked example: an added field"},
+      "deep_m": {"label": "Modelled", "what": "Metres of the piece under water at least depth_limit_m deep. The depth is read every 5 m along the piece and counts only where the water outline shows water. A metre is deep when the depth picture has a value at or above the limit there, or when it lies in a depth-class area that starts at or above the limit (0.50 m or more); where the two sources disagree, the metre counts as deep (see the checks of scenario.json; to verify). Empty (unknown) when neither source says anything usable. A number here does NOT mean that the depth of all the piece's water is known: see depth_known_m"},
+      "depth_known_m": {"label": "Modelled", "what": "Metres of the piece's water for which the depth is known: the depth picture has a value, or a depth class says 'at least the limit'. The depth of the other under_water_m - depth_known_m metres is unknown, not shallow. Proposed reading for rule P1, to agree with the engine's author: 20 m or more of water without a known depth count as 'no depth is known'. Not in the worked example: an added field"},
+      "evidence": {"label": "Derived", "what": "'observed' if observed_water_m is 20 m or more, otherwise 'modelled'"},
+      "bridge_over_water": {"label": "Derived", "what": "True when the piece is a bridge and any of it lies in water. Whether the water reaches the deck is not known"},
+      "depth_limit_m": {"label": "Assumed", "what": "The depth from which a metre counts as deep (docs/SPEC.md, requirement P3)"}
+    }
+  },
+
+  "dates": [
+    {"id": "2026-02-19", "label": "19 Feb 2026 (Sentinel-1, 16:07 UTC)", "satellite": "Sentinel-1", "time_utc": "16:07",
+     "zip": "../raw/cems/EMSR868_AOI01_DEL_PRODUCT_v1.zip", "stem": "EMSR868_AOI01_DEL_PRODUCT"},
+    {"id": "2026-02-24", "label": "24 Feb 2026 (Sentinel-1, 04:22 UTC)", "satellite": "Sentinel-1", "time_utc": "04:22",
+     "zip": "../raw/cems/EMSR868_AOI01_DEL_MONIT02_v1.zip", "stem": "EMSR868_AOI01_DEL_MONIT02"},
+    {"id": "2026-02-26", "label": "26 Feb 2026 (TerraSAR-X, 16:07 UTC)", "satellite": "TerraSAR-X", "time_utc": "16:07",
+     "zip": "../raw/cems/EMSR868_AOI01_DEL_MONIT03_v1.zip", "stem": "EMSR868_AOI01_DEL_MONIT03"},
+    {"id": "2026-02-27", "label": "27 Feb 2026 (ICEYE, 13:43 UTC)", "satellite": "ICEYE", "time_utc": "13:43",
+     "zip": "../raw/cems/EMSR868_AOI01_DEL_MONIT04_v1.zip", "stem": "EMSR868_AOI01_DEL_MONIT04"}
+  ],
+
+  "map": {
+    "road_types": ["motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link",
+                   "secondary", "secondary_link", "tertiary", "tertiary_link"],
+    "line_simplify_m": 10,
+    "water_simplify_m": 20,
+    "water_min_area_m2": 2000,
+    "decimals": 5,
+    "label": "Modelled",
+    "source": "Lines of the road pieces: OpenStreetMap contributors (ODbL), Observed, simplified to about 10 m. Only the main road types and every piece that touches water on any date are drawn. Water: Copernicus Emergency Management Service, EMSR868, Orestiada; the outline is the water seen by the satellite together with the water of the service's model; the split into deep (0.3 m or more) and shallow (below 0.3 m, or no depth value) comes from the service's depth picture and its areas of depth classes (Modelled): water is drawn deep where the picture has 0.3 m or more or where a class starts at 0.50 m or more; where the two disagree it is drawn deep (to verify). Outlines are simplified to about 20 m; areas and dry islands smaller than 0.2 ha are left out; an area with a dry island is cut in two along a north-south line so that every area is one closed outline (draw the areas filled, without an edge line). mapped_area is the outline of the service's area of interest: outside it no water was mapped. Positions are [longitude, latitude]"
+  },
+
+  "options": [
+    {"id": "wait", "name": "Wait for the water to drain",
+     "steps": [
+       {"name": "No action: every section keeps the status that the water map gives it", "set": [], "days": null,
+        "label": "Assumed",
+        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets nothing"}
+     ]},
+    {"id": "keep-bypass", "name": "Keep the bypass street passable",
+     "steps": [
+       {"name": "Keep Agias Paraskevis street in Didymoteicho passable",
+        "set": [{"status": "open", "where": {"name": "Αγίας Παρασκευής"}}], "days": null,
+        "label": "Assumed",
+        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets to open every piece named 'Αγίας Παρασκευής' in OpenStreetMap that touches water on any of the dates. Whether the street can be kept passable, and what that takes, is not known"}
+     ]},
+    {"id": "reopen-main-road", "name": "Reopen the main road",
+     "steps": [
+       {"name": "Reopen road 51 if its bridge is found passable",
+        "set": [{"status": "open", "where": {"ref": "ΕΟ51"}}], "days": null,
+        "label": "Assumed",
+        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets to open every piece with the road number 'ΕΟ51' in OpenStreetMap that touches water on any of the dates, bridges included. Whether the bridge is passable is not known: it is the crossing to check in the field"}
+     ]}
+  ],
+
+  "counts": [
+    {"station": "32", "where": "Road 51 at the Soufli bypass",
+     "road": "ΕΟ51", "road_types": ["trunk"], "min_length_m": 100, "near": {"place": "Soufli"},
+     "vehicles_per_day": 2137, "by_class": null, "year": 2016, "month": "February",
+     "label": "Observed",
+     "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr); read by the teammate on 28 Nov 2026",
+     "use": "fit",
+     "use_note": "The only count to fit to for now: the level of February 2016, the month of the flood. By requirement C4 one count marked 'fit' fits the trip rate only. The fall of trips with travel time is to come from the ratio of the two stations in May to August 2016 (decision 018, points 7 and 11); those monthly figures are not in this folder yet (to read from the source)"},
+    {"station": "33", "where": "Road 51 between Didymoteicho and Thourio",
+     "road": "ΕΟ51", "near": {"between": ["Didymoteicho", "Thourio"]},
+     "vehicles_per_day": 4954, "by_class": null, "year": 2015, "month": "December",
+     "range_vehicles_per_day": [4954, 5889],
+     "label": "Observed",
+     "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr); read by the teammate on 28 Nov 2026. The months reported for this station run from 4,954 (Dec 2015) to 5,889 (Jul 2016); it has no February figure",
+     "use": "check_range",
+     "use_note": "A range to check against, not a count to fit to: the station has no February figure. vehicles_per_day is its figure of December 2015; range_vehicles_per_day is the lowest and the highest of the months it reports (December 2015 and May to August 2016). The ratio of 4,954 to the 2,137 of station 32 would mix two months and is not the ratio the team decided to use (decision 018, points 7 and 11). When the monthly table of May to August 2016 is read, one entry per station for the same months is added for the ratio"}
+  ],
+  "counts_place_label": "Derived; the exact place of the station is to verify",
+
+  "records": [],
+
+  "sources": [
+    {"what": "Water seen by the satellite, on four dates", "label": "Observed",
+     "source": "Copernicus Emergency Management Service, rapid mapping activation EMSR868, area of interest 01 Orestiada: delineation product (19 Feb 2026, Sentinel-1) and monitoring products 02 (24 Feb, Sentinel-1), 03 (26 Feb, TerraSAR-X) and 04 (27 Feb, ICEYE), version 1, layer observedEventA"},
+    {"what": "Water added by the service's model, and every water depth", "label": "Modelled",
+     "source": "The same four products, layers modelledEventA and floodDepthA (the depth picture and the areas of depth classes)"},
+    {"what": "Roads, bridges, place names and positions", "label": "Observed",
+     "source": "OpenStreetMap contributors (ODbL), downloaded on 28 Nov 2026"},
+    {"what": "Speed of a road piece", "label": "Assumed",
+     "source": "The speed limit tag of OpenStreetMap where there is one (Observed, speed_label of the piece); otherwise the default of the road library OSMnx for the road type, or for a type without any tagged speed the value of a similar type (Assumed; see the source text of network.json)"},
+    {"what": "Metres of each road piece under water", "label": "Modelled",
+     "source": "Our measurement: OpenStreetMap road pieces laid over the service's water. Metres in water the satellite saw (observed_water_m) are Derived from Observed data; metres in any water and deep metres rest on the service's model"},
+    {"what": "Number of people of a place", "label": "Assumed",
+     "source": "The OpenStreetMap population tag where there is one (Observed, label of the place); otherwise our default by type of place (Assumed)"},
+    {"what": "Traffic counts on road 51", "label": "Observed",
+     "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr); read by the teammate on 28 Nov 2026. The place of each station on the road is Derived and to verify"},
+    {"what": "The options to compare", "label": "Assumed", "source": "Our own (docs/SPEC.md, requirement O1)"}
+  ],
+
+  "notes": [
+    "The data only measure. Whether a section is open, slow, closed or unclear is decided by the engine (docs/SPEC.md, rule P1).",
+    "One piece of road is one section. A bridge is a piece of its own.",
+    "contract_version is 2 because flood.json has two fields more than the worked example (version 1), both waiting for the yes of the engine's author. observed_water_m: the metres of the piece in water that the satellite saw (under_water_m counts seen and modelled water together). depth_known_m: the metres of the piece's water for which the depth is known. counts.json has two optional fields more: use_note and range_vehicles_per_day.",
+    "TO AGREE BEFORE THE ENGINE READS deep_m: a number in deep_m (also 0.0) does not mean that the depth of all the piece's water is known. Where under_water_m - depth_known_m is 20 m or more, at least 20 m of water have no known depth, and rule P1 has no case for 'depth known for a part'. Our proposal: such metres count as 'no depth is known'. check_folder.py lists these rows as a warning.",
+    "TO VERIFY, depth: each package gives the depth twice, as a picture and as areas of depth classes, and on 24 and 27 Feb the two do not agree (measured on 28 Nov 2026; the service's documents were not read, so which one is right is not established). On 19 and 26 Feb the picture has a value for nearly all the road metres in water, its most frequent value on the roads is 0.05 m, and no road metre has a picture value below 0.3 m inside a class of 0.50 m or more. On 24 and 27 Feb the picture has a value for only a part of the water, its smallest value is 0.15 m (24,550 of its 58,617 cells on 24 Feb; 24,008 of 62,019 on 27 Feb), and on 2.54 km of road (24 Feb) and 1.12 km (27 Feb) it is below 0.3 m where the class is 0.50 m or more. deep_m and the deep water of map.json count a metre as deep when either source says so; the kilometres by each source and the kilometres of disagreement are in 'checks', one entry per date.",
+    "TO VERIFY, 27 Feb: in the package of 27 Feb the areas of depth classes and the water added by the model are the same as in the package of 26 Feb (1,624 class areas, the same area in every class; the modelled water differs by 0.003 ha of 4,983; measured on 28 Nov 2026), although the seen water differs. So on 27 Feb the classes and the modelled water describe 26 Feb.",
+    "A piece has a row in flood.json only on a date on which at least 0.1 m of it lies in water.",
+    "The service mapped water only inside its area of interest (map.json, mapped_area). Outside it the roads have no water in these data, which does not mean they were dry.",
+    "The study area is Greece only. The Turkish and Bulgarian sides of the border are not in the network.",
+    "There are no closure records and no field reports for this scenario yet: records.json is empty.",
+    "The place of the two counting stations is not known exactly: each is put on the piece of road 51 nearest to the described spot (to verify). Station 32 is 'at the Soufli bypass' in the source. In OpenStreetMap the road number ΕΟ51 lies both on the street through the town (road type secondary) and on the road around it (road type trunk, numbers Α21 and ΕΟ51), so the station is put on the nearest trunk piece of at least 100 m. Whether that trunk road is the bypass the source means must be confirmed by a person before the engine is fitted to it.",
+    "Only station 32 is marked 'fit' (the level of February 2016). Station 33 is marked 'check_range': it has no February figure, and the monthly figures of May to August 2016, from which the ratio of the two stations is to come (decision 018, points 7 and 11), are not read yet."
+  ],
+
+  "checks": {
+    "flooded_km": {
+      "date": "2026-02-19",
+      "tolerance_km": 0.5,
+      "groups": [
+        {"name": "Main road (OpenStreetMap type trunk; the service's class 'Highways')", "road_types": ["trunk"],
+         "service_km": 1.6, "service_seen_km": 0.5},
+        {"name": "Secondary road (type secondary; the service's class 'Secondary Road')", "road_types": ["secondary"],
+         "service_km": 0.5, "service_seen_km": 0.2},
+        {"name": "Local road (types tertiary and residential; the service's class 'Local Road')",
+         "road_types": ["tertiary", "residential"], "service_km": 4.6, "service_seen_km": 0.3,
+         "cause_of_difference": "Measured on 28 Nov 2026 from the OpenStreetMap download: our figure is above the service's because of one piece, 4225119297-8038502583-0 (4,323.9 m). It joins a stretch tagged tertiary and a stretch tagged unclassified, and a piece of several types carries the most important one, so its water is counted as local road. Counted by the type of each stretch itself, tertiary and residential roads have 4.52 km in water on 19 Feb (3.38 + 1.14), which is 0.08 km below the service's 4.6 km. What is left of the difference is not explained: the service counts its own road data, we count OpenStreetMap"}
+      ],
+      "source": "Copernicus Emergency Management Service, map sheet EMSR868_AOI01_DEL_PRODUCT_83000_map_v1.pdf (inside the product package), table 'Consequences within the AOI', rows Highways, Secondary Road and Local Road; read on 28 Nov 2026. The service counts its own road data, we count OpenStreetMap; which OpenStreetMap types match which class of the service is our assumption"
+    },
+    "people_in_mapped_area": {
+      "service_estimate": 46000,
+      "tolerance_share": 0.25,
+      "tolerance_note": "Our own limit for the test (Assumed): our total may differ from the service's estimate by a quarter",
+      "source": "The same table, row 'Estimated population', column 'Total in AOI' (about 46,000); read on 28 Nov 2026. The sheet says that the estimate is based on the Copernicus Global Human Settlement Layer"
+    }
+  }
+}

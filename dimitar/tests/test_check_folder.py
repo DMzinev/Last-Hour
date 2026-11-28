@@ -120,6 +120,40 @@ def test_a_count_outside_the_area_is_an_error(tmp_path):
     assert any("Does the study area reach the station?" in m for m in found)
 
 
+def test_a_number_of_deep_metres_beside_water_of_unknown_depth_is_a_warning(tmp_path):
+    # The added field depth_known_m says for how many metres of the water the depth is known.
+    # deep_m = 0 with 80 m of water of unknown depth must not pass as "not deep" without a word.
+    def depth_for_a_part(d):
+        d["rows"][0].update({"under_water_m": 100, "deep_m": 0.0, "depth_known_m": 20.0})
+    folder = spoiled(tmp_path, "flood.json", depth_for_a_part)
+    assert errors(folder) == []
+    found = [m for m in warnings(folder) if "have no known depth" in m]
+    assert len(found) == 1 and "1 rows" in found[0] and "depth known for 20.0 m" in found[0]
+
+    def depth_for_all(d):
+        d["rows"][0].update({"under_water_m": 100, "deep_m": 0.0, "depth_known_m": 95.0})
+    assert warnings(spoiled(tmp_path / "second", "flood.json", depth_for_all)) == []
+
+
+def test_two_pieces_between_the_same_two_junctions_are_a_warning(tmp_path):
+    def second_road(d):
+        twin = dict(d["pieces"][0], id="twin", section="twin")
+        d["pieces"].append(twin)
+    found = warnings(spoiled(tmp_path, "network.json", second_road))
+    assert any("1 pairs of junctions are joined by more than one piece (2 pieces)" in m for m in found), found
+
+
+def test_a_range_count_without_its_range_is_a_warning(tmp_path):
+    def range_count(d):
+        return [{"section": "X1", "vehicles_per_day": 4954, "year": 2015, "month": "December", "label": "Observed",
+                 "source": "a test", "use": "check_range"}]
+    assert any("gives no 'range_vehicles_per_day'" in m for m in warnings(spoiled(tmp_path, "counts.json", range_count)))
+
+    def bad_range(d):
+        return [dict(range_count(d)[0], range_vehicles_per_day=[5889, 4954])]
+    assert any("[lowest, highest]" in m for m in errors(spoiled(tmp_path / "second", "counts.json", bad_range)))
+
+
 def test_a_place_cut_off_before_the_flood_is_a_warning(tmp_path):
     def island(d):
         d["junctions"].append({"id": "I", "lon": 25.3, "lat": 42.2})
