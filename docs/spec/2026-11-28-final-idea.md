@@ -195,7 +195,7 @@ with a temporary bridge in between whose opening date we did not find.
 
 | | Status | Our use |
 |---|---|---|
-| A phone position that shows which satellites it used | Works today on Android phones (search summary: raw measurements since Android 7) | **Built:** one measured report on a Yantra bridge (task T6d). Fields: position, accuracy in metres, satellite systems used, number of Galileo satellites, time |
+| A phone position that shows which satellites it used | Works today on Android phones. Checked on 28 Nov in the review: since Android 7.0 the phone reports, for each satellite, its system (Galileo among them) and whether it was used in the position fix (developer documentation of `GnssStatus`) | **Built:** one measured report on a Yantra bridge (task T6d). Fields: position, accuracy in metres, satellite systems used, number of Galileo satellites, time |
 | Accuracy rule | Ours | **Built:** a report confirms a crossing only if its accuracy is below half the distance to the next candidate crossing |
 | Interference flag | Ours | **Built** as a rule: with the flag, a second report is needed |
 | Signal authentication (OSNMA) | Checked (EU space agency, 27 Jul 2026): initial service since 24 Jul 2025; used in professional receivers; new EU trucks and buses must carry it in their tachographs since Dec 2025. Phones are not mentioned | **No claim.** Later: authenticated reports. The tachograph rule means carriers' vehicles already have such a receiver |

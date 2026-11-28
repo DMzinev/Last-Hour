@@ -60,8 +60,8 @@ decision 018, points 10-12, for Ivan to read. The sources of each point are list
 | Direct-award limit | Confirmed on the law site: EUR 25,564.59 for services. The law's text is still to check |
 | Eurostat, 5.6 km | The figure is right; its use was not. Row 9 |
 | Gabrovo - Shipka report (AECOM, 2012) | Confirmed: table 5.1, 1,788 to 9,205 vehicles per day on I-5 in 2008, 2,215 to 11,914 for 2020; table 7.4, 0.129 and 0.155 EUR per car-km; value of time 4.4 and 11.9 EUR per hour |
-| Copernicus emergency service, terms and credit | Search summary: free, full and open; credit required. Now in the stack row; a person opens the pages |
-| GPSTest (the phone app for Galileo) | Apache-2.0, supports Galileo. Not shown on its page: the satellites used in a fix |
+| Copernicus emergency service, terms and citation pages | Opened: free, full and open (Regulation (EU) 2021/696); the source must be named; the credit text is in the stack row. Commercial use is not mentioned |
+| Android `GnssStatus`; GPSTest | Opened: since Android 7.0 the phone reports each satellite's system and whether it was used in the fix. GPSTest is Apache-2.0 and supports Galileo; that it shows the count is checked on the phone |
 | Trial figures | In the repository: the 27 Nov review, section 9.3; the experiments file (7,930 of 8,434) |
 
 ## Still "to verify" in the stack
@@ -80,7 +80,7 @@ Geofabrik, Sofia Sans, the AI tools. The phone app. The rows of finding 15 and t
 
 ## Acceptance
 
-No commands: no code and no tests. Nine sources re-opened (table above); the worked-example split and the four
+No commands: no code and no tests. Eleven sources opened (table above); the worked-example split and the four
 station ratios recomputed; decisions 001-017 each read against the later ones.
 
 ## Not checked (and why)

@@ -78,8 +78,9 @@
   - Point 13: Ivan's instruction; the contest's submission rule on the use of space data (team guide). The
     Copernicus emergency service gives free, full and open access under Regulation (EU) 2021/696 and asks for
     the credit "Copernicus Emergency Management Service (© 2026 European Union), [EMSR868]" (its terms and
-    citation pages; search summary, to open by a person). GPSTest: Apache-2.0, supports Galileo (its
-    repository page); whether it shows the satellites used in a fix is to check on the phone.
+    citation pages, opened). Android reports for each satellite its system and whether it was used in the
+    position fix (`GnssStatus`, since Android 7.0; developer documentation, opened). GPSTest: Apache-2.0,
+    supports Galileo (its repository page); that it shows the count on its screen is to check on the phone.
   - Inputs confirmed in the same review: EU handbook on the external costs of transport (CE Delft for the
     European Commission, 2019), tables 87 and 94; the direct-award limit on a law site.
 - Reason: each point either lets task T1 freeze a form that the worked example can be written in, or stops a
