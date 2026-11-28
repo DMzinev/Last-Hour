@@ -164,7 +164,7 @@ shown as "Not computed" or "unknown".
 |---|---|
 | `Main.dc.html` | The earlier, white screen on the worked example. The switch "For decisions / For residents" changes the right column; the three buttons of "check first" switch between the two prepared results |
 | `Briefing.dc.html` | The print view, one A4 page |
-| `Dashboard.dc.html` | **The current screen** (decision 022): the dark dashboard on the real Evros map, with the timeline, the pointing, the option marks, zoom and drag. Its figures are preliminary and labelled so; no flood water is drawn yet |
+| `Dashboard.dc.html` | **The current screen** (decision 022): the dark dashboard on the real Evros map, with the timeline, the pointing, the option marks, zoom and drag. The water is the observed extent of the two Copernicus products of 19 and 24 Feb, and the yellow stretch is the 529 m of road 51 that our overlay finds under it. The euro figures are preliminary and labelled so |
 
 Both show the team's worked example as it stands after decisions 019 and 020 (`contracts/worked-example.results.json`):
 **illustrative numbers, all assumed.** While both crossings are closed, 700 people are cut off, 500 vehicles a

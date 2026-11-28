@@ -14,5 +14,24 @@
   "sha256": "37fbec7c30b9a1287e970b245de651352168329622580efc171d5d810134768a",
   "made_by": "docs/design/code/simplify_osm_for_sketch.py",
   "label": "Observed (map); simplified for drawing, not for measuring"
+ },
+ {
+  "file": "evros-flood-sketch.json",
+  "what": "The observed flood extent of 19 and 24 Feb 2026, simplified to drawing paths, and the stretches of road 51 that lie inside it",
+  "provider": "Copernicus Emergency Management Service, Rapid Mapping, activation EMSR868, area of interest 01 Orestiada",
+  "address": "https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR868",
+  "layers": [
+   "EMSR868_AOI01_DEL_PRODUCT_observedEventA_v1.json",
+   "EMSR868_AOI01_DEL_MONIT02_observedEventA_v1.json"
+  ],
+  "licence": "Free, full and open access under Regulation (EU) 2021/696; credit: Copernicus Emergency Management Service (© 2026 European Union), [EMSR868] Orestiada",
+  "downloaded": "before 28 Nov 2026, for the earlier trials (the packages are outside this repository)",
+  "raw_sha256": {
+   "emsr868_del/pkg.zip": "68fb9b9f5da7b64ea1e6f2df9ec10c15da1412278f4fa6cd452315988a69b406",
+   "emsr868_m2/pkg.zip": "61b7f3459a817ca52925f0680d84afd11da9a3b12edd1f5cc2069467c80e6261"
+  },
+  "sha256": "3fd894c498bb6210b0ba3356af1fec2cb771f2975f9caae691b699a445781706",
+  "made_by": "docs/design/code/overlay_road_on_flood.py",
+  "label": "Observed (extent seen by the satellite); simplified for drawing"
  }
 ]

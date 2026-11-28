@@ -222,5 +222,7 @@ by a person); owners and licences in `docs/stack.md`; plan revision 4 with the 1
   state, with Python's standard library only; 19 tests pass. Left in T3: reading a scenario folder, options,
   the results file.
 - Decision 022: the screen is a dark dashboard with the real map first. Sketch on the real Evros roads from
-  OpenStreetMap, with a timeline, pointing, option marks, zoom and drag; looked at in a browser. No flood water
-  drawn yet.
+  OpenStreetMap, with a timeline, pointing, option marks, zoom and drag; looked at in a browser. The
+  real flood extent of 19 and 24 Feb was then added from the two downloaded Copernicus products; our overlay finds
+  529 m of road 51 under it. Section 3.8 of the specification: the checks are goals, not gates, for the proof of
+  concept.

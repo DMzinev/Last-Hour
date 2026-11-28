@@ -6,6 +6,9 @@
   builds the page, has not seen it.** It replaces the screen part of decision 010 ("Signpost": one blue sign on
   a white page) and the words "no background map" of decision 014, point 2, only in so far as the map is now a
   real one; no map tiles from the internet are used.
+- Later the same evening: the sketch now draws the real observed flood extent of 19 and 24 Feb from the two
+  Copernicus products that were already downloaded, and the 529 m of road 51 under it
+  (`docs/experiments/2026-11-28-road-51-under-observed-water.md`).
 - Context:
   - The first canvas followed decision 010: a white page, one blue sign with a schematic map of the worked
     example, the numbers as plain text. It rendered as designed.

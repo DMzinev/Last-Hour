@@ -63,7 +63,7 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 |---|---|---|---|---|
 | D1 | Treat a scenario as a folder of data. No code is written for one scenario only | The same code runs on all scenario folders, the worked example included | Must | Plan 5 |
 | D2 | Take roads, bridges and place names from OpenStreetMap and cut the roads into sections | Sections and bridges are drawn on a map and looked at by a person | Must | Plan 2 |
-| D3 | Evros 2026: use the Copernicus emergency maps of 19, 24, 26 and 27 Feb 2026. The water seen by the satellite is Observed; the depth is Modelled | For 19 Feb our flooded kilometres by road type are compared with the service's own figures (1.6 / 4.6 / 0.5 km). The difference and its cause are written down, and Ivan accepts them before task T4 uses the folder | Must for 19 and 24 Feb; Should for the rest | Plan 3 |
+| D3 | Evros 2026: use the Copernicus emergency maps of 19, 24, 26 and 27 Feb 2026. The water seen by the satellite is Observed; the depth is Modelled | For 19 Feb our flooded kilometres by road type are compared with the service's own figures (1.6 / 4.6 / 0.5 km). The difference and its cause are written down, and Ivan reads them; for the proof of concept this does not block task T4 | Must for 19 and 24 Feb; Should for the rest | Plan 3 |
 | D4 | Tsarevo 2023: use the closure records that were opened and read, each with its source. There is no flood map | At least 3 closures with a source are in the scenario folder | Should | FI 9 |
 | D5 | Gabrovo: use the European flood hazard map (Modelled) | "Hypothetical scenario" is shown on every view | Should | Plan 3 |
 | D6 | Take the number of people from the European population grid. If that fails, from OpenStreetMap | The total is compared with a known figure for the area | Must | Dec. 011 |
@@ -94,7 +94,7 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | C7 | Pass the worked example with its own toy values. O3: 12,360 euros of detour cost, 500 trip-days with no route, 700 person-days cut off, 21,000 euros of output exposed. O1: 14,220; 1,500; 2,100; 63,000. O2: 2,460; 3,000; 4,200; 126,000. The order is O3, O1, O2 | An automatic test | Must | Dec. 019, 020 |
 | C8 | Never count fewer lost hours, or fewer vehicles with no route, when one more road is closed. The extra kilometres may fall, because the route is the fastest one (C3) and a slower road can be shorter | An automatic test with fixed inputs | Must | Dec. 018, 019 |
 | C9 | Value of time per person-hour by country; cost per km per car; 1.7 people per car | The settings file holds each value with label and source | Must | FI 3 |
-| C10 | Let every euro be recomputed by hand: the results file holds, for each corridor and state, the vehicles, the extra minutes, the extra kilometres and the unit values that give it | A person recomputes one corridor with a calculator and gets the same most likely figure | Must | Dec. 019 |
+| C10 | Let every euro be recomputed by hand: the results file holds, for each corridor and state, the vehicles, the extra minutes, the extra kilometres and the unit values that give it | A person recomputes one corridor with a calculator and gets the same most likely figure | Should | Dec. 019 |
 | C11 | Compare the result for 19 Feb with the two earlier trials (6,430 to 20,030 euros per day; about 8,400) and write the difference and its reason down | The comparison is in the log | Should | FI 19; dec. 019 |
 | C12 | Compute the output exposed of a state: people cut off × the region's output per person per day (D10). Label it an upper bound; never add it to the detour cost | The results file holds the people, the value per person and the product | Should | Dec. 020 |
 | C13 | Estimate the repair cost of flooded roads: flooded metres per road type × the cost per km × the share for that depth, with the values of van Ginkel et al. (2021). Direct damage, shown apart; no bridges | One section recomputed by hand | If time; needs Q17 | Dec. 020 |
@@ -155,15 +155,15 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 
 ### 3.8 Verifiable at five points
 
-Decisions 019 and 020. Each point has a check that can fail; a failed check is said on the page and in the pitch.
+Decisions 019 and 020. Each point has a check that can fail. **For the proof of concept these checks are goals, not gates** (Ivan, 28 Nov 2026: "it is a proof of concept; it does not need to be fully verifiable"). The demo may show a figure that has not passed its check, as long as the screen calls it "preliminary" or "illustrative". Only V4 and the honesty rules of section 3.6 are Must.
 
 | # | What must be verifiable | Check | Priority |
 |---|---|---|---|
-| V1 | **The input.** Every raw file has a provider, an address, a licence, the date of download and a checksum, so that anyone can fetch the same file | `sources.json` is complete for the scenario; one file is downloaded again by a person and its checksum matches | Must |
-| V2 | **The data.** Each prepared layer is compared with a figure we did not produce: flooded kilometres with the Copernicus service's own (D3); people with a known total (D6); a ready-made traffic model with our counts (D9; done, and the model was rejected) | The three comparisons are written in the scenario folder, with the difference | Must for D3; Should for the others |
-| V3 | **The method.** Every step has a published source, and the ones cited in the pitch were opened by a person | The table of `docs/spec/2026-11-28-method-basis-and-data.md`, sections 2, 8 and 9, marks each source as opened or not | Must |
+| V1 | **The input.** Every raw file has a provider, an address, a licence, the date of download and a checksum, so that anyone can fetch the same file | `sources.json` is complete for the scenario; one file is downloaded again by a person and its checksum matches | Should |
+| V2 | **The data.** Each prepared layer is compared with a figure we did not produce: flooded kilometres with the Copernicus service's own (D3); people with a known total (D6); a ready-made traffic model with our counts (D9; done, and the model was rejected) | The three comparisons are written in the scenario folder, with the difference | Should |
+| V3 | **The method.** Every step has a published source, and the ones cited in the pitch were opened by a person | The table of `docs/spec/2026-11-28-method-basis-and-data.md`, sections 2, 8 and 9, marks each source as opened or not | Should |
 | V4 | **The processing.** One command per scenario; the same input gives the same output; the arithmetic is checked on the worked example by hand | C5, C7, C8 | Must |
-| V5 | **The output.** Every number has its label, its source and the factors it was computed from | C10, H1 | Must |
+| V5 | **The output.** Every number has its label, its source and the factors it was computed from | C10, H1 | Should |
 
 ### 3.9 The business's own figures
 
@@ -362,6 +362,7 @@ Q16 (does the published forest pass the check against our counts?): answered by 
 | 28 Nov 2026, evening | B1 asks for gross profit per day; new B5 (level of verification), B6 (evidence file), B7 (event ledger, if time) | The original idea compared with today's evidence: `docs/spec/2026-11-28-verifiable-indirect-cost-system.md` |
 | 28 Nov 2026, evening | Version 8. Section 1 says it is a proof of concept; new section 3.10 (what must run on Sunday, in cut order); C6 (which number leads); S10 (three readers on one switch) | Ivan: "proof of concept for indirect costs based on floods; we begin the development" |
 | 28 Nov 2026, evening | S6 (a timeline with a play button), S12 (a dark dashboard with the map first), new S13-S15 (pointing at the map, the option on the map, dragging and zooming a real map) | Ivan's three answers after seeing the white screen. Decision 022 |
+| 28 Nov 2026, evening | Section 3.8: the checks are goals, not gates; V1, V2, V3, V5 and C10 are Should; D3 no longer blocks T4 | Ivan: a proof of concept does not need to be fully verifiable |
 
 ## 8. How a part gets built: slices, plans, one review
 
