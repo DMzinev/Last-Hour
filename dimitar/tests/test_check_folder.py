@@ -263,3 +263,57 @@ def test_a_place_cut_off_before_the_flood_is_a_warning(tmp_path):
     (folder / "map.json").write_text(json.dumps(lines), encoding="utf-8")
     assert errors(folder) == []
     assert any("no route to the main town even before the flood" in m for m in warnings(folder))
+
+
+# ---------------------------------------------------------------- traffic.json, sources.json (version 5 and later)
+
+def test_the_two_lists_of_traffic_kinds_are_one_list():
+    import agreement_files
+    import check_folder
+    assert check_folder.TRAFFIC_KINDS == agreement_files.KINDS
+    assert check_folder.LABELS == set(agreement_files.LABELS), "the five labels of the specification"
+
+
+def test_a_traffic_row_that_the_engine_would_misread_is_an_error(tmp_path):
+    def with_row(change):
+        def spoil(rows):
+            change(rows[0])
+        return spoil
+
+    cases = [
+        (lambda r: r.update(kind="guess"), "'kind' must be one of"),
+        (lambda r: r.update(kind="unknown"), "does not fit its value"),
+        (lambda r: r["vehicles_per_day"].update(value=None, low=None, high=None), "does not fit its value"),
+        (lambda r: r["vehicles_per_day"].update(low=0), "the value must be above zero and lie inside its range"),
+        (lambda r: r["vehicles_per_day"].update(value=0, low=0, high=0), "unknown is empty, never zero"),
+        (lambda r: r.update(to=r["from"]), "two different places"),
+        (lambda r: r.update(label="Fitted"), "needs a label and a source"),
+        (lambda r: r.pop("id"), "needs an id of its own"),
+    ]
+    for number, (change, complaint) in enumerate(cases):
+        found = errors(spoiled(tmp_path / str(number), "traffic.json", with_row(change)))
+        assert any(complaint in m for m in found), f"case {number}: {complaint!r} is not among {found}"
+
+
+def test_a_made_up_number_is_an_error_outside_the_worked_example(tmp_path):
+    """Decision 024: the engine refuses such a folder, so the folder check must say so first."""
+    def real(scenario):
+        scenario["id"] = "some-real-place"
+    # The worked example is a test fixture of toy values: its Assumed numbers pass under its own name ...
+    assert errors(EXAMPLE) == []
+    # ... and the same folder under another name is refused, for its people and for its traffic.
+    found = errors(spoiled(tmp_path, "scenario.json", real))
+    assert any("number of people labelled Assumed" in m for m in found), found
+    assert any("its traffic or its two ends are labelled Assumed" in m for m in found), found
+
+
+def test_a_raw_input_needs_provider_address_and_licence(tmp_path):
+    def no_licence(rows):
+        rows[0]["licence"] = ""
+    assert any("needs a provider, an address and a licence" in m
+               for m in errors(spoiled(tmp_path / "a", "sources.json", no_licence)))
+
+    def downloaded_without_checksum(rows):
+        rows[0].update(downloaded="2026-11-28", checksum=None)
+    assert any("downloaded, but no checksum" in m
+               for m in warnings(spoiled(tmp_path / "b", "sources.json", downloaded_without_checksum)))

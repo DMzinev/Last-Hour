@@ -68,13 +68,13 @@
   {
     "what": "Traffic counts on road 51 (stations 32 and 33): monthly mean daily traffic at the new counting stations, 2016",
     "provider": "Egnatia Odos SA, observatory",
-    "address": "observatory.egnatia.gr; the address of the file itself is to verify with the teammate, who read it",
+    "address": "http://observatory.egnatia.gr/presentations/2016/EOAE_new_traffic_counts_2016.01-08_v01.pdf",
     "licence": "to verify",
     "downloaded": null,
     "checksum": null,
     "checksum_kind": null,
     "checksum_of": null,
-    "note": "Read by the teammate on 28 Nov 2026; the file was not handed to the data work. The raw file is not in our hands: no checksum"
+    "note": "The address is as written in docs/spec/2026-11-28-final-idea.md, section 9, and decision 018. Opened and read by the teammate on 28 Nov 2026; not downloaded by the data work, so the raw file is not in our hands and has no checksum. The raw file is not in our hands: no checksum"
   },
   {
     "what": "Gross value added by NUTS 3 region, Eurostat table nama_10r_3gva",

@@ -212,6 +212,6 @@
     "population_thousand": 144.79,
     "days_per_year": 365,
     "label": "Derived",
-    "source": "Eurostat regional accounts, NUTS 3 region EL511 (Evros), 2023: gross value added at basic prices, current prices, 1,825.03 million euros (table nama_10r_3gva) divided by the average annual population, 144.79 thousand persons (table nama_10r_3popgdp), divided by 365 days. Both tables were downloaded by the teammate on 28 Nov 2026 and are kept in docs/experiments/data/; the two figures were read from those files by us on 28 Nov 2026. docs/SPEC.md, requirement D10, states 34.5 euros for the same year"
+    "source": "Eurostat regional accounts, NUTS 3 region EL511 (Evros), 2023: gross value added at basic prices, current prices, 1,825.03 million euros (table nama_10r_3gva) divided by the average annual population, 144.79 thousand persons (table nama_10r_3popgdp), divided by 365 days. Both tables were downloaded by the teammate on 28 Nov 2026 and are kept in docs/experiments/data/; the two figures were read from those files by us on 28 Nov 2026. docs/SPEC.md, requirement D10, states 34.5 euros for the same year. Eurostat flags both figures as provisional in the downloaded files (tables last updated on 23 Mar 2026 and 10 Feb 2026)"
   }
 }
