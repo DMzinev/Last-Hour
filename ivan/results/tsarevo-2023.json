@@ -1,5 +1,5 @@
 {
- "contract_version": 4,
+ "contract_version": 5,
  "scenario": {
   "id": "tsarevo-2023",
   "name": "Tsarevo 2023",
@@ -3489,5 +3489,6 @@
    "verdict_reason": "A closure record; it names its section"
   }
  ],
+ "repair_order": null,
  "road_repair": null
 }

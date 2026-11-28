@@ -1,5 +1,5 @@
 {
- "contract_version": 4,
+ "contract_version": 5,
  "scenario": {
   "id": "gabrovo-hypothetical",
   "name": "Gabrovo (hypothetical)",
@@ -56661,5 +56661,6 @@
    "verdict_reason": "Position error 3.6 m is below half the 278 m to the nearest other candidate crossing"
   }
  ],
+ "repair_order": null,
  "road_repair": null
 }

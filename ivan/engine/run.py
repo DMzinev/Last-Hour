@@ -3,8 +3,9 @@
 Purpose:  the one command of requirement V4. It reads a scenario folder, decides the status of each section
           (rule P1), costs every state that a date, an option step or a "check first" answer needs, repeats
           the arithmetic 1,000 times for the ranges (C5), and sums the options over their days.
-Data in:  a scenario folder in the form of agreement A (docs/SPEC.md, section 4.3) and a settings file with
-          every unit value, its range, label and source.
+Data in:  a scenario folder in the form of agreement A (docs/SPEC.md, section 4.3), with an optional
+          repairs.json for the best order of repairs (requirement O2), and a settings file with every unit value,
+          its range, label and source.
 Data out: a results file in the form of agreement B (docs/SPEC.md, section 4.4). The example of the form is
           contracts/worked-example.results.json.
 Run:      python3 -m ivan.engine.run <scenario folder> --settings <settings file> [--out <results file>]
@@ -19,6 +20,7 @@ or under the "check first" answer that its options start from. Written as "not c
 class of a section, the repair cost of roads (C13).
 """
 import argparse
+import itertools
 import json
 import math
 import random
@@ -30,10 +32,11 @@ from ivan.engine.cost import corridor_euros, state_cost
 from ivan.engine.gravity import gravity_corridors
 from ivan.engine.status import section_status
 
-CONTRACT_VERSION = 4  # 2: the gravity estimate (`gravity`, `modelled` lines; requirement C4)
+CONTRACT_VERSION = 5  # 2: the gravity estimate (`gravity`, `modelled` lines; requirement C4)
                       # 3: the main corridor of a state, what a check-first answer changes (decision 031)
                       # 4: what an option avoids per day (O6), what returns when a section alone is reopened and
                       #    its importance (decision 034)
+                      # 5: the best order of repairs from an optional repairs.json (requirement O2)
 
 # From the strongest to the weakest way of knowing a number (docs/SPEC.md, section 2).
 LABELS = ["Observed", "Derived", "Modelled", "Declared", "Assumed"]
@@ -63,6 +66,9 @@ RETURN_FIGURES = ("vehicles_per_day_with_no_route", "detour_cost_eur_per_day", "
 
 # The statuses of a section that reopening can change; "open" and "confirmed_open" have nothing to return.
 REOPENABLE = ("closed", "confirmed_closed", "slow", "unclear")
+
+REPAIR_ORDER_SOURCE = ("Engine: every order of the repairs of repairs.json, costed as an option; one crew, at most "
+                       "one temporary action")
 
 RETURNS_SOURCE = "Engine: the state of the date minus the same state with this section alone open; most likely values"
 
@@ -96,12 +102,17 @@ def read_folder(folder):
 
     Out: {"scenario": ..., "network": ..., ..., "sources": ...}, each as it stands in its file.
     A missing sources.json gives None: the origin of the raw files is a goal for the proof of concept, not a
-    gate (docs/SPEC.md, section 3.8, V1). Every other file must be there.
+    gate (docs/SPEC.md, section 3.8, V1). A missing repairs.json gives None too (requirement O2). Every other file
+    must be there.
     """
     folder = Path(folder)
     data = {name: _read_json(folder / f"{name}.json") for name in FILES}
     sources = folder / "sources.json"
     data["sources"] = _read_json(sources) if sources.exists() else None
+    # No folder of today holds repair times for more than one site, and decision 024 forbids inventing them:
+    # without repairs.json there is no best order of repairs (requirement O2), and nothing else changes.
+    repairs = folder / "repairs.json"
+    data["repairs"] = _read_json(repairs) if repairs.exists() else None
     # Records that hold on only some dates stand beside records.json, in scenario.json (dimitar/data/check_folder.py):
     # from here on they are records like the others, each with its holds_on.
     data["records"] = data["records"] + data["scenario"].get("records_on_some_dates", [])
@@ -137,6 +148,8 @@ def read_folder(folder):
         must_be_known("place", row["from"], places, "traffic.json")
         must_be_known("place", row["to"], places, "traffic.json")
     must_be_known("place", data["scenario"]["main_town"], places, "scenario.json")
+    if data["repairs"] is not None:
+        problems += _repair_problems(data["repairs"], sections)
 
     # Decision 024: a number about the world labelled Assumed is made up, and is refused. Rough but real data
     # passes; a value nobody knows is null. Only the worked example, a test fixture of toy values, is exempt.
@@ -151,6 +164,43 @@ def read_folder(folder):
     if problems:
         raise ValueError("The scenario folder does not fit together: " + "; ".join(problems))
     return data
+
+
+def _repair_problems(repairs, sections):
+    """What does not fit in repairs.json (requirement O2), each naming its action; an empty list if it fits.
+
+    The limit of 6 permanent actions is that of O2: 720 orders, each costed as an option.
+    """
+    # An empty list would give one order of no steps, which has no days to cost.
+    problems = [] if repairs else ["repairs.json holds no action"]
+    seen = set()
+    for action in repairs:
+        where = f"repairs.json, action {action['id']!r}"
+        if action["id"] in seen:
+            problems.append(f"{where} is there twice")
+        seen.add(action["id"])
+        if action["section"] not in sections:
+            problems.append(f"{where} names the unknown section {action['section']!r}")
+        if action["status_after"] not in ("open", "slow"):
+            problems.append(f"{where} has status_after {action['status_after']!r}; it must be 'open' or 'slow'")
+        days = action["days"]
+        # bool is an int in Python: true would pass as 1 day.
+        if isinstance(days, bool) or not isinstance(days, (int, float)) or not math.isfinite(days) or days <= 0:
+            problems.append(f"{where} has days {days!r}; it must be a number above 0")
+        if action["label"] not in LABELS:
+            problems.append(f"{where} has the label {action['label']!r}; it must be one of {LABELS}")
+        if not isinstance(action["temporary"], bool):
+            problems.append(f"{where} has temporary {action['temporary']!r}; it must be true or false")
+    permanent = [action for action in repairs if action["temporary"] is False]
+    if len(permanent) > 6:
+        problems.append("repairs.json has more than 6 actions that are not temporary: "
+                        + ", ".join(action["id"] for action in permanent))
+    repaired = {action["section"] for action in permanent}
+    for action in repairs:
+        if action["temporary"] is True and action["section"] not in repaired:
+            problems.append(f"repairs.json, action {action['id']!r} is temporary, and its section "
+                            f"{action['section']!r} has no action that is not temporary")
+    return problems
 
 
 def _draw(generator, low, likely, high):
@@ -626,7 +676,8 @@ class _Run:
                                       name_if_long=f"{name}: {answer.replace('_', ' ')}")
                 entry[side] = {"state": state_id, "totals": self.states[state_id]["totals"]}
             for side, answer in sides:
-                entry[side]["options"] = self.options(date, {**statuses, section: answer}, checked=section)
+                entry[side]["options"] = self.options(date, {**statuses, section: answer}, self.data["options"],
+                                                      checked=section)
             entry["loss_if_wrong"] = {
                 "planned_for_closed_found_open": _regret(entry["if_closed"]["options"], entry["if_open"]["options"]),
                 "planned_for_open_found_closed": _regret(entry["if_open"]["options"], entry["if_closed"]["options"]),
@@ -640,10 +691,12 @@ class _Run:
         _sort_check_first(entries)
         return entries
 
-    def options(self, date, statuses, checked=None):
-        """The options as sequences of steps on one date, ranked (requirements O1 and O3).
+    def options(self, date, statuses, listed, checked=None, shares=True):
+        """The options of `listed` as sequences of steps on one date, ranked (requirements O1 and O3).
 
-        A step sets the status of the sections it names; a status that a step has set stays until a later
+        `listed` is the list of options to cost: those of options.json, or the orders of repairs.json
+        (_order_option), which are costed and ranked by this same code (requirement O2). `shares` is passed to
+        _rank. A step sets the status of the sections it names; a status that a step has set stays until a later
         step sets it again. A `checked` section answered "confirmed_open" stays open: no step closes a road
         that was found passable. One answered "confirmed_closed" stays closed during the option's first step,
         whatever that step sets, also for an option that starts from all_open: a road found closed cannot be
@@ -660,7 +713,7 @@ class _Run:
         baseline = self.state(date, statuses)
         base_lost, base_km, _ = self.runs[baseline]
         base_totals = self.states[baseline]["totals"]
-        for option in self.data["options"]:
+        for option in listed:
             # "all_open" (dimitar/data/build_scenario.py): a section that no step sets is open, not as on the date.
             start = {} if option.get("steps_start_from") == "all_open" else statuses
             current, steps, labels = dict(start), [], []
@@ -729,8 +782,35 @@ class _Run:
                 "modelled": modelled,
             })
 
-        _rank(rows, runs)
+        _rank(rows, runs, shares)
         return rows
+
+    def repair_order(self, date, statuses, listed_rows):
+        """The entry of the block repair_order for one date (requirement O2).
+
+        In:  statuses     the statuses of the date, from which every order starts
+             listed_rows  the ranked options of options.json on this date
+        Every order of _repair_orders is costed and ranked as an option. The best is rank 1; of equal ones the
+        first tried, because _rank keeps the order of `listed` among equal ranks. No "ranks ahead in N %" for
+        the orders: pairwise over up to thousands of orders x 1,000 repeats is too slow, and it would fill the
+        file (X6).
+        """
+        repairs = self.data["repairs"]
+        orders = [_order_option(order) for order in _repair_orders(repairs)]
+        rows = self.options(date, statuses, orders, shares=False)
+        best = rows[0] if rows and rows[0]["rank"] is not None else None
+        ahead = [] if best is None else [row for row in listed_rows if _strictly_ahead(row, best)]
+        labels = [action["label"] for action in repairs] + ([best["label"]] if best else [])
+        return {
+            "date": date,
+            "repairs": repairs,
+            "orders_tried": len(orders),
+            "best": best,
+            "listed_options_ahead": [row["id"] for row in ahead],
+            "sentence": _repair_order_sentence(len(orders), len(repairs), best, [row["name"] for row in ahead]),
+            "label": weakest(labels),
+            "source": REPAIR_ORDER_SOURCE,
+        }
 
 
 def _modelled_option(engine, steps, days):
@@ -854,12 +934,13 @@ def _importance(returns):
     return classes
 
 
-def _rank(rows, runs):
+def _rank(rows, runs, shares=True):
     """Rank the options of one date in place, and sort them by rank (requirements O1 and O3).
 
-    In:  rows  options with "vehicle_days_with_no_route" (or None) and "detour_cost_eur" ({"likely"} or None)
-         runs  option id -> per repeat (vehicles with no route, detour), the first being the most likely
-               values; None where a part is unknown
+    In:  rows    options with "vehicle_days_with_no_route" (or None) and "detour_cost_eur" ({"likely"} or None)
+         runs    option id -> per repeat (vehicles with no route, detour), the first being the most likely
+                 values; None where a part is unknown
+         shares  False: "ranks_ahead_of_share_pct" is None for every row (the orders of requirement O2)
     Rule: fewer vehicle-days with no route first, then the lower most likely detour cost (decision 019, point
     5). The detour is used only if every ranked option has one, otherwise the ranking stops at the vehicle-days
     and says so in "ranked_by". An option with unknown vehicle-days gets no rank. Equal options share a rank.
@@ -884,7 +965,7 @@ def _rank(rows, runs):
     ranked.sort(key=lambda row: row["rank"])
     for row in ranked:
         mine = runs[row["id"]]
-        if not by_detour or mine is None or any(runs[other["id"]] is None for other in ranked):
+        if not shares or not by_detour or mine is None or any(runs[other["id"]] is None for other in ranked):
             row["ranks_ahead_of_share_pct"] = None
             continue
         repeats = len(mine) - 1
@@ -1078,6 +1159,83 @@ def _check_first_sentence(name, entry):
             f"adds {worst['vehicle_days_with_no_route']:,.0f} vehicle-days with no route and {change}{other}.")
 
 
+def _repair_orders(repairs):
+    """The orders of the actions of repairs.json that are tried (requirement O2), each a list of actions.
+
+    In:  repairs  the actions as read (read_folder has checked them)
+    Out: every order of the actions that are not temporary, in the order of itertools.permutations; then, for
+         each temporary action, at each position from the first on, every one of those orders in which the
+         position comes before the first permanent repair of its section. One crew, so an order is a sequence;
+         at most one temporary action per order. At most 6 permanent actions: 720 orders, and 720 more at most
+         per position of each temporary action.
+    """
+    permanent = [action for action in repairs if not action["temporary"]]
+    orders = [list(order) for order in itertools.permutations(permanent)]
+    for temporary in (action for action in repairs if action["temporary"]):
+        for position in range(len(permanent)):
+            for order in itertools.permutations(permanent):
+                repaired_at = next(index for index, action in enumerate(order)
+                                   if action["section"] == temporary["section"])
+                if position <= repaired_at:
+                    orders.append(list(order[:position]) + [temporary] + list(order[position:]))
+    return orders
+
+
+def _order_option(order):
+    """One order of repairs as an option of options.json, so that it is costed and ranked as one (requirement O2).
+
+    Step i lasts the days of action i, under the statuses that the actions finished before it have set: while
+    an action runs, its section stays as it was. Nothing is costed after the last action, as in options.json.
+    """
+    finished, steps = {}, []
+    for action in order:
+        steps.append({"name": action["name"], "set": dict(finished), "days": action["days"],
+                      "label": action["label"], "source": action["source"]})
+        finished[action["section"]] = action["status_after"]
+    return {"id": "order:" + ">".join(action["id"] for action in order),
+            "name": ", then ".join(action["name"] for action in order),
+            "steps": steps}
+
+
+def _strictly_ahead(listed, best):
+    """Whether a listed option ranks ahead of the best order by the ranking of O1 (_rank), and is strictly better.
+
+    The detour decides only if both have one, as _rank uses it only if every ranked option has one. Figures are
+    compared rounded as in the file (_tidy): float noise in two equal sums must not put a hand-written order ahead.
+    """
+    if listed["vehicle_days_with_no_route"] is None:
+        return False  # no rank
+
+    def key(row):
+        if listed["detour_cost_eur"] is None or best["detour_cost_eur"] is None:
+            return (round(row["vehicle_days_with_no_route"], 6),)
+        return round(row["vehicle_days_with_no_route"], 6), round(row["detour_cost_eur"]["likely"], 6)
+    return key(listed) < key(best)
+
+
+def _repair_order_sentence(orders_tried, repairs, best, ahead_names):
+    """The sentence of the block repair_order (requirement O2).
+
+    In:  orders_tried  the number of orders; repairs  the number of actions of repairs.json
+         best          the option row of the best order, or None if no order can be ranked
+         ahead_names   the names of the listed options that rank ahead of it
+    Figures as whole numbers; an upper limit is written "at most" (requirement C4).
+    """
+    tried = f"Of {orders_tried} orders of the {repairs} repairs"
+    if best is None:
+        return f"{tried}, none can be ranked: their vehicle-days with no route are not computed."
+    vehicle_days = best["vehicle_days_with_no_route"]
+    days = "not computed" if vehicle_days is None else f"{vehicle_days:,.0f}"
+    euros = _likely(best["detour_cost_eur"])
+    euros = "not computed" if euros is None else f"{'at most ' if best['at_most'] else ''}{euros:,.0f}"
+    sentence = (f"{tried}, the best is: {best['name']} ({days} vehicle-days with no route, {euros} euros of detour "
+                "cost).")
+    if not ahead_names:
+        return sentence + " No listed option ranks ahead of it."
+    names = ", ".join(f'"{name}"' for name in ahead_names)
+    return sentence + f" Listed ahead of it: {names}; they use a step that is not among the repairs."
+
+
 def run(folder, settings):
     """Compute the results of one scenario.
 
@@ -1100,12 +1258,18 @@ def run(folder, settings):
 
     # Each date's options start from that date's state and are ranked among themselves; every row names its date.
     dates, check_first, options, sections = [], [], [], []
+    # Without repairs.json the block is None. Its orders come last in each date, so that without the file every
+    # state keeps its id.
+    repair_order = None if data["repairs"] is None else []
     for date in scenario["dates"]:
         statuses = engine.statuses_of(date["id"])
         dates.append({**date, "state": engine.state(date["id"], statuses, name=date["label"])})
-        options += engine.options(date["id"], statuses)
+        listed = engine.options(date["id"], statuses, data["options"])
+        options += listed
         check_first += engine.check_first(date["id"], statuses)
         sections += engine.date_sections(date["id"], statuses, dates[-1]["state"])
+        if repair_order is not None:
+            repair_order.append(engine.repair_order(date["id"], statuses, listed))
 
     # The map draws the states of the dates, of the options and of the two "check first" answers. The states
     # that only cost an option under a "check first" answer keep their corridors and totals (requirement C10)
@@ -1113,6 +1277,8 @@ def run(folder, settings):
     drawn = {date["state"] for date in dates}
     drawn |= {step["state"] for option in options for step in option["steps"]}
     drawn |= {entry[side]["state"] for entry in check_first for side in ("if_closed", "if_open")}
+    # Of the orders of repairs.json only the best is drawn, like a listed option.
+    drawn |= {step["state"] for entry in repair_order or [] if entry["best"] for step in entry["best"]["steps"]}
     # The state of a date writes its sections and places in full (the page draws from it); every other state
     # writes only what changes: status and evidence, route and extra minutes.
     place_rows = [
@@ -1176,6 +1342,7 @@ def run(folder, settings):
         "options": options,
         "check_first": check_first,
         "field_reports": engine.field_reports,
+        "repair_order": repair_order,
         "road_repair": None,
     })
 

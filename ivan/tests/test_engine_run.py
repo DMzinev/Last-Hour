@@ -19,8 +19,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from ivan.engine.run import (_avoided, _check_first_sentence, _importance, _pays_for_itself_sentence, _rank, _regret,
-                             _sort_check_first, main, run)
+from ivan.engine.run import (_Run, _avoided, _check_first_sentence, _importance, _order_option,
+                             _pays_for_itself_sentence, _rank, _regret, _repair_order_sentence, _repair_orders,
+                             _sort_check_first, main, read_folder, run)
 
 CONTRACTS = Path(__file__).resolve().parents[2] / "contracts"
 EXAMPLE_SOURCE = "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
@@ -791,6 +792,193 @@ class SectionImportance(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def repair(action_id, name, section, status_after, days, temporary=False):
+    return {"id": action_id, "name": name, "section": section, "status_after": status_after, "days": days,
+            "temporary": temporary, "label": "Assumed", "source": EXAMPLE_SOURCE}
+
+
+# The three repairs of the hand-written options O1-O3 of the worked example, as actions of repairs.json.
+EXAMPLE_REPAIRS = [
+    repair("T", "Build a temporary bypass at X1", "X1", "slow", 1, temporary=True),
+    repair("R2", "Repair X2", "X2", "open", 3),
+    repair("R1", "Repair X1", "X1", "open", 6),
+]
+BEST_NAME = "Build a temporary bypass at X1, then Repair X2, then Repair X1"
+
+
+class RepairOrder(unittest.TestCase):
+    """Requirement O2: the best order of the repairs of an optional repairs.json, on copies of the worked example."""
+
+    @classmethod
+    def setUpClass(cls):
+        temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temporary.cleanup)
+        cls.target = Path(temporary.name)
+        cls.settings = read(CONTRACTS / "worked-example.settings.json")
+        cls.without = run(folder_in_todays_form(cls.target / "without"), cls.settings)
+        cls.folder = cls.with_repairs("with", EXAMPLE_REPAIRS)
+        cls.result = run(cls.folder, cls.settings)
+
+    @classmethod
+    def with_repairs(cls, name, repairs):
+        folder = folder_in_todays_form(cls.target / name)
+        write(folder / "repairs.json", repairs)
+        return folder
+
+    def test_o2_five_orders_are_tried(self):
+        """Every order of the two repairs; then the bypass T at each position before the repair of X1."""
+        orders = [[action["id"] for action in order] for order in _repair_orders(EXAMPLE_REPAIRS)]
+        self.assertEqual(orders, [["R2", "R1"], ["R1", "R2"], ["T", "R2", "R1"], ["T", "R1", "R2"], ["R2", "T", "R1"]])
+        self.assertEqual(self.result["repair_order"][0]["orders_tried"], 5)
+
+    def test_o2_an_order_is_an_option_whose_steps_hold_what_is_finished(self):
+        """While an action runs, the statuses are those before it; nothing is costed after the last one."""
+        option = _order_option(EXAMPLE_REPAIRS)
+        self.assertEqual((option["id"], option["name"]), ("order:T>R2>R1", BEST_NAME))
+        self.assertEqual([(step["name"], step["set"], step["days"]) for step in option["steps"]], [
+            ("Build a temporary bypass at X1", {}, 1),
+            ("Repair X2", {"X1": "slow"}, 3),
+            ("Repair X1", {"X1": "slow", "X2": "open"}, 6),
+        ])
+        self.assertEqual({(step["label"], step["source"]) for step in option["steps"]}, {("Assumed", EXAMPLE_SOURCE)})
+
+    def test_o2_every_order_costs_what_its_steps_cost_by_hand(self):
+        """The per-day figures of the example's states (vehicles a day with no route, detour euros a day):
+        both crossings shut (the date, S0) 500 and 0; "X1 slow, X2 closed" (S4) 0 and 2,320; "X2 closed" (S3)
+        0 and 820; "X1 closed" (S2) 0 and 2,370; "X1 slow" (S5) 0 and 900. X2 unclear costs as X2 closed.
+
+        [T, X1, X2]: 1 day x (500, 0) + 6 days x (0, 2,320) + 3 days x (0, 820) = 500 vehicle-days and
+        13,920 + 2,460 = 16,380 euros. The best, [T, X2, X1]: 1 x (500, 0) + 3 x (0, 2,320) + 6 x (0, 900) =
+        500 vehicle-days and 6,960 + 5,400 = 12,360 euros. Both cut the same 500 vehicles for the one day of the
+        bypass; [T, X1, X2] then keeps X2 shut beside the slow bypass for 6 days instead of 3, at 2,320 a day
+        rather than 900, and loses by 4,020 euros.
+        The others: [R2, T, R1] 3 x 500 = 1,500 vehicle-days and 1 x 2,370 + 6 x 900 = 7,770 euros; [R2, R1]
+        = O1: 1,500 and 6 x 2,370 = 14,220; [R1, R2] = O2: 3,000 and 3 x 820 = 2,460."""
+        engine = _Run(read_folder(self.folder), self.settings)
+        orders = [_order_option(order) for order in _repair_orders(EXAMPLE_REPAIRS)]
+        rows = engine.options("day-0", engine.statuses_of("day-0"), orders, shares=False)
+        self.assertEqual(
+            [(row["id"], row["vehicle_days_with_no_route"], round(row["detour_cost_eur"]["likely"], 6), row["rank"])
+             for row in rows],
+            [("order:T>R2>R1", 500, 12360, 1), ("order:T>R1>R2", 500, 16380, 2), ("order:R2>T>R1", 1500, 7770, 3),
+             ("order:R2>R1", 1500, 14220, 4), ("order:R1>R2", 3000, 2460, 5)])
+
+    def test_o2_the_best_order_is_the_hand_written_o3_and_no_listed_option_ranks_ahead(self):
+        """The check of requirement O2: no hand-written order is cheaper than the best order."""
+        entry = self.result["repair_order"][0]
+        best = entry["best"]
+        o3 = next(option for option in self.result["options"] if option["id"] == "O3")
+        self.assertEqual(best["id"], "order:T>R2>R1")
+        self.assertEqual(best["rank"], 1)
+        self.assertEqual(best["vehicle_days_with_no_route"], o3["vehicle_days_with_no_route"])
+        self.assertEqual(best["vehicle_days_with_no_route"], 500)
+        self.assertAlmostEqual(best["detour_cost_eur"]["likely"], 12360, places=6)
+        self.assertEqual(best["detour_cost_eur"], o3["detour_cost_eur"])
+        self.assertEqual([(step["name"], step["days"]) for step in best["steps"]],
+                         [(step["name"], step["days"]) for step in o3["steps"]])
+        self.assertEqual(entry["listed_options_ahead"], [])
+        self.assertEqual(entry["repairs"], EXAMPLE_REPAIRS)
+        self.assertEqual(entry["date"], "day-0")
+        self.assertEqual(entry["label"], "Assumed")
+        self.assertEqual(entry["source"], "Engine: every order of the repairs of repairs.json, costed as an option; "
+                                          "one crew, at most one temporary action")
+        self.assertEqual(entry["sentence"],
+                         f"Of 5 orders of the 3 repairs, the best is: {BEST_NAME} (500 vehicle-days with no route, "
+                         "12,360 euros of detour cost). No listed option ranks ahead of it.")
+
+    def test_o2_a_listed_option_with_a_step_that_is_not_a_repair_ranks_ahead(self):
+        """Without the bypass the best order is [R2, R1] = O1 (1,500 vehicle-days); O3 uses the bypass and cuts
+        only 500, so it ranks ahead. O1 itself is equal, not strictly better, so it is not listed."""
+        result = run(self.with_repairs("no-bypass", EXAMPLE_REPAIRS[1:]), self.settings)
+        entry = result["repair_order"][0]
+        self.assertEqual(entry["best"]["id"], "order:R2>R1")
+        self.assertEqual(entry["listed_options_ahead"], ["O3"])
+        self.assertEqual(entry["sentence"],
+                         "Of 2 orders of the 2 repairs, the best is: Repair X2, then Repair X1 (1,500 vehicle-days "
+                         "with no route, 14,220 euros of detour cost). Listed ahead of it: \"Temporary X1, then X2, "
+                         "then repair X1\"; they use a step that is not among the repairs.")
+
+    def test_o2_the_states_of_the_best_order_are_drawn_and_the_others_are_not(self):
+        states = {state["id"]: state for state in self.result["states"]}
+        best = {step["state"] for step in self.result["repair_order"][0]["best"]["steps"]}
+        self.assertTrue(all(states[state]["sections"] is not None and states[state]["places"] is not None
+                            for state in best))
+        others = set(states) - best - {state["id"] for state in self.without["states"]}
+        self.assertTrue(others)
+        self.assertTrue(all(states[state]["sections"] is None and states[state]["places"] is None
+                            for state in others))
+        self.assertTrue(all(states[state]["totals"] is not None and states[state]["corridors"] for state in others))
+
+    def test_o2_without_repairs_json_the_block_is_none_and_nothing_else_changes(self):
+        self.assertIsNone(self.without["repair_order"])
+        keys = list(self.without)
+        self.assertEqual(keys.index("repair_order"), keys.index("field_reports") + 1)
+        self.assertIsNone(self.without["road_repair"])
+        self.assertEqual(self.without["contract_version"], 5)
+        # The file only adds the states of the orders, after those of the run without it.
+        for key in self.without:
+            if key not in ("states", "repair_order"):
+                self.assertEqual(self.result[key], self.without[key], key)
+        self.assertEqual(self.result["states"][:len(self.without["states"])], self.without["states"])
+
+    def test_o2_each_date_gets_its_entry(self):
+        folder = self.with_repairs("two-dates", EXAMPLE_REPAIRS)
+        scenario = read(folder / "scenario.json")
+        scenario["dates"].append({"id": "day-5", "label": "Five days later"})
+        write(folder / "scenario.json", scenario)
+        entries = run(folder, self.settings)["repair_order"]
+        self.assertEqual([entry["date"] for entry in entries], ["day-0", "day-5"])
+        self.assertTrue(all(entry["orders_tried"] == 5 and entry["best"]["date"] == entry["date"]
+                            for entry in entries))
+
+    def test_o2_a_repairs_file_that_does_not_fit_is_refused(self):
+        def changed(index, **change):
+            repairs = json.loads(json.dumps(EXAMPLE_REPAIRS))
+            repairs[index].update(change)
+            return repairs
+
+        seven = [repair(f"P{n}", f"Repair {n}", "X1", "open", 1) for n in range(7)]
+        cases = {
+            "unknown section": (changed(1, section="X9"), "R2.*X9"),
+            "status after": (changed(1, status_after="closed"), "R2.*status_after"),
+            "days 0": (changed(2, days=0), "R1.*days"),
+            "days as text": (changed(2, days="6"), "R1.*days"),
+            "days as true": (changed(2, days=True), "R1.*days"),
+            "label": (changed(0, label="Guessed"), "T.*label"),
+            "temporary not true or false": (changed(0, temporary="yes"), "T.*temporary"),
+            "more than 6": (seven, "more than 6.*P0.*P6"),
+            # The bypass of X1 stays, the repair of X1 is left out.
+            "temporary alone": (EXAMPLE_REPAIRS[:2], "T.*X1"),
+            "equal ids": (changed(2, id="R2"), "R2.*twice"),
+            "no action": ([], "no action"),
+        }
+        for case, (repairs, pattern) in cases.items():
+            with self.subTest(case):
+                folder = self.with_repairs(f"refused-{case.replace(' ', '-')}", repairs)
+                with self.assertRaisesRegex(ValueError, pattern):
+                    run(folder, self.settings)
+
+
+class RepairOrderSentence(unittest.TestCase):
+    def test_unknown_euros_are_not_computed(self):
+        best = {"name": "A, then B", "vehicle_days_with_no_route": 0, "detour_cost_eur": None, "at_most": False}
+        self.assertEqual(_repair_order_sentence(2, 2, best, []),
+                         "Of 2 orders of the 2 repairs, the best is: A, then B (0 vehicle-days with no route, "
+                         "not computed euros of detour cost). No listed option ranks ahead of it.")
+
+    def test_an_upper_limit_is_written_at_most(self):
+        best = {"name": "A", "vehicle_days_with_no_route": 10, "detour_cost_eur": {"likely": 1234.4}, "at_most": True}
+        self.assertEqual(_repair_order_sentence(1, 1, best, ["Wait", "Bypass"]),
+                         "Of 1 orders of the 1 repairs, the best is: A (10 vehicle-days with no route, at most 1,234 "
+                         "euros of detour cost). Listed ahead of it: \"Wait\", \"Bypass\"; they use a step that is "
+                         "not among the repairs.")
+
+    def test_no_order_can_be_ranked(self):
+        self.assertEqual(_repair_order_sentence(2, 2, None, []),
+                         "Of 2 orders of the 2 repairs, none can be ranked: their vehicle-days with no route are not "
+                         "computed.")
 
 
 TSAREVO = Path(__file__).resolve().parents[2] / "dimitar" / "scenarios" / "tsarevo-2023"

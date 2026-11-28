@@ -1,5 +1,5 @@
 {
- "contract_version": 4,
+ "contract_version": 5,
  "scenario": {
   "id": "worked-example",
   "name": "Worked example",
@@ -2234,5 +2234,6 @@
    "verdict_reason": "Position error 8 m is below half the 8053 m to the nearest other candidate crossing"
   }
  ],
+ "repair_order": null,
  "road_repair": null
 }

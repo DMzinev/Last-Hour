@@ -1,5 +1,5 @@
 {
- "contract_version": 4,
+ "contract_version": 5,
  "scenario": {
   "id": "evros-2026",
   "name": "Evros 2026",
@@ -666545,5 +666545,6 @@
   }
  ],
  "field_reports": [],
+ "repair_order": null,
  "road_repair": null
 }
