@@ -47,6 +47,7 @@ pytestmark = pytest.mark.skipif(not (FOLDER / "scenario.json").exists(),
 def data():
     out = {name.split(".")[0]: json.loads((FOLDER / name).read_text(encoding="utf-8")) for name in FILES}
     out["recipe"] = json.loads(RECIPE.read_text(encoding="utf-8"))
+    out["agreement"] = json.loads(RECIPE.with_name("evros-2026.agreement.json").read_text(encoding="utf-8"))
     out["piece"] = {p["id"]: p for p in out["network"]["pieces"]}
     return out
 
@@ -78,15 +79,26 @@ def test_people_against_the_service_estimate(data):
     spec = data["recipe"]["checks"]["people_in_mapped_area"]
     mapped = shapely.union_all([shapely.Polygon(ring) for ring in data["map"]["mapped_area"]])
     inside = [p for p in data["places"] if mapped.contains(shapely.Point(data["map"]["places"][p["id"]]))]
-    ours = sum(p["people"] for p in inside)
-    assumed = sum(p["people"] for p in inside if p["label"] == "Assumed")
+    known = [p for p in inside if p["people"] is not None]
+    ours = sum(p["people"] for p in known)
     difference = ours - spec["service_estimate"]
-    print(f"People inside the mapped area: ours {ours} in {len(inside)} places (of which {assumed} assumed), "
-          f"the service about {spec['service_estimate']}, difference {difference:+d} "
-          f"({difference / spec['service_estimate']:+.1%})")
+    print(f"People inside the mapped area: ours {ours} in {len(known)} places with a number "
+          f"({len(inside) - len(known)} places have none), the service about {spec['service_estimate']}, "
+          f"difference {difference:+d} ({difference / spec['service_estimate']:+.1%})")
+    # Our figure counts only the places with a population tag, so it is a lower bound of the people there.
     assert abs(difference) <= spec["tolerance_share"] * spec["service_estimate"]
     written = next(c for c in data["scenario"]["checks"] if "service_estimate" in c)
-    assert written["ours"] == ours
+    assert (written["ours"], written["places_counted"]) == (ours, len(known))
+    assert written["places_without_a_number"] == len(inside) - len(known)
+
+
+def test_no_number_of_people_is_made_up(data):
+    """Task T2c, decision 024: a place without a population tag has an empty value, not a default."""
+    assert not [p["name"] for p in data["places"] if p["label"] == "Assumed"]
+    unknown = [p for p in data["places"] if p["people"] is None]
+    assert unknown, "OpenStreetMap has no population tag for many villages of the area"
+    assert all("unknown" in p["source"] and "no default" in p["source"] for p in unknown)
+    assert all(p["source"] == "OpenStreetMap population tag" for p in data["places"] if p["people"] is not None)
 
 
 def test_both_counts_stand_on_road_51(data):
@@ -176,10 +188,13 @@ def test_deep_water_by_the_depth_classes_is_not_handed_over_as_shallow(data):
 
 def test_no_zero_stands_for_unknown(data):
     assert all(p["people"] is None or p["people"] > 0 for p in data["places"])
-    assert all(p["label"] in ("Observed", "Assumed") and p["source"] for p in data["places"])
+    assert all(p["label"] == "Observed" and p["source"] for p in data["places"])
     assert all(p["length_m"] > 0 and p["speed_kmh"] > 0 for p in data["network"]["pieces"])
     assert all(c["vehicles_per_day"] > 0 and c["by_class"] is None for c in data["counts"])
-    assert all(step["days"] is None for o in data["options"] for step in o["steps"])
+    # The options are compared per day of a date: each step is costed for one day, and its text says that
+    # this is the unit of the comparison, not how long the water stays.
+    for step in (step for o in data["options"] for step in o["steps"]):
+        assert step["days"] == 1 and "one day of the date" in step["source"] and "not a statement" in step["source"]
 
 
 def test_the_three_options_name_their_pieces(data):
@@ -228,14 +243,14 @@ def test_the_folder_is_small_and_holds_no_raw_download(data):
 def test_the_scenario_file_says_what_it_is(data):
     sc = data["scenario"]
     assert (sc["id"], sc["name"], sc["kind"], sc["banner"], sc["country"], sc["contract_version"]) == \
-        ("evros-2026", "Evros 2026", "real", "Real event", "GR", 2)
-    assert any("contract_version is 2" in note for note in sc["notes"]), "the added fields are said in the notes"
+        ("evros-2026", "Evros 2026", "real", "Real event", "GR", 4)
+    assert any("contract_version is 4" in note for note in sc["notes"]), "the added fields are said in the notes"
     for date, satellite in zip(sc["dates"], ["Sentinel-1", "Sentinel-1", "TerraSAR-X", "ICEYE"]):
         assert satellite in date["label"]
     # The main town is the one that the recipe names; here it is also the place with the most people.
     place = {p["id"]: p for p in data["places"]}
     assert place[sc["main_town"]]["name"] == data["recipe"]["scenario"]["main_town"] == "Orestiada"
-    assert place[sc["main_town"]]["people"] == max(p["people"] for p in data["places"])
+    assert place[sc["main_town"]]["people"] == max(p["people"] for p in data["places"] if p["people"] is not None)
     assert any("named in the recipe" in note for note in sc["notes"])
     assert data["records"] == []
 
@@ -268,3 +283,59 @@ def test_no_untagged_road_type_is_faster_than_the_type_it_is_like(data):
         if kind in assumed and kind not in tagged and similar in assumed:
             assert assumed[kind] == assumed[similar], f"{kind} does not have the speed of {similar}"
     assert assumed["living_street"] == assumed["residential"]
+
+
+# ---------------------------------------------------------------- the form of specification version 5 and later
+
+def read_file(name):
+    return json.loads((FOLDER / name).read_text(encoding="utf-8"))
+
+
+def test_traffic_has_only_the_corridor_whose_ends_the_count_names(data):
+    """Task T2d, requirement D7, decision 024: one row per count, its two ends from the count's own source."""
+    traffic = {row["station"]: row for row in read_file("traffic.json")}
+    name = {p["id"]: p["name"] for p in data["places"]}
+    # Station 33 is "between Didymoteicho and Thourio" in the operator's own wording.
+    assert set(traffic) == {"33"}
+    north = traffic["33"]
+    assert {name[north["from"]], name[north["to"]]} == {"Didymoteicho", "Thourio"}
+    assert north["vehicles_per_day"] == {"value": 4954, "low": 4954, "high": 5889}
+    assert (north["year"], north["month"]) == (2015, "December")
+    assert (north["ends_label"], north["label"]) == ("Observed", "Observed")
+    assert north["road"] == "51" and north["kind"] == "count" and north["provider"] and north["source"]
+    # Station 32 names only the Soufli bypass: no corridor, and the recipe says why.
+    left_out = data["agreement"]["not_included"]
+    assert any("station 32" in entry["what"] and "decision 024" in entry["why"] for entry in left_out)
+    # The corridor says on which road piece its counting station was placed: the piece of counts.json.
+    placed = {c["station"]: c["section"] for c in data["counts"]}
+    assert north["counted_at"]["section"] == placed["33"]
+
+
+def test_every_raw_file_in_our_hands_has_a_checksum():
+    """Requirement V1: provider, address, licence, date of download and a checksum."""
+    sources = read_file("sources.json")
+    assert all(s["provider"] and s["address"] and s["licence"] for s in sources)
+    packages = [s for s in sources if "EMSR868" in s["address"]]
+    assert len(packages) == 4, "one flood map package per date"
+    for s in packages:
+        assert len(s["checksum"]) == 64 and s["checksum_kind"] == "SHA-256" and s["downloaded"] == "2026-11-28"
+    without = [s for s in sources if s["checksum"] is None]
+    assert [s["provider"] for s in without] == ["Egnatia Odos SA, observatory"]
+    assert "not in our hands" in without[0]["note"]
+
+
+def test_the_region_is_recomputed_from_its_two_figures(data):
+    """Requirement D10: gross value added / population / 365 days."""
+    region = read_file("scenario.json")["region"]
+    assert (region["code"], region["year"], region["label"]) == ("EL511", 2023, "Derived")
+    by_hand = region["gross_value_added_million_eur"] * 1e6 / (region["population_thousand"] * 1e3) / 365
+    assert region["output_per_person_per_day_eur"] == round(by_hand, 2) == 34.53
+
+
+@pytest.mark.skipif(not (ROOT / "ivan" / "engine" / "run.py").exists(), reason="the engine is not in this checkout")
+def test_the_engine_finds_every_id_it_needs_in_the_folder():
+    """The engine's own reading step: it refuses a folder whose files do not name each other's ids."""
+    sys.path.insert(0, str(ROOT))
+    from ivan.engine.run import read_folder
+    folder = read_folder(FOLDER)
+    assert len(folder["traffic"]) == 1 and len(folder["sources"]) == 8

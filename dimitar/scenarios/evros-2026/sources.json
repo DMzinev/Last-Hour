@@ -1,0 +1,90 @@
+[
+  {
+    "what": "Flood map of 19 Feb 2026: Copernicus emergency service, activation EMSR868, area 01 Orestiada, delineation product, version 1",
+    "provider": "Copernicus Emergency Management Service (European Union)",
+    "address": "https://rapidmapping.emergency.copernicus.eu/backend/EMSR868/AOI01/DEL_PRODUCT/EMSR868_AOI01_DEL_PRODUCT_v1.zip",
+    "licence": "Free, full and open access under Regulation (EU) 2021/696; the source must be named: Copernicus Emergency Management Service (© 2026 European Union), [EMSR868] Orestiada: Delineation Product",
+    "downloaded": "2026-11-28",
+    "checksum": "68fb9b9f5da7b64ea1e6f2df9ec10c15da1412278f4fa6cd452315988a69b406",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "EMSR868_AOI01_DEL_PRODUCT_v1.zip",
+    "note": "The date of download is read from the time stamp of the file."
+  },
+  {
+    "what": "Flood map of 24 Feb 2026: the same activation and area, monitoring product 02, version 1",
+    "provider": "Copernicus Emergency Management Service (European Union)",
+    "address": "https://rapidmapping.emergency.copernicus.eu/backend/EMSR868/AOI01/DEL_MONIT02/EMSR868_AOI01_DEL_MONIT02_v1.zip",
+    "licence": "Free, full and open access under Regulation (EU) 2021/696; the source must be named: Copernicus Emergency Management Service (© 2026 European Union), [EMSR868] Orestiada: Delineation Monitoring Product",
+    "downloaded": "2026-11-28",
+    "checksum": "61b7f3459a817ca52925f0680d84afd11da9a3b12edd1f5cc2069467c80e6261",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "EMSR868_AOI01_DEL_MONIT02_v1.zip",
+    "note": "The date of download is read from the time stamp of the file. The address is written by the pattern of the delineation product's address: to verify."
+  },
+  {
+    "what": "Flood map of 26 Feb 2026: the same activation and area, monitoring product 03, version 1",
+    "provider": "Copernicus Emergency Management Service (European Union)",
+    "address": "https://rapidmapping.emergency.copernicus.eu/backend/EMSR868/AOI01/DEL_MONIT03/EMSR868_AOI01_DEL_MONIT03_v1.zip",
+    "licence": "Free, full and open access under Regulation (EU) 2021/696; the source must be named: Copernicus Emergency Management Service (© 2026 European Union), [EMSR868] Orestiada: Delineation Monitoring Product",
+    "downloaded": "2026-11-28",
+    "checksum": "09ec44544ed36497274f60237db8be277e8a4e106fd8d5c3966175eb2b1e6d41",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "EMSR868_AOI01_DEL_MONIT03_v1.zip",
+    "note": "The date of download is read from the time stamp of the file. The address is written by the pattern of the delineation product's address: to verify."
+  },
+  {
+    "what": "Flood map of 27 Feb 2026: the same activation and area, monitoring product 04, version 1",
+    "provider": "Copernicus Emergency Management Service (European Union)",
+    "address": "https://rapidmapping.emergency.copernicus.eu/backend/EMSR868/AOI01/DEL_MONIT04/EMSR868_AOI01_DEL_MONIT04_v1.zip",
+    "licence": "Free, full and open access under Regulation (EU) 2021/696; the source must be named: Copernicus Emergency Management Service (© 2026 European Union), [EMSR868] Orestiada: Delineation Monitoring Product",
+    "downloaded": "2026-11-28",
+    "checksum": "6bfad0470bbcb65bf9f58a750cb1d96254f3a6082fb585ffbc4e92e6d6dc1b83",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "EMSR868_AOI01_DEL_MONIT04_v1.zip",
+    "note": "The date of download is read from the time stamp of the file. The address is written by the pattern of the delineation product's address: to verify."
+  },
+  {
+    "what": "Roads, bridges, places and their population tags of the study area",
+    "provider": "OpenStreetMap contributors",
+    "address": "The Overpass service of OpenStreetMap, asked through the road library OSMnx; the address of the server that answered is to verify",
+    "licence": "Open Database License (ODbL) 1.0; the source must be named: © OpenStreetMap contributors",
+    "downloaded": "2026-11-28",
+    "checksum": "5da8b8a3cc414a97209e852243d7c16d3e719bc1fd2327a842f0003025c93b01",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "31 downloaded answers: the SHA-256 of the list of their checksums and names, sorted by name",
+    "note": "The map changes every day: the same question asked on another day can give another answer, so the checksum identifies our copy, not the map. The copy also holds the answers for the Tsarevo area."
+  },
+  {
+    "what": "Traffic counts on road 51 (stations 32 and 33): monthly mean daily traffic at the new counting stations, 2016",
+    "provider": "Egnatia Odos SA, observatory",
+    "address": "observatory.egnatia.gr; the address of the file itself is to verify with the teammate, who read it",
+    "licence": "to verify",
+    "downloaded": null,
+    "checksum": null,
+    "checksum_kind": null,
+    "checksum_of": null,
+    "note": "Read by the teammate on 28 Nov 2026; the file was not handed to the data work. The raw file is not in our hands: no checksum"
+  },
+  {
+    "what": "Gross value added by NUTS 3 region, Eurostat table nama_10r_3gva",
+    "provider": "Eurostat",
+    "address": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3gva?format=JSON&lang=EN&geo=EL511&geo=BG341&geo=BG322&nace_r2=TOTAL&sinceTimePeriod=2020",
+    "licence": "to verify (Eurostat's reuse terms were not opened)",
+    "downloaded": "2026-11-28",
+    "checksum": "21d2f24e1f89e944e9e9e70a91d76dea3b45b30f69bb1c41fc97909ff910b418",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "eurostat-nama_10r_3gva.json",
+    "note": "Downloaded by the teammate; address, date and checksum as in docs/experiments/data/sources.json. The checksum was computed again here and is the same."
+  },
+  {
+    "what": "Average annual population by NUTS 3 region, Eurostat table nama_10r_3popgdp",
+    "provider": "Eurostat",
+    "address": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3popgdp?format=JSON&lang=EN&geo=EL511&geo=BG341&geo=BG322&unit=THS&lastTimePeriod=3",
+    "licence": "to verify (Eurostat's reuse terms were not opened)",
+    "downloaded": "2026-11-28",
+    "checksum": "5b329e4781f618064c93ca34fbf999164a716d223a8aacaa5d46064e0e1744f6",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "eurostat-nama_10r_3popgdp.json",
+    "note": "Downloaded by the teammate; address, date and checksum as in docs/experiments/data/sources.json. The checksum was computed again here and is the same."
+  }
+]

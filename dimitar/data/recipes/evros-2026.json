@@ -2,7 +2,7 @@
   "about": "Recipe of the scenario Evros 2026: everything that is special to this scenario. The code in dimitar/data/ is the same for every scenario. Paths are relative to the folder of this file. Run: python -X utf8 dimitar/data/build_scenario.py dimitar/data/recipes/evros-2026.json",
 
   "scenario": {
-    "contract_version": 2,
+    "contract_version": 4,
     "id": "evros-2026",
     "name": "Evros 2026",
     "kind": "real",
@@ -12,6 +12,7 @@
   },
 
   "out": "../../scenarios/evros-2026",
+  "agreement": "evros-2026.agreement.json",
   "cache": "../raw/cache",
   "metric_crs": "EPSG:32635",
 
@@ -36,8 +37,8 @@
   },
 
   "places": {
-    "defaults": {"city": 20000, "town": 3000, "village": 300, "hamlet": 30},
-    "note": "People come from the OpenStreetMap population tag (Observed). A place without the tag gets the default of its type (Assumed, our own round numbers)."
+    "types": ["city", "town", "village", "hamlet"],
+    "note": "People come from the OpenStreetMap population tag (Observed). A place without the tag has no number: its value is empty (unknown) and no default is filled in (decision 024, no made-up data). The European population grid is to fill these places (docs/TASKS.md, task T2c)."
   },
 
   "water": {
@@ -92,23 +93,23 @@
   "options": [
     {"id": "wait", "name": "Wait for the water to drain",
      "steps": [
-       {"name": "No action: every section keeps the status that the water map gives it", "set": [], "days": null,
+       {"name": "No action: every section keeps the status that the water map gives it", "set": [], "days": 1,
         "label": "Assumed",
-        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets nothing"}
+        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets nothing. The step is costed for one day of the date: the unit of the comparison (what one more day of this state costs), not a statement of how long the water stays"}
      ]},
     {"id": "keep-bypass", "name": "Keep the bypass street passable",
      "steps": [
        {"name": "Keep Agias Paraskevis street in Didymoteicho passable",
-        "set": [{"status": "open", "where": {"name": "Αγίας Παρασκευής"}}], "days": null,
+        "set": [{"status": "open", "where": {"name": "Αγίας Παρασκευής"}}], "days": 1,
         "label": "Assumed",
-        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets to open every piece named 'Αγίας Παρασκευής' in OpenStreetMap that touches water on any of the dates. Whether the street can be kept passable, and what that takes, is not known"}
+        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets to open every piece named 'Αγίας Παρασκευής' in OpenStreetMap that touches water on any of the dates. Whether the street can be kept passable, and what that takes, is not known. The step is costed for one day of the date: the unit of the comparison (what one more day of this state costs), not a statement of how long the water stays"}
      ]},
     {"id": "reopen-main-road", "name": "Reopen the main road",
      "steps": [
        {"name": "Reopen road 51 if its bridge is found passable",
-        "set": [{"status": "open", "where": {"ref": "ΕΟ51"}}], "days": null,
+        "set": [{"status": "open", "where": {"ref": "ΕΟ51"}}], "days": 1,
         "label": "Assumed",
-        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets to open every piece with the road number 'ΕΟ51' in OpenStreetMap that touches water on any of the dates, bridges included. Whether the bridge is passable is not known: it is the crossing to check in the field"}
+        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets to open every piece with the road number 'ΕΟ51' in OpenStreetMap that touches water on any of the dates, bridges included. Whether the bridge is passable is not known: it is the crossing to check in the field. The step is costed for one day of the date: the unit of the comparison (what one more day of this state costs), not a statement of how long the water stays"}
      ]}
   ],
 
@@ -145,7 +146,7 @@
     {"what": "Metres of each road piece under water", "label": "Modelled",
      "source": "Our measurement: OpenStreetMap road pieces laid over the service's water. Metres in water the satellite saw (observed_water_m) are Derived from Observed data; metres in any water and deep metres rest on the service's model"},
     {"what": "Number of people of a place", "label": "Assumed",
-     "source": "The OpenStreetMap population tag where there is one (Observed, label of the place); otherwise our default by type of place (Assumed)"},
+     "source": "The OpenStreetMap population tag where there is one (Observed, label of the place); otherwise the number is empty (unknown): no default is filled in (decision 024). The European population grid is to fill it (task T2c)"},
     {"what": "Traffic counts on road 51", "label": "Observed",
      "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr); read by the teammate on 28 Nov 2026. The place of each station on the road is Derived and to verify"},
     {"what": "The options to compare", "label": "Assumed", "source": "Our own (docs/SPEC.md, requirement O1)"}
@@ -154,7 +155,8 @@
   "notes": [
     "The data only measure. Whether a section is open, slow, closed or unclear is decided by the engine (docs/SPEC.md, rule P1).",
     "One piece of road is one section. A bridge is a piece of its own.",
-    "contract_version is 2 because flood.json has two fields more than the worked example (version 1), both waiting for the yes of the engine's author. observed_water_m: the metres of the piece in water that the satellite saw (under_water_m counts seen and modelled water together). depth_known_m: the metres of the piece's water for which the depth is known. counts.json has two optional fields more: use_note and range_vehicles_per_day.",
+    "contract_version is 4. Version 2: flood.json has two fields more than the worked example (version 1), both waiting for the yes of the engine's author. observed_water_m: the metres of the piece in water that the satellite saw (under_water_m counts seen and modelled water together). depth_known_m: the metres of the piece's water for which the depth is known. counts.json has two optional fields more: use_note and range_vehicles_per_day. Version 3 (used by the Tsarevo folder): a record names the dates it holds on (holds_on). Version 4, the form of docs/SPEC.md version 5 and later: traffic.json (the daily traffic of each corridor), sources.json (where each raw input came from, with a checksum) and the block region of this file.",
+    "counts.json is kept beside traffic.json for now: it says on which road piece each counting station was placed, and the page still reads it. Its fields 'use' and 'use_note' speak of fitting a trip estimate; decision 019 removed that step, so nothing is fitted and those two fields are history.",
     "TO AGREE BEFORE THE ENGINE READS deep_m: a number in deep_m (also 0.0) does not mean that the depth of all the piece's water is known. Where under_water_m - depth_known_m is 20 m or more, at least 20 m of water have no known depth, and rule P1 has no case for 'depth known for a part'. Our proposal: such metres count as 'no depth is known'. check_folder.py lists these rows as a warning.",
     "TO VERIFY, depth: each package gives the depth twice, as a picture and as areas of depth classes, and on 24 and 27 Feb the two do not agree (measured on 28 Nov 2026; the service's documents were not read, so which one is right is not established). On 19 and 26 Feb the picture has a value for nearly all the road metres in water, its most frequent value on the roads is 0.05 m, and no road metre has a picture value below 0.3 m inside a class of 0.50 m or more. On 24 and 27 Feb the picture has a value for only a part of the water, its smallest value is 0.15 m (24,550 of its 58,617 cells on 24 Feb; 24,008 of 62,019 on 27 Feb), and on 2.54 km of road (24 Feb) and 1.12 km (27 Feb) it is below 0.3 m where the class is 0.50 m or more. deep_m and the deep water of map.json count a metre as deep when either source says so; the kilometres by each source and the kilometres of disagreement are in 'checks', one entry per date.",
     "TO VERIFY, 27 Feb: in the package of 27 Feb the areas of depth classes and the water added by the model are the same as in the package of 26 Feb (1,624 class areas, the same area in every class; the modelled water differs by 0.003 ha of 4,983; measured on 28 Nov 2026), although the seen water differs. So on 27 Feb the classes and the modelled water describe 26 Feb.",

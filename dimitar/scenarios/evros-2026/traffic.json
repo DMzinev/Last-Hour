@@ -1,0 +1,24 @@
+[
+  {
+    "id": "road-51-didymoteicho-thourio",
+    "from": "node-299263306",
+    "to": "node-1806255082",
+    "from_name": "Didymoteicho",
+    "to_name": "Thourio",
+    "road": "51",
+    "station": "33",
+    "vehicles_per_day": {"value": 4954, "low": 4954, "high": 5889},
+    "upper_limit": null,
+    "vehicle_classes": null,
+    "year": 2015,
+    "month": "December",
+    "range_note": "Low and high: the lowest and the highest of the months this station reports (December 2015 and May to August 2016). It has no February figure. The value is its December 2015 figure, the only winter month it has: our own choice of which month stands for the flood month, to confirm",
+    "kind": "count",
+    "provider": "Egnatia Odos SA",
+    "ends_label": "Observed",
+    "ends_note": "The count itself names the stretch: road 51 between Didymoteicho and Thourio",
+    "label": "Observed",
+    "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr), station 33; read by the teammate on 28 Nov 2026. The count is ten years older than the flood: its age is stated, not scaled (decision 019, point 6)",
+    "counted_at": {"section": "1306652894-1306652912-0", "placed": "On the piece of road ΕΟ51 nearest to the middle between the places Didymoteicho and Thourio (634 m away; road type trunk, name Αρδανίου - Ορεστιάδας)", "label": "Derived; the exact place of the station is to verify"}
+  }
+]

@@ -154,6 +154,99 @@ def test_a_range_count_without_its_range_is_a_warning(tmp_path):
     assert any("[lowest, highest]" in m for m in errors(spoiled(tmp_path / "second", "counts.json", bad_range)))
 
 
+def test_a_step_without_days_may_have_no_label_but_needs_a_source(tmp_path):
+    # An option that no stated date gives a number for: nothing to label, but the reason must be said.
+    def not_computed(d):
+        d[0]["steps"][0].update({"days": None, "label": None, "source": "A plan; no page says it happened"})
+        d[0].update({"compute": False, "not_computed_because": "A plan; no page says it happened"})
+    assert errors(spoiled(tmp_path, "options.json", not_computed)) == []
+
+    def no_reason(d):
+        not_computed(d)
+        d[0]["steps"][0]["source"] = ""
+    assert any("still needs a source" in m for m in errors(spoiled(tmp_path / "second", "options.json", no_reason)))
+
+    def a_number_without_a_label(d):
+        d[0]["steps"][0]["label"] = None                # the step keeps its 3 days
+    assert any("needs a label and a source" in m
+               for m in errors(spoiled(tmp_path / "third", "options.json", a_number_without_a_label)))
+
+
+def test_an_option_with_unknown_days_must_say_that_it_is_not_computed(tmp_path):
+    # Empty days with a label mean "compare per date" (the Evros folder). Empty days without a label
+    # mean "unknown". A program can tell them apart only by the marker 'compute': false.
+    def unknown_and_unmarked(d):
+        d[0]["steps"][0].update({"days": None, "label": None, "source": "A plan; no page says it happened"})
+    assert any("must say 'compute': false" in m for m in errors(spoiled(tmp_path, "options.json", unknown_and_unmarked)))
+
+    def marked_true(d):
+        unknown_and_unmarked(d)
+        d[0]["compute"] = True
+    assert any("must say 'compute': false" in m
+               for m in errors(spoiled(tmp_path / "second", "options.json", marked_true)))
+
+    def marked_without_a_reason(d):
+        unknown_and_unmarked(d)
+        d[0]["compute"] = False
+    assert any("must say why in 'not_computed_because'" in m
+               for m in errors(spoiled(tmp_path / "third", "options.json", marked_without_a_reason)))
+
+    def per_date(d):                                    # as in the Evros folder: no days, a label, no marker
+        d[0]["steps"][0].update({"days": None})
+    assert errors(spoiled(tmp_path / "fourth", "options.json", per_date)) == []
+
+    def start_known(d):
+        d[0]["steps_start_from"] = "all_open"
+    assert errors(spoiled(tmp_path / "fifth", "options.json", start_known)) == []
+
+    def start_unknown(d):
+        d[0]["steps_start_from"] = "as the engine likes"
+    assert any("'steps_start_from' must be one of" in m
+               for m in errors(spoiled(tmp_path / "sixth", "options.json", start_unknown)))
+
+
+def test_a_record_may_hold_only_on_dates_of_the_scenario(tmp_path):
+    def on_a_date(d):
+        d[0]["holds_on"] = ["day-0"]
+    folder = spoiled(tmp_path, "records.json", on_a_date)
+    assert errors(folder) == [] and warnings(folder) == [], "it holds on every date: nothing to say"
+
+    def on_no_date(d):
+        d[0]["holds_on"] = []
+    folder = spoiled(tmp_path / "second", "records.json", on_no_date)
+    assert errors(folder) == []
+    # A reader of the agreed form would lay such a record on every date: a person must read this.
+    assert any("do not hold on every date" in m and "1 records" in m for m in warnings(folder))
+
+    def on_an_unknown_date(d):
+        d[0]["holds_on"] = ["day-0", "day-9"]
+    assert any("'holds_on' must be a list of dates of the scenario" in m
+               for m in errors(spoiled(tmp_path / "third", "records.json", on_an_unknown_date)))
+
+
+def test_records_kept_beside_the_records_file_are_checked_like_records(tmp_path):
+    record = json.loads((EXAMPLE / "records.json").read_text(encoding="utf-8"))[0]
+
+    def beside(d):
+        d["records_on_some_dates"] = [dict(record, holds_on=[])]
+    folder = spoiled(tmp_path, "scenario.json", beside)
+    assert errors(folder) == [] and warnings(folder) == []
+
+    def off_the_network(d):
+        d["records_on_some_dates"] = [dict(record, holds_on=[], section="X9")]
+    assert any("records_on_some_dates, entry 1: its section is not in network.json" in m
+               for m in errors(spoiled(tmp_path / "second", "scenario.json", off_the_network)))
+
+    def without_dates(d):
+        d["records_on_some_dates"] = [{k: v for k, v in record.items() if k != "holds_on"}]
+    assert any("needs 'holds_on'" in m for m in errors(spoiled(tmp_path / "third", "scenario.json", without_dates)))
+
+    def unknown_date(d):
+        d["records_on_some_dates"] = [dict(record, holds_on=["day-9"])]
+    assert any("'holds_on' must be a list of dates of the scenario" in m
+               for m in errors(spoiled(tmp_path / "fourth", "scenario.json", unknown_date)))
+
+
 def test_a_place_cut_off_before_the_flood_is_a_warning(tmp_path):
     def island(d):
         d["junctions"].append({"id": "I", "lon": 25.3, "lat": 42.2})

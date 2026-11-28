@@ -310,22 +310,27 @@ def hand_made_places(rows):
                             geometry=[Point(r[3], r[4]) for r in rows], crs="EPSG:4326")
 
 
-DEFAULTS = {"city": 20000, "town": 3000, "village": 300, "hamlet": 30}
+TYPES = ["city", "town", "village", "hamlet"]
 
 
-def test_a_place_without_a_number_is_labelled_assumed():
+def test_a_place_without_a_number_stays_unknown_and_gets_no_default():
+    """Decision 024 (no made-up data): no default by type of place; unknown is empty, never zero."""
     feats = hand_made_places([
         ("node", 1, {"place": "town", "name": "Counted town", "population": "1 234"}, 26.50, 41.35),
         ("node", 2, {"place": "village", "name": "Village without a number", "population": None}, 26.52, 41.36),
         ("node", 3, {"place": "hamlet", "name": "Hamlet with a zero", "population": "0"}, 26.54, 41.37),
     ])
-    table = people.places_table(feats, DEFAULTS, METRIC).set_index("id")
+    table = people.places_table(feats, TYPES, METRIC).set_index("id")
     assert table.at["node-1", "people"] == 1234 and table.at["node-1", "label"] == "Observed"
     assert table.at["node-1", "source"] == "OpenStreetMap population tag"
-    assert table.at["node-2", "people"] == 300 and table.at["node-2", "label"] == "Assumed"
-    assert "default" in table.at["node-2", "source"]
-    assert table.at["node-3", "people"] == 30 and table.at["node-3", "label"] == "Assumed", "a zero is no number"
-    assert (table["people"] > 0).all()
+    assert pd.isna(table.at["node-2", "people"]), "no tag: unknown, not 300"
+    assert "unknown" in table.at["node-2", "source"] and "no default" in table.at["node-2", "source"]
+    assert pd.isna(table.at["node-3", "people"]), "a zero is no number, and no default takes its place"
+    assert "Assumed" not in set(table["label"]), "nothing here is assumed: a number is from the tag or is missing"
+    assert (table["people"].dropna() > 0).all()
+    # In the file an unknown number is an empty value, never zero and never a text.
+    tied = table.reset_index().assign(junction=["a", "b", "c"])
+    assert [p["people"] for p in build_scenario.places_file(tied)] == [1234, None, None]
 
 
 def test_a_population_tag_that_is_not_a_plain_number_is_not_read():
@@ -336,8 +341,8 @@ def test_a_population_tag_that_is_not_a_plain_number_is_not_read():
                         (1234.0, 1234), ("1234.0", 1234)]:
         assert people.people_from_tag(tag) == number, tag
     feats = hand_made_places([("node", 1, {"place": "village", "name": "Dated", "population": "4258 (2021)"}, 26.5, 41.35)])
-    row = people.places_table(feats, DEFAULTS, METRIC).iloc[0]
-    assert row["people"] == 300 and row["label"] == "Assumed", "not 42,582,021 people, labelled Observed"
+    row = people.places_table(feats, TYPES, METRIC).iloc[0]
+    assert pd.isna(row["people"]), "not 42,582,021 people, and no default either: unknown"
 
 
 def test_a_place_drawn_twice_is_counted_once():
@@ -347,13 +352,13 @@ def test_a_place_drawn_twice_is_counted_once():
         ("way", 3, {"place": "hamlet", "name": None, "population": None}, 26.6000, 41.4000),
         ("node", 4, {"place": "hamlet", "name": "Named hamlet", "population": None}, 26.6010, 41.4005),
     ])
-    table = people.places_table(feats, DEFAULTS, METRIC)
+    table = people.places_table(feats, TYPES, METRIC)
     assert list(table["id"]) == ["node-4", "way-2"], "the entry with a number wins, then the entry with a name"
 
 
 def test_a_place_gets_its_nearest_junction():
     feats = hand_made_places([("node", 1, {"place": "village", "name": "V", "population": "10"}, 26.5000, 41.3500)])
-    table = people.places_table(feats, DEFAULTS, METRIC)
+    table = people.places_table(feats, TYPES, METRIC)
     here = table.iloc[0]
     junctions = pd.DataFrame({"id": ["near", "far"], "x": [here["x"] + 30, here["x"] + 900],
                               "y": [here["y"] + 40, here["y"]]})

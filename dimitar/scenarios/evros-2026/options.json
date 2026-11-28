@@ -6,9 +6,9 @@
       {
         "name": "No action: every section keeps the status that the water map gives it",
         "set": {},
-        "days": null,
+        "days": 1,
         "label": "Assumed",
-        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets nothing"
+        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets nothing. The step is costed for one day of the date: the unit of the comparison (what one more day of this state costs), not a statement of how long the water stays"
       }
     ]
   },
@@ -23,9 +23,9 @@
           "1306748229-8066279466-0": "open",
           "8066279466-1306748467-0": "open"
         },
-        "days": null,
+        "days": 1,
         "label": "Assumed",
-        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets to open every piece named 'Αγίας Παρασκευής' in OpenStreetMap that touches water on any of the dates. Whether the street can be kept passable, and what that takes, is not known"
+        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets to open every piece named 'Αγίας Παρασκευής' in OpenStreetMap that touches water on any of the dates. Whether the street can be kept passable, and what that takes, is not known. The step is costed for one day of the date: the unit of the comparison (what one more day of this state costs), not a statement of how long the water stays"
       }
     ]
   },
@@ -49,9 +49,9 @@
           "7678511009-7678511010-0": "open",
           "7678511010-7678511011-0": "open"
         },
-        "days": null,
+        "days": 1,
         "label": "Assumed",
-        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets to open every piece with the road number 'ΕΟ51' in OpenStreetMap that touches water on any of the dates, bridges included. Whether the bridge is passable is not known: it is the crossing to check in the field"
+        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets to open every piece with the road number 'ΕΟ51' in OpenStreetMap that touches water on any of the dates, bridges included. Whether the bridge is passable is not known: it is the crossing to check in the field. The step is costed for one day of the date: the unit of the comparison (what one more day of this state costs), not a statement of how long the water stays"
       }
     ]
   }

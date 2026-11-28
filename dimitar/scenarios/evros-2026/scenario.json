@@ -1,5 +1,5 @@
 {
-  "contract_version": 2,
+  "contract_version": 4,
   "id": "evros-2026",
   "name": "Evros 2026",
   "kind": "real",
@@ -65,7 +65,7 @@
     {
       "what": "Number of people of a place",
       "label": "Assumed",
-      "source": "The OpenStreetMap population tag where there is one (Observed, label of the place); otherwise our default by type of place (Assumed)"
+      "source": "The OpenStreetMap population tag where there is one (Observed, label of the place); otherwise the number is empty (unknown): no default is filled in (decision 024). The European population grid is to fill it (task T2c)"
     },
     {
       "what": "Traffic counts on road 51",
@@ -81,7 +81,8 @@
   "notes": [
     "The data only measure. Whether a section is open, slow, closed or unclear is decided by the engine (docs/SPEC.md, rule P1).",
     "One piece of road is one section. A bridge is a piece of its own.",
-    "contract_version is 2 because flood.json has two fields more than the worked example (version 1), both waiting for the yes of the engine's author. observed_water_m: the metres of the piece in water that the satellite saw (under_water_m counts seen and modelled water together). depth_known_m: the metres of the piece's water for which the depth is known. counts.json has two optional fields more: use_note and range_vehicles_per_day.",
+    "contract_version is 4. Version 2: flood.json has two fields more than the worked example (version 1), both waiting for the yes of the engine's author. observed_water_m: the metres of the piece in water that the satellite saw (under_water_m counts seen and modelled water together). depth_known_m: the metres of the piece's water for which the depth is known. counts.json has two optional fields more: use_note and range_vehicles_per_day. Version 3 (used by the Tsarevo folder): a record names the dates it holds on (holds_on). Version 4, the form of docs/SPEC.md version 5 and later: traffic.json (the daily traffic of each corridor), sources.json (where each raw input came from, with a checksum) and the block region of this file.",
+    "counts.json is kept beside traffic.json for now: it says on which road piece each counting station was placed, and the page still reads it. Its fields 'use' and 'use_note' speak of fitting a trip estimate; decision 019 removed that step, so nothing is fitted and those two fields are history.",
     "TO AGREE BEFORE THE ENGINE READS deep_m: a number in deep_m (also 0.0) does not mean that the depth of all the piece's water is known. Where under_water_m - depth_known_m is 20 m or more, at least 20 m of water have no known depth, and rule P1 has no case for 'depth known for a part'. Our proposal: such metres count as 'no depth is known'. check_folder.py lists these rows as a warning.",
     "TO VERIFY, depth: each package gives the depth twice, as a picture and as areas of depth classes, and on 24 and 27 Feb the two do not agree (measured on 28 Nov 2026; the service's documents were not read, so which one is right is not established). On 19 and 26 Feb the picture has a value for nearly all the road metres in water, its most frequent value on the roads is 0.05 m, and no road metre has a picture value below 0.3 m inside a class of 0.50 m or more. On 24 and 27 Feb the picture has a value for only a part of the water, its smallest value is 0.15 m (24,550 of its 58,617 cells on 24 Feb; 24,008 of 62,019 on 27 Feb), and on 2.54 km of road (24 Feb) and 1.12 km (27 Feb) it is below 0.3 m where the class is 0.50 m or more. deep_m and the deep water of map.json count a metre as deep when either source says so; the kilometres by each source and the kilometres of disagreement are in 'checks', one entry per date.",
     "TO VERIFY, 27 Feb: in the package of 27 Feb the areas of depth classes and the water added by the model are the same as in the package of 26 Feb (1,624 class areas, the same area in every class; the modelled water differs by 0.003 ha of 4,983; measured on 28 Nov 2026), although the seen water differs. So on 27 Feb the classes and the modelled water describe 26 Feb.",
@@ -133,15 +134,15 @@
       "cause_of_difference": "Measured on 28 Nov 2026 from the OpenStreetMap download: our figure is above the service's because of one piece, 4225119297-8038502583-0 (4,323.9 m). It joins a stretch tagged tertiary and a stretch tagged unclassified, and a piece of several types carries the most important one, so its water is counted as local road. Counted by the type of each stretch itself, tertiary and residential roads have 4.52 km in water on 19 Feb (3.38 + 1.14), which is 0.08 km below the service's 4.6 km. What is left of the difference is not explained: the service counts its own road data, we count OpenStreetMap"
     },
     {
-      "what": "People of our places inside the area that the service mapped",
-      "ours": 49151,
-      "of_which_assumed": 6150,
-      "places_counted": 50,
+      "what": "People of our places inside the area that the service mapped. Our figure counts only the places that have a number: it is a lower bound while some places have none",
+      "ours": 43001,
+      "places_counted": 25,
+      "places_without_a_number": 25,
       "service_estimate": 46000,
-      "difference": 3151,
-      "difference_share": 0.069,
-      "label": "Assumed",
-      "source": "Ours: the sum of people of places.json for the places inside mapped_area of map.json (population tags and our defaults). The service's: The same table, row 'Estimated population', column 'Total in AOI' (about 46,000); read on 28 Nov 2026. The sheet says that the estimate is based on the Copernicus Global Human Settlement Layer"
+      "difference": -2999,
+      "difference_share": -0.065,
+      "label": "Derived",
+      "source": "Ours: the sum of people of places.json for the places inside mapped_area of map.json that have a population tag in OpenStreetMap. No default is filled in for the others (decision 024). The service's: The same table, row 'Estimated population', column 'Total in AOI' (about 46,000); read on 28 Nov 2026. The sheet says that the estimate is based on the Copernicus Global Human Settlement Layer"
     },
     {
       "what": "Depth sources on 2026-02-19: the depth picture against the depth classes, on the road pieces",
@@ -187,5 +188,16 @@
       "label": "Modelled",
       "source": "Our measurement on the road pieces, from two layers of the same package of the Copernicus Emergency Management Service (EMSR868, Orestiada): the depth picture (floodDepthA, the .tif file) and the areas of depth classes (floodDepthA, the .shp file). deep_km is the sum of deep_m of flood.json: a metre is deep when either source says at least depth_limit_m. sources_disagree_km: the picture has a value below the limit and the class starts at or above it. Which source is right is not established: to verify with the service's documents"
     }
-  ]
+  ],
+  "region": {
+    "code": "EL511",
+    "name": "Evros",
+    "output_per_person_per_day_eur": 34.53,
+    "year": 2023,
+    "gross_value_added_million_eur": 1825.03,
+    "population_thousand": 144.79,
+    "days_per_year": 365,
+    "label": "Derived",
+    "source": "Eurostat regional accounts, NUTS 3 region EL511 (Evros), 2023: gross value added at basic prices, current prices, 1,825.03 million euros (table nama_10r_3gva) divided by the average annual population, 144.79 thousand persons (table nama_10r_3popgdp), divided by 365 days. Both tables were downloaded by the teammate on 28 Nov 2026 and are kept in docs/experiments/data/; the two figures were read from those files by us on 28 Nov 2026. docs/SPEC.md, requirement D10, states 34.5 euros for the same year"
+  }
 }

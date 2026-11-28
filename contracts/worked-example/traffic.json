@@ -1,0 +1,53 @@
+[
+  {
+    "id": "AB",
+    "from": "A",
+    "to": "B",
+    "vehicles_per_day": {
+      "value": 300,
+      "low": 300,
+      "high": 300
+    },
+    "vehicle_classes": null,
+    "year": null,
+    "month": null,
+    "kind": "given",
+    "provider": "The team's worked example",
+    "label": "Assumed",
+    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+  },
+  {
+    "id": "AC",
+    "from": "A",
+    "to": "C",
+    "vehicles_per_day": {
+      "value": 200,
+      "low": 200,
+      "high": 200
+    },
+    "vehicle_classes": null,
+    "year": null,
+    "month": null,
+    "kind": "given",
+    "provider": "The team's worked example",
+    "label": "Assumed",
+    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+  },
+  {
+    "id": "BC",
+    "from": "B",
+    "to": "C",
+    "vehicles_per_day": {
+      "value": 50,
+      "low": 50,
+      "high": 50
+    },
+    "vehicle_classes": null,
+    "year": null,
+    "month": null,
+    "kind": "given",
+    "provider": "The team's worked example",
+    "label": "Assumed",
+    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+  }
+]
