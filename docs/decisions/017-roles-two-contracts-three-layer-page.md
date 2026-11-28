@@ -2,7 +2,7 @@
 
 - Date and time: 28 Nov 2026, 13:05 EET; points 6 and 7 added at 13:15
 - Status: accepted by Ivan (instructions in chat, 28 Nov 2026, about 12:55 and 13:10). **Dimitar has not yet seen it. Dimitar's
-  yes or no: (to be completed).**
+  yes or no: yes, given by Ivan on Dimitar's behalf in chat on 28 Nov 2026 ("take my word as Dimitar's"); Dimitar has not confirmed it himself.**
 - Context:
   - Decision 014, point 1, split the work with the words "the teammate" and "the other developer". The two
     working folders use these words for different people, so the point can be read both ways. Read with the

@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Next Hour: one screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--ground:#ffffff;--ink:#10264d;--muted:#4c5b78;--rule:#d9dfea;--sign:#1b4fa8;--sign-yellow:#ffd500;--water:#9dc3f2;--c-cannot:#d9730d;--c-time:#2f6fd0;--c-km:#2a9d8f;--face:"Sofia Sans","DIN Next","Helvetica Neue",Arial,sans-serif}
+body{margin:0}
+a{color:#10264d}a:hover{color:#1b4fa8}
+::selection{background:#ffd500;color:#10264d}
+button:focus-visible,input:focus-visible{outline:3px solid #1b4fa8;outline-offset:3px}
+aside button:focus-visible{outline-color:#10264d}
+</style>
+</helmet>
+<div style="font-family: var(--face); color: var(--ink); background: var(--ground); min-height: 1500px; box-sizing: border-box; padding: 32px 40px 40px; font-variant-numeric: tabular-nums">
+  <div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
+    <header style="display: flex; flex-wrap: wrap; gap: 4px 40px; align-items: center; justify-content: space-between">
+      <div style="font-size: 17px; font-weight: 600">The Next Hour</div>
+      <nav aria-label="Scenario" style="display: flex; flex-wrap: wrap; gap: 0 22px">
+        <sc-for list="{{ scenarios }}" as="s" hint-placeholder-count="4">
+          <button disabled="{{ s.off }}" aria-pressed="{{ s.on }}" title="{{ s.tip }}" style="background: none; border: 0; border-bottom: 3px solid {{ s.line }}; padding: 4px 0; min-height: 44px; color: {{ s.ink }}; font: {{ s.weight }} 17px var(--face); cursor: pointer">{{ s.name }}</button>
+        </sc-for>
+      </nav>
+      <div role="group" aria-label="Who is reading" style="display: flex; gap: 0 22px">
+        <sc-for list="{{ audiences }}" as="a" hint-placeholder-count="2">
+          <button onClick="{{ a.pick }}" aria-pressed="{{ a.on }}" style="background: none; border: 0; border-bottom: 3px solid {{ a.line }}; padding: 4px 0; min-height: 44px; color: var(--ink); font: {{ a.weight }} 17px var(--face); cursor: pointer">{{ a.name }}</button>
+        </sc-for>
+      </div>
+    </header>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 15px; color: var(--muted)">
+      <label for="date" style="color: var(--ink); font-weight: 500">Date</label>
+      <input id="date" type="range" min="0" max="3" step="1" disabled="{{ true }}" style="width: 220px; min-height: 44px; accent-color: #10264d">
+      <span>The worked example has one date. Evros has four: 19, 24, 26 and 27 Feb 2026</span>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 36px 48px; align-items: flex-start">
+      <aside style="flex: 999 1 520px; min-width: 0; background: var(--sign); color: #ffffff; border-radius: 16px; outline: 3px solid #ffffff; outline-offset: -13px; padding: 32px 32px 30px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+        <div style="align-self: flex-start; background: #ffffff; color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; padding: 6px 12px; font-size: 17px; font-weight: 600">{{ scenario.banner }}</div>
+        <svg viewBox="0 0 520 400" role="img" aria-label="{{ v.mapLabel }}" style="width: 100%; height: auto">
+          <defs>
+            <pattern id="shallow" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="14" stroke="#9dc3f2" stroke-width="2"/></pattern>
+            <pattern id="deep" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="6" stroke="#9dc3f2" stroke-width="3"/></pattern>
+          </defs>
+          <path d="M0 148 C110 130 200 160 300 144 S450 136 520 150 L520 242 C440 232 380 250 300 240 S110 232 0 246 Z" fill="url(#shallow)"/>
+          <path d="M0 176 C110 160 200 186 300 172 S450 166 520 178 L520 218 C440 210 380 224 300 216 S110 210 0 222 Z" fill="url(#deep)"/>
+          <path d="M260 60 L206 160 M169 230 L110 340 M260 60 L314 160 M351 230 L410 340 M110 340 L410 340" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+          <path d="M206 160 L169 230" fill="none" style="stroke: {{ map.x1.stroke }}; stroke-width: {{ map.x1.width }}; stroke-dasharray: {{ map.x1.dash }}"/>
+          <path d="M314 160 L351 230" fill="none" style="stroke: {{ map.x2.stroke }}; stroke-width: {{ map.x2.width }}; stroke-dasharray: {{ map.x2.dash }}"/>
+          <sc-if value="{{ v.hasReport }}" hint-placeholder-val="{{ false }}">
+            <circle cx="332" cy="195" r="22" fill="none" stroke-width="3" style="stroke: {{ map.x2.stroke }}"/>
+          </sc-if>
+          <circle cx="260" cy="60" r="10" fill="#ffffff"/><text x="260" y="36" text-anchor="middle" font-size="20" font-weight="500" fill="#ffffff">Town A</text>
+          <circle cx="110" cy="340" r="10" fill="#ffffff"/><text x="110" y="378" text-anchor="middle" font-size="20" font-weight="500" fill="#ffffff">Village B</text>
+          <circle cx="410" cy="340" r="10" fill="#ffffff"/><text x="410" y="378" text-anchor="middle" font-size="20" font-weight="500" fill="#ffffff">Village C</text>
+          <text x="150" y="202" text-anchor="end" font-size="20" font-weight="600" fill="#ffd500">X1</text>
+          <text x="372" y="202" font-size="20" font-weight="600" fill="#ffd500">X2</text>
+        </svg>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; font-size: 14px">
+          <sc-for list="{{ legend }}" as="g" hint-placeholder-count="4">
+            <span style="display: inline-flex; align-items: center; gap: 10px"><svg width="44" height="12" aria-hidden="true"><line x1="2" y1="6" x2="42" y2="6" style="stroke: {{ g.stroke }}; stroke-width: {{ g.width }}; stroke-dasharray: {{ g.dash }}"/></svg>{{ g.name }}</span>
+          </sc-for>
+          <span>Dense hatch: water 0.3 m or deeper</span>
+          <span>Sparse hatch: shallower water</span>
+          <span>Ring: where a report was made</span>
+          <span>Thicker line: the closure costs more</span>
+        </div>
+        <section aria-label="Check first" style="background: var(--sign-yellow); color: var(--ink); border-radius: 8px; padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; justify-content: space-between">
+            <h2 style="margin: 0; font-size: 22px; font-weight: 600">Check first: crossing {{ check.crossing }}</h2>
+            <div style="font-size: 17px; font-weight: 500">{{ v.checkStatus }}</div>
+          </div>
+          <p style="margin: 0; font-size: 17px; line-height: 1.4">{{ check.why }}</p>
+          <div role="group" aria-label="Report for crossing X2" style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{ reports }}" as="b" hint-placeholder-count="3">
+              <button onClick="{{ b.pick }}" aria-pressed="{{ b.on }}" style="min-height: 44px; padding: 0 14px; border-radius: 6px; border: 2px solid #10264d; background: {{ b.bg }}; color: {{ b.fg }}; font: 500 15px var(--face); cursor: pointer">{{ b.name }}</button>
+            </sc-for>
+          </div>
+          <dl style="margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 4px 16px; font-size: 15px">
+            <sc-for list="{{ facts }}" as="f" hint-placeholder-count="4">
+              <dt style="font-weight: 500">{{ f.key }}</dt><dd style="margin: 0">{{ f.value }}</dd>
+            </sc-for>
+          </dl>
+        </section>
+        <p style="margin: 0; font-size: 14px; line-height: 1.4">Schematic of the worked example, not a real map. A real scenario names its sources here: © OpenStreetMap contributors; Copernicus Emergency Management Service (© year European Union), activation number.</p>
+      </aside>
+      <div style="flex: 1 1 460px; min-width: 0">
+        <sc-if value="{{ v.isDecision }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 32px">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div style="font-size: 58px; font-weight: 500; line-height: 1; letter-spacing: -0.01em">{{ v.perDay }}</div>
+              <p style="margin: 0; font-size: 17px; line-height: 1.4">{{ v.perDayNote }}</p>
+              <p style="margin: 6px 0 0; font-size: 20px">{{ v.rise }}</p>
+              <p style="margin: 0; font-size: 20px">{{ v.cannot }}</p>
+            </div>
+            <section style="display: flex; flex-direction: column; gap: 8px">
+              <h2 style="margin: 0; font-size: 22px; font-weight: 500">Cost of each option</h2>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px">
+                <sc-for list="{{ key }}" as="l" hint-placeholder-count="3">
+                  <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: {{ l.bg }}"></span>{{ l.name }}</span>
+                </sc-for>
+              </div>
+              <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
+                <div style="display: flex; flex-direction: column; gap: 4px; padding: 6px 0">
+                  <div style="display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between">
+                    <button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="background: none; border: 0; border-bottom: 3px solid {{ o.line }}; padding: 4px 0; min-height: 44px; text-align: left; color: var(--ink); font: {{ o.weight }} 17px var(--face); cursor: pointer">{{ o.id }}. {{ o.name }}</button>
+                    <div style="font-size: 17px; font-weight: 500; white-space: nowrap">{{ o.total }}</div>
+                  </div>
+                  <div style="display: flex; gap: 2px; height: 16px">
+                    <div title="{{ o.tCannot }}" style="width: {{ o.wCannot }}; background: var(--c-cannot); border-radius: 3px"></div>
+                    <div title="{{ o.tTime }}" style="width: {{ o.wTime }}; background: var(--c-time); border-radius: 3px"></div>
+                    <div title="{{ o.tKm }}" style="width: {{ o.wKm }}; background: var(--c-km); border-radius: 3px"></div>
+                  </div>
+                  <div style="font-size: 14px; color: var(--muted); min-height: 18px">{{ o.note }}</div>
+                </div>
+              </sc-for>
+              <p style="margin: 0; font-size: 15px; line-height: 1.4">{{ v.selLine }}</p>
+              <p style="margin: 0; font-size: 15px; line-height: 1.4; color: var(--muted)">{{ v.sureLine }}</p>
+            </section>
+            <section style="display: flex; flex-direction: column; gap: 8px">
+              <h2 style="margin: 0; font-size: 22px; font-weight: 500">Cost by type</h2>
+              <div style="overflow-x: auto">
+                <div role="table" style="min-width: 460px; font-size: 15px">
+                  <div role="row" style="display: grid; grid-template-columns: minmax(0, 2.2fr) repeat(4, minmax(0, 1fr)); gap: 12px; padding: 6px 0; color: var(--muted)">
+                    <span role="columnheader">Cost type</span><span role="columnheader" style="text-align: right">Per day now</span><span role="columnheader" style="text-align: right">{{ head.a }}</span><span role="columnheader" style="text-align: right">{{ head.b }}</span><span role="columnheader" style="text-align: right">{{ head.c }}</span>
+                  </div>
+                  <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+                    <div role="row" style="display: grid; grid-template-columns: minmax(0, 2.2fr) repeat(4, minmax(0, 1fr)); gap: 12px; align-items: center; border-top: 1px solid var(--rule); font-weight: {{ r.weight }}">
+                      <span role="cell">{{ r.name }}</span>
+                      <span role="cell" style="text-align: right"><button onClick="{{ r.c0.show }}" onMouseEnter="{{ r.c0.show }}" onFocus="{{ r.c0.show }}" style="background: none; border: 0; padding: 0; min-height: 44px; color: var(--ink); font: inherit; cursor: help">{{ r.c0.t }}</button></span>
+                      <span role="cell" style="text-align: right"><button onClick="{{ r.c1.show }}" onMouseEnter="{{ r.c1.show }}" onFocus="{{ r.c1.show }}" style="background: none; border: 0; padding: 0; min-height: 44px; color: var(--ink); font: inherit; cursor: help">{{ r.c1.t }}</button></span>
+                      <span role="cell" style="text-align: right"><button onClick="{{ r.c2.show }}" onMouseEnter="{{ r.c2.show }}" onFocus="{{ r.c2.show }}" style="background: none; border: 0; padding: 0; min-height: 44px; color: var(--ink); font: inherit; cursor: help">{{ r.c2.t }}</button></span>
+                      <span role="cell" style="text-align: right"><button onClick="{{ r.c3.show }}" onMouseEnter="{{ r.c3.show }}" onFocus="{{ r.c3.show }}" style="background: none; border: 0; padding: 0; min-height: 44px; color: var(--ink); font: inherit; cursor: help">{{ r.c3.t }}</button></span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <p aria-live="polite" style="margin: 0; font-size: 15px; line-height: 1.4; min-height: 42px">{{ v.srcLine }}</p>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px">
+                <button style="min-height: 44px; padding: 0 16px; border-radius: 6px; border: 0; background: var(--ink); color: #ffffff; font: 500 15px var(--face); cursor: pointer">Export the table (CSV)</button>
+                <button style="min-height: 44px; padding: 0 16px; border-radius: 6px; border: 2px solid var(--ink); background: none; color: var(--ink); font: 500 15px var(--face); cursor: pointer">Print this brief</button>
+                <button style="min-height: 44px; padding: 0 16px; border-radius: 6px; border: 2px solid var(--ink); background: none; color: var(--ink); font: 500 15px var(--face); cursor: pointer">Export the closed roads</button>
+              </div>
+            </section>
+            <section style="display: flex; flex-direction: column; gap: 8px">
+              <h2 style="margin: 0; font-size: 22px; font-weight: 500">How we know each number</h2>
+              <dl style="margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 6px 16px; font-size: 15px; line-height: 1.4">
+                <sc-for list="{{ labels }}" as="k" hint-placeholder-count="5">
+                  <dt style="font-weight: 500">{{ k.kind }}</dt><dd style="margin: 0">{{ k.what }}</dd>
+                </sc-for>
+              </dl>
+            </section>
+          </div>
+        </sc-if>
+        <sc-if value="{{ v.isResidents }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 28px">
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div style="font-size: 44px; font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance">{{ v.placeLine }}</div>
+              <p style="margin: 0; font-size: 17px; line-height: 1.4">{{ v.placeNote }}</p>
+            </div>
+            <section style="display: flex; flex-direction: column; gap: 4px">
+              <h2 style="margin: 0 0 4px; font-size: 22px; font-weight: 500">To Town A from</h2>
+              <sc-for list="{{ places }}" as="p" hint-placeholder-count="2">
+                <div style="display: flex; gap: 16px; align-items: baseline; justify-content: space-between; border-top: 1px solid var(--rule)">
+                  <button onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="background: none; border: 0; border-bottom: 3px solid {{ p.line }}; padding: 4px 0; min-height: 44px; color: var(--ink); font: {{ p.weight }} 20px var(--face); cursor: pointer">{{ p.name }}</button>
+                  <div style="font-size: 20px; font-weight: 500; white-space: nowrap">{{ p.status }}</div>
+                </div>
+              </sc-for>
+            </section>
+            <p style="margin: 0; font-size: 17px; line-height: 1.4; max-width: 46ch">The map shows which roads are closed, slow or not yet checked. Times are for a car on the fastest road that is still open.</p>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+    <p style="margin: 0; font-size: 22px; line-height: 1.3; max-width: 60ch">{{ v.finding }}</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1500}}'>
+class Component extends DCLogic {
+// One data object stands for the results file of the engine (docs/SPEC.md, section 4.4).
+// The page computes nothing: sums, ranks, labels and both branches of "check first" come from the data.
+// The numbers are the team's worked example (technical proposal, section 6): illustrative, all assumed.
+// The "confirmed open" branch is the example's own state "X1 cut, X2 open"; it defines no options, so they read "Not computed".
+data() {
+return {
+scenario: { banner: 'Worked example: illustrative numbers, all assumed', label: 'Assumed', source: 'Technical proposal, section 6' },
+scenarios: [ { name: 'Evros 2026', drawn: false }, { name: 'Tsarevo 2023', drawn: false }, { name: 'Gabrovo', drawn: false }, { name: 'Worked example', drawn: true } ],
+costTypes: [ { id: 'cannot', name: 'Trips that cannot be made' }, { id: 'time', name: 'Lost time' }, { id: 'km', name: 'Extra kilometres' } ],
+optionList: [
+{ id: 'O3', name: 'Temporary bypass on X1, then repair X2, then X1', days: 10 },
+{ id: 'O1', name: 'Repair X2 first, then X1', days: 9 },
+{ id: 'O2', name: 'Repair X1 first, then X2', days: 9 }
+],
+check: { crossing: 'X2', why: 'If X2 is in fact undamaged, repairing it first makes no sense.', lossIfWrong: null },
+branches: {
+closed: { state: 'X1 and X2 are closed', risePct: 452, cannotTrips: 500, perDay: { cannot: 18000, time: 0, km: 0, total: 18000 }, range: null, best: 'O3',
+finding: 'With X1 and X2 both closed, 500 trips a day cannot be made.',
+options: { O3: { cannot: 18000, time: 11100, km: 1260, total: 30360 }, O1: { cannot: 54000, time: 7200, km: 7020, total: 68220 }, O2: { cannot: 108000, time: 1200, km: 1260, total: 110460 } },
+places: [ { id: 'B', name: 'Village B', route: false, minutes: null }, { id: 'C', name: 'Village C', route: false, minutes: null } ] },
+open: { state: 'X1 is closed and X2 is open', risePct: 60, cannotTrips: 0, perDay: { cannot: 0, time: 1200, km: 1170, total: 2370 }, range: null, best: null,
+finding: 'With X2 open every trip can be made, and trips from Village B take 20 minutes longer.',
+options: null,
+places: [ { id: 'B', name: 'Village B', route: true, minutes: 20 }, { id: 'C', name: 'Village C', route: true, minutes: 0 } ] }
+},
+labels: [
+{ kind: 'Observed', what: 'Seen or measured. None in the worked example' },
+{ kind: 'Derived', what: 'Computed from observed data. None in the worked example' },
+{ kind: 'Modelled', what: 'Produced by someone else’s model. None in the worked example' },
+{ kind: 'Fitted', what: 'Our trip estimate matched to counted traffic. None in the worked example' },
+{ kind: 'Assumed', what: 'Trips, value of time, cost per km, repair days: every number on this screen' }
+]
+};
+}
+num(n) { return (n === null || n === undefined) ? 'Not computed' : n.toLocaleString('en-US'); }
+look(status, importance) {
+const w = importance === 'high' ? 10 : importance === 'medium' ? 7 : 4;
+if (status === 'open' || status === 'confirmed_open') return { stroke: '#ffffff', dash: 'none', width: 5 };
+if (status === 'slow') return { stroke: '#ffd500', dash: '22 6', width: w };
+if (status === 'unclear') return { stroke: '#ffd500', dash: '2 12', width: w };
+return { stroke: '#ffd500', dash: '12 10', width: w };
+}
+renderVals() {
+const d = this.data();
+const st = this.state || {};
+const report = st.report || 'none';
+const br = report === 'open' ? d.branches.open : d.branches.closed;
+const audience = st.audience || 'decision';
+const picked = st.option || d.optionList[0].id;
+const placeId = st.place || 'B';
+const x2 = report === 'none' ? 'unclear' : report === 'open' ? 'confirmed_open' : 'confirmed_closed';
+const say = (what) => () => this.setState({ src: what + ': ' + d.scenario.label + '. Source: ' + d.scenario.source + '.' });
+const costs = (id) => (br.options ? br.options[id] : null);
+const max = d.optionList.reduce((m, o) => Math.max(m, costs(o.id) ? costs(o.id).total : 0), 1);
+const w = (n) => (!n ? '0%' : Math.max(0.8, Math.round(1000 * n / max) / 10) + '%');
+const part = (o, t) => (costs(o.id) ? costs(o.id)[t] : null);
+const cellOf = (t, name) => (o) => ({ t: this.num(part(o, t)), show: say(name + ', ' + o.id) });
+const rows = d.costTypes.map((t) => { const c = d.optionList.map(cellOf(t.id, t.name)); return { name: t.name, weight: 400, c0: { t: this.num(br.perDay[t.id]), show: say(t.name + ', per day now') }, c1: c[0], c2: c[1], c3: c[2] }; });
+const tot = d.optionList.map(cellOf('total', 'Total'));
+rows.push({ name: 'Total, EUR', weight: 600, c0: { t: this.num(br.perDay.total), show: say('Total, per day now') }, c1: tot[0], c2: tot[1], c3: tot[2] });
+const sel = d.optionList.find((o) => o.id === picked);
+const selCost = costs(sel.id);
+const statusOf = (p) => (!p.route ? 'No route' : p.minutes > 0 ? '+' + p.minutes + ' minutes' : 'No delay');
+const place = br.places.find((p) => p.id === placeId);
+const has = report !== 'none';
+const sample = [ ['Open', 'open'], ['Slow: water under 0.3 m', 'slow'], ['Closed', 'closed'], ['Unclear: not yet checked', 'unclear'] ];
+return {
+scenario: d.scenario, check: d.check, labels: d.labels,
+scenarios: d.scenarios.map((s) => ({ name: s.name, off: !s.drawn, on: s.drawn, tip: s.drawn ? '' : 'Not drawn in this sketch', line: s.drawn ? '#10264d' : 'transparent', ink: s.drawn ? '#10264d' : '#4c5b78', weight: s.drawn ? 600 : 400 })),
+audiences: [ ['decision', 'For decisions'], ['residents', 'For residents'] ].map((a) => ({ name: a[1], on: audience === a[0], line: audience === a[0] ? '#10264d' : 'transparent', weight: audience === a[0] ? 600 : 400, pick: () => this.setState({ audience: a[0] }) })),
+map: { x1: this.look('closed', 'high'), x2: this.look(x2, 'high') },
+legend: sample.map((g) => Object.assign({ name: g[0] }, this.look(g[1], 'medium'))),
+reports: [ ['open', 'Confirmed open'], ['closed', 'Confirmed closed'], ['none', 'No report'] ].map((b) => ({ name: b[1], on: report === b[0], bg: report === b[0] ? '#10264d' : 'transparent', fg: report === b[0] ? '#ffffff' : '#10264d', pick: () => this.setState({ report: b[0], src: null }) })),
+facts: has ? [
+{ key: 'Report', value: 'Simulated for this sketch. In the app: measured, replayed from a record, or simulated' },
+{ key: 'Position', value: '[latitude, longitude], accurate to [metres]' },
+{ key: 'Satellites', value: '[systems used]; Galileo satellites used: [number]' },
+{ key: 'Verdict', value: 'Accepted when the error is under half the distance to the next crossing' }
+] : [
+{ key: 'Report', value: 'None yet' },
+{ key: 'If we guess wrong', value: this.num(d.check.lossIfWrong) }
+],
+key: d.costTypes.map((t) => ({ name: t.name, bg: 'var(--c-' + t.id + ')' })),
+head: { a: d.optionList[0].id, b: d.optionList[1].id, c: d.optionList[2].id },
+rows: rows,
+options: d.optionList.map((o) => { const c = costs(o.id); return { id: o.id, name: o.name, on: o.id === picked,
+total: c ? this.num(c.total) + ' EUR' : 'Not computed', weight: o.id === picked ? 600 : 400, line: o.id === picked ? '#10264d' : 'transparent',
+note: br.best === o.id ? 'Lowest detour cost' : '',
+wCannot: w(c && c.cannot), wTime: w(c && c.time), wKm: w(c && c.km),
+tCannot: 'Trips that cannot be made: ' + this.num(c && c.cannot), tTime: 'Lost time: ' + this.num(c && c.time), tKm: 'Extra kilometres: ' + this.num(c && c.km),
+pick: () => this.setState({ option: o.id }) }; }),
+places: br.places.map((p) => ({ name: p.name, status: statusOf(p), on: p.id === placeId, line: p.id === placeId ? '#10264d' : 'transparent', weight: p.id === placeId ? 600 : 400, pick: () => this.setState({ place: p.id }) })),
+v: {
+isDecision: audience === 'decision', isResidents: audience === 'residents', hasReport: has,
+mapLabel: 'Map of the worked example: Town A, Village B and Village C. X1 is closed. X2 is ' + (x2 === 'unclear' ? 'unclear' : x2 === 'confirmed_open' ? 'confirmed open' : 'confirmed closed'),
+checkStatus: x2 === 'unclear' ? 'Unclear. Shown as closed until a report arrives' : x2 === 'confirmed_open' ? 'Confirmed open' : 'Confirmed closed',
+perDay: this.num(br.perDay.total) + ' EUR a day',
+perDayNote: 'Detour cost while ' + br.state + ': one part of the indirect loss. ' + (br.range ? 'Between ' + this.num(br.range.p10) + ' and ' + this.num(br.range.p90) + ' EUR.' : 'Range not computed.'),
+rise: 'Total travel cost in the area is up ' + br.risePct + '%',
+cannot: br.cannotTrips > 0 ? this.num(br.cannotTrips) + ' trips a day cannot be made' : 'Every trip can still be made',
+selLine: selCost ? sel.id + ' runs for ' + sel.days + ' days and costs ' + this.num(selCost.total) + ' EUR in detours.' : 'The worked example has no options for this state.',
+sureLine: 'How often one option is cheaper than another, and when a measure pays for itself: not computed in the worked example.',
+srcLine: st.src || 'Point at a number, or tab to it, to see its label and source.',
+placeLine: place.name + ' to Town A: ' + statusOf(place).toLowerCase(),
+placeNote: !place.route ? 'No road to Town A is open while ' + br.state + '.' : place.minutes > 0 ? 'The trip is ' + place.minutes + ' minutes longer while ' + br.state + '.' : 'The usual road is open.',
+finding: br.finding
+}
+};
+}
+}
+</script>
+</body>
+</html>

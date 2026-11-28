@@ -8,7 +8,7 @@
 ## Now
 
 - **Next:** slice 0, the two agreements: T1a (Dimitar) and T1b (Ivan) at the same time, then T1c together.
-- **Waiting for an answer:** Q10 in `docs/SPEC.md`, section 6: Dimitar's yes to the roles, the branch, the two folders and the way of working.
+- **Waiting for an answer:** none that blocks. Q10 in `docs/SPEC.md`: Ivan answered yes on Dimitar's behalf in chat on 28 Nov 2026 ("take my word as Dimitar's"). Dimitar has not confirmed it himself.
 - **No code exists yet.**
 
 ## Rules that keep us moving

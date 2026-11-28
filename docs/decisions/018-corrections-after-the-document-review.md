@@ -5,7 +5,7 @@
   corrected by a status line or a new record"). The wording is the reviewer's (an AI assistant). Points 10-13
   were put to Ivan in chat; his answer: "take the decision that is the most realistic to develop and back
   up". They stand on that test (below). **Dimitar has not yet seen this record (question Q10 of
-  `docs/SPEC.md`).**
+  `docs/SPEC.md`).** Q10: Ivan answered yes on Dimitar's behalf in chat on 28 Nov 2026 ("take my word as Dimitar's"). Dimitar has not confirmed it himself.
 - Context:
   - One review of the specification, the stack register, decisions 001-017 and the data-backed approaches:
     `docs/reviews/2026-11-28-spec-stack-decisions.md`.

@@ -201,3 +201,6 @@ by a person); owners and licences in `docs/stack.md`; plan revision 4 with the 1
 - 13:31, one document review: `docs/reviews/2026-11-28-spec-stack-decisions.md`. One A and thirteen B findings.
   Fixed in `docs/SPEC.md` version 4, the final idea, status lines on ten decisions and decision 018. Remaining:
   Ivan reads decision 018 (points 10-12); Q10 (Dimitar).
+- Task T5d: the design brought in step with specification version 4. One screen and a print view drawn in
+  `docs/design/canvas-v2/`; `docs/design/DESIGN.md`, section 7, names a component and a class for every screen
+  requirement. Not checked: how the artboards render. Q10 answered by Ivan on Dimitar's behalf.

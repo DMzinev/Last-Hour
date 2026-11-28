@@ -1,0 +1,14 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-28T12:17:53Z"},
+  "title": "The Next Hour: one screen",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1360, "h": 1500, "title": "One screen: decisions and residents", "expand": "fill", "is_interactive": true},
+    "Briefing.dc.html": {"x": 1440, "y": 0, "w": 794, "h": 1123, "title": "Print view, A4", "paper": "a4"}
+  },
+  "order": ["Main.dc.html", "Briefing.dc.html"],
+  "notes": {},
+  "designSystems": []
+}
