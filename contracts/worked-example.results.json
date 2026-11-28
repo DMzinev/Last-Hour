@@ -1707,6 +1707,10 @@
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
    "rank": 1,
+   "ranked_by": [
+    "vehicle-days with no route",
+    "detour cost"
+   ],
    "ranks_ahead_of_share_pct": {
     "O1": 100.0,
     "O2": 100.0
@@ -1755,9 +1759,13 @@
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
    "rank": 2,
+   "ranked_by": [
+    "vehicle-days with no route",
+    "detour cost"
+   ],
    "ranks_ahead_of_share_pct": {
-    "O3": 0.0,
-    "O2": 100.0
+    "O2": 100.0,
+    "O3": 0.0
    }
   },
   {
@@ -1803,9 +1811,13 @@
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
    "rank": 3,
+   "ranked_by": [
+    "vehicle-days with no route",
+    "detour cost"
+   ],
    "ranks_ahead_of_share_pct": {
-    "O3": 0.0,
-    "O1": 0.0
+    "O1": 0.0,
+    "O3": 0.0
    }
   }
  ],
@@ -1892,6 +1904,10 @@
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "rank": 1,
+      "ranked_by": [
+       "vehicle-days with no route",
+       "detour cost"
+      ],
       "ranks_ahead_of_share_pct": {
        "O1": 100.0,
        "O2": 100.0
@@ -1940,9 +1956,13 @@
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "rank": 2,
+      "ranked_by": [
+       "vehicle-days with no route",
+       "detour cost"
+      ],
       "ranks_ahead_of_share_pct": {
-       "O3": 0.0,
-       "O2": 100.0
+       "O2": 100.0,
+       "O3": 0.0
       }
      },
      {
@@ -1988,9 +2008,13 @@
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "rank": 3,
+      "ranked_by": [
+       "vehicle-days with no route",
+       "detour cost"
+      ],
       "ranks_ahead_of_share_pct": {
-       "O3": 0.0,
-       "O1": 0.0
+       "O1": 0.0,
+       "O3": 0.0
       }
      }
     ]
@@ -2074,9 +2098,13 @@
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "rank": 1,
+      "ranked_by": [
+       "vehicle-days with no route",
+       "detour cost"
+      ],
       "ranks_ahead_of_share_pct": {
-       "O2": 100.0,
-       "O1": 100.0
+       "O1": 100.0,
+       "O2": 100.0
       }
      },
      {
@@ -2122,9 +2150,13 @@
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "rank": 2,
+      "ranked_by": [
+       "vehicle-days with no route",
+       "detour cost"
+      ],
       "ranks_ahead_of_share_pct": {
-       "O3": 0.0,
-       "O1": 100.0
+       "O1": 100.0,
+       "O3": 0.0
       }
      },
      {
@@ -2170,9 +2202,13 @@
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "rank": 3,
+      "ranked_by": [
+       "vehicle-days with no route",
+       "detour cost"
+      ],
       "ranks_ahead_of_share_pct": {
-       "O3": 0.0,
-       "O2": 0.0
+       "O2": 0.0,
+       "O3": 0.0
       }
      }
     ]

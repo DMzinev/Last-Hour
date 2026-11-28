@@ -158,6 +158,12 @@ class CostOfAState(unittest.TestCase):
         self.assertIsNone(row["lost_time_eur"])
         self.assertIsNone(result["totals"]["detour_cost_eur"])
 
+    def test_a_cut_corridor_with_unknown_traffic_makes_the_vehicles_with_no_route_unknown(self):
+        """Requirement D8: missing stays missing. 300 known vehicles are cut, plus an unknown number."""
+        traffic = [dict(TRAFFIC[0]), {"corridor": "AC", "from": "A", "to": "C", "vehicles_per_day": None}]
+        result = state_cost(NETWORK, {"X1": "closed", "X2": "closed", "BC": "open"}, traffic, PLACES, "A", SETTINGS)
+        self.assertIsNone(result["totals"]["vehicles_per_day_with_no_route"])
+
 
 if __name__ == "__main__":
     unittest.main()

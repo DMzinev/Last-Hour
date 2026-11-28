@@ -114,6 +114,7 @@ def state_cost(network, statuses, traffic, places, main_town, settings):
     priced = 0
     without_traffic = 0
     no_route_vehicles = 0
+    no_route_unknown = False  # a cut corridor whose traffic is unknown makes the whole count unknown (D8)
     for row in traffic:
         start, end = junction_of[row["from"]], junction_of[row["to"]]
         usual = routes(routes_before, before, start).get(end)
@@ -132,7 +133,9 @@ def state_cost(network, statuses, traffic, places, main_town, settings):
         }
         corridors.append(line)
         if current is None:
-            if vehicles is not None:
+            if vehicles is None:
+                no_route_unknown = True
+            else:
                 no_route_vehicles += vehicles
             continue
         line["extra_minutes"] = current[0] - usual[0]
@@ -181,7 +184,7 @@ def state_cost(network, statuses, traffic, places, main_town, settings):
             "extra_km_eur": None if nothing_known else extra_km_total,
             "detour_cost_eur": None if nothing_known else lost_time_total + extra_km_total,
             "corridors_without_traffic": without_traffic,
-            "vehicles_per_day_with_no_route": no_route_vehicles,
+            "vehicles_per_day_with_no_route": None if no_route_unknown else no_route_vehicles,
             "places_cut_off": [p["id"] for p in cut_off],
             "people_cut_off": people_cut_off,
             "output_exposed_eur_per_day": exposed,

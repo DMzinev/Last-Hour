@@ -18,7 +18,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ivan.engine.run import main, run
+from ivan.engine.run import _rank, main, run
 
 CONTRACTS = Path(__file__).resolve().parents[2] / "contracts"
 EXAMPLE_SOURCE = "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
@@ -238,6 +238,38 @@ class WorkedExampleRun(unittest.TestCase):
         write(folder / "flood.json", flood)
         with self.assertRaisesRegex(ValueError, "X9"):
             run(folder, self.settings)
+
+
+def option_row(option_id, vehicle_days, detour):
+    """One row of `options` with only the fields the ranking reads."""
+    return {"id": option_id, "vehicle_days_with_no_route": vehicle_days,
+            "detour_cost_eur": None if detour is None else {"likely": detour}}
+
+
+class Ranking(unittest.TestCase):
+    """Requirement O1 with unknown parts. Repeats: (vehicles with no route, detour) per repeat, the first being
+    the most likely values."""
+
+    def test_equal_options_share_a_rank(self):
+        rows = [option_row("wait", 0, 0), option_row("bypass", 0, 0), option_row("reopen", 0, 0)]
+        runs = {row["id"]: [(0, 0)] * 3 for row in rows}
+        _rank(rows, runs)
+        self.assertEqual([row["rank"] for row in rows], [1, 1, 1])
+        self.assertEqual(rows[0]["ranks_ahead_of_share_pct"], {"bypass": 0, "reopen": 0})
+
+    def test_with_an_unknown_detour_the_options_are_ranked_by_vehicle_days_alone(self):
+        rows = [option_row("a", 300, None), option_row("b", 0, None), option_row("c", 0, None)]
+        runs = {row["id"]: None for row in rows}
+        _rank(rows, runs)
+        self.assertEqual([(row["id"], row["rank"]) for row in rows], [("b", 1), ("c", 1), ("a", 3)])
+        self.assertEqual(rows[0]["ranked_by"], ["vehicle-days with no route"])
+        self.assertIsNone(rows[0]["ranks_ahead_of_share_pct"])
+
+    def test_an_option_with_unknown_vehicle_days_gets_no_rank(self):
+        rows = [option_row("a", None, 100), option_row("b", 0, 200)]
+        runs = {"a": None, "b": [(0, 200)] * 3}
+        _rank(rows, runs)
+        self.assertEqual([(row["id"], row["rank"]) for row in rows], [("b", 1), ("a", None)])
 
 
 if __name__ == "__main__":

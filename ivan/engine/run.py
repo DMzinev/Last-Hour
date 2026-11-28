@@ -152,7 +152,10 @@ def _distance_m(lat_a, lon_a, lat_b, lon_b):
 
 
 def _weighted(runs, days):
-    """Per repeat: the sum over the steps of (the value of the step's state x the days of the step)."""
+    """Per repeat: the sum over the steps of (the value of the step's state x the days of the step).
+    None if a step's value or its number of days is unknown."""
+    if any(part is None for part in runs) or None in days:
+        return None
     return [sum(value * step_days for value, step_days in zip(repeat, days)) for repeat in zip(*runs)]
 
 
@@ -350,10 +353,12 @@ class _Run:
             for repeat, (time, km) in enumerate(euros):
                 lost_time[repeat] += time
                 extra_km[repeat] += km
-        self.runs[state_id] = (lost_time, extra_km, no_route)
-
-        # No corridor could be priced and some traffic is unknown: the state has no money figure.
+        # No corridor could be priced and some traffic is unknown: the state has no money figure. A cut corridor
+        # with unknown traffic makes the vehicles with no route unknown. Unknown parts are None, never zeros.
         priced = cost["totals"]["detour_cost_eur"] is not None
+        no_route_known = cost["totals"]["vehicles_per_day_with_no_route"] is not None
+        self.runs[state_id] = (lost_time if priced else None, extra_km if priced else None,
+                               no_route if no_route_known else None)
         main = next((row for row in cost["corridors"] if row["corridor"] == self.main_corridor), None)
         labels = [row["label"] for row in corridors] + [place["label"] for place in self.places]
         if self.region["label"] is not None:
@@ -437,7 +442,7 @@ class _Run:
         for section, status in statuses.items():
             if status != "unclear":
                 continue
-            name = self.section_names[section]
+            name = self.section_names[section] or f"the unnamed section {section}"
             entry = {"date": date, "section": section}
             for side, answer in (("if_closed", "confirmed_closed"), ("if_open", "confirmed_open")):
                 answered = {**statuses, section: answer}
@@ -453,10 +458,7 @@ class _Run:
             entry["source"] = ("Engine: the same state and options costed twice, with this section closed and "
                                "with it open")
             entries.append(entry)
-        entries.sort(key=lambda entry: max(
-            (loss["vehicle_days_with_no_route"], loss["detour_cost_eur"])
-            for loss in entry["loss_if_wrong"].values()
-        ), reverse=True)
+        entries.sort(key=_loss_order, reverse=True)
         return entries
 
     def options(self, date, statuses, checked=None):
@@ -464,8 +466,8 @@ class _Run:
 
         A step sets the status of the sections it names; a status that a step has set stays until a later
         step sets it again. A `checked` section answered "confirmed_open" stays open: no step closes a road
-        that was found passable. Ranking: fewer vehicle-days with no route first, then the lower most likely
-        detour cost (decision 019, point 5). "Ranks ahead in N %" counts the repeats in which that order holds.
+        that was found passable. A step of unknown length, or a state with an unknown part, makes the option's
+        sum of that part unknown. The ranking is _rank's.
         """
         rows = []
         runs = {}
@@ -478,22 +480,20 @@ class _Run:
                 if checked is not None and statuses[checked] == "confirmed_open":
                     current[checked] = "confirmed_open"
                 state_id = self.state(date, current, planned)
-                if self.states[state_id]["totals"]["detour_cost_eur_per_day"] is None:
-                    # Known limit: an option whose state prices no corridor cannot be ranked by detour cost.
-                    # No case has one yet; revisit when a scenario folder produces one.
-                    raise ValueError(f"Option {option['id']}: state {state_id} has no priced corridor.")
                 steps.append({"name": step["name"], "state": state_id, "days": step["days"]})
-                labels += [step["label"], self.states[state_id]["totals"]["label"]]
+                # A step's label is that of its days; a step of unknown length has no number to label.
+                labels += [step["label"]] if step["days"] is not None else []
+                labels.append(self.states[state_id]["totals"]["label"])
             days = [step["days"] for step in steps]
             lost_time, extra_km, no_route = (
                 _weighted([self.runs[step["state"]][part] for step in steps], days) for part in range(3)
             )
-            detour = [time + km for time, km in zip(lost_time, extra_km)]
-            runs[option["id"]] = list(zip(no_route, detour))
+            detour = None if lost_time is None else [time + km for time, km in zip(lost_time, extra_km)]
+            runs[option["id"]] = None if no_route is None or detour is None else list(zip(no_route, detour))
 
             def over_the_days(field):
                 values = [self.states[step["state"]]["totals"][field] for step in steps]
-                if any(value is None for value in values):
+                if any(value is None for value in values + days):
                     return None
                 return sum(value * step_days for value, step_days in zip(values, days))
 
@@ -502,10 +502,10 @@ class _Run:
                 "name": option["name"],
                 "date": date,
                 "steps": steps,
-                "days": sum(days),
-                "lost_time_eur": _range(lost_time),
-                "extra_km_eur": _range(extra_km),
-                "detour_cost_eur": _range(detour),
+                "days": None if None in days else sum(days),
+                "lost_time_eur": _range_or_none(lost_time),
+                "extra_km_eur": _range_or_none(extra_km),
+                "detour_cost_eur": _range_or_none(detour),
                 "vehicle_days_with_no_route": over_the_days("vehicles_per_day_with_no_route"),
                 "person_days_cut_off": over_the_days("people_cut_off"),
                 "output_exposed_eur": over_the_days("output_exposed_eur_per_day"),
@@ -515,19 +515,51 @@ class _Run:
                 "source": "Engine: the totals of the states of its steps x the days of each step",
             })
 
-        rows.sort(key=lambda row: (row["vehicle_days_with_no_route"], row["detour_cost_eur"]["likely"]))
-        repeats = len(self.draws) - 1
-        for rank, row in enumerate(rows, start=1):
-            row["rank"] = rank
-            row["ranks_ahead_of_share_pct"] = {
-                other["id"]: round(
-                    100 * sum(mine < theirs for mine, theirs in zip(runs[row["id"]][1:], runs[other["id"]][1:]))
-                    / repeats,
-                    1,
-                )
-                for other in rows if other is not row
-            }
+        _rank(rows, runs)
         return rows
+
+
+def _range_or_none(values):
+    return None if values is None else _range(values)
+
+
+def _rank(rows, runs):
+    """Rank the options of one date in place, and sort them by rank (requirements O1 and O3).
+
+    In:  rows  options with "vehicle_days_with_no_route" (or None) and "detour_cost_eur" ({"likely"} or None)
+         runs  option id -> per repeat (vehicles with no route, detour), the first being the most likely
+               values; None where a part is unknown
+    Rule: fewer vehicle-days with no route first, then the lower most likely detour cost (decision 019, point
+    5). The detour is used only if every ranked option has one, otherwise the ranking stops at the vehicle-days
+    and says so in "ranked_by". An option with unknown vehicle-days gets no rank. Equal options share a rank.
+    "Ranks ahead in N %" counts the repeats in which that order holds; it needs both parts of both options.
+    """
+    ranked = [row for row in rows if row["vehicle_days_with_no_route"] is not None]
+    by_detour = all(row["detour_cost_eur"] is not None for row in ranked)
+    ranked_by = ["vehicle-days with no route"] + (["detour cost"] if by_detour else [])
+
+    def key(row):
+        if by_detour:
+            return row["vehicle_days_with_no_route"], row["detour_cost_eur"]["likely"]
+        return (row["vehicle_days_with_no_route"],)
+
+    for row in rows:
+        if row not in ranked:
+            row.update(rank=None, ranked_by=[], ranks_ahead_of_share_pct=None)
+            continue
+        row["rank"] = 1 + sum(key(other) < key(row) for other in ranked)
+        row["ranked_by"] = ranked_by
+        mine = runs[row["id"]]
+        if not by_detour or mine is None or any(runs[other["id"]] is None for other in ranked):
+            row["ranks_ahead_of_share_pct"] = None
+            continue
+        repeats = len(mine) - 1
+        row["ranks_ahead_of_share_pct"] = {
+            other["id"]: round(100 * sum(a < b for a, b in zip(mine[1:], runs[other["id"]][1:])) / repeats, 1)
+            for other in ranked if other is not row
+        }
+    # Ranked options first, by rank; equal ranks and unranked options keep the order of options.json.
+    rows.sort(key=lambda row: (row["rank"] is None, row["rank"] or 0))
 
 
 def _regret(planned_rows, true_rows):
@@ -535,37 +567,60 @@ def _regret(planned_rows, true_rows):
 
     In:  planned_rows  the ranked options under the answer that was assumed
          true_rows     the ranked options under the answer that turned out true
-    Out: the best plan of planned_rows, costed under the true answer, minus the best plan of true_rows.
+    Out: the best plan of planned_rows, costed under the true answer, minus the best plan of true_rows; None
+         if either answer leaves no ranked option. Of several equal best plans, the first in options.json is
+         taken (a convention).
     """
+    if planned_rows[0]["rank"] is None or true_rows[0]["rank"] is None:
+        return None
     plan = planned_rows[0]["id"]
     chosen = next(row for row in true_rows if row["id"] == plan)
     best = true_rows[0]
+    detour = None
+    if chosen["detour_cost_eur"] is not None and best["detour_cost_eur"] is not None:
+        detour = chosen["detour_cost_eur"]["likely"] - best["detour_cost_eur"]["likely"]
     return {
         "plan": plan,
         "best_plan": best["id"],
         "vehicle_days_with_no_route": chosen["vehicle_days_with_no_route"] - best["vehicle_days_with_no_route"],
-        "detour_cost_eur": chosen["detour_cost_eur"]["likely"] - best["detour_cost_eur"]["likely"],
+        "detour_cost_eur": detour,
     }
 
 
 def _euros(value):
-    return f"{value:,.0f} euros"
+    return "not computed" if value is None else f"{value:,.0f} euros"
+
+
+def _likely(money):
+    return None if money is None else money["likely"]
+
+
+def _loss_order(entry):
+    """Sort key of a "check first" entry: its larger regret; an entry with no regret goes last."""
+    losses = [loss for loss in entry["loss_if_wrong"].values() if loss is not None]
+    if not losses:
+        return (False, 0, 0)
+    worst = max(losses, key=lambda loss: (loss["vehicle_days_with_no_route"], loss["detour_cost_eur"] or 0))
+    return (True, worst["vehicle_days_with_no_route"], worst["detour_cost_eur"] or 0)
 
 
 def _check_first_sentence(name, entry):
     """One sentence for the "check first" block (requirement O4), from the most likely figures."""
     best_closed = entry["if_closed"]["options"][0]
     best_open = entry["if_open"]["options"][0]
+    if best_closed["rank"] is None or best_open["rank"] is None:
+        return f"Checking {name}: not computed; the options cannot be ranked with the data of this scenario."
     if best_closed["id"] == best_open["id"]:
-        return (f"Checking {name} changes the cost of the best plan ({_euros(best_closed['detour_cost_eur']['likely'])} "
-                f"if closed, {_euros(best_open['detour_cost_eur']['likely'])} if open) but not the choice: "
+        return (f"Checking {name} changes the cost of the best plan ({_euros(_likely(best_closed['detour_cost_eur']))} "
+                f"if closed, {_euros(_likely(best_open['detour_cost_eur']))} if open) but not the choice: "
                 f"{best_closed['id']} is best either way.")
     worst = max(entry["loss_if_wrong"].values(),
-                key=lambda loss: (loss["vehicle_days_with_no_route"], loss["detour_cost_eur"]))
+                key=lambda loss: (loss["vehicle_days_with_no_route"], loss["detour_cost_eur"] or 0))
+    change = ("an unknown change of the detour cost" if worst["detour_cost_eur"] is None
+              else f"a change of the detour cost by {worst['detour_cost_eur']:+,.0f} euros")
     return (f"Check {name} first: if it is closed the best plan is {best_closed['id']}, if it is open "
             f"{best_open['id']}. Acting on the wrong answer ({worst['plan']} instead of {worst['best_plan']}) "
-            f"adds {worst['vehicle_days_with_no_route']:,.0f} vehicle-days with no route and changes the "
-            f"detour cost by {worst['detour_cost_eur']:+,.0f} euros.")
+            f"adds {worst['vehicle_days_with_no_route']:,.0f} vehicle-days with no route and {change}.")
 
 
 def run(folder, settings):
