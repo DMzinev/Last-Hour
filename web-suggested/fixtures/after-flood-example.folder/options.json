@@ -1,0 +1,48 @@
+[
+  {
+    "id": "temporary-first",
+    "name": "A temporary crossing first, then the new bridge",
+    "steps": [
+      {
+        "name": "The main bridge is closed; traffic goes round by the south bridge",
+        "set": {"BR1": "closed"},
+        "days": 12,
+        "label": "Assumed",
+        "source": "Made up for this test folder: day 1 to day 13"
+      },
+      {
+        "name": "The temporary crossing is in use at low speed",
+        "set": {"BR1": "slow"},
+        "days": 30,
+        "label": "Assumed",
+        "source": "Made up for this test folder"
+      }
+    ]
+  },
+  {
+    "id": "wait-for-new-bridge",
+    "name": "No temporary crossing: the detour until the new bridge opens",
+    "steps": [
+      {
+        "name": "The main bridge is closed; traffic goes round by the south bridge",
+        "set": {"BR1": "closed"},
+        "days": 45,
+        "label": "Assumed",
+        "source": "Made up for this test folder"
+      }
+    ]
+  },
+  {
+    "id": "announced-metal-bridge",
+    "name": "The metal bridge that was announced",
+    "steps": [
+      {
+        "name": "The main bridge is closed until the metal bridge stands",
+        "set": {"BR1": "closed"},
+        "days": null,
+        "label": null,
+        "source": "Announced, not found to have happened: no number of days is used (made up for this test folder)"
+      }
+    ]
+  }
+]
