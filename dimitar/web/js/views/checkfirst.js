@@ -81,8 +81,13 @@
       heading.appendChild(dom.el("span", "check-id", entry.id_text));
     }
     facts.appendChild(heading);
-    facts.appendChild(branch(entry.if_closed));
-    facts.appendChild(branch(entry.if_open));
+    // Two prepared results that hold the same numbers are written once.
+    if (entry.if_either) {
+      facts.appendChild(branch(entry.if_either));
+    } else {
+      facts.appendChild(branch(entry.if_closed));
+      facts.appendChild(branch(entry.if_open));
+    }
     box.appendChild(facts);
 
     var details = dom.el("div", "check-details-body");

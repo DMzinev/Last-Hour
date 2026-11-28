@@ -466,7 +466,7 @@
       ["The map", "A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open \"Legend\" under the map). Hatching is the water of the chosen date. On the tab \"Options\", a dashed yellow ring marks a road whose status the chosen option changes; a larger dashed ring marks the road you picked. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - zoom; with a mouse the map can be dragged."],
       ["Now", "The number that leads is the people cut off when there are any, otherwise the detour cost per day. \"At most\" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. \"Low to high\" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below \"low\" and 1 in 10 exceeds \"high\"."],
       ["What the number rests on", "Under the lead number, \"What this number rests on\" says in plain words what makes it a worst case: how many roads are unclear and counted as closed, whether the satellite saw water on them, and how many places keep a longer route. \"The corridors behind this cost\" lists each corridor with its extra minutes and kilometres. Where a scenario has several dates, a strip shows the detour cost per day of each date; press a date to choose it."],
-      ["Check first", "The roads whose status is unclear. Each is counted as closed until a report arrives. \"Confirmed open\" or \"Confirmed closed\" switches the whole page to the result that the calculation prepared for that answer. One answer is kept at a time, and \"Take the answer back\" returns to the result of the date. \"Show on the map\" marks the road. While an answer is on show, a line under the tabs says so, and the strip of dates keeps every date as the file gives it. An answer on this page is not a field report."],
+      ["Check first", "The roads whose status is unclear. Each is counted as closed until a report arrives. \"Confirmed open\" or \"Confirmed closed\" switches the whole page to the result that the calculation prepared for that answer. The sections whose answer changes a number shown stand first. One answer is kept at a time, and \"Take the answer back\" returns to the result of the date. \"Show on the map\" marks the road. While an answer is on show, a line under the tabs says so, and the strip of dates keeps every date as the file gives it. An answer on this page is not a field report."],
       ["Options", "The options stand in the order the calculation gave them: fewest vehicle-days with no route first, then lowest detour cost. Press the name of an option to see its steps. The two bars of an option count different things and are never added."],
       ["Numbers and sources", "The table holds the numbers for now and for each option. Under it stand the sources of the data, the inputs of the calculation and the traffic of each corridor. Point at any number on the page to read its label and its source."],
       ["The five labels", "Every number says how we know it. Observed: seen or measured. Derived: computed from observed data. Modelled: produced by someone's computer model. Declared: typed in by a user from their own records (the business calculator, a page of its own). Assumed: our own assumption. A number computed from several inputs carries the label of its weakest input."],
@@ -532,6 +532,12 @@
     tableRounding: " Each figure is rounded on its own, so two parts can differ from their total by 1.",
     trafficLimitKind: " (a count on a neighbouring stretch of the same road)",
     checkMore: "Further unclear sections",
+    // The sections whose answer changes a number shown stand first.
+    checkChangesOne: " an answer changes the numbers shown for this date. It stands first.",
+    checkChangesMany: " an answer changes the numbers shown for this date. They stand first, in the order the calculation gave them.",
+    checkChangesNone: "On this date no single answer changes the numbers shown: each section gives the same result open or closed.",
+    checkMoreSame: "Further unclear sections: open or closed, the numbers shown stay the same",
+    checkIfEither: "If it is closed or open",
     checkShownAs: "Shown as closed until a report arrives.",
     checkLoss: "What we lose if we act on its wrong status",
     checkLossClosedFoundOpen: "Planned for closed, found open",
@@ -576,6 +582,9 @@
   var NO_ROUTE_BAR = { id: "no_route", cssClass: "part-noroute", token: "c-cannot" };
   // More sections to check than this are folded behind one line.
   var CHECKS_SHOWN = 5;
+  // At most this many sections stand first as "an answer changes a number";
+  // with more, the list keeps the order of the file.
+  var CHECKS_FIRST_MOST = 12;
   // The engine names a state that it made for an answer by listing every
   // section with its status: thousands of characters for a real scenario. A
   // name longer than this is such a listing and is not written as a sentence.
@@ -2295,9 +2304,43 @@
         if_closed: branchOfCheck(results, entry, F.checkIfClosed, TEXT.checkIfClosed, about.dateId)
       };
     });
+    // Whether the two prepared results of a row differ. This compares the
+    // prepared texts of the three numbers that the row shows, pair by pair:
+    // nothing is added up and nothing is ranked by size. A number that is
+    // "not computed" on either side is neither "changes" nor "same".
+    var SHOWN_IN_A_ROW = ["total", "people", "no_route"];
+    all.forEach(function (item) {
+      var known = SHOWN_IN_A_ROW.every(function (key) {
+        return item.if_open[key].computed && item.if_closed[key].computed;
+      });
+      item.changes = SHOWN_IN_A_ROW.some(function (key) {
+        return item.if_open[key].computed && item.if_closed[key].computed
+          && item.if_open[key].full !== item.if_closed[key].full;
+      });
+      item.same_result = known && !item.changes;
+      // One line in place of two equal ones: the numbers of the closed case
+      // (equal to those of the open case), under words that name both.
+      item.if_either = null;
+      if (item.same_result) {
+        item.if_either = {
+          name: TEXT.checkIfEither,
+          total: item.if_closed.total, people: item.if_closed.people, no_route: item.if_closed.no_route
+        };
+      }
+    });
+    // The sections whose answer changes a number shown stand first, the others
+    // after them; inside each group the order stays the file's (the engine's).
+    // Where no section changes a number, or every one does, or there are too
+    // many for one list, the order of the file stays as it is.
+    var changing = all.filter(function (item) { return item.changes; });
+    var regrouped = changing.length > 0 && changing.length < all.length && changing.length <= CHECKS_FIRST_MOST;
+    var ordered = regrouped
+      ? changing.concat(all.filter(function (item) { return !item.changes; }))
+      : all;
+    var inSight = regrouped ? changing.length : CHECKS_SHOWN;
     // Many sections: the first ones are in sight, the rest is folded behind
     // one line. An answer to a folded section keeps the fold open.
-    var more = all.slice(CHECKS_SHOWN);
+    var more = ordered.slice(inSight);
     var intro = "";
     if (all.length > 0) {
       // "The first one is the one to check first" is said only where the file
@@ -2310,8 +2353,18 @@
         var detour = central(read(side, F.lossDetour));
         return (noRoute !== null && noRoute !== 0) || (detour !== null && detour !== 0);
       });
-      intro = (about.testData ? TEXT.checkIntroTestData : TEXT.checkIntro) + " "
-        + (ranked ? TEXT.checkOrder : TEXT.checkOrderPlain);
+      intro = (about.testData ? TEXT.checkIntroTestData : TEXT.checkIntro) + " ";
+      if (regrouped) {
+        intro += changing.length === 1
+          ? "For 1 of the " + all.length + " sections" + TEXT.checkChangesOne
+          : "For " + changing.length + " of the " + all.length + " sections" + TEXT.checkChangesMany;
+      } else {
+        // Said only where every row holds the same numbers for both answers.
+        if (all.every(function (item) { return item.same_result; })) {
+          intro += TEXT.checkChangesNone + " ";
+        }
+        intro += ranked ? TEXT.checkOrder : TEXT.checkOrderPlain;
+      }
     }
     return {
       show: true,
@@ -2319,9 +2372,11 @@
       details_heading: TEXT.checkDetails,
       intro: intro,
       empty_text: all.length > 0 ? "" : TEXT.checkNone,
-      items: all.slice(0, CHECKS_SHOWN),
+      regrouped: regrouped,
+      items: ordered.slice(0, inSight),
       more: more,
-      more_heading: more.length > 0 ? TEXT.checkMore : "",
+      more_heading: more.length === 0 ? ""
+        : ((regrouped && more.every(function (item) { return item.same_result; })) ? TEXT.checkMoreSame : TEXT.checkMore),
       more_open: more.some(function (item) { return item.answer !== null; })
     };
   }

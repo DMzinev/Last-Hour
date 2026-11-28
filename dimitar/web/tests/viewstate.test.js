@@ -2678,3 +2678,66 @@ test("the line under the map is a short key of the map; a row of \"check first\"
     if (item.title === "Unnamed road") { assert.equal(item.id_text, "section " + item.section); }
   });
 });
+
+// ---- "Check first": the sections whose answer changes a number stand first (Dimitar's yes, 28 Nov 2026, 23:35) ----
+
+// Two more sections to check, made inside the test from the file's own entry
+// of X2: for each of them the open case holds the numbers of the closed case.
+function withSameResultChecks(results) {
+  const own = results.check_first.find((entry) => entry.section === "X2");
+  const same = (id) => { const copy = clone(own); copy.section = id; copy.if_open = clone(copy.if_closed); return copy; };
+  results.check_first = [same("Y1"), own, same("Y2")];
+  return results;
+}
+
+test("check first: a section whose answer changes a number stands first, the others keep the file's order behind the fold", () => {
+  const plain = screenWith(null).check_first;
+  assert.equal(plain.regrouped, false, "one section that changes a number: nothing to regroup");
+  assert.equal(plain.items[0].changes, true);
+  assert.equal(plain.items[0].if_either, null);
+
+  const screen = screenWith(withSameResultChecks).check_first;
+  assert.equal(screen.regrouped, true);
+  assert.deepEqual(screen.items.map((item) => item.section), ["X2"]);
+  assert.deepEqual(screen.more.map((item) => item.section), ["Y1", "Y2"], "the others in the order of the file");
+  assert.match(screen.intro, /For 1 of the 3 sections an answer changes the numbers shown for this date\. It stands first\.$/);
+  assert.doesNotMatch(screen.intro, /the first one is the one to check first/);
+  assert.equal(screen.more_heading, "Further unclear sections: open or closed, the numbers shown stay the same");
+  // Two equal results are written once, with the file's own figures of the closed case.
+  screen.more.forEach((item) => {
+    assert.equal(item.same_result, true);
+    assert.equal(item.if_either.name, "If it is closed or open");
+    ["total", "people", "no_route"].forEach((key) => {
+      assert.deepEqual(item.if_either[key], item.if_closed[key]);
+      assert.equal(item.if_open[key].full, item.if_closed[key].full);
+    });
+  });
+  // The page compares; it does not rank: two sections that change a number keep the order of the file.
+  const two = screenWith((results) => {
+    withSameResultChecks(results);
+    const second = clone(results.check_first[1]); second.section = "X9"; results.check_first.push(second);
+  }).check_first;
+  assert.deepEqual(two.items.map((item) => item.section), ["X2", "X9"]);
+  assert.match(two.intro, /For 2 of the 4 sections .* They stand first, in the order the calculation gave them\.$/);
+});
+
+test("check first: where no answer changes a number the order of the file stays and the page says so; a number that is not computed is never called the same", () => {
+  const none = screenWith((results) => {
+    withSameResultChecks(results);
+    results.check_first = results.check_first.filter((entry) => entry.section !== "X2");
+  }).check_first;
+  assert.equal(none.regrouped, false);
+  assert.deepEqual(none.items.map((item) => item.section), ["Y1", "Y2"]);
+  assert.match(none.intro, /On this date no single answer changes the numbers shown/);
+  assert.equal(none.more_heading, "");
+  const hole = screenWith((results) => {
+    withSameResultChecks(results);
+    // The page reads the totals of an answer from its state; where the file does not hold that state, from the entry.
+    results.check_first.forEach((entry) => { if (entry.section === "Y1") { entry.if_open.state = "no-such-state"; delete entry.if_open.totals.people_cut_off; } });
+  }).check_first;
+  const y1 = hole.items.concat(hole.more).find((item) => item.section === "Y1");
+  assert.equal(y1.same_result, false);
+  assert.equal(y1.changes, false);
+  assert.equal(y1.if_either, null, "both lines are written, one of them with \"not computed\"");
+  assert.equal(hole.more_heading, "Further unclear sections", "the fold does not claim equal numbers for a row that has a hole");
+});

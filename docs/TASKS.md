@@ -101,6 +101,14 @@ what the demo needs:
    answer is on show; it says so in the legend. If those states listed the id and status of their sections, it could.
    (b) A field report of a results file has a position, but the page draws no ring for it; the Evros file has no
    field report, so nothing is missing today. Do we want such a ring?
+11. **Added 23:32: "check first" now shows first the sections whose answer changes a number (my decision; say if you disagree).**
+   The page compares the two results you prepared for each section (detour cost, people cut off, vehicles with no
+   route, as shown) and puts the sections where they differ in sight; the others go behind the fold. Inside each
+   group the order is yours; nothing is ranked by size. On the Evros file that is 0 of 58, 4 of 74, 6 of 54 and
+   3 of 41 sections: before, all 13 were behind the fold and every row in sight showed the same line twice.
+   If the engine itself sorted `check_first` so that the sections whose answer changes the result come first, the
+   page would need no such step. Also from the same critique (`docs/reviews/2026-11-28-design-critique-by-outside-rule-sets.md`):
+   nine changes of the look and the order of the first screen; none touches your stylesheet tokens or `docs/design/`.
 
 ## Rules that keep us moving
 

@@ -27,7 +27,7 @@ Under the lead number, "What this number rests on" says in plain words what make
 
 ## Check first
 
-The roads whose status is unclear. Each is counted as closed until a report arrives. "Confirmed open" or "Confirmed closed" switches the whole page to the result that the calculation prepared for that answer. One answer is kept at a time, and "Take the answer back" returns to the result of the date. "Show on the map" marks the road. While an answer is on show, a line under the tabs says so, and the strip of dates keeps every date as the file gives it. An answer on this page is not a field report.
+The roads whose status is unclear. Each is counted as closed until a report arrives. "Confirmed open" or "Confirmed closed" switches the whole page to the result that the calculation prepared for that answer. The sections whose answer changes a number shown stand first. One answer is kept at a time, and "Take the answer back" returns to the result of the date. "Show on the map" marks the road. While an answer is on show, a line under the tabs says so, and the strip of dates keeps every date as the file gives it. An answer on this page is not a field report.
 
 ## Options
 

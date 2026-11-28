@@ -481,3 +481,19 @@ test("the lead block of people cut off keeps the scope sentence at its end, and 
   const check = page.texts()["view-checkfirst"];
   assert.match(check, /Road A - C \(crossing X2\)/, "the name of the section is in the row");
 });
+
+test("check first: two equal prepared results are written as one line", () => {
+  const data = testData();
+  const results = data.results[WORKED];
+  const own = results.check_first.find((entry) => entry.section === "X2");
+  const same = JSON.parse(JSON.stringify(own));
+  same.section = "Y1";
+  same.if_open = JSON.parse(JSON.stringify(same.if_closed));
+  results.check_first = [same, own];
+  const page = openPage(data);
+  noRubbish(page, "the worked example with a second section to check");
+  const text = page.texts()["view-checkfirst"];
+  assert.equal(text.split("If it is closed or open: ").length, 2, "one line for the section with equal results");
+  assert.equal(text.split("If it is open: ").length, 2, "two lines only for the section whose results differ");
+  assert.ok(text.indexOf("Road A - C (crossing X2)") < text.indexOf("Further unclear sections"), "the section that changes a number stands first");
+});
