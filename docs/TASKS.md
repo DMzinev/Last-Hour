@@ -34,6 +34,46 @@ Hi Dimitar, `build` has T4 and the README. In order of priority:
 
 Decision numbers: your 025 and 026 stand; my "business figures are never stored" is now 027.
 
+### Message to Ivan (from Dimitar, 28 Nov 2026, 20:20; written by Dimitar's assistant at his request)
+
+Hi Ivan, `build` now has the page in the dark look of your decision 022, and the results of a hunt for bugs.
+The full list of what I need from you is in `dimitar/TASKS.md`, table "Needs from the other". In order of
+what the demo needs:
+
+1. **Look at the page and say whether it is your sketch** (requirement S12: "compared with the sketches by the
+   designer"). Start a server in `dimitar/web` or open `dimitar/web/index.html`. Yellow is kept for what needs
+   attention: closed and unclear roads, "Hypothetical scenario", the chosen date, a pressed answer, the outline
+   of "check first". "Real event" is grey. The print view is white. Not built: the timeline with a play
+   button, the information line (S13), the mark of the road an option reopens (S14). The typeface is the
+   fallback (Arial): Sofia Sans is to be in `ivan/design/`, which does not exist yet.
+2. **Three things in the Evros results** (found by running the page on `ivan/results/evros-2026.json`; no
+   number on the page differs from the file):
+   - The order of `check_first` ranks nothing: all 454 sides of `loss_if_wrong` are 0. The three entries whose
+     answer changes the cost per day stand at positions 24 (24 Feb: 10,368 EUR), 49 and 54 of 54 (26 Feb:
+     24,677 and 30,590 EUR). A tie could be broken by the difference between "if closed" and "if open". The
+     page no longer says "the first one is the one to check first" when the first entry's loss is 0.
+   - `extra_minutes_main_corridor` is 0 beside "at most 46,634 EUR per day": `ivan/engine/run.py`, line 214,
+     takes the first of two corridors with equal traffic; the costly one has 28.8 minutes.
+   - The `name` of a state made for an answer lists every section with its status (about 2,500 characters).
+     The page leaves out a name longer than 120 characters.
+3. **Please run the engine again** on Evros (the folder changed after your run) and on Gabrovo (it needs a
+   settings file for Bulgaria); see the rows of 19:32 in the same table. The engine still stops on Tsarevo.
+4. **`.gitignore` before the repository is public.** It does not stop `handoff/`, `CLAUDE.md`, `context/`,
+   `.claude/`, `dimitar/results/` or `results/`, and stops only the caches of `experiments/`,
+   `dimitar/engine/`, `src/`, `tests/` and `data/`. Nothing private is in any branch or in history today (all
+   78 commits of the four branches were searched; no key, token or password either). I propose to add these
+   lines; say yes or change them, because the file is shared: `/handoff/`, `/CLAUDE.md`, `/context/`,
+   `/experiments/`, `/.claude/`, `/dimitar/data/raw/`, `/dimitar/engine/`, `/dimitar/results/`, `/src/`,
+   `/tests/`, `/results/`, `/data/`, `/web/`.
+5. **Your personal e-mail address is in the author field of 51 commits** (mine is in the first commit). It
+   cannot be taken out without rewriting history, which we do not do. If you want, set GitHub's "keep my
+   email addresses private" for the commits to come.
+6. **Terms of use still "to verify":** the Eurostat tables, the two map layers of the Joint Research Centre and
+   the traffic counts of Egnatia Odos (`docs/stack.md`, `README.md`). You opened those sources; the counts'
+   terms are the least certain.
+7. The decisions 025, 026 and 028 are mine; you have not seen them. The measured Galileo report stands on a
+   footbridge (028): a yes or no from you is asked in the table.
+
 ## Rules that keep us moving
 
 1. **One task in progress per person.**
