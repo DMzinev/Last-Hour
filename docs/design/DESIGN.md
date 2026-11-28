@@ -4,10 +4,8 @@
 - Status: the look was confirmed by one team member (decisions 010 and 014, point 2). **Updated on 28 Nov 2026
   (task T5d) to `docs/SPEC.md` version 4: one screen and a print view, and a component for every screen
   requirement.** The look itself did not change. Nobody has yet reviewed how the screens render.
-  **Decision 019 (28 Nov 2026) changes two things that this file and the sketches still show the old way: the
-  cost has two parts in euros (lost time, extra kilometres) with the vehicles that have no route as a count,
-  and there are four labels again. Decision 020 adds a line for places cut off: the people, and the output
-  exposed as an upper bound, never added to the cost. Decision 021 adds the business calculator: a small form and its result lines.**
+  **Updated again the same evening to `docs/SPEC.md` version 8 (decisions 019-021): two cost parts, the people
+  cut off and the output exposed, three readers on one switch, and the business calculator.**
 - Follows: decision 009 and `docs/spec/2026-11-28-interface-concept.md` (the map for the picture, charts and
   tables for the numbers, by cost type; no hospital access in the demo).
 - Sketches: `docs/design/canvas-v2/` holds the source of the two current artboards; `docs/design/canvas/` holds
@@ -29,7 +27,7 @@ Why this fits the hackathon and the idea:
 - **Three scripts.** The scenarios are in Greece and Bulgaria, so one type family covers Latin, Greek and
   Cyrillic. On the map a place can carry its local name in yellow and its Latin name in white, as on Greek
   road signs.
-- **Honest labels.** Every number says where it comes from (Observed, Derived, Modelled, Fitted, Assumed).
+- **Honest labels.** Every number says where it comes from (Observed, Derived, Modelled, Declared, Assumed).
 
 ## 2. Colours
 
@@ -70,11 +68,11 @@ Why this fits the hackathon and the idea:
 
 - One screen, left aligned, in a container of at most 1240 px.
 - **The map shows the picture, charts and tables show the numbers.** No numbers on the map; no map in a table.
-- **One number leads** (the detour cost per day). The two other headline numbers (the rise of total travel
-  cost in the area, and the trips a day that cannot be made) are sentences in smaller type, not a row of big
-  numbers.
-- **Left: the road. Right: the money.** The sign carries the map, the scenario plate and the "check first"
-  panel. The right column carries the cost, or, in the "For residents" view, the answer for one place.
+- **One line leads.** When places are cut off, the people cut off lead; otherwise the detour cost per day
+  leads. The other headline numbers are sentences in smaller type, not a row of big numbers.
+- **Left: the road. Right: the answer for the reader.** The sign carries the map, the scenario plate and the
+  "check first" panel. The right column changes with the reader: the cost and the options ("For decisions"),
+  the answer for one place ("For residents"), or the calculator ("For a business").
 - Groups are separated by space, not by boxes. Spacing steps: 4, 8, 12, 16, 24, 32, 40.
 - At phone width the columns stack and the table scrolls sideways inside its own box.
 
@@ -101,16 +99,17 @@ The class names are where the stylesheet (`ivan/design/`) and the views (`dimita
 | **Water** | `.water--shallow`, `.water--deep` | Sparse hatch under 0.3 m, dense hatch for 0.3 m or deeper. A pattern, so it also reads in black and white | S3 |
 | **Map legend** | `.legend` | A line sample and plain words for each state | S3 |
 | **Check first panel** | `.check`, `.check__btn`, `.facts` | The one yellow panel, inside the sign: the crossing, its status in words, why it matters, three buttons (confirmed open, confirmed closed, no report), and the facts of the report: kind, position and accuracy, satellite systems and the number of Galileo satellites, verdict. Before a report: "None yet" and what we lose if we guess wrong | S5, O4, O5, X7 |
-| **Switch** | `.switch` | Text buttons; the current one has a 3 px ink underline. Used for the scenario and for the reader ("For decisions", "For residents") | S6, S10 |
+| **Switch** | `.switch` | Text buttons; the current one has a 3 px ink underline. Used for the scenario and for the reader: "For decisions", "For residents", "For a business" | S6, S10, B1 |
 | **Date slider** | `.date` | The browser's own slider with its label. Where a scenario has one date it is switched off and says so | S6 |
-| **Lead number** | `.lead`, `.lead__note`, `.headline-line` | The detour cost per day; one sentence for the state, the range and "one part of the indirect loss"; then two sentences for the other headline numbers | C6, H2 |
-| **Option row** | `.option`, `.bar`, `.bar__seg--cannot`, `--time`, `--km`, `.range` | A text button with the option's name (the chosen one is underlined), the total, a stacked bar by cost type, and the range mark: a 2 px line from low to high with a dot at most likely. The mark is drawn only when a range exists | O1, S4, C5 |
+| **Lead line** | `.lead`, `.lead__note`, `.headline-line` | The people cut off, or the detour cost per day when nobody is cut off; one sentence under it; then two sentences for the other headline numbers. The output exposed is always called an upper bound | C6, H2, H5 |
+| **Option row** | `.option`, `.bar`, `.bar--no-route`, `.bar__seg--time`, `--km`, `.range` | A text button with the option's name (the chosen one is underlined). Two bars, each with its own scale and its number at the right: vehicle-days with no route (orange), and the detour cost split into lost time (blue) and extra kilometres (teal). The options stand in rank order. The range mark, a 2 px line from low to high with a dot at most likely, is drawn only when a range exists | O1, S4, C5 |
 | **Option sentences** | `.sentence` | "Option A is cheaper than option B in N % of the repeats" and "pays for itself in K days". "Not computed" when the engine gives none | O3, O6 |
-| **Cost table** | `.cost-table`, `.num` | Rows: the three cost types and the total. Columns: per day now, then each option. Each number can be pointed at or reached with the tab key | S4 |
+| **The numbers** | `.cost-table`, `.num` | Rows: vehicles with no route, people cut off, output exposed (upper bound), lost time, extra kilometres, detour cost. Columns: per day now, then each option. Counts and euros are separate rows and are never added. A number can be pointed at or reached with the tab key | S4, C12 |
 | **Source line** | `.source-line` | One line under the table with the label and the source of the number under the pointer or the focus | S7 |
 | **Source list** | `.labels` | Two columns: the five labels and what each covers | H1 |
 | **Buttons** | `.btn`, `.btn--line` | Main: ink background, white text. Second: ink outline. Each names its action: "Export the table (CSV)", "Print this brief", "Export the closed roads" | S9, S11 |
 | **Residents view** | `.residents`, `.place-answer`, `.place-row` | No euros. The answer for the chosen place in one line ("Village B to Town A: no route"), then one row per place: name and "No route", "+20 minutes" or "No delay" | S10 |
+| **Business calculator** | `.calc`, `.calc__field`, `.calc__hint`, `.level`, `.calc__total`, `.calc__line` | A heading and one sentence ("You bring your figures. We bring the days your road was cut and the detour. Nothing you type leaves this page"). Fields in two columns: where you are; your trips a day; your gross profit a day, with a hint that names the document; how far that figure is checked (Declared, Documented, Confirmed); days of stock; the option. Then two totals under an ink rule, "Extra cost of working" and "Gross profit at risk", each followed by its lines: what happened, the factors, the euros. One main button: "Save the evidence file" | B1-B6 |
 | **Finding** | `.finding` | The result in one sentence, under both columns | S8 |
 | **Print view** | `.print` | One A4 page: the map as ink lines on white inside the sign's outline, the same three headline numbers, "check first", the table (no chart), the labels, the credits | S9, S12 |
 
@@ -138,11 +137,13 @@ shown as "Not computed" or "unknown".
 | `Main.dc.html` | The one screen. The switch "For decisions / For residents" changes the right column; the three buttons of "check first" switch between the two prepared results |
 | `Briefing.dc.html` | The print view, one A4 page |
 
-Both show the team's worked example (`docs/spec/2026-11-28-technical-proposal-refined.md`, section 6):
-**illustrative numbers, all assumed.** Two values are derived here from that example: the rise of travel cost
-with both crossings closed (+452 %: 18,000 EUR on a baseline of 3,980 EUR per day) and with X2 open (+60 %:
-2,370 EUR on the same baseline). The example defines no options for the state "X2 open", so they read "Not
-computed". The fields of the field report are placeholders: the real values come from task T6d.
+Both show the team's worked example as it stands after decisions 019 and 020 (`contracts/worked-example.results.json`):
+**illustrative numbers, all assumed.** While both crossings are closed, 700 people are cut off, 500 vehicles a
+day have no route and the detour cost is 0 EUR, because no detour exists. The "confirmed open" result is the
+example's state with X2 open: 2,370 EUR a day and nobody cut off; the example defines no options for it, so
+they read "Not computed". The business view starts with the figures of requirement B2 (Village C, 20 trips,
+1,000 EUR a day, 2 days of stock) and gives the tested results: 426 EUR under O3, 246 EUR and 4 days at risk
+under O2. The fields of the field report are placeholders: the real values come from task T6d.
 
 The specimen is task T5c: `ivan/design/specimen.html`, every component of section 7 with its class name. The
 earlier artboards in `docs/design/canvas/` (three screens and a specimen) are history: the "options first"
@@ -154,6 +155,8 @@ screen is not in the specification.
   contrast on white).
 - **Not checked:** how the two artboards actually render; the ten-second test with a person outside the team
   (requirement S8); the real scenarios (Evros, Tsarevo, Gabrovo) have not been drawn.
+- **Not drawn yet:** the evidence file itself and the event ledger (B6, B7); the level of verification is one
+  choice for one figure.
 - **Not drawn, because the worked example has no value for it:** the range mark on an option, and the two
   option sentences with real numbers.
 - The sketches load Sofia Sans from the internet. The app does not: the typeface is stored in `ivan/design/`.

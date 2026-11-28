@@ -1,5 +1,8 @@
 # The Next Hour: the final idea in one file
 
+- **Version 9, 28 Nov 2026, evening: sections 1 and 2 were rewritten** for decisions 019-021 (a proof of concept;
+  traffic per road; a business enters its own figures). Sections 0, 4 (the use of the counts) and 8b keep their
+  text as history; where they speak of fitting or of the trip estimate, decision 019 holds.
 - Date and time: 28 Nov 2026, 12:36 EET. Version 8, 12:49 (the gap rules of section 8b are now decisions 17-21; earlier versions were written between 11:50 and 12:35 the same day). Since version 5 it widens the users and replaces the business model after a mentor's feedback (decision 015).
 - Status: **the decisions of section 0 are taken by a team member** (instruction in chat on 28 Nov 2026: "take
   the best decisions"). They are recorded in `docs/decisions/014-final-idea.md`, `015-three-audiences-two-ways-to-pay.md` and
@@ -47,81 +50,77 @@
 | 20 | The age of the counts is one more uncertain input in the 1,000 repeats. Gabrovo takes the report's own forecast for 2026; Evros and Tsarevo scale by the change of population | The counts are 10 to 18 years old, and the range must say so | Requirement C5 |
 | 21 | **The price rule:** a job costs three days of the avoided detour cost it finds, never above the direct-award limit; the yearly plan costs two jobs | It gives an amount from our own output: about 24,000 EUR per job for an area like Evros (a hypothesis, from preliminary figures) | The business model |
 
-## 1. The idea
+## 1. The idea (version 9)
 
 A flood closes roads. People and goods then drive longer routes, or cannot travel at all. This costs money
-every day, also in places that stay dry. The app takes a satellite flood map, finds the closed road sections,
-and says what the closures cost per day, as a range and split into lost time, extra kilometres and trips that
-cannot be made. It compares two or three actions and names the one uncertain crossing whose check in the field
-changes the decision most. A position from a Galileo-enabled phone ties that check to a place.
+every day, also in places that stay dry. That is the indirect cost of the flood.
 
-**One map, three questions.** A resident or a driver asks: can I get there, and how much longer does it take?
-An institution asks: what does this cost per day, and what do we check or reopen first? A company asks: what
-does this closure cost my routes? All three answers come from the same calculation.
+**A formula alone cannot give this cost.** It needs numbers that nobody publishes: the trips between all
+places, the stock of each business, its output per day. We tested the substitutes and they failed
+(`docs/spec/2026-11-28-verifiable-indirect-cost-system.md`). So the app does not estimate what it cannot know.
+It joins three things that can each be checked:
+
+1. **The facts, from space.** A Copernicus flood map, laid over the roads of OpenStreetMap, says which roads
+   were cut and on which days. The road network gives the detour. A position from a Galileo-enabled phone
+   shows that an uncertain crossing was really checked on the spot.
+2. **The public figure, from counted traffic.** Where a cut road has a traffic count, the detour cost is
+   vehicles × people per car × extra hours × value of time, plus vehicles × extra km × cost per km. Places with
+   no route are counted in people, and the regional output of those people per day is shown as an upper bound.
+3. **The business's own figure, from the business.** A company types in its own trips, its gross profit per day
+   and its days of stock. It gets its extra cost of working and its gross profit at risk, each line with its
+   factors, and can save an evidence file.
+
+The app then compares two or three actions and names the one uncertain crossing to check first.
+
+**This weekend it is a proof of concept:** one real flood end to end, and the calculator. What is not verified
+is said.
+
+**One map, three questions.** A resident asks: can I get there, and how much longer does it take? An
+institution asks: what does this cost per day, and what do we check or reopen first? A company asks: what
+does this closure cost me? All three answers come from the same facts.
 
 The method does not depend on the cause. Challenge 2 is written around war and instability; a flood is our
 example because open satellite maps of it exist. Any event that cuts roads fits the same steps.
 
-## 2. The two models
+## 2. The method
 
-**Model 1: how many trips (gravity model).** There are no traffic counts on most roads, so trips between two
-places are estimated from their population and the travel time between them:
+**The cost of a state**, corridor by corridor (a corridor is a road between two named places):
 
-`trips(i,j) = r × P_total × [ P_i × P_j × exp(-β × t_ij) ] / sum over all pairs of the same term`
+`detour cost = vehicles × people per car × extra hours × value of time + vehicles × extra km × cost per km`
 
-- `P` is population, `t_ij` the travel time before the flood, `β` how fast trips fall with travel time,
-  `r` the trips between places per person per day.
-- The total number of trips is fixed by `r`, so the estimate has a scale. Trips are computed once, on the
-  network before the flood; people are assumed not to change their destination.
+- The traffic of a corridor is a count on that road, else the value of a transport study of that road, else
+  "unknown", and then the corridor gets no euros.
+- Extra time and extra distance are measured on the fastest route between the two ends, with the closures
+  applied.
+- A corridor with no route is counted, not priced: vehicles a day with no route, people cut off, and the
+  output exposed (people × the region's output per person per day), which is an upper bound and is never added
+  to the detour cost.
+- Options are ranked first by fewer vehicle-days with no route, then by lower detour cost.
 
-**Model 2: what one trip costs (generalised travel cost on the fastest route).**
+**The business's own figure** (the insurers' worksheet, with our facts):
 
-`cost of a state = sum over pairs of trips(i,j) × ( value of time × extra hours + cost per km × extra km )`
-`+ trips that cannot be made × hours counted per such trip × value of time`
+`extra cost of working = its trips × extra hours × its cost per vehicle-hour + its trips × extra km × its cost per km`
+`gross profit at risk = (days with no road − its days of stock, not below zero) × its gross profit per day`
 
-- Extra time and extra distance are measured on the same route, the fastest one (requirement C3).
-- A pair with no route left is never given an infinite cost: it is counted as trips that cannot be made.
-- Second headline: the rise of total travel cost in %. The trip rate cancels out of it, so it is far more
-  stable than the euros.
-
-**Uncertainty (Monte Carlo).** Not a third model and not a data source. The calculation is repeated 1,000
-times with one value drawn for each uncertain input, the same draws for every option. It gives the
-low / most likely / high figures and "option A is cheaper than B in N % of the repeats".
+**The range.** The calculation is repeated 1,000 times over the inputs whose range has a source: the traffic,
+the value of time and the cost per km. It gives low, most likely and high.
 
 **Input values.**
 
-| Input | Low / likely / high | Label and source |
+| Input | Value | Label and source |
 |---|---|---|
-| Value of time, Greece (Evros) | 4.1 / 7.8 / 11.4 EUR per person-hour | Low and high: EU handbook, table 87, trips over 32 km, "personal" and "commuting-business" (Checked). Likely: the midpoint, **Assumed**. 2016 prices, not updated |
-| Value of time, Bulgaria (Tsarevo, Gabrovo) | 3.0 / 5.8 / 8.5 EUR per person-hour | The same table and rule (Checked). The Gabrovo - Shipka report uses 4.4 and 11.9, which agrees |
-| People per car | 1.7 | EU handbook, table 94, EU average (Checked) |
-| Cost per km, per car | 0.13 / 0.16 / 0.30 EUR | Low and likely: fuel plus other running costs for 2015 and 2020 in the Gabrovo - Shipka report, table 7.4 (Checked). High: a case study in the Commission's 2014 guide to cost-benefit analysis (search summary) |
-| Trips between places per person per day (`r`) | 0.15 / 0.30 / 0.60 | **Assumed.** **The limit below is withdrawn by decision record 018, point 10:** re-opened on 28 Nov, the Eurostat figure covers urban trips only (under 100 km inside one urban area), so it does not bound trips between places. Earlier text: Eurostat's travel surveys give 5.6 km travelled per person per day in Greece, the lowest of 13 countries (Checked). So in Evros `r` times the average trip length of the model may not exceed 5.6 km; a draw above it is cut back. No such figure exists for Bulgaria. It drives the euros most (rank correlation 0.79 in the trial) |
-| `β`, per minute | Starting range 0.02 / 0.05 / 0.10 | **Fitted** to the ratio of the two counts on road 51 (decision 17). Until the code runs, the starting range is Assumed. Studies of commuting find 0.07-0.12 per minute, and lower values for longer trips (search summary) |
-| Hours counted for a trip that cannot be made | Low: the longest detour of any pair that still has a route. High: 8. Most likely: the middle | Low limit **Derived** from the network; high limit a stated convention, one working day (decision 18). These trips are also shown as a number per day (requirement C2) |
-| Speed on a "slow" section; depth threshold | 20 km/h; 0.3 m | **Assumed** (after Pregnolato et al. 2017, not read by us) |
+| Value of time, Greece | 4.1 / 7.8 / 11.4 EUR per person-hour | Low and high: EU handbook, table 87, inter-urban trips by car, personal and commuting-business (opened twice, confirmed). Most likely: the midpoint, Assumed. 2016 prices |
+| Value of time, Bulgaria | 3.0 / 5.8 / 8.5 EUR per person-hour | The same table and rule (confirmed) |
+| People per car | 1.7 | EU handbook, table 94, EU28 (confirmed). Assumed for our areas |
+| Cost per km, per car | 0.13 / 0.16 / 0.30 EUR | Low and likely: fuel plus other running costs for 2015 and 2020, Gabrovo - Shipka report, table 7.4 (confirmed: 0.129 and 0.155). High: a search summary, so Assumed |
+| Output per person per day | Evros 34.5 EUR; Burgas 27.2; Gabrovo 29.8 | Eurostat regional accounts 2023 (opened; saved in `docs/experiments/data/`) |
+| Speed on a "slow" section; depth limit | 20 km/h; 0.3 m | Assumed. The 0.3 m limit is the one of Pregnolato et al. 2017 (search summary) |
+| A business's figures | - | Declared by the business; shown with their level of verification |
 
-No input is left as a free guess. `r` and `β` are fitted to counted traffic (decision 17). The hours for a trip
-that cannot be made have limits with a reason (decision 18). The age of the counts is carried as its own
-uncertain input (decision 20). What stays a convention is said so: the 8 hours, the middle values, and the
-20 % either way on the population scaling.
+No longer used: the trips per person per day, the fall of trips with travel time, the hours counted for a trip
+that cannot be made, the limit of 5.6 km per person per day, and the scaling of old counts.
 
-Added by decision record 018 (points 10-12):
-
-- Labels of the sourced inputs, by the definitions of the specification. Value of time, low and high:
-  Modelled (the handbook's method, not a measurement in our areas). People per car: Assumed (the EU average,
-  taken for our areas). Cost per km: low and likely Modelled (a report's projection), high Assumed (its source
-  was not opened).
-- "Fitted" is a label of its own, and a computed number carries the label of its weakest input. Every euro
-  figure has Assumed inputs, so every euro figure is labelled Assumed.
-- The fit uses all counted vehicles, each taken as a car with 1.7 people (Assumed). The limit of 5.6 km per
-  person per day is withdrawn (see the table above).
-- Re-opened on 28 Nov and confirmed: table 87 of the handbook (inter-urban trips by car, 2016 euros per
-  person-hour: Greece 4.1 personal and 11.4 commuting-business; Bulgaria 3.0 and 8.5) and table 94 (1.7
-  people per car, EU28).
-
-The worked example of the specification (30,360 / 68,220 / 110,460 EUR) keeps its own toy values. It tests the
-arithmetic, not these inputs.
+The worked example of the specification keeps its own toy values. It tests the arithmetic, not these inputs.
 
 ## 3. What the three cases rest on
 

@@ -1,6 +1,6 @@
 # Specification: what the app must do, how it is built, and who builds what
 
-- Version 7, 28 Nov 2026, evening: the final model, and a business that enters its own figures (decision 021). **Living document.**
+- Version 8, 28 Nov 2026, evening: a proof of concept for the indirect cost of a flood (decisions 019-021). **Living document.**
 - Managed by the AI assistant of the team's working folder (decision 012). Versions 2 to 6 were written at Ivan's request in chat on 28 Nov 2026. **Dimitar has not read them; Ivan answered yes for him (section 6, Q10).**
 - **Source of truth for the scope, the method and the architecture: decisions 019, 020 and 021, and sections 3 and 4 of this file.** For the cases and the business model: `docs/spec/2026-11-28-final-idea.md` (version 8); its sections 2, 4 and 8b on the trip estimate are replaced by decision 019. The published basis of each step and the data found: `docs/spec/2026-11-28-method-basis-and-data.md`. Roles and folders: decision 017.
 - Written in plain words. Short technical names are explained in section 2.
@@ -25,6 +25,7 @@
 - **Three cases:** Evros 2026 (a real flood in Greece, with satellite maps) is built in full and leads the demo. Tsarevo 2023 (a real flood in Bulgaria) and Gabrovo (a flood that has not happened) are light: the map and one comparison each (decision 014, point 7).
 - **Three computed parts, one part from the business itself, and two named gaps** (decisions 020 and 021). Computed: the detour cost; the output exposed in places cut off (an upper bound); and, if time, the repair cost of flooded roads. From the business itself: a company types in its own figures and gets its own detour cost and days at risk. Not computed, and said so: businesses that enter nothing, and supply-chain effects in other regions.
 - **What is new.** (1) The cost that flood maps leave out: what cut roads cost per day where it stays dry. (2) "Check first": the one crossing whose check in the field changes the decision most, with a Galileo position to show where the check was made. (3) Every euro can be recomputed with a calculator; there is no hidden model. (4) A business brings its own figures and gets its own cost, and nothing it types leaves its computer. (5) We tested a ready-made trained traffic model against counts and show why we do not use it. **The model is final: no machine learning and no trip estimate between places** (decision 021).
+- **This weekend it is a proof of concept.** It shows, on one real flood, that the chain works: flood map, cut roads, detour cost on a counted road, people cut off, a business's own figure, an evidence file. Where a check of section 3.8 cannot run yet, the page and the pitch say "not verified", and nothing is presented as more than it is.
 
 ## 2. Words we use
 
@@ -89,7 +90,7 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | C3 | Measure the extra time and the extra distance of a corridor on the same route: the fastest one between its two ends, with the closures applied | A test on a small network | Must | Plan 2 |
 | C4 | Take the traffic of a corridor in this order: a count on that road (Observed); else the value of a transport study of that road (Modelled; Gabrovo: the Gabrovo - Shipka report); else "unknown", and then the corridor gets no euros. A count on a neighbouring section of the same road is only an upper limit, shown as "at most" (Tsarevo: road II-99). Each counted vehicle is taken as a car with the people-per-car setting (Assumed, said on the page) | The results file names, for every corridor, which of these was used, with provider and year | Must | Dec. 019 |
 | C5 | Give every money figure as a range from 1,000 repeats, the same for all options. Only inputs whose range has a source are varied: the traffic, the value of time, the cost per km | Two runs give the same numbers | Must | Dec. 019 |
-| C6 | Show three headline numbers: detour cost per day in euros; people cut off, with the vehicles a day that have no route and the output exposed; extra minutes on the main corridor | All three are in the results file | Must | Dec. 019, 020 |
+| C6 | Show three headline numbers. The people cut off lead when there are any; otherwise the detour cost leads: detour cost per day in euros; people cut off, with the vehicles a day that have no route and the output exposed; extra minutes on the main corridor | All three are in the results file | Must | Dec. 019, 020 |
 | C7 | Pass the worked example with its own toy values. O3: 12,360 euros of detour cost, 500 trip-days with no route, 700 person-days cut off, 21,000 euros of output exposed. O1: 14,220; 1,500; 2,100; 63,000. O2: 2,460; 3,000; 4,200; 126,000. The order is O3, O1, O2 | An automatic test | Must | Dec. 019, 020 |
 | C8 | Never count fewer lost hours, or fewer vehicles with no route, when one more road is closed. The extra kilometres may fall, because the route is the fastest one (C3) and a slower road can be shorter | An automatic test with fixed inputs | Must | Dec. 018, 019 |
 | C9 | Value of time per person-hour by country; cost per km per car; 1.7 people per car | The settings file holds each value with label and source | Must | FI 3 |
@@ -122,7 +123,7 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | S7 | Show the label and the source of a number when the pointer is over it | Tried on five numbers | Must | Working rules |
 | S8 | Be understood in ten seconds by a person outside the team: "What does this flood cost per day, and where?" | Tried with one such person | Must | Interface concept 6 |
 | S9 | Export the table as a file for spreadsheets and offer a one-page print view | Both tried | Should | Plan 5 |
-| S10 | Have a "For residents" view of the same page: no euros; for a chosen place, the extra minutes to the main town, or "no route" | Tried for two places | Should; cut first | FI 15 |
+| S10 | Have three readers on the same page, chosen by one switch: "For decisions", "For residents" and "For a business" (section 3.9). The "For residents" view: no euros; for a chosen place, the extra minutes to the main town, or "no route" | Tried for two places | Should; cut first | FI 15 |
 | S11 | Export the closed sections as a closures file that a municipality can pass to navigation apps | The file opens and lists the closed sections | If time; cut first | FI 15 |
 | S12 | Follow the "Signpost" look of `docs/design/DESIGN.md`: one screen and a print view | Compared with the sketches by the designer | Must | Dec. 010; FI 2 |
 
@@ -174,6 +175,20 @@ Decision 021, and `docs/spec/2026-11-28-verifiable-indirect-cost-system.md` for 
 | B5 | Show next to every figure the business entered how far it was verified: Declared (typed), Documented (the document and page are named and the file's checksum is recorded), Confirmed (signed off by a named third party). Never show a higher level than was reached | Tried with one figure at each level | Should | The verifiable-system note, 4.3 |
 | B6 | Let the business save an evidence file for one flood: its figures with their levels, our facts (which road, which days, the detour) with their sources, and every result line. The file is saved on its own computer | The file opens and a person recomputes one line from it | Should | The same note, 4.1 |
 | B7 | Load several evidence files and show an event ledger: one line per source with its level; totals only over lines of the same kind | Three files give three lines and one total | If time | The same note, 4.4 |
+
+### 3.10 The proof of concept: what must run on Sunday
+
+In this order. Each line is cut only after every line below it.
+
+| # | What a person can see | Needs |
+|---|---|---|
+| 1 | The worked example on the page: map, two cost parts, people cut off, options, "check first" | T1a, T1b, T3, T5a |
+| 2 | The business calculator on the worked example, with its lines and levels | T10 (done), the form |
+| 3 | Evros, 19 Feb 2026: the Copernicus flood map, the cut roads, the detour cost on road 51 from its counts | T2a, T4 |
+| 4 | Evros, 24 Feb, with "check first" on the main-road bridge | T2b |
+| 5 | The evidence file of one business | B6 |
+| 6 | Gabrovo with the one measured Galileo report | T6c, T6d |
+| 7 | Tsarevo: people cut off and the order of repairs | T6b |
 
 ## 4. How it is built, and who owns what
 
@@ -342,6 +357,7 @@ Q16 (does the published forest pass the check against our counts?): answered by 
 | 28 Nov 2026, evening | While writing the example of agreement B (task T1b): D11 (the forest as background, if time); O3 and `options` say "ranks ahead", because options are ranked first by vehicle-days with no route; `sections` importance counts those vehicles too; an object's label and source cover its numbers | Task T1b |
 | 28 Nov 2026, evening | Version 7. New: section 3.9 (B1-B4), the label "Declared", the folder `ivan/calc/`. Changed: section 1, S1, H1, H6, sections 4.5, 4.8 and 5 (one exception to "the page computes nothing"). The model is final: no machine learning, no trip estimate | Ivan: let the business put in its own data. Decision 021 |
 | 28 Nov 2026, evening | B1 asks for gross profit per day; new B5 (level of verification), B6 (evidence file), B7 (event ledger, if time) | The original idea compared with today's evidence: `docs/spec/2026-11-28-verifiable-indirect-cost-system.md` |
+| 28 Nov 2026, evening | Version 8. Section 1 says it is a proof of concept; new section 3.10 (what must run on Sunday, in cut order); C6 (which number leads); S10 (three readers on one switch) | Ivan: "proof of concept for indirect costs based on floods; we begin the development" |
 
 ## 8. How a part gets built: slices, plans, one review
 

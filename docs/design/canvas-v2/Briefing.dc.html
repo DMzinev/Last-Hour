@@ -14,14 +14,14 @@ body{margin:0;background:#ffffff}
 a{color:#10264d}a:hover{color:#10264d}
 </style>
 </helmet>
-<div style="width: 794px; height: 1123px; box-sizing: border-box; padding: 56px; background: #ffffff; color: #10264d; font-family: 'Sofia Sans', 'DIN Next', 'Helvetica Neue', Arial, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 20px">
+<div style="width: 794px; height: 1123px; box-sizing: border-box; padding: 52px 56px; background: #ffffff; color: #10264d; font-family: 'Sofia Sans', 'DIN Next', 'Helvetica Neue', Arial, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 18px">
   <div style="display: flex; gap: 16px; align-items: center; justify-content: space-between">
     <div style="font-size: 16px; font-weight: 600">The Next Hour</div>
-    <div style="border: 2px solid #10264d; border-radius: 6px; padding: 4px 10px; font-size: 16px; font-weight: 600">Worked example: illustrative numbers, all assumed</div>
+    <div style="border: 2px solid #10264d; border-radius: 6px; padding: 4px 10px; font-size: 15px; font-weight: 600">Proof of concept. Worked example: all numbers assumed</div>
   </div>
-  <h1 style="margin: 0; font-size: 30px; font-weight: 500; line-height: 1.15; text-wrap: balance">With X1 and X2 both closed, 500 trips a day cannot be made.</h1>
+  <h1 style="margin: 0; font-size: 28px; font-weight: 500; line-height: 1.15; text-wrap: balance">With X1 and X2 both closed, 700 people are cut off and 500 vehicles a day have no route.</h1>
   <div style="display: flex; gap: 28px; align-items: flex-start">
-    <div style="flex: 0 0 310px; display: flex; flex-direction: column; gap: 8px">
+    <div style="flex: 0 0 300px; display: flex; flex-direction: column; gap: 8px">
       <div style="border: 2px solid #10264d; border-radius: 14px; outline: 1px solid #10264d; outline-offset: -9px; padding: 16px 14px 10px">
         <svg viewBox="0 0 520 400" role="img" aria-label="Map of the worked example: X1 is closed and X2 is unclear" style="width: 100%; height: auto; display: block">
           <defs>
@@ -45,42 +45,41 @@ a{color:#10264d}a:hover{color:#10264d}
         <span>Dense hatch: water 0.3 m or deeper</span><span>Sparse hatch: shallower water</span>
       </div>
     </div>
-    <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px">
-      <div style="font-size: 44px; font-weight: 500; line-height: 1; letter-spacing: -0.01em">18,000 EUR a day</div>
-      <p style="margin: 0; font-size: 16px; line-height: 1.45">Detour cost while X1 and X2 are closed: one part of the indirect loss. Range not computed.</p>
-      <p style="margin: 6px 0 0; font-size: 16px; line-height: 1.45">Total travel cost in the area is up 452%.</p>
-      <p style="margin: 0; font-size: 16px; line-height: 1.45">500 trips a day cannot be made.</p>
-      <h2 style="margin: 14px 0 0; font-size: 20px; font-weight: 600">Check first: crossing X2</h2>
-      <p style="margin: 0; font-size: 16px; line-height: 1.45">Unclear. Counted as closed until a report arrives. If X2 is in fact undamaged, repairing it first makes no sense.</p>
-      <p style="margin: 0; font-size: 16px; line-height: 1.45">Report: none yet.</p>
+    <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 7px">
+      <div style="font-size: 42px; font-weight: 500; line-height: 1; letter-spacing: -0.01em">700 people cut off</div>
+      <p style="margin: 0; font-size: 16px; line-height: 1.4">500 vehicles a day have no route. The output of these people is about 21,000 EUR a day: an upper bound, what a day of full standstill would be worth.</p>
+      <p style="margin: 4px 0 0; font-size: 16px; line-height: 1.4">Detour cost: 0 EUR a day, because no detour exists. Detour cost is one part of the indirect loss.</p>
+      <h2 style="margin: 12px 0 0; font-size: 20px; font-weight: 600">Check first: crossing X2</h2>
+      <p style="margin: 0; font-size: 16px; line-height: 1.4">Unclear, with no report yet. Counted as closed until one arrives. If X2 is in fact undamaged, repairing it first makes no sense.</p>
     </div>
   </div>
   <div style="display: flex; flex-direction: column; gap: 6px">
-    <h2 style="margin: 0; font-size: 20px; font-weight: 600">Cost of each option, EUR</h2>
-    <table style="width: 100%; border-collapse: collapse; font-size: 16px">
+    <h2 style="margin: 0; font-size: 20px; font-weight: 600">The options, best first</h2>
+    <table style="width: 100%; border-collapse: collapse; font-size: 15px">
       <thead>
         <tr style="color: #4c5b78">
-          <th scope="col" style="text-align: left; font-weight: 400; padding: 5px 0">Cost type</th>
-          <th scope="col" style="text-align: right; font-weight: 400; padding: 5px 0">Per day now</th>
-          <th scope="col" style="text-align: right; font-weight: 400; padding: 5px 0">O3</th>
-          <th scope="col" style="text-align: right; font-weight: 400; padding: 5px 0">O1</th>
-          <th scope="col" style="text-align: right; font-weight: 400; padding: 5px 0">O2</th>
+          <th scope="col" style="text-align: left; font-weight: 400; padding: 4px 0">For the whole option</th>
+          <th scope="col" style="text-align: right; font-weight: 400; padding: 4px 0">Per day now</th>
+          <th scope="col" style="text-align: right; font-weight: 400; padding: 4px 0">O3</th>
+          <th scope="col" style="text-align: right; font-weight: 400; padding: 4px 0">O1</th>
+          <th scope="col" style="text-align: right; font-weight: 400; padding: 4px 0">O2</th>
         </tr>
       </thead>
       <tbody>
-        <tr style="border-top: 1px solid #10264d"><td style="padding: 5px 0">Trips that cannot be made</td><td style="text-align: right">18,000</td><td style="text-align: right">18,000</td><td style="text-align: right">54,000</td><td style="text-align: right">108,000</td></tr>
-        <tr style="border-top: 1px solid #d9dfea"><td style="padding: 5px 0">Lost time</td><td style="text-align: right">0</td><td style="text-align: right">11,100</td><td style="text-align: right">7,200</td><td style="text-align: right">1,200</td></tr>
-        <tr style="border-top: 1px solid #d9dfea"><td style="padding: 5px 0">Extra kilometres</td><td style="text-align: right">0</td><td style="text-align: right">1,260</td><td style="text-align: right">7,020</td><td style="text-align: right">1,260</td></tr>
-        <tr style="border-top: 1px solid #10264d; font-weight: 600"><td style="padding: 5px 0">Total</td><td style="text-align: right">18,000</td><td style="text-align: right">30,360</td><td style="text-align: right">68,220</td><td style="text-align: right">110,460</td></tr>
+        <tr style="border-top: 1px solid #10264d"><td style="padding: 4px 0">Vehicles with no route</td><td style="text-align: right">500</td><td style="text-align: right">500</td><td style="text-align: right">1,500</td><td style="text-align: right">3,000</td></tr>
+        <tr style="border-top: 1px solid #d9dfea"><td style="padding: 4px 0">People cut off</td><td style="text-align: right">700</td><td style="text-align: right">700</td><td style="text-align: right">2,100</td><td style="text-align: right">4,200</td></tr>
+        <tr style="border-top: 1px solid #d9dfea"><td style="padding: 4px 0">Output exposed, EUR (upper bound)</td><td style="text-align: right">21,000</td><td style="text-align: right">21,000</td><td style="text-align: right">63,000</td><td style="text-align: right">126,000</td></tr>
+        <tr style="border-top: 1px solid #10264d"><td style="padding: 4px 0">Lost time, EUR</td><td style="text-align: right">0</td><td style="text-align: right">11,100</td><td style="text-align: right">7,200</td><td style="text-align: right">1,200</td></tr>
+        <tr style="border-top: 1px solid #d9dfea"><td style="padding: 4px 0">Extra kilometres, EUR</td><td style="text-align: right">0</td><td style="text-align: right">1,260</td><td style="text-align: right">7,020</td><td style="text-align: right">1,260</td></tr>
+        <tr style="border-top: 1px solid #10264d; font-weight: 600"><td style="padding: 4px 0">Detour cost, EUR</td><td style="text-align: right">0</td><td style="text-align: right">12,360</td><td style="text-align: right">14,220</td><td style="text-align: right">2,460</td></tr>
       </tbody>
     </table>
-    <p style="margin: 4px 0 0; font-size: 14px; line-height: 1.45">O3: temporary bypass on X1, then repair X2, then X1. 10 days. Lowest detour cost.</p>
-    <p style="margin: 0; font-size: 14px; line-height: 1.45">O1: repair X2 first, then X1. 9 days.</p>
-    <p style="margin: 0; font-size: 14px; line-height: 1.45">O2: repair X1 first, then X2. 9 days.</p>
+    <p style="margin: 4px 0 0; font-size: 14px; line-height: 1.4">Ranked first by fewer vehicle-days with no route, then by lower detour cost. The exposed output is never added to the detour cost.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 1.4">O3: temporary bypass on X1, then repair X2, then X1; 10 days. O1: repair X2 first, then X1; 9 days. O2: repair X1 first, then X2; 9 days.</p>
   </div>
   <div style="display: flex; flex-direction: column; gap: 4px">
     <h2 style="margin: 0; font-size: 20px; font-weight: 600">How we know each number</h2>
-    <p style="margin: 0; font-size: 16px; line-height: 1.45">Every number on this page is Assumed: trips, value of time, cost per km and repair days. Source: technical proposal, section 6.</p>
+    <p style="margin: 0; font-size: 16px; line-height: 1.4">Every number on this page is Assumed: trips, value of time, cost per km, repair days, output per person. Source: technical proposal, section 6, and decisions 019 and 020.</p>
   </div>
   <div style="margin-top: auto; border-top: 1px solid #10264d; padding-top: 8px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.4">
     <span>Schematic of the worked example, not a real map. A real scenario names its sources here: © OpenStreetMap contributors; Copernicus Emergency Management Service (© year European Union), activation number.</span>
@@ -91,7 +90,7 @@ a{color:#10264d}a:hover{color:#10264d}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":794,"height":1123}}'>
 class Component extends DCLogic {
 // The print view repeats the default state of the screen (X2 unclear, counted as closed).
-// Numbers: the team's worked example, illustrative and all assumed.
+// Numbers: the team's worked example under decisions 019 and 020, illustrative and all assumed.
 renderVals() {
 return {};
 }
