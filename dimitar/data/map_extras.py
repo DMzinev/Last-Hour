@@ -15,8 +15,11 @@ dimitar/data/recipes/<name of the folder>.json), and ADDS these keys to map.json
     border              [line, ...]                                 the state border inside the box
     road_labels         [{text, position, road_class}]              one point about every 10 km of a number
     backdrop_note       text: what is drawn, what is not, source and licence
+    settled             [ring, ...]                                 the outlines of the settled area, from the population grid
+    settled_note        text: what "settled" is, and what it is not
 
-Reads:  the three files of the folder; the recipe; the saved answers named by the recipe.
+Reads:  the three files of the folder; the recipe; the saved answers and the tile of the population
+        grid named by the recipe.
 Writes: map.json of the folder, and nothing else. No server is asked.
 
 It does not build the folder anew. The keys that map.json already has (label, source, sections,
@@ -28,26 +31,42 @@ Nothing is assumed: a class, a number, a name and a line come from a file. What 
 hold is not drawn, and "backdrop_note" (written in the recipe) says so.
 
 "The box" is the smallest and the largest longitude and latitude of the lines of "sections" and of
-"mapped_area" of map.json. Rivers and border are cut to it.
+"mapped_area" of map.json. Rivers, border and the settled area are cut to it.
+
+"settled" is a drawing of a model: the cells of the population grid that hold at least a given
+number of people, joined into areas. The number is the team's own choice for drawing (block
+"settled" of "map_extras" in the recipe). It is not a map of buildings and no number of people is
+taken from it here.
 """
 
 import hashlib
 import json
+import math
 import sys
 from collections import Counter
 from pathlib import Path
 
 import numpy as np
 import pyproj
+import rasterio
+import rasterio.features
+import rasterio.windows
 import shapely
-from shapely.geometry import LineString, MultiLineString, Point, box, shape
+from shapely.geometry import LineString, MultiLineString, Point, Polygon, box, shape
 from shapely.ops import linemerge, unary_union
 
 WGS84 = "EPSG:4326"
 
 # The keys this step owns. Every other key of map.json is left as it is.
 EXTRA_KEYS = ("road_classes", "road_refs", "road_refs_original", "bridges", "place_info",
-              "rivers", "border", "road_labels", "backdrop_note")
+              "rivers", "border", "road_labels", "backdrop_note", "settled", "settled_note")
+
+# The population grid that "settled" is drawn from. The name of the product stands here once; the
+# year of its estimate, the threshold and the tile come from the recipe, the size of a cell from the tile.
+GRID_PRODUCT = "GHS-POP R2023A"
+GRID_MAKER = "the European Commission's Joint Research Centre"
+# What the block "settled" of the recipe may leave out.
+SETTLED_DEFAULTS = {"min_people_per_cell": 5, "min_area_m2": 20000, "simplify_m": 40}
 
 # How the file is laid out: build_scenario.py writes map.json with two open levels and three for
 # "water". The new keys: one class, number, place, river, border line or label per line.
@@ -410,6 +429,130 @@ def border(spec, base, bounds, simplify_m, decimals, to_metric, to_lonlat):
     return lines_out(joined(line_parts(lines)), simplify_m, decimals, to_metric, to_lonlat, bounds)
 
 
+# ---------------------------------------------------------------- the settled area, from the population grid
+
+def polygon_parts(geometry):
+    """The polygons of any shape, as a list (lines, points and empty shapes are left out)."""
+    if geometry is None or geometry.is_empty:
+        return []
+    if geometry.geom_type == "Polygon":
+        return [geometry] if geometry.area > 0 else []
+    if hasattr(geometry, "geoms"):
+        return [part for g in geometry.geoms for part in polygon_parts(g)]
+    return []
+
+
+def grid_path_of(spec, base):
+    """The tile of the population grid that the block "settled" names, as rasterio opens it.
+
+    Input: spec = the block ("file" = a path relative to `base`; "tif" = the name of the picture
+    inside the file when the file is a zip archive, as the tiles are downloaded); base = the folder
+    of the recipe. Output: (the path of the file on disk, the text rasterio opens).
+    It stops when the file is not on the computer: nothing is downloaded and nothing is drawn by guess.
+    """
+    archive = (Path(base) / spec["file"]).resolve()
+    if not archive.exists():
+        raise FileNotFoundError(f"The tile of the population grid {archive} is not on this computer; the step asks "
+                                f"no server. See dimitar/data/README.md, section 2")
+    return archive, (f"/vsizip/{archive.as_posix()}/{spec['tif']}" if spec.get("tif") else str(archive))
+
+
+def settled_areas(grid_path, bounds, min_people, min_area_m2, simplify_m, decimals):
+    """The outlines of the settled area inside the box, from a population grid.
+
+    Input: grid_path = the grid as rasterio opens it (one number of people per cell, in a
+      projection in metres; a cell without a value is negative or "no data");
+      bounds = the box (west, south, east, north) in longitude and latitude;
+      min_people = a cell counts as settled when it holds at least this many people;
+      min_area_m2 = an area smaller than this is left out; simplify_m = the tolerance of the
+      outline, in metres of the grid's own projection; decimals = of the written positions.
+    Output: (rings, the side of a cell in metres). A ring is a closed list of [longitude, latitude]
+      (the last point is the first), the largest area first.
+
+    Cells that touch, by a side or by a corner, are one area. Its size is the size of its cells
+    inside the box. Only the outer line of an area is written: a gap inside it is not drawn, and
+    an area that lies inside such a gap is not written a second time. Where two parts of an area
+    touch only by a corner, each part is its own ring.
+    """
+    west, south, east, north = bounds
+    with rasterio.open(grid_path) as grid:
+        to_grid = pyproj.Transformer.from_crs(WGS84, grid.crs.to_wkt(), always_xy=True)
+        to_lonlat = pyproj.Transformer.from_crs(grid.crs.to_wkt(), WGS84, always_xy=True)
+        # The sides of the box are not straight in the grid's projection: a point every 0.001 degree.
+        frame = shapely.transform(shapely.segmentize(box(west, south, east, north), 0.001),
+                                  lambda c: np.column_stack(to_grid.transform(c[:, 0], c[:, 1])))
+        window = rasterio.windows.from_bounds(*frame.bounds, transform=grid.transform)
+        # Whole cells that cover the frame: the first cell rounded down, the last rounded up.
+        first_col, first_row = math.floor(window.col_off), math.floor(window.row_off)
+        window = rasterio.windows.Window(first_col, first_row,
+                                         math.ceil(window.col_off + window.width) - first_col,
+                                         math.ceil(window.row_off + window.height) - first_row)
+        try:
+            window = window.intersection(rasterio.windows.Window(0, 0, grid.width, grid.height))
+        except rasterio.errors.WindowError:
+            raise ValueError(f"The box of the map {bounds} lies outside the tile of the population grid {grid_path}")
+        values = grid.read(1, window=window)
+        corner = grid.window_transform(window)
+        cell_m = abs(grid.res[0])
+        if abs(grid.res[1]) != cell_m:
+            raise ValueError(f"The cells of {grid_path} are not square: {grid.res}")
+    if frame.bounds[0] < corner.c or frame.bounds[3] > corner.f or \
+            frame.bounds[2] > corner.c + cell_m * values.shape[1] or frame.bounds[1] < corner.f - cell_m * values.shape[0]:
+        raise ValueError(f"The tile of the population grid {grid_path} does not cover the whole box of the map {bounds}")
+    settled = values >= min_people                  # a negative or missing value is "no data", never settled
+    filled = []
+    for outline, _value in rasterio.features.shapes(settled.astype("uint8"), mask=settled, connectivity=8,
+                                                    transform=corner):
+        # One shape per group of touching cells. Where cells touch only by a corner its ring meets
+        # itself; make_valid() turns it into parts that touch in a point.
+        area = shapely.make_valid(shape(outline)).intersection(frame)
+        parts = polygon_parts(area)
+        if sum(part.area for part in parts) < min_area_m2:
+            continue
+        filled += [Polygon(part.exterior) for part in parts]            # the outer line only: gaps are dropped
+    rings = []
+    for part in polygon_parts(shapely.union_all(filled)) if filled else []:
+        outer = Polygon(part.exterior).simplify(simplify_m)
+        if outer.is_empty or outer.geom_type != "Polygon":
+            continue
+        lon, lat = to_lonlat.transform(*np.asarray(outer.exterior.coords).T)
+        points = []
+        for x, y in zip(lon, lat):
+            point = [min(max(round(float(x), decimals), west), east), min(max(round(float(y), decimals), south), north)]
+            if not points or points[-1] != point:
+                points.append(point)
+        if points[0] != points[-1]:
+            points.append(points[0])
+        if len(points) >= 4:
+            rings.append((-round(outer.area, 1), points))
+    rings.sort()
+    return [points for _area, points in rings], cell_m
+
+
+def settled(spec, base, bounds, decimals):
+    """The two keys of the settled area: the rings and the sentence that says what they are.
+
+    Input: spec = the block "settled" of "map_extras" (None: nothing is drawn); base = the folder
+    of the recipe; the box; decimals. Output: (rings, sentence).
+    Every number of the sentence comes from the block or from the tile itself, so the sentence
+    cannot say another threshold than the one the rings were drawn with.
+    """
+    if not spec:
+        return [], "No settled area is drawn: the recipe names no population grid."
+    setting = {**SETTLED_DEFAULTS, **{k: v for k, v in spec.items() if k in SETTLED_DEFAULTS}}
+    archive, grid_path = grid_path_of(spec, base)
+    year = spec["estimate_year"]
+    if f"_E{year}_" not in (spec.get("tif") or archive.name):
+        raise ValueError(f"The block 'settled' says the estimate is for {year}; the name of the tile "
+                         f"{spec.get('tif') or archive.name} does not")
+    rings, cell_m = settled_areas(grid_path, bounds, setting["min_people_per_cell"], setting["min_area_m2"],
+                                  setting["simplify_m"], decimals)
+    note = (f"Settled areas: where the population grid {GRID_PRODUCT} (estimate for {year}) of {GRID_MAKER} has "
+            f"{setting['min_people_per_cell']:g} or more people per {cell_m:g} m cell; the grid is a model, not a "
+            f"count, the threshold is the team's own choice for drawing, and this is not a map of buildings.")
+    return rings, note
+
+
 # ---------------------------------------------------------------- the step
 
 def recipe_of(folder):
@@ -442,6 +585,7 @@ def extras_for(folder, recipe_path=None):
     classes, refs, original, bridges = road_keys(map_file, pieces, list(spec.get("ref_prefixes_dropped") or {}))
     if not str(spec.get("backdrop_note") or "").strip():
         raise ValueError(f"{recipe_path.name}: 'map_extras' needs a 'backdrop_note' that says what is drawn and what is not")
+    settled_rings, settled_note = settled(spec.get("settled"), base, bounds, decimals)
     return {
         "road_classes": classes,
         "road_refs": refs,
@@ -453,17 +597,21 @@ def extras_for(folder, recipe_path=None):
         "road_labels": road_labels(map_file, pieces, refs, spec["label_every_km"], spec["label_min_km"],
                                    decimals, to_metric, to_lonlat),
         "backdrop_note": spec["backdrop_note"],
+        "settled": settled_rings,
+        "settled_note": settled_note,
     }
 
 
 def raw_files_of(recipe_path):
-    """The saved answers that the block 'map_extras' of a recipe names: a list of paths."""
+    """The saved answers and the tile of the population grid that the block 'map_extras' of a recipe names: a list of paths."""
     recipe_path = Path(recipe_path)
     spec = json.loads(recipe_path.read_text(encoding="utf-8")).get("map_extras") or {}
     names = [r["answer"] for r in spec.get("rivers") or []]
     names += list((spec.get("border") or {}).get("outlines") or [])
     if (spec.get("border") or {}).get("only_along"):
         names.append(spec["border"]["only_along"]["answer"])
+    if spec.get("settled"):
+        names.append(spec["settled"]["file"])
     return [recipe_path.parent / name for name in dict.fromkeys(names)]
 
 
@@ -508,6 +656,8 @@ def add_to_map(folder, recipe_path=None, say=print):
     say(f"  border: {len(extras['border'])} lines, {sum(len(line) for line in extras['border'])} points")
     say(f"  road_labels: {len(extras['road_labels'])} points for "
         f"{len({r['text'] for r in extras['road_labels']})} numbers")
+    say(f"  settled: {len(extras['settled'])} rings, {sum(len(ring) for ring in extras['settled'])} points")
+    say(f"  settled_note: {extras['settled_note']}")
     for key in EXTRA_KEYS:
         say(f"  bytes of {key}: {len(json.dumps(extras[key], ensure_ascii=False, separators=(',', ':')).encode('utf-8')):,}")
     for raw_file in raw_files_of(recipe_path):

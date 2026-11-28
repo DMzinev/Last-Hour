@@ -3,7 +3,8 @@
 The first tests are hand-made cases that need no folder and no download. The others read the three
 scenario folders as they are stored; a folder that is absent, or that has not got the new keys yet,
 is skipped. The tests that work the keys out again need the saved answers of OpenStreetMap in
-dimitar/data/raw/ (not in the repository) and are skipped without them.
+dimitar/data/raw/ (not in the repository) and are skipped without them; so are those that need the
+tile of the population grid in dimitar/data/raw/ghsl/.
 
 What they prove:
 - the keys this step does not own keep their text: the stored map.json without the new keys is,
@@ -12,6 +13,10 @@ What they prove:
 - every id of the new keys is a drawn section; every drawn section has exactly one class;
 - every point for a road number lies within 30 m of a drawn section of that number;
 - rivers and border lie inside the box of the map;
+- the settled area (keys "settled" and "settled_note", added later on 29 Nov 2026): every ring is
+  closed and inside the box, the main town lies in or next to a ring, the sentence says the numbers
+  of the recipe, and the file without the two keys is, byte for byte, the file as it was before them
+  (a second checksum; it must be renewed with the first, and when a key added earlier changes);
 - the step gives the same file when it is run again, and touches no other file;
 - no file of a folder is over 5 MB.
 
@@ -24,9 +29,12 @@ import shutil
 import sys
 from pathlib import Path
 
+import numpy as np
+import pyproj
 import pytest
+import rasterio
 import shapely
-from shapely.geometry import LineString, Point
+from shapely.geometry import LineString, Point, Polygon
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "dimitar" / "data"))
@@ -45,6 +53,16 @@ BEFORE = {
     "tsarevo-2023": "ab4ce9d334e69068fee026987cf47addb210249138dbe3a1d2a908f35162a6d1",
 }
 NAMES = sorted(BEFORE)
+
+# sha256 of map.json as it was with the nine keys of the first run of the step, before the keys
+# "settled" and "settled_note" were added, its line ends written as "\n" (29 Nov 2026, 00:50).
+BEFORE_SETTLED = {
+    "evros-2026": "19a881f8d8f522a303eb65ee006f063f566478979f7eb765d76f6e6859c85416",
+    "gabrovo-hypothetical": "ef6a079753d05aae736b977bb03827c265af264af715c740af27a711f8f1be98",
+    "tsarevo-2023": "6934c4e76476b3389bde605bfd9d2a7131e03063b4a1933e1abbcc816bc9d7ff",
+}
+SETTLED_KEYS = ("settled", "settled_note")
+GRID_CRS = "ESRI:54009"                         # the projection of the population grid (Mollweide), in metres
 
 
 def stored(name):
@@ -99,7 +117,7 @@ def small_folder(folder):
     return map_file
 
 
-def small_recipe(folder, rivers=None, border=None):
+def small_recipe(folder, rivers=None, border=None, settled=None):
     recipe = {
         "metric_crs": METRIC,
         "map": {"line_simplify_m": 10, "decimals": 5},
@@ -107,6 +125,8 @@ def small_recipe(folder, rivers=None, border=None):
                        "rivers": rivers or [], "border": border,
                        "backdrop_note": "Hand-made. (c) OpenStreetMap contributors, ODbL."},
     }
+    if settled is not None:
+        recipe["map_extras"]["settled"] = settled
     path = folder / "recipe.json"
     path.write_text(json.dumps(recipe, ensure_ascii=False), encoding="utf-8")
     return path
@@ -132,6 +152,105 @@ def outline_answer(path, ring):
     """A saved answer of the place search with the outline of one country."""
     path.write_text(json.dumps([{"name": "Land", "geojson": {"type": "Polygon", "coordinates": [ring]}}]), encoding="utf-8")
     return path
+
+
+def small_grid(path, people_at):
+    """A hand-made population grid of 100 m cells around the box of small_folder(), in the grid's projection.
+
+    Input: the file to write; people_at = {(cells east, cells north) of the cell that holds the
+    point 26.1 E, 41.0 N: people}. Every other cell holds 0, and one corner cell "no data" (-200).
+    Output: the size of the picture (rows, columns).
+    """
+    to_grid = pyproj.Transformer.from_crs("EPSG:4326", GRID_CRS, always_xy=True)
+    xs, ys = to_grid.transform([26.0, 26.2, 26.0, 26.2], [40.99, 40.99, 41.01, 41.01])
+    left = np.floor(min(xs) / 100) * 100 - 1000
+    top = np.ceil(max(ys) / 100) * 100 + 1000
+    cols = int((np.ceil(max(xs) / 100) * 100 + 1000 - left) / 100)
+    rows = int((top - (np.floor(min(ys) / 100) * 100 - 1000)) / 100)
+    values = np.zeros((rows, cols), dtype="float64")
+    values[0, 0] = -200.0
+    x, y = to_grid.transform(26.1, 41.0)
+    col0, row0 = int((x - left) // 100), int((top - y) // 100)
+    for (east, north), people in people_at.items():
+        values[row0 - north, col0 + east] = people
+    with rasterio.open(path, "w", driver="GTiff", height=rows, width=cols, count=1, dtype="float64",
+                       crs=GRID_CRS, transform=rasterio.transform.from_origin(left, top, 100, 100), nodata=-200.0) as out:
+        out.write(values, 1)
+    return rows, cols
+
+
+def in_grid_metres(ring):
+    to_grid = pyproj.Transformer.from_crs("EPSG:4326", GRID_CRS, always_xy=True)
+    return shapely.transform(Polygon(ring), lambda c: np.column_stack(to_grid.transform(c[:, 0], c[:, 1])))
+
+
+def test_the_settled_area_of_a_hand_made_grid(tmp_path):
+    folder = tmp_path / "small"
+    map_file = small_folder(folder)
+    block = {(e, n): 6 for e in (0, 1, 2) for n in (0, 1, 2)}
+    block[(1, 1)] = 0                                        # a gap in the middle of a block of nine cells
+    people_at = {
+        **block,
+        (10, 3): 9,                                          # one cell alone: 10,000 m2, under the limit
+        (20, 0): 5, (21, 1): 5,                              # two cells that touch by a corner: one area of 20,000 m2
+        (30, 0): 4, (31, 0): 4,                              # two cells with fewer people than the threshold
+        (40, 0): 50, (40, 1): 50, (41, 0): 50, (41, 1): 50,  # a block of four
+        (0, -18): 80, (1, -18): 80,                          # 1.8 km south of the middle of the box: outside it
+    }
+    small_grid(tmp_path / "grid_E2025_cells.tif", people_at)
+    spec = {"file": "grid_E2025_cells.tif", "estimate_year": 2025}
+    extras = map_extras.extras_for(folder, small_recipe(tmp_path, settled=spec))
+    rings = extras["settled"]
+    areas = [round(in_grid_metres(ring).area / 10000) for ring in rings]          # in cells
+    assert areas == [9, 4, 1, 1]                             # the largest first; the gap is filled, not drawn
+    west, south, east, north = map_extras.box_of(map_file)
+    for ring in rings:
+        assert ring[0] == ring[-1] and len(ring) == 5        # a square: four corners and the first again
+        assert all(west <= lon <= east and south <= lat <= north for lon, lat in ring)
+    assert in_grid_metres(rings[2]).distance(in_grid_metres(rings[3])) < 3        # the two cells meet in a corner
+    assert extras["settled_note"] == (
+        "Settled areas: where the population grid GHS-POP R2023A (estimate for 2025) of the European Commission's "
+        "Joint Research Centre has 5 or more people per 100 m cell; the grid is a model, not a count, the threshold "
+        "is the team's own choice for drawing, and this is not a map of buildings.")
+
+    # The numbers of the sentence are the numbers of the recipe: another threshold, another sentence and other rings.
+    low = map_extras.extras_for(folder, small_recipe(tmp_path, settled={**spec, "min_people_per_cell": 4}))
+    assert len(low["settled"]) == 5 and "has 4 or more people per 100 m cell" in low["settled_note"]
+    high = map_extras.extras_for(folder, small_recipe(tmp_path, settled={**spec, "min_people_per_cell": 50}))
+    assert len(high["settled"]) == 1 and "has 50 or more people" in high["settled_note"]
+    # A smaller limit of area keeps the cell that stands alone; a larger one drops all but the block of nine.
+    assert len(map_extras.extras_for(folder, small_recipe(tmp_path, settled={**spec, "min_area_m2": 10000}))["settled"]) == 5
+    assert len(map_extras.extras_for(folder, small_recipe(tmp_path, settled={**spec, "min_area_m2": 50000}))["settled"]) == 1
+
+
+def test_the_settled_area_is_cut_to_the_box(tmp_path):
+    folder = tmp_path / "small"
+    map_file = small_folder(folder)
+    west, south, east, north = map_extras.box_of(map_file)
+    # A column of cells from south of the box to north of it (the box is about 2.3 km high), two cells wide.
+    people_at = {(e, n): 7 for e in (0, 1) for n in range(-18, 19)}
+    small_grid(tmp_path / "grid_E2025_cells.tif", people_at)
+    recipe = small_recipe(tmp_path, settled={"file": "grid_E2025_cells.tif", "estimate_year": 2025})
+    rings = map_extras.extras_for(folder, recipe)["settled"]
+    assert len(rings) == 1
+    lats = [lat for _lon, lat in rings[0]]
+    assert min(lats) == south and max(lats) == north         # cut at both sides of the box, not beyond
+    height = metres(LineString([[26.1, south], [26.1, north]])).length
+    assert in_grid_metres(rings[0]).area == pytest.approx(200 * height, rel=0.02)
+
+
+def test_a_missing_tile_or_a_wrong_year_stops_the_step(tmp_path):
+    folder = tmp_path / "small"
+    small_folder(folder)
+    before = (folder / "map.json").read_bytes()
+    missing = small_recipe(tmp_path, settled={"file": "not-there_E2025_.tif", "estimate_year": 2025})
+    with pytest.raises(FileNotFoundError, match="asks no server"):
+        map_extras.add_to_map(folder, missing, say=lambda _text: None)
+    small_grid(tmp_path / "grid_E2025_cells.tif", {(0, 0): 9, (1, 0): 9})
+    wrong = small_recipe(tmp_path, settled={"file": "grid_E2025_cells.tif", "estimate_year": 2020})
+    with pytest.raises(ValueError, match="estimate is for 2020"):
+        map_extras.add_to_map(folder, wrong, say=lambda _text: None)
+    assert (folder / "map.json").read_bytes() == before      # nothing was written either time
 
 
 def test_the_copied_text_function_is_the_one_of_the_builder():
@@ -163,6 +282,7 @@ def test_the_keys_of_a_small_folder(tmp_path):
     assert extras["place_info"] == {"p1": {"name": "Soufli", "name_local": "Σουφλί", "kind": "town"},
                                     "p2": {"name": "Lavara", "name_local": None, "kind": "village"}}
     assert extras["rivers"] == [] and extras["border"] == []
+    assert extras["settled"] == [] and "No settled area is drawn" in extras["settled_note"]   # no grid in this recipe
     # 16.4 km of road 51: two points; 8.2 km of A21: one; 0.3 km of EP14: none.
     assert [r["text"] for r in extras["road_labels"]] == ["51", "51", "A21"]
     assert all(r["road_class"] == "trunk" for r in extras["road_labels"])
@@ -357,6 +477,58 @@ def test_what_each_stored_map_draws():
                                if r["name"].startswith("Резовска") for line in r["lines"]])
     for line in tsarevo["border"]:
         assert all(river.distance(metres(Point(spot))) <= 25 for spot in line)
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_the_file_without_the_settled_area_is_the_file_of_before_it(name):
+    map_file = stored(name)
+    if "settled" not in map_file:
+        pytest.skip(f"dimitar/scenarios/{name}/map.json has not got the settled area yet")
+    assert list(map_file)[-2:] == list(SETTLED_KEYS)
+    # The old keys and the nine keys added first, written as the step writes them, are the file of before.
+    earlier = {k: v for k, v in map_file.items() if k not in SETTLED_KEYS}
+    text = map_extras.pretty(earlier, map_extras.LEVELS, per_key=map_extras.PER_KEY) + "\n"
+    assert hashlib.sha256(text.encode("utf-8")).hexdigest() == BEFORE_SETTLED[name]
+    # And that text stands at the start of the stored file, byte for byte.
+    raw = (SCENARIOS / name / "map.json").read_bytes().decode("utf-8").replace("\r\n", "\n")
+    assert raw.startswith(text[:-len("\n}\n")] + ",\n")
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_every_ring_of_the_settled_area_is_closed_and_inside_the_box(name):
+    map_file = stored(name)
+    if "settled" not in map_file:
+        pytest.skip(f"dimitar/scenarios/{name}/map.json has not got the settled area yet")
+    west, south, east, north = map_extras.box_of(map_file)
+    edge = 1e-6                                              # a millionth of a degree: about 0.1 m
+    assert map_file["settled"]
+    for ring in map_file["settled"]:
+        assert len(ring) >= 4 and ring[0] == ring[-1]
+        assert all(a != b for a, b in zip(ring, ring[1:]))   # no point written twice in a row
+        for lon, lat in ring:
+            assert west - edge <= lon <= east + edge and south - edge <= lat <= north + edge
+            assert round(lon, 5) == lon and round(lat, 5) == lat
+        assert metres(Polygon(ring)).area > 0
+    # The sentence says the numbers of the recipe and of the tile, and what the drawing is not.
+    spec = json.loads((RECIPES / f"{name}.json").read_text(encoding="utf-8"))["map_extras"]["settled"]
+    note = map_file["settled_note"]
+    assert "GHS-POP R2023A" in note and f"(estimate for {spec['estimate_year']})" in note
+    assert f"has {spec['min_people_per_cell']} or more people per 100 m cell" in note
+    assert f"_E{spec['estimate_year']}_" in spec["tif"] and "_100_" in spec["tif"]
+    assert "Joint Research Centre" in note and "model, not a count" in note
+    assert "team's own choice" in note and "not a map of buildings" in note
+    assert note.count(".") == 1 and note.endswith(".")       # one sentence
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_the_main_town_lies_in_or_next_to_a_ring_of_the_settled_area(name):
+    map_file = stored(name)
+    if "settled" not in map_file:
+        pytest.skip(f"dimitar/scenarios/{name}/map.json has not got the settled area yet")
+    scenario = json.loads((SCENARIOS / name / "scenario.json").read_text(encoding="utf-8"))
+    town = metres(Point(map_file["places"][scenario["main_town"]]))
+    nearest = min(metres(Polygon(ring)).distance(town) for ring in map_file["settled"])
+    assert nearest <= 300, (map_file["place_info"][scenario["main_town"]]["name"], nearest)
 
 
 @pytest.mark.parametrize("name", NAMES)

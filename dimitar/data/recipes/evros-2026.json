@@ -208,6 +208,15 @@
       ],
       "note": "The outlines of Greece (relation 192307) and of Bulgaria (relation 186382) as OpenStreetMap's place search gave them when the study areas were built; licence line in the files: 'Data (c) OpenStreetMap contributors, ODbL 1.0'. Their edge inside the box of the map is the state border. To verify: where the border and the river Evros part"
     },
-    "backdrop_note": "Background: only the state border is drawn (the edge of Greece and of Bulgaria in OpenStreetMap), cut to the frame of the roads; it is a border line, not the river, and where the two part was not checked. No river, stream or lake is drawn, because none is in the saved data. Source: (c) OpenStreetMap contributors, ODbL."
+    "backdrop_note": "Background: only the state border is drawn (the edge of Greece and of Bulgaria in OpenStreetMap), cut to the frame of the roads; it is a border line, not the river, and where the two part was not checked. No river, stream or lake is drawn, because none is in the saved data. Source: (c) OpenStreetMap contributors, ODbL.",
+    "settled": {
+      "about": "Read by dimitar/data/map_extras.py for the keys 'settled' and 'settled_note' of map.json: the outlines of the areas where a cell of the population grid holds at least min_people_per_cell people. Cells that touch are one area; an area smaller than min_area_m2 (square metres) is left out; an outline is simplified by simplify_m metres. These three values are the team's own choice for drawing (Assumed) and are no part of the grid. The grid is a model (Modelled), not a count and not a map of buildings; estimate_year is the year of its estimate, as the name of the tile says; its origin and licence are written in the block places.grid of this recipe",
+      "file": "../raw/ghsl/GHS_POP_E2025_GLOBE_R2023A_54009_100_V1_0_R5_C21.zip",
+      "tif": "GHS_POP_E2025_GLOBE_R2023A_54009_100_V1_0_R5_C21.tif",
+      "estimate_year": 2025,
+      "min_people_per_cell": 5,
+      "min_area_m2": 20000,
+      "simplify_m": 40
+    }
   }
 }

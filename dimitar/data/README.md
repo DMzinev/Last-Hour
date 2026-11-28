@@ -65,11 +65,14 @@ The address, the licence and the checksum of each are in `sources.json` of the s
 | `rivers` | rivers and streams, grouped by name and kind, cut to the box of the map, simplified to about 10 m | saved answers of OpenStreetMap in `raw/cache/` and `raw/gabrovo/cache/` |
 | `border` | the state border inside the box | the saved outlines of Greece and Bulgaria in `raw/cache/` |
 | `backdrop_note` | what is drawn, what is not, source and licence | the recipe |
+| `settled` | closed rings of longitude and latitude: the outer lines of the areas where a 100 m cell of the population grid holds at least 5 people; touching cells are one area, areas under 20,000 m2 are left out, outlines simplified by 40 m, cut to the box | the tile of the population grid in `raw/ghsl/` (Evros: R5_C21; Gabrovo and Tsarevo: R4_C21); the three values are in the block `map_extras.settled` of the recipe |
+| `settled_note` | one sentence: what `settled` is (a model, the threshold is the team's own choice for drawing, not a map of buildings); its numbers come from the recipe and the tile | written by the step |
 
 What it does not do:
 
 - It never touches another file of the folder, and the keys `map.json` already had keep their text byte for byte; the step checks this before it writes and stops if it cannot keep it.
 - It draws only what is on the computer. Evros: no river at all (none was ever downloaded), only the state border. Gabrovo: the river Yantra only. Tsarevo: rivers and streams of the first trials' download, which ends at 42.2819 N (the map goes to 42.29996 N), and the border only where it runs in the Rezovska river. `backdrop_note` says this on the page.
+- `settled` is a drawing only: no number of people is taken from it, gaps inside an area are not drawn, and a part that hangs on an area by a corner is a ring of its own (so a ring can be one cell). Without the tile the step stops. The Tsarevo folder reads the tile for this drawing alone, and its `sources.json` does not name it.
 - The saved answers it reads are not named in `sources.json` of the folders (that file was not changed). The step prints the size and the checksum of each answer it read.
 
 Tests: `dimitar/tests/test_map_extras.py`. Its checksums of `map.json` "as it was before the step" must be renewed when a folder is built anew with other lines.
