@@ -48,9 +48,11 @@ what the demo needs:
    fallback (Arial): Sofia Sans is to be in `ivan/design/`, which does not exist yet.
 2. **Three things in the Evros results** (found by running the page on `ivan/results/evros-2026.json`; no
    number on the page differs from the file):
-   - The order of `check_first` ranks nothing: all 454 sides of `loss_if_wrong` are 0. The three entries whose
-     answer changes the cost per day stand at positions 24 (24 Feb: 10,368 EUR), 49 and 54 of 54 (26 Feb:
-     24,677 and 30,590 EUR). A tie could be broken by the difference between "if closed" and "if open". The
+   - The order of `check_first` ranks nothing: all 454 sides of `loss_if_wrong` are 0. The cost per day differs
+     between "if open" and "if closed" for 13 of the 227 entries (none on 19 Feb, 4 on 24 Feb, 6 on 26 Feb,
+     3 on 27 Feb; corrected at 20:30: the first version of this message said three). The three largest
+     differences stand at position 24 of 74 on 24 Feb (10,368 EUR a day) and at 49 and 54 of 54 on 26 Feb
+     (24,677 and 30,590 EUR a day). A tie could be broken by the difference between "if closed" and "if open". The
      page no longer says "the first one is the one to check first" when the first entry's loss is 0.
    - `extra_minutes_main_corridor` is 0 beside "at most 46,634 EUR per day": `ivan/engine/run.py`, line 214,
      takes the first of two corridors with equal traffic; the costly one has 28.8 minutes.
@@ -61,7 +63,7 @@ what the demo needs:
 4. **`.gitignore` before the repository is public.** It does not stop `handoff/`, `CLAUDE.md`, `context/`,
    `.claude/`, `dimitar/results/` or `results/`, and stops only the caches of `experiments/`,
    `dimitar/engine/`, `src/`, `tests/` and `data/`. Nothing private is in any branch or in history today (all
-   78 commits of the four branches were searched; no key, token or password either). **Added at 20:26 at Dimitar's word, so that nothing gets mixed up; the file is shared, so change the
+   78 commits of the four branches were searched; no key, token or password either). **Added at 20:24 at Dimitar's word, so that nothing gets mixed up; the file is shared, so change the
    lines if you see a reason.** No file of any branch lies under one of them: `/handoff/`, `/CLAUDE.md`, `/context/`,
    `/experiments/`, `/.claude/`, `/dimitar/data/raw/`, `/dimitar/engine/`, `/dimitar/results/`, `/src/`,
    `/tests/`, `/results/`, `/data/`, `/web/`.
