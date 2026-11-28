@@ -1,0 +1,33 @@
+[
+  {
+    "section": "1506375646-2416892860-0",
+    "station": "32",
+    "where": "Road 51 at the Soufli bypass",
+    "vehicles_per_day": 2137,
+    "by_class": null,
+    "year": 2016,
+    "month": "February",
+    "label": "Observed",
+    "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr); read by the teammate on 28 Nov 2026",
+    "use": "fit",
+    "use_note": "The only count to fit to for now: the level of February 2016, the month of the flood. By requirement C4 one count marked 'fit' fits the trip rate only. The fall of trips with travel time is to come from the ratio of the two stations in May to August 2016 (decision 018, points 7 and 11); those monthly figures are not in this folder yet (to read from the source)",
+    "placed": "On the piece of road ΕΟ51 of road type trunk, at least 100 m long, nearest to the place Soufli (1420 m away; road type trunk, name Αρδανίου - Ορεστιάδας)",
+    "place_label": "Derived; the exact place of the station is to verify"
+  },
+  {
+    "section": "1306652894-1306652912-0",
+    "station": "33",
+    "where": "Road 51 between Didymoteicho and Thourio",
+    "vehicles_per_day": 4954,
+    "by_class": null,
+    "year": 2015,
+    "month": "December",
+    "label": "Observed",
+    "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr); read by the teammate on 28 Nov 2026. The months reported for this station run from 4,954 (Dec 2015) to 5,889 (Jul 2016); it has no February figure",
+    "use": "check_range",
+    "use_note": "A range to check against, not a count to fit to: the station has no February figure. vehicles_per_day is its figure of December 2015; range_vehicles_per_day is the lowest and the highest of the months it reports (December 2015 and May to August 2016). The ratio of 4,954 to the 2,137 of station 32 would mix two months and is not the ratio the team decided to use (decision 018, points 7 and 11). When the monthly table of May to August 2016 is read, one entry per station for the same months is added for the ratio",
+    "range_vehicles_per_day": [4954, 5889],
+    "placed": "On the piece of road ΕΟ51 nearest to the middle between the places Didymoteicho and Thourio (634 m away; road type trunk, name Αρδανίου - Ορεστιάδας)",
+    "place_label": "Derived; the exact place of the station is to verify"
+  }
+]
