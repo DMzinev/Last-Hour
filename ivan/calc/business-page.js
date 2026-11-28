@@ -50,7 +50,7 @@
 
   function load(file) {
     results = file;
-    const places = results.states[0].places;
+    const places = results.places;
     const nameOf = (id) => (places.find((place) => place.id === id) || { name: id }).name;
     const defaults = calculator.defaultsFromResults(results);
     fill(byId('place'), places.map((place) => [place.id, place.name]));

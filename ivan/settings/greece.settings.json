@@ -1,0 +1,40 @@
+{
+ "about": "Unit values for scenarios in Greece (Evros 2026). Each range has a published source; the most likely value inside a range is our stated convention (decision 024). Values from docs/spec/2026-11-28-final-idea.md, section of the inputs.",
+ "value_of_time_eur_per_person_hour": {
+  "low": 4.1,
+  "likely": 7.8,
+  "high": 11.4,
+  "label": "Assumed",
+  "source": "Low and high: EU handbook on the external costs of transport, table 87, Greece, inter-urban trips by car, personal and commuting-business, 2016 prices (opened twice). Most likely: the midpoint, our convention"
+ },
+ "cost_per_km_eur_per_car": {
+  "low": 0.129,
+  "likely": 0.155,
+  "high": 0.155,
+  "label": "Assumed",
+  "source": "Fuel plus other running costs per car-km for 2015 (0.129) and 2020 (0.155): Gabrovo - Shipka transport report, table 7.4. A Bulgarian figure used for Greece: the transfer is our assumption. Most likely: the later year, our convention"
+ },
+ "people_per_car": {
+  "low": 1.7,
+  "likely": 1.7,
+  "high": 1.7,
+  "label": "Assumed",
+  "source": "EU handbook on the external costs of transport, table 94, EU28 average occupancy. Taken for our areas: our assumption"
+ },
+ "slow_speed_kmh": {
+  "low": 20,
+  "likely": 20,
+  "high": 20,
+  "label": "Assumed",
+  "source": "docs/SPEC.md, requirement P3: the speed on a slow section, an assumption said on the page"
+ },
+ "depth_limit_m": {
+  "low": 0.3,
+  "likely": 0.3,
+  "high": 0.3,
+  "label": "Assumed",
+  "source": "docs/SPEC.md, requirement P3; the limit of Pregnolato et al. 2017 (found through a search summary, not opened)"
+ },
+ "repeats": 1000,
+ "seed": 20261128
+}

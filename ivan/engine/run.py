@@ -332,7 +332,11 @@ class _Run:
             corridor = row["corridor"]
             source = self.traffic_rows[corridor]["source"]
             out = dict(row)
-            out["label"] = weakest([self.traffic_rows[corridor]["label"], self.unit_label])
+            traffic_row = self.traffic_rows[corridor]
+            out["label"] = weakest([traffic_row["label"], traffic_row.get("ends_label", traffic_row["label"]),
+                                    self.unit_label])
+            # Requirement C4: a count on a neighbouring section of the same road is only an upper limit.
+            out["at_most"] = traffic_row.get("kind") == "upper_limit"
             out["source"] = (
                 f"Engine: the vehicles ({source}) x the extra time and distance on the network "
                 "x the unit values in `inputs`"
@@ -372,6 +376,8 @@ class _Run:
             "output_exposed_eur_per_day": cost["totals"]["output_exposed_eur_per_day"],
             "output_per_person_per_day_eur": self.region["output_per_person_per_day_eur"],
             "output_exposed_note": EXPOSED_NOTE,
+            # Every figure that uses the traffic of an upper-limit corridor is itself only an upper limit.
+            "at_most": any(row["at_most"] and row["vehicles_per_day"] is not None for row in corridors),
             "extra_minutes_main_corridor": main["extra_minutes"] if main else None,
             "label": weakest(labels),
             "source": "Engine: the sum of the corridors of this state; the people of places.json; "
@@ -388,30 +394,12 @@ class _Run:
                 evidence = "record" if record["kind"] == "replay_of_record" else "field"
             else:
                 evidence = flood_row["evidence"] if flood_row else None
-            sections.append({
-                "id": section,
-                "name": self.section_names[section],
-                "status": statuses.get(section, "open"),
-                "evidence": evidence,
-                "depth_class": None,
-                "flooded_m": flood_row["under_water_m"] if flood_row else None,
-                "bridge": section in self.bridges,
-                "importance": None,
-                "label": self.data["flood"]["label"],
-                "source": self.data["flood"]["source"],
-            })
-
-        details = {place["id"]: place for place in self.places}
+            # What a section is (name, water, bridge) is written once per date, in the block `sections`.
+            sections.append({"id": section, "status": statuses.get(section, "open"), "evidence": evidence})
+        # What a place is (name, people) is written once, in the block `places`.
         places = [
-            {
-                "id": row["id"],
-                "name": details[row["id"]]["name"],
-                "route": row["route"],
-                "extra_minutes_to_main_town": row["extra_minutes_to_main_town"],
-                "people": details[row["id"]]["people"],
-                "label": weakest([details[row["id"]]["label"], self.network["label"]]),
-                "source": details[row["id"]]["source"],
-            }
+            {"id": row["id"], "route": row["route"],
+             "extra_minutes_to_main_town": row["extra_minutes_to_main_town"]}
             for row in cost["places"]
         ]
 
@@ -426,6 +414,24 @@ class _Run:
             "places": places,
         }
         return state_id
+
+    def date_sections(self, date):
+        """What each section listed on a date is: one row per section, for the block `sections` (agreement B)."""
+        rows = []
+        for section in self.touched(date):
+            flood_row = self.flood_rows.get((date, section))
+            rows.append({
+                "date": date,
+                "id": section,
+                "name": self.section_names[section],
+                "depth_class": None,
+                "flooded_m": flood_row["under_water_m"] if flood_row else None,
+                "bridge": section in self.bridges,
+                "importance": None,
+                "label": self.data["flood"]["label"],
+                "source": self.data["flood"]["source"],
+            })
+        return rows
 
     def check_first(self, date, statuses):
         """Each unclear section of a date, computed both ways (requirements P2 and O4).
@@ -511,6 +517,7 @@ class _Run:
                 "output_exposed_eur": over_the_days("output_exposed_eur_per_day"),
                 "avoided_eur_per_day": None,
                 "pays_for_itself_sentence": None,
+                "at_most": any(self.states[step["state"]]["totals"]["at_most"] for step in steps),
                 "label": weakest(labels),
                 "source": "Engine: the totals of the states of its steps x the days of each step",
             })
@@ -636,12 +643,24 @@ def run(folder, settings):
     scenario = data["scenario"]
 
     # Each date's options start from that date's state and are ranked among themselves; every row names its date.
-    dates, check_first, options = [], [], []
+    dates, check_first, options, sections = [], [], [], []
     for date in scenario["dates"]:
         statuses = engine.statuses_of(date["id"])
         dates.append({**date, "state": engine.state(date["id"], statuses, name=date["label"])})
         options += engine.options(date["id"], statuses)
         check_first += engine.check_first(date["id"], statuses)
+        sections += engine.date_sections(date["id"])
+
+    # The map draws the states of the dates, of the options and of the two "check first" answers. The states
+    # that only cost an option under a "check first" answer keep their corridors and totals (requirement C10)
+    # but not their sections and places: with them the Evros file was 150 MB (requirement X6: under 20 MB).
+    drawn = {date["state"] for date in dates}
+    drawn |= {step["state"] for option in options for step in option["steps"]}
+    drawn |= {entry[side]["state"] for entry in check_first for side in ("if_closed", "if_open")}
+    states = [
+        state if state["id"] in drawn else {**state, "sections": None, "places": None}
+        for state in engine.states.values()
+    ]
 
     return _tidy({
         "contract_version": CONTRACT_VERSION,
@@ -673,7 +692,13 @@ def run(folder, settings):
             }
             for row in data["traffic"]
         ],
-        "states": list(engine.states.values()),
+        "sections": sections,
+        "places": [
+            {"id": place["id"], "name": place["name"], "people": place["people"],
+             "label": weakest([place["label"], engine.network["label"]]), "source": place["source"]}
+            for place in data["places"] if place["id"] != scenario["main_town"]
+        ],
+        "states": states,
         "options": options,
         "check_first": check_first,
         "field_reports": engine.field_reports,

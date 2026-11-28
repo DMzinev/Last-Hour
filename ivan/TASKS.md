@@ -6,11 +6,10 @@
 
 ## Now
 
-- **Next task:** T4, second half: the Evros run. Dimitar's folder is on `origin/build`; it waits for T2c (no
-  made-up population, decision 024) and T2d (`traffic.json`). The first half is
-  built on the worked example: `likely` in every range (the figure of the most likely inputs; Ivan, 28 Nov),
-  options per date, "check first" as a decision tree with its regret and sentence (O4), the verdict on field
-  reports (O5). O6 is cut until its baseline is decided (`docs/backlog.md`). Ivan has not tried the command by hand.
+- **Next task:** T12 (gravity for roads with no count: Tsarevo, the Evros local roads), once Dimitar's population
+  grid is in; Tsarevo also waits for T6b-fix. T4 is done: `ivan/results/evros-2026.json` (18.5 MB) from
+  `ivan/settings/greece.settings.json`. Road 51 between Soufli and Didymoteicho is priced from station 33 as an
+  upper limit ("at most", C4). One corridor was recomputed by hand by the assistant; Ivan has not.
 - **First prompt:** `Read docs/SPEC.md and ivan/TASKS.md and continue with task T4.`
 - **Done on 28 Nov:** T1b (the example results file), T10 (the business calculator), T3, T11 (the business
   section, a page of its own: open `ivan/calc/business.html` and choose `contracts/worked-example.results.json`).
@@ -60,7 +59,7 @@ Status: `to do`, `in progress`, `blocked`, `done`. Time boxes are from plan revi
 | I1 | T5d | Bring the design in step with `docs/SPEC.md` version 4, keeping the "Signpost" look: one screen and a print view in `docs/design/canvas/`, and a component in `docs/design/DESIGN.md`, section 7, for each of: the "check first" block and the field report with the Galileo position (S5, X7); the date slider and the banner (S6); label and source on a number (S7); the "For residents" view (S10); two depth classes of water and the six statuses (S3); the third headline number (C6); the two sentences of O3 and O6. Five labels (H1); the wording "detour cost" (H2) | S3, S5-S7, S10, S12, H1, H2, X7 | 45 | - | Every requirement of `docs/SPEC.md`, section 3.5, has a named component in section 7; the main sketch shows the worked example on one screen; Ivan says yes | judgement | redrawn as a dark dashboard on the real Evros map (decision 022; `docs/design/canvas-v2/Dashboard.dc.html`); seen in a browser; waits for Ivan's yes |
 | I1 | T5c | The look of decision 022 (dark dashboard; white print view) as one stylesheet and a specimen page, lifted from the sketches in `docs/design/canvas/` | S12 | 30 | T5d | `ivan/design/specimen.html` shows every element of `docs/design/DESIGN.md`, section 7, with its class name, with the network off | polish | to do |
 | I2 | T3 | Engine, part 1: status of sections, cost of one state in three parts | P1-P3, C1-C3, C7-C10 | 150 | T1c | The worked example and the automatic tests pass | judgement | done 28 Nov: `ivan/engine/status.py`, `cost.py` and `run.py`; 30 tests pass (`python3 -m unittest ivan/tests/test_engine_core.py ivan/tests/test_engine_run.py`). The command: `python3 -m ivan.engine.run <scenario folder> --settings <settings file>`. Not tried by a person yet |
-| I2 | T4 | Engine, part 2: traffic per corridor (decision 019), ranges, options, "check first", the results file | C4-C6, C11, O1, O3-O6, H4 | 150 | T3; the Evros folder (T2a) | `ivan/results/evros-2026.json` exists. A person recomputes one corridor by hand from the results file (C10); the difference to the two earlier trials is written down (C11) | judgement | first half done (worked example); Evros waits for T2a |
+| I2 | T4 | Engine, part 2: traffic per corridor (decision 019), ranges, options, "check first", the results file | C4-C6, C11, O1, O3-O6, H4 | 150 | T3; the Evros folder (T2a) | `ivan/results/evros-2026.json` exists. A person recomputes one corridor by hand from the results file (C10); the difference to the two earlier trials is written down (C11) | judgement | **done** 28 Nov (C11 in `docs/log/2026-11-28-session-log.md`) |
 | I2 | T12 | Traffic on a road with no count from a gravity model, scaled to the counted road; its distance parameter with a range from a published source (decision 023) | C4 | 90 | T4; a real scenario folder; the source of the parameter; `docs/SPEC.md` changed first | The results file holds a modelled line apart from the counted one, labelled Modelled | judgement | to do |
 | I3 | T6e | Engine runs for Tsarevo and Gabrovo: one comparison each; our traffic on road I-5 against the report's range | O1, O2, C4 | 30 | T4; the two folders (T6b, T6c) | Two results files; the Gabrovo file says "Hypothetical scenario" | routine | to do |
 

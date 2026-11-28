@@ -124,8 +124,10 @@ class WorkedExampleRun(unittest.TestCase):
 
     def test_h1_every_object_with_a_number_has_a_label(self):
         for state in self.result["states"]:
-            for row in state["corridors"] + state["places"] + state["sections"] + [state["totals"]]:
+            for row in state["corridors"] + [state["totals"]]:
                 self.assertEqual(row["label"], "Assumed")
+        for row in self.result["sections"] + self.result["places"]:
+            self.assertEqual(row["label"], "Assumed")
         for row in self.result["options"] + self.result["traffic"] + self.result["check_first"]:
             self.assertEqual(row["label"], "Assumed")
 
@@ -205,6 +207,20 @@ class WorkedExampleRun(unittest.TestCase):
             state = next(s for s in result["states"] if s["id"] == result["scenario"]["dates"][0]["state"])
             x1 = next(section for section in state["sections"] if section["id"] == "X1")
             self.assertEqual((x1["status"], x1["evidence"]), ("closed", "observed"))
+
+    def test_c4_a_neighbouring_count_gives_figures_marked_at_most(self):
+        """Requirement C4: a count on a neighbouring section of the same road is only an upper limit. Every
+        figure that uses it says "at most"; the figures without it do not."""
+        folder = folder_in_todays_form(self.target / "upper-limit")
+        traffic = read(folder / "traffic.json")
+        traffic[0]["kind"] = "upper_limit"   # corridor AB
+        write(folder / "traffic.json", traffic)
+        result = run(folder, self.settings)
+        x1_closed = next(s for s in result["states"] if s["name"] == "X1 closed")
+        self.assertTrue(next(c for c in x1_closed["corridors"] if c["corridor"] == "AB")["at_most"])
+        self.assertTrue(x1_closed["totals"]["at_most"])
+        self.assertTrue(all(option["at_most"] for option in result["options"]))
+        self.assertFalse(any(state["totals"]["at_most"] for state in self.result["states"]))
 
     def test_a_made_up_number_in_a_scenario_folder_is_refused(self):
         """Decision 024: a number about the world labelled Assumed is made up. Only the worked example, a test

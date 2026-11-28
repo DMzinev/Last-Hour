@@ -132,6 +132,46 @@
    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
   }
  ],
+ "sections": [
+  {
+   "date": "day-0",
+   "id": "X1",
+   "name": "Road A - B (crossing X1)",
+   "depth_class": null,
+   "flooded_m": 200,
+   "bridge": false,
+   "importance": null,
+   "label": "Assumed",
+   "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+  },
+  {
+   "date": "day-0",
+   "id": "X2",
+   "name": "Road A - C (crossing X2)",
+   "depth_class": null,
+   "flooded_m": 120,
+   "bridge": true,
+   "importance": null,
+   "label": "Assumed",
+   "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+  }
+ ],
+ "places": [
+  {
+   "id": "B",
+   "name": "Village B",
+   "people": 400,
+   "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+  },
+  {
+   "id": "C",
+   "name": "Village C",
+   "people": 300,
+   "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+  }
+ ],
  "states": [
   {
    "id": "S0",
@@ -147,6 +187,7 @@
      "lost_time_eur": null,
      "extra_km_eur": null,
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -158,6 +199,7 @@
      "lost_time_eur": null,
      "extra_km_eur": null,
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -179,6 +221,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     }
    ],
@@ -206,6 +249,7 @@
     "output_exposed_eur_per_day": 21000,
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
     "extra_minutes_main_corridor": null,
     "label": "Assumed",
     "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
@@ -213,47 +257,25 @@
    "sections": [
     {
      "id": "X1",
-     "name": "Road A - B (crossing X1)",
      "status": "confirmed_closed",
-     "evidence": "field",
-     "depth_class": null,
-     "flooded_m": 200,
-     "bridge": false,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": "field"
     },
     {
      "id": "X2",
-     "name": "Road A - C (crossing X2)",
      "status": "unclear",
-     "evidence": "observed",
-     "depth_class": null,
-     "flooded_m": 120,
-     "bridge": true,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": "observed"
     }
    ],
    "places": [
     {
      "id": "B",
-     "name": "Village B",
      "route": false,
-     "extra_minutes_to_main_town": null,
-     "people": 400,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": null
     },
     {
      "id": "C",
-     "name": "Village C",
      "route": false,
-     "extra_minutes_to_main_town": null,
-     "people": 300,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": null
     }
    ]
   },
@@ -271,6 +293,7 @@
      "lost_time_eur": null,
      "extra_km_eur": null,
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -282,6 +305,7 @@
      "lost_time_eur": null,
      "extra_km_eur": null,
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -303,6 +327,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     }
    ],
@@ -330,6 +355,7 @@
     "output_exposed_eur_per_day": 21000,
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
     "extra_minutes_main_corridor": null,
     "label": "Assumed",
     "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
@@ -337,47 +363,25 @@
    "sections": [
     {
      "id": "X1",
-     "name": "Road A - B (crossing X1)",
      "status": "closed",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 200,
-     "bridge": false,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": null
     },
     {
      "id": "X2",
-     "name": "Road A - C (crossing X2)",
      "status": "closed",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 120,
-     "bridge": true,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": null
     }
    ],
    "places": [
     {
      "id": "B",
-     "name": "Village B",
      "route": false,
-     "extra_minutes_to_main_town": null,
-     "people": 400,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": null
     },
     {
      "id": "C",
-     "name": "Village C",
      "route": false,
-     "extra_minutes_to_main_town": null,
-     "people": 300,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": null
     }
    ]
   },
@@ -405,6 +409,7 @@
       "p90": 1170.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -426,6 +431,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -447,6 +453,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     }
    ],
@@ -474,6 +481,7 @@
     "output_exposed_eur_per_day": 0,
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
     "extra_minutes_main_corridor": 20.0,
     "label": "Assumed",
     "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
@@ -481,47 +489,25 @@
    "sections": [
     {
      "id": "X1",
-     "name": "Road A - B (crossing X1)",
      "status": "closed",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 200,
-     "bridge": false,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": null
     },
     {
      "id": "X2",
-     "name": "Road A - C (crossing X2)",
      "status": "open",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 120,
-     "bridge": true,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": null
     }
    ],
    "places": [
     {
      "id": "B",
-     "name": "Village B",
      "route": true,
-     "extra_minutes_to_main_town": 20.0,
-     "people": 400,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": 20.0
     },
     {
      "id": "C",
-     "name": "Village C",
      "route": true,
-     "extra_minutes_to_main_town": 0.0,
-     "people": 300,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": 0.0
     }
    ]
   },
@@ -549,6 +535,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -570,6 +557,7 @@
       "p90": 420.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -591,6 +579,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     }
    ],
@@ -618,6 +607,7 @@
     "output_exposed_eur_per_day": 0,
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
     "extra_minutes_main_corridor": 0.0,
     "label": "Assumed",
     "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
@@ -625,47 +615,25 @@
    "sections": [
     {
      "id": "X1",
-     "name": "Road A - B (crossing X1)",
      "status": "open",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 200,
-     "bridge": false,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": null
     },
     {
      "id": "X2",
-     "name": "Road A - C (crossing X2)",
      "status": "closed",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 120,
-     "bridge": true,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": null
     }
    ],
    "places": [
     {
      "id": "B",
-     "name": "Village B",
      "route": true,
-     "extra_minutes_to_main_town": 0.0,
-     "people": 400,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": 0.0
     },
     {
      "id": "C",
-     "name": "Village C",
      "route": true,
-     "extra_minutes_to_main_town": 10.0,
-     "people": 300,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": 10.0
     }
    ]
   },
@@ -693,6 +661,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -714,6 +683,7 @@
       "p90": 420.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -735,6 +705,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     }
    ],
@@ -762,6 +733,7 @@
     "output_exposed_eur_per_day": 0,
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
     "extra_minutes_main_corridor": 15.0,
     "label": "Assumed",
     "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
@@ -769,47 +741,25 @@
    "sections": [
     {
      "id": "X1",
-     "name": "Road A - B (crossing X1)",
      "status": "slow",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 200,
-     "bridge": false,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": null
     },
     {
      "id": "X2",
-     "name": "Road A - C (crossing X2)",
      "status": "closed",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 120,
-     "bridge": true,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": null
     }
    ],
    "places": [
     {
      "id": "B",
-     "name": "Village B",
      "route": true,
-     "extra_minutes_to_main_town": 15.0,
-     "people": 400,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": 15.0
     },
     {
      "id": "C",
-     "name": "Village C",
      "route": true,
-     "extra_minutes_to_main_town": 25.0,
-     "people": 300,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": 25.0
     }
    ]
   },
@@ -837,6 +787,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -858,6 +809,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -879,6 +831,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     }
    ],
@@ -906,6 +859,7 @@
     "output_exposed_eur_per_day": 0,
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
     "extra_minutes_main_corridor": 15.0,
     "label": "Assumed",
     "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
@@ -913,47 +867,25 @@
    "sections": [
     {
      "id": "X1",
-     "name": "Road A - B (crossing X1)",
      "status": "slow",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 200,
-     "bridge": false,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": null
     },
     {
      "id": "X2",
-     "name": "Road A - C (crossing X2)",
      "status": "open",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 120,
-     "bridge": true,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": null
     }
    ],
    "places": [
     {
      "id": "B",
-     "name": "Village B",
      "route": true,
-     "extra_minutes_to_main_town": 15.0,
-     "people": 400,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": 15.0
     },
     {
      "id": "C",
-     "name": "Village C",
      "route": true,
-     "extra_minutes_to_main_town": 0.0,
-     "people": 300,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": 0.0
     }
    ]
   },
@@ -971,6 +903,7 @@
      "lost_time_eur": null,
      "extra_km_eur": null,
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -982,6 +915,7 @@
      "lost_time_eur": null,
      "extra_km_eur": null,
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -1003,6 +937,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     }
    ],
@@ -1030,6 +965,7 @@
     "output_exposed_eur_per_day": 21000,
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
     "extra_minutes_main_corridor": null,
     "label": "Assumed",
     "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
@@ -1037,47 +973,25 @@
    "sections": [
     {
      "id": "X1",
-     "name": "Road A - B (crossing X1)",
      "status": "confirmed_closed",
-     "evidence": "field",
-     "depth_class": null,
-     "flooded_m": 200,
-     "bridge": false,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": "field"
     },
     {
      "id": "X2",
-     "name": "Road A - C (crossing X2)",
      "status": "confirmed_closed",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 120,
-     "bridge": true,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": null
     }
    ],
    "places": [
     {
      "id": "B",
-     "name": "Village B",
      "route": false,
-     "extra_minutes_to_main_town": null,
-     "people": 400,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": null
     },
     {
      "id": "C",
-     "name": "Village C",
      "route": false,
-     "extra_minutes_to_main_town": null,
-     "people": 300,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": null
     }
    ]
   },
@@ -1105,6 +1019,7 @@
       "p90": 1170.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -1126,6 +1041,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -1147,6 +1063,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     }
    ],
@@ -1174,6 +1091,7 @@
     "output_exposed_eur_per_day": 0,
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
     "extra_minutes_main_corridor": 20.0,
     "label": "Assumed",
     "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
@@ -1181,47 +1099,25 @@
    "sections": [
     {
      "id": "X1",
-     "name": "Road A - B (crossing X1)",
      "status": "confirmed_closed",
-     "evidence": "field",
-     "depth_class": null,
-     "flooded_m": 200,
-     "bridge": false,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": "field"
     },
     {
      "id": "X2",
-     "name": "Road A - C (crossing X2)",
      "status": "confirmed_open",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 120,
-     "bridge": true,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
+     "evidence": null
     }
    ],
    "places": [
     {
      "id": "B",
-     "name": "Village B",
      "route": true,
-     "extra_minutes_to_main_town": 20.0,
-     "people": 400,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": 20.0
     },
     {
      "id": "C",
-     "name": "Village C",
      "route": true,
-     "extra_minutes_to_main_town": 0.0,
-     "people": 300,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+     "extra_minutes_to_main_town": 0.0
     }
    ]
   },
@@ -1249,6 +1145,7 @@
       "p90": 1170.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -1270,6 +1167,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -1291,6 +1189,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     }
    ],
@@ -1318,56 +1217,13 @@
     "output_exposed_eur_per_day": 0,
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
     "extra_minutes_main_corridor": 20.0,
     "label": "Assumed",
     "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
    },
-   "sections": [
-    {
-     "id": "X1",
-     "name": "Road A - B (crossing X1)",
-     "status": "closed",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 200,
-     "bridge": false,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
-    },
-    {
-     "id": "X2",
-     "name": "Road A - C (crossing X2)",
-     "status": "confirmed_open",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 120,
-     "bridge": true,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
-    }
-   ],
-   "places": [
-    {
-     "id": "B",
-     "name": "Village B",
-     "route": true,
-     "extra_minutes_to_main_town": 20.0,
-     "people": 400,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
-    },
-    {
-     "id": "C",
-     "name": "Village C",
-     "route": true,
-     "extra_minutes_to_main_town": 0.0,
-     "people": 300,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
-    }
-   ]
+   "sections": null,
+   "places": null
   },
   {
    "id": "S9",
@@ -1393,6 +1249,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -1414,6 +1271,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -1435,6 +1293,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     }
    ],
@@ -1462,56 +1321,13 @@
     "output_exposed_eur_per_day": 0,
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
     "extra_minutes_main_corridor": 0.0,
     "label": "Assumed",
     "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
    },
-   "sections": [
-    {
-     "id": "X1",
-     "name": "Road A - B (crossing X1)",
-     "status": "open",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 200,
-     "bridge": false,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
-    },
-    {
-     "id": "X2",
-     "name": "Road A - C (crossing X2)",
-     "status": "confirmed_open",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 120,
-     "bridge": true,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
-    }
-   ],
-   "places": [
-    {
-     "id": "B",
-     "name": "Village B",
-     "route": true,
-     "extra_minutes_to_main_town": 0.0,
-     "people": 400,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
-    },
-    {
-     "id": "C",
-     "name": "Village C",
-     "route": true,
-     "extra_minutes_to_main_town": 0.0,
-     "people": 300,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
-    }
-   ]
+   "sections": null,
+   "places": null
   },
   {
    "id": "S10",
@@ -1537,6 +1353,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -1558,6 +1375,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     },
     {
@@ -1579,6 +1397,7 @@
       "p90": 0.0
      },
      "label": "Assumed",
+     "at_most": false,
      "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
     }
    ],
@@ -1606,56 +1425,13 @@
     "output_exposed_eur_per_day": 0,
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
     "extra_minutes_main_corridor": 15.0,
     "label": "Assumed",
     "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
    },
-   "sections": [
-    {
-     "id": "X1",
-     "name": "Road A - B (crossing X1)",
-     "status": "slow",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 200,
-     "bridge": false,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
-    },
-    {
-     "id": "X2",
-     "name": "Road A - C (crossing X2)",
-     "status": "confirmed_open",
-     "evidence": null,
-     "depth_class": null,
-     "flooded_m": 120,
-     "bridge": true,
-     "importance": null,
-     "label": "Assumed",
-     "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
-    }
-   ],
-   "places": [
-    {
-     "id": "B",
-     "name": "Village B",
-     "route": true,
-     "extra_minutes_to_main_town": 15.0,
-     "people": 400,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
-    },
-    {
-     "id": "C",
-     "name": "Village C",
-     "route": true,
-     "extra_minutes_to_main_town": 0.0,
-     "people": 300,
-     "label": "Assumed",
-     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
-    }
-   ]
+   "sections": null,
+   "places": null
   }
  ],
  "options": [
@@ -1704,6 +1480,7 @@
    "output_exposed_eur": 21000,
    "avoided_eur_per_day": null,
    "pays_for_itself_sentence": null,
+   "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
    "rank": 1,
@@ -1756,6 +1533,7 @@
    "output_exposed_eur": 63000,
    "avoided_eur_per_day": null,
    "pays_for_itself_sentence": null,
+   "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
    "rank": 2,
@@ -1808,6 +1586,7 @@
    "output_exposed_eur": 126000,
    "avoided_eur_per_day": null,
    "pays_for_itself_sentence": null,
+   "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
    "rank": 3,
@@ -1851,6 +1630,7 @@
      "output_exposed_eur_per_day": 21000,
      "output_per_person_per_day_eur": 30,
      "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+     "at_most": false,
      "extra_minutes_main_corridor": null,
      "label": "Assumed",
      "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
@@ -1901,6 +1681,7 @@
       "output_exposed_eur": 21000,
       "avoided_eur_per_day": null,
       "pays_for_itself_sentence": null,
+      "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "rank": 1,
@@ -1953,6 +1734,7 @@
       "output_exposed_eur": 63000,
       "avoided_eur_per_day": null,
       "pays_for_itself_sentence": null,
+      "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "rank": 2,
@@ -2005,6 +1787,7 @@
       "output_exposed_eur": 126000,
       "avoided_eur_per_day": null,
       "pays_for_itself_sentence": null,
+      "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "rank": 3,
@@ -2045,6 +1828,7 @@
      "output_exposed_eur_per_day": 0,
      "output_per_person_per_day_eur": 30,
      "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+     "at_most": false,
      "extra_minutes_main_corridor": 20.0,
      "label": "Assumed",
      "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
@@ -2095,6 +1879,7 @@
       "output_exposed_eur": 0,
       "avoided_eur_per_day": null,
       "pays_for_itself_sentence": null,
+      "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "rank": 1,
@@ -2147,6 +1932,7 @@
       "output_exposed_eur": 0,
       "avoided_eur_per_day": null,
       "pays_for_itself_sentence": null,
+      "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "rank": 2,
@@ -2199,6 +1985,7 @@
       "output_exposed_eur": 0,
       "avoided_eur_per_day": null,
       "pays_for_itself_sentence": null,
+      "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "rank": 3,

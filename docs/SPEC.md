@@ -177,8 +177,8 @@ Decision 021, and `docs/spec/2026-11-28-verifiable-indirect-cost-system.md` for 
 | B3 | Show every result line with its two factors and their labels: "your figure" (Declared) and "our detour" | A person recomputes one line with a calculator | Should | Dec. 021 |
 | B4 | Send nothing the business types anywhere, and keep nothing after the page is closed. A missing figure gives "not entered", never zero | It works with the network off; after a reload the form is empty | Should | Dec. 021 |
 | B5 | Show next to every figure the business entered how far it was verified: Declared (typed), Documented (the document and page are named and the file's checksum is recorded), Confirmed (signed off by a named third party). Never show a higher level than was reached | Tried with one figure at each level | Should | The verifiable-system note, 4.3 |
-| B6 | Let the business save an evidence file for one flood: its figures with their levels, our facts (which road, which days, the detour) with their sources, and every result line. The file is saved on its own computer | The file opens and a person recomputes one line from it | Should | The same note, 4.1 |
-| B7 | Load several evidence files and show an event ledger: one line per source with its level; totals only over lines of the same kind | Three files give three lines and one total | If time | The same note, 4.4 |
+| B6 | ~~Save an evidence file of the business's figures~~ **Cut** (Ivan, 28 Nov 2026): a business's figures are sensitive. They are used for the computation only and never stored, saved or sent (B4) | - | Cut | Dec. 025 |
+| B7 | ~~Load several evidence files into an event ledger~~ **Cut** with B6 | - | Cut | Dec. 025 |
 | B8 | Add one line to the business's result: the ripple at its suppliers = its turnover lost on the days at risk × (the output multiplier of its sector − 1), from the national input-output table of Eurostat. Label it Modelled and say what it leaves out: customers, imports, other suppliers | One line recomputed by hand from the multiplier table | If time | The research brief, section 11 |
 
 ### 3.10 The proof of concept: what must run on Sunday
@@ -191,7 +191,6 @@ In this order. Each line is cut only after every line below it.
 | 2 | The business calculator on the worked example, with its lines and levels | T10 (done), the form |
 | 3 | Evros, 19 Feb 2026: the Copernicus flood map, the cut roads, the detour cost on road 51 from its counts | T2a, T4 |
 | 4 | Evros, 24 Feb, with "check first" on the main-road bridge | T2b |
-| 5 | The evidence file of one business | B6 |
 | 6 | Gabrovo with the one measured Galileo report | T6c, T6d |
 | 7 | Tsarevo: people cut off and the order of repairs | T6b |
 
@@ -258,9 +257,9 @@ The folders carry names of people, not of jobs, because each person has two jobs
 | `inputs` | Each uncertain input: low / most likely / high, label, source |
 | `sources` | The `sources.json` of the scenario folder, unchanged |
 | `traffic` | Per corridor: the vehicles per day used, low and high, label, provider and year, and which kind of value it is (C4); if time, the forest's value and range as background (D11) |
-| `sections` (per date) | id, name, status, evidence (`field`, `record`, `observed`, `modelled`), depth class, flooded metres, bridge, importance (`high`, `medium`, `low`: from the vehicles with no route and the detour cost that return when this section alone is reopened; the class limits are a setting) |
-| `states` (per date or step) | Per corridor: vehicles per day, extra minutes, extra km, lost time and extra km in euros (`likely`, `p10`, `p50`, `p90` each), or "no route". Totals: detour cost per day; vehicles a day with no route; people cut off; output exposed, with the value per person behind it |
-| `places` (per date) | id, name, extra minutes to the main town, route yes or no. It serves the "For residents" view (S10) |
+| `sections` (per date) | One row per date and section: date, id, name, depth class, flooded metres, bridge, importance (`high`, `medium`, `low`: from the vehicles with no route and the detour cost that return when this section alone is reopened; the class limits are a setting), label, source |
+| `states` (per date or step) | Per corridor: vehicles per day, extra minutes, extra km, lost time and extra km in euros (`likely`, `p10`, `p50`, `p90` each), or "no route". Totals: detour cost per day; vehicles a day with no route; people cut off; output exposed, with the value per person behind it. Per section: id, status, evidence (`field`, `record`, `observed`, `modelled`); per place: id, route yes or no, extra minutes to the main town. A state used only to cost an option under a "check first" answer has no sections and places (`null`): the map never draws it, and the file stays under 20 MB (X6) |
+| `places` | id, name, number of people, label, source; written once. Per date the route and the extra minutes to the main town are in the state of the date. It serves the "For residents" view (S10) |
 | `options` | id, name, actions; per date where the scenario has dates, over the steps where the option is a sequence of repairs: the date; lost time and extra km in euros (`likely`, `p10`, `p50`, `p90`), vehicle-days with no route, person-days cut off, output exposed, rank (by `likely`, within its date); share of repeats in which it ranks ahead of each other option; euros avoided per day; the "pays for itself" sentence |
 | `check_first` (per date) | section id, loss if wrong, the result if open and the result if closed, each in the form of an entry of `states` and of `options`; one sentence |
 | `field_reports` | As in `records.json`, with the engine's verdict (accepted, or second report needed) and its reason. Only an accepted report decides its section (P1) |
@@ -367,6 +366,7 @@ Q16 (does the published forest pass the check against our counts?): answered by 
 | 28 Nov 2026, evening | Section 3.8: the checks are goals, not gates; V1, V2, V3, V5 and C10 are Should; D3 no longer blocks T4 | Ivan: a proof of concept does not need to be fully verifiable |
 | 28 Nov 2026, evening | New B8 (if time): the ripple at a business's suppliers, from Leontief multipliers computed by us on Eurostat's input-output tables. CLIMADA's supply-chain module stays the named reference | Ivan: "can we use it in some way?" |
 | 28 Nov 2026, evening | New H7: no made-up data, proof of concept included; the engine refuses it | Ivan; decision 024 |
+| 28 Nov 2026, evening | Agreement B: `sections` and `places` written once (per date), each state holds only statuses and routes; B6 and B7 cut (business figures are never stored); C4's upper limit is marked `at_most` | The Evros file was 150 MB; Ivan: business figures are sensitive. Decision 025 |
 
 ## 8. How a part gets built: slices, plans, one review
 
