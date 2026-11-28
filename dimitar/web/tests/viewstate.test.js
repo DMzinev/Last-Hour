@@ -2380,7 +2380,10 @@ test("the cost by date: one row per date, each number read from that date's own 
     assert.equal(row.id, date.id);
     assert.equal(row.value.text, vs.format.integer(cost), "the number of " + date.id + " is the file's");
     assert.equal(row.value.label, "Assumed");
-    assert.deepEqual(row.action, { type: "choose_date", id: date.id });
+    // The row of the date on show carries "keep": a press on it throws nothing away.
+    assert.deepEqual(row.action, index === 0
+      ? { type: "choose_date", id: date.id, keep: true }
+      : { type: "choose_date", id: date.id });
     assert.equal(row.chosen, index === 0);
   });
   // S0 costs 0 a day and S2 costs 2,370: the larger one has the full bar.
@@ -2527,4 +2530,126 @@ test("the corridors behind the cost: one row per corridor of the state on show, 
   assert.match(marked.km_cost.text, /^at most /);
   // The second number no longer calls its corridor "the main corridor" as a fact.
   assert.equal(secondById(vs.prepare(model, start), "minutes").label, "extra on the corridor the calculation calls main");
+});
+// ---- After the review of the evening's changes (28 Nov 2026, 22:45) ----
+
+test("under an answer to \"check first\": no ring of an option, a note in its place, and a strip that says what it shows", () => {
+  const data = freshData();
+  withTwoDates(data.results[WORKED]);
+  const model = modelApi.create(data);
+  const start = vs.initial(model);
+  const before = vs.prepare(model, start);
+  assert.ok(before.map.option_marks.length > 0, "the worked example marks a road without an answer, so the test tests something");
+  assert.equal(before.map.option_marks_note, "");
+  assert.doesNotMatch(before.strip.note, /without your answer/);
+  ["open", "closed"].forEach((answer) => {
+    const answered = vs.reduce(start, { type: "answer_check_first", section: "X2", answer: answer });
+    before.options.rows.forEach((row) => {
+      const screen = vs.prepare(model, vs.reduce(answered, { type: "choose_option", id: row.id }));
+      assert.deepEqual(screen.map.option_marks, [], "no ring under the answer " + answer + ", option " + row.id);
+      assert.match(screen.map.option_marks_note, /While an answer to "check first" is on show/);
+    });
+    const shown = vs.prepare(model, answered);
+    assert.match(shown.strip.note, /without your answer to "check first"/);
+    // The strip keeps the numbers of the dates' own states.
+    assert.deepEqual(shown.strip.rows.map((row) => row.value.text), before.strip.rows.map((row) => row.value.text));
+  });
+});
+
+test("a press on the date that is on show throws nothing away; another date does", () => {
+  const data = freshData();
+  withTwoDates(data.results[WORKED]);
+  const model = modelApi.create(data);
+  let choices = vs.initial(model);
+  assert.equal(choices.date, null, "the page opens before any date is chosen");
+  choices = vs.reduce(choices, { type: "answer_check_first", section: "X2", answer: "open" });
+  choices = vs.reduce(choices, { type: "pick_section", id: "X2" });
+  const screen = vs.prepare(model, choices);
+  // Both rows of buttons that name the date on show: the timeline and the strip.
+  [screen.dates.items[0].action, screen.strip.rows[0].action].forEach((action) => {
+    const after = vs.prepare(model, vs.reduce(choices, action));
+    assert.deepEqual(after.chosen.check_first, screen.chosen.check_first, "the answer stays");
+    assert.equal(after.chosen.picked, "X2", "the pick stays");
+    assert.equal(after.chosen.date, screen.chosen.date);
+  });
+  [screen.dates.items[1].action, screen.strip.rows[1].action].forEach((action) => {
+    const after = vs.prepare(model, vs.reduce(choices, action));
+    assert.equal(after.chosen.check_first, null, "another date forgets the answer");
+    assert.equal(after.chosen.picked, null, "another date forgets the pick");
+    assert.equal(after.chosen.date, "day-1");
+  });
+});
+
+test("the lines under the tabs: what the euros are on every tab with euros, and that an answer is on show", () => {
+  const model = freshModel();
+  const start = vs.initial(model);
+  const on = (choices, tab) => vs.prepare(model, vs.reduce(choices, { type: "choose_panel", id: tab })).panels.notes;
+  // The tab "Now" draws both lines itself; the help shows no number.
+  assert.deepEqual(on(start, "now"), []);
+  assert.deepEqual(on(start, "help"), []);
+  ["check", "options"].forEach((tab) => {
+    const notes = on(start, tab);
+    assert.deepEqual(notes.map((note) => note.kind), ["scope"]);
+    assert.match(notes[0].text, /detour cost, one part of the indirect loss/);
+  });
+  assert.deepEqual(on(start, "numbers"), [], "the table carries the sentence itself");
+  const answered = vs.reduce(start, { type: "answer_check_first", section: "X2", answer: "open" });
+  const caseLine = vs.prepare(model, answered).case_line;
+  assert.equal(caseLine.answered, true);
+  ["check", "options", "numbers"].forEach((tab) => {
+    const answer = on(answered, tab).find((note) => note.kind === "answer");
+    assert.ok(answer, "the tab " + tab + " says that an answer is on show");
+    assert.equal(answer.text, caseLine.text);
+    assert.match(answer.text, /not a field report/);
+  });
+  assert.deepEqual(on(answered, "now"), []);
+  // A scenario shown from its folder has no euros and no answer: no line.
+  assert.deepEqual(folderScreen(null, [{ type: "choose_panel", id: "options" }]).screen.panels.notes, []);
+});
+
+test("the help of a scenario shown from its folder: its own parts, and no claim that the data do not hold", () => {
+  const screen = folderScreen(null, [{ type: "choose_panel", id: "help" }]).screen;
+  const titles = screen.help.items.map((item) => item.title);
+  screen.panels.items.filter((item) => item.id !== "help")
+    .forEach((item) => assert.ok(titles.includes(item.text), "the help explains the tab " + item.text));
+  assert.ok(titles.includes("Records"));
+  assert.ok(!titles.includes("Check first"), "no help for a tab that the scenario does not have");
+  assert.ok(!titles.includes("What the number rests on"));
+  const text = (title) => screen.help.items.find((item) => item.title === title).text;
+  assert.doesNotMatch(text("The map"), /white line is an open road/);
+  assert.match(text("The map"), /no status until a record gives it one/);
+  assert.match(text("Options"), /not ranked/);
+  assert.match(text("Now"), /no result of the calculation yet/);
+  screen.help.items.forEach((item) => assert.ok(item.text.length <= 700, item.title + " is short"));
+  // A scenario with a result keeps its own help, and no word on a ring that it never draws.
+  const withResult = vs.prepare(freshModel(), vs.initial(freshModel())).help.items;
+  assert.ok(!withResult.some((item) => item.title === "Records"));
+  assert.doesNotMatch(withResult.find((item) => item.title === "The map").text, /field report/);
+  assert.match(withResult.find((item) => item.title === "The map").text, /larger dashed ring marks the road you picked/);
+});
+
+test("the ring of a section stands in the middle of its line; a line of two points has it half-way", () => {
+  const screen = screenWith((results, data) => {
+    const line = data.maps[WORKED].sections.X2;
+    line.splice(1, line.length - 2);   // the two ends only
+  }, [{ type: "pick_section", id: "X2" }]);
+  const line = screen.map.sections.find((section) => section.id === "X2").line;
+  assert.equal(line.length, 2);
+  assert.deepEqual(screen.map.picked.position, [(line[0][0] + line[1][0]) / 2, (line[0][1] + line[1][1]) / 2]);
+  // The legend names the ring of the picked road only while a road is picked.
+  assert.equal(screen.map.picked_text, "Larger dashed ring: the road you picked");
+});
+
+test("a press on the ring of a record picks the road of that record", () => {
+  const screen = folderScreen().screen;
+  assert.ok(screen.map.markers.length > 0, "the folder of the fixture has a record on the map");
+  const pickable = screen.map.sections.filter((section) => section.pick_action !== null).map((section) => section.id);
+  screen.map.markers.forEach((marker) => {
+    if (pickable.includes(marker.section)) {
+      assert.deepEqual(marker.pick_action, { type: "pick_section", id: marker.section }, marker.id);
+    } else {
+      assert.equal(marker.pick_action, null, marker.id);
+    }
+  });
+  assert.ok(screen.map.markers.some((marker) => marker.pick_action !== null), "at least one ring lies on a road that can be picked");
 });

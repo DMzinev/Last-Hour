@@ -463,21 +463,36 @@
     helpItems: [
       ["What the page shows", "A flood closes roads. This page shows what the closures cost per day as detour cost: the lost time and the extra kilometres of the traffic on the roads that are cut. Detour cost is one part of the indirect loss; lost working time and stopped business are not counted. People cut off and vehicles with no route are counted, never priced."],
       ["Scenario and date", "Choose a scenario at the top. A scenario with several dates has them under the map: the map and every number follow the chosen date. A hypothetical scenario is marked as such beside its name. The address of the page keeps the scenario, the date and the tab, so a reload or a copied address opens the same view."],
-      ["The map", "A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open \"Legend\" under the map). Hatching is the water of the chosen date. A ring marks the place of a record or of a field report; a dashed yellow ring marks a road whose status the chosen option changes. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - zoom; with a mouse the map can be dragged."],
+      ["The map", "A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open \"Legend\" under the map). Hatching is the water of the chosen date. A dashed yellow ring marks a road whose status the chosen option changes; a larger dashed ring marks the road you picked. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - zoom; with a mouse the map can be dragged."],
       ["Now", "The number that leads is the people cut off when there are any, otherwise the detour cost per day. \"At most\" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. \"Low to high\" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below \"low\" and 1 in 10 exceeds \"high\"."],
       ["What the number rests on", "Under the lead number, \"What this number rests on\" says in plain words what makes it a worst case: how many roads are unclear and counted as closed, whether the satellite saw water on them, and how many places keep a longer route. \"The corridors behind this cost\" lists each corridor with its extra minutes and kilometres. Where a scenario has several dates, a strip shows the detour cost per day of each date; press a date to choose it."],
-      ["Check first", "The roads whose status is unclear. Each is counted as closed until a report arrives. \"Confirmed open\" or \"Confirmed closed\" switches the whole page to the result that the calculation prepared for that answer. One answer is kept at a time, and \"Take the answer back\" returns to the result of the date. \"Show on the map\" marks the road. An answer on this page is not a field report."],
+      ["Check first", "The roads whose status is unclear. Each is counted as closed until a report arrives. \"Confirmed open\" or \"Confirmed closed\" switches the whole page to the result that the calculation prepared for that answer. One answer is kept at a time, and \"Take the answer back\" returns to the result of the date. \"Show on the map\" marks the road. While an answer is on show, a line under the tabs says so, and the strip of dates keeps every date as the file gives it. An answer on this page is not a field report."],
       ["Options", "The options stand in the order the calculation gave them: fewest vehicle-days with no route first, then lowest detour cost. Press the name of an option to see its steps. The two bars of an option count different things and are never added."],
       ["Numbers and sources", "The table holds the numbers for now and for each option. Under it stand the sources of the data, the inputs of the calculation and the traffic of each corridor. Point at any number on the page to read its label and its source."],
       ["The five labels", "Every number says how we know it. Observed: seen or measured. Derived: computed from observed data. Modelled: produced by someone's computer model. Declared: typed in by a user from their own records (the business calculator, a page of its own). Assumed: our own assumption. A number computed from several inputs carries the label of its weakest input."],
       ["What the page does not do", "It computes nothing: every number is read from a results file made by the calculation. \"Not computed\" means that the file holds no value; it never means zero. A scenario without a results file shows its map, its records and its options, and no cost."],
       ["For a business", "The link at the top right opens the business calculator, a page of its own, where a business enters its own figures. It opens when this page is opened from the folder of the repository."]
-    ],    legendHeading: "Legend",
+    ],
+    // The help of a scenario that is shown from its folder (no results file):
+    // the texts that differ. null: the part does not exist for such a scenario.
+    helpFolder: {
+      "The map": "A line is a road. A road has no status until a record gives it one; the legend under the map (open \"Legend\") names each kind of line. A ring marks the place of a record. Press a marked road, or the ring on it, to read under the map what the record says; a larger dashed ring then marks the road you picked. The buttons + and - zoom; with a mouse the map can be dragged.",
+      "Now": "This scenario has no result of the calculation yet. The page shows what the folder of the scenario holds for the chosen date, and no cost.",
+      "What the number rests on": null,
+      "Check first": null,
+      "Options": "The options of the scenario as its folder states them, each with its steps. No calculation has run for them, so they are not ranked and carry no cost on this page.",
+      "Numbers and sources": "The sources of the data of the scenario and, where its folder has them, the traffic of its corridors or its traffic counts. Point at any number on the page to read its label and its source."
+    },
+    helpRecords: ["Records", "The closure records and the field reports of the scenario: what each says, where and when it holds, and its source. A record placed on a road gives that road its status on the map."],
+    legendHeading: "Legend",
     datesName: "Date",
     stripHeading: "Detour cost per day, date by date",
     stripNote: "Each bar is the detour cost per day of its date, drawn against the largest of the dates. Press a date to choose it.",
     stripName: "Cost by date",
+    stripWithoutAnswer: " The strip shows every date as the file gives it, without your answer to \"check first\"; your answer changes the number above.",
     optionRing: "Dashed yellow ring: a road whose status the chosen option changes",
+    optionRingAnswered: "While an answer to \"check first\" is on show, the roads that the chosen option changes are not marked.",
+    pickRing: "Larger dashed ring: the road you picked",
     calculatorText: "For a business: the calculator",
     calculatorHref: "../../ivan/calc/business.html",
     calculatorHint: "Opens the business calculator, a page of its own (ivan/calc/business.html). It opens when this page is opened from the folder of the repository.",
@@ -896,7 +911,7 @@
 
   // Actions:
   //   { type: "choose_scenario", id }
-  //   { type: "choose_date", id }
+  //   { type: "choose_date", id }         (keep: true on the date that is on show)
   //   { type: "choose_option", id }
   //   { type: "answer_check_first", section, answer: "open" | "closed" }
   //   { type: "clear_check_first", section }      (section may be left out)
@@ -935,8 +950,13 @@
     } else if (type === "choose_date") {
       if (next.date !== action.id) {
         next.date = action.id;
-        next.check_first = null;
-        delete next.picked;
+        // "keep" marks the button of the date that is on show already (the
+        // page opens on its first date before any date is chosen): nothing
+        // of that date is thrown away.
+        if (action.keep !== true) {
+          next.check_first = null;
+          delete next.picked;
+        }
       }
     } else if (type === "choose_option") {
       next.option = action.id;
@@ -1227,6 +1247,12 @@
     return { main: text, sub: "" };
   }
 
+  // The action of a date button. The button of the date that is on show
+  // carries "keep", so that pressing it throws nothing away.
+  function dateAction(id, chosenId) {
+    return id === chosenId ? { type: "choose_date", id: id, keep: true } : { type: "choose_date", id: id };
+  }
+
   function buildDates(dates, chosenId) {
     return {
       show: dates.length > 1,
@@ -1239,7 +1265,7 @@
           main: lines.main,
           sub: lines.sub,
           chosen: date.id === chosenId,
-          action: { type: "choose_date", id: date.id }
+          action: dateAction(date.id, chosenId)
         };
       })
     };
@@ -1252,7 +1278,7 @@
   // the options: the one scaling of numbers on the page). A press on a row
   // chooses its date. A scenario with one date, or without a results file,
   // has no such strip.
-  function buildStrip(results, dates, chosenId, calculated) {
+  function buildStrip(results, dates, chosenId, calculated, answered) {
     var numbers = [];
     var rows = dates.map(function (date) {
       var totals = read(stateById(results, date.state), F.stateTotals);
@@ -1263,7 +1289,7 @@
         label: date.label,
         chosen: date.id === chosenId,
         value: held(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger),
-        action: { type: "choose_date", id: date.id }
+        action: dateAction(date.id, chosenId)
       };
     });
     var largest = null;
@@ -1278,7 +1304,9 @@
       show: calculated && rows.length > 1 && numbers.some(isNumber),
       name: TEXT.stripName,
       heading: TEXT.stripHeading,
-      note: TEXT.stripNote,
+      // Under an answer the lead number is the answer's; the strip stays the
+      // dates as the file gives them, and says so.
+      note: TEXT.stripNote + (answered ? TEXT.stripWithoutAnswer : ""),
       rows: rows
     };
   }
@@ -2496,6 +2524,16 @@
     return ids;
   }
 
+  // Where the ring of a section is drawn: the middle point of its line as the
+  // map file gives it. A line of two points has no middle point, so the ring
+  // stands half-way between its two ends. Placing a mark is display work.
+  function middleOf(line) {
+    if (line.length === 2 && Array.isArray(line[0]) && Array.isArray(line[1])) {
+      return [(line[0][0] + line[1][0]) / 2, (line[0][1] + line[1][1]) / 2];
+    }
+    return line[Math.floor(line.length / 2)];
+  }
+
   // The picked section of the map, for its mark and for the line under the
   // map: its id, what we know about it (the words of its hover text) and the
   // place of the mark (the middle point of its line as the map file gives it).
@@ -2506,7 +2544,7 @@
         found = {
           id: section.id,
           text: section.hover,
-          position: section.line[Math.floor(section.line.length / 2)]
+          position: middleOf(section.line)
         };
       }
     });
@@ -2532,6 +2570,8 @@
       info_empty_text: "",
       option_marks: [],
       option_marks_text: "",
+      option_marks_note: "",
+      picked_text: "",
       markers: [],
       markers_legend: { show: false, text: "", css_class: "record-mark record-mark-sample" },
       legend_heading: TEXT.legendHeading,
@@ -2679,6 +2719,15 @@
       });
     });
 
+    // The ring of a record lies over its road and takes the press meant for
+    // it: a press on the ring picks that road, where the road can be picked.
+    markers.forEach(function (marker) {
+      var road = sections.filter(function (section) {
+        return section.id === marker.section && section.pick_action !== null;
+      })[0];
+      marker.pick_action = road ? road.pick_action : null;
+    });
+
     // The legend of the rings: what the records behind them say.
     var ringWords = [];
     markers.forEach(function (marker) {
@@ -2786,9 +2835,13 @@
       option_marks: sections.filter(function (section) {
         return list(about.optionSections).indexOf(section.id) !== -1;
       }).map(function (section) {
-        return { id: section.id, position: section.line[Math.floor(section.line.length / 2)] };
+        return { id: section.id, position: middleOf(section.line) };
       }),
       option_marks_text: TEXT.optionRing,
+      // Said in the legend while an answer is on show and no ring is drawn.
+      option_marks_note: isText(about.optionNote) ? about.optionNote : "",
+      // The words of the legend for the ring of the picked road.
+      picked_text: TEXT.pickRing,
       markers: markers,
       // The ring of the legend is drawn as the rings on the map are: where
       // all records say the same, in the class of that status; where they
@@ -3042,14 +3095,25 @@
     };
   }
 
-  // The help: the same words for every scenario.
-  function buildHelp() {
-    return {
-      heading: TEXT.helpHeading,
-      items: TEXT.helpItems.map(function (pair) {
-        return { title: pair[0], text: pair[1] };
-      })
-    };
+  // The help. A scenario with a result gets the texts as written; a scenario
+  // shown from its folder gets its own text for the parts that differ, none
+  // for the parts it does not have, and one for its tab "Records".
+  function buildHelp(folderOnly, tabIds) {
+    var items = [];
+    TEXT.helpItems.forEach(function (pair) {
+      var text = pair[1];
+      if (folderOnly === true && hasOwn(TEXT.helpFolder, pair[0])) {
+        text = TEXT.helpFolder[pair[0]];
+      }
+      if (text === null) {
+        return;
+      }
+      items.push({ title: pair[0], text: text });
+      if (pair[0] === TEXT.panelNames.options && list(tabIds).indexOf("records") !== -1) {
+        items.push({ title: TEXT.helpRecords[0], text: TEXT.helpRecords[1] });
+      }
+    });
+    return { heading: TEXT.helpHeading, items: items };
   }
 
   function buildSources(results, placeNames) {
@@ -3198,7 +3262,11 @@
       calculated: !folderOnly,
       fitChoice: asked.map_fit,
       picked: asked.picked,
-      optionSections: folderOnly ? [] : changedByOption(results, shown.options, options.chosen, heldStatus),
+      // Under an answer to "check first" the options on show are the answer's
+      // and are compared with another state than the date's own: no ring then.
+      optionSections: (folderOnly || shown.answered !== null)
+        ? [] : changedByOption(results, shown.options, options.chosen, heldStatus),
+      optionNote: (!folderOnly && shown.answered !== null) ? TEXT.optionRingAnswered : "",
       shown: shown
     });
 
@@ -3235,9 +3303,23 @@
     };
     var tabIds = V.panels.filter(function (id) { return hasPart[id]; });
     var panelId = tabIds.indexOf(asked.panel) !== -1 ? asked.panel : tabIds[0];
+    // The lines under the tabs. The sentence on what the euros are, and the
+    // line that says an answer is on show, are drawn in the tab "Now"; on the
+    // other tabs that show numbers they are said here, so that no tab shows
+    // euros without them.
+    var tabNotes = [];
+    if (has && !folderOnly) {
+      if (panelId === "check" || panelId === "options") {
+        tabNotes.push({ kind: "scope", text: lead.scope });
+      }
+      if (caseLine.answered && (panelId === "check" || panelId === "options" || panelId === "numbers")) {
+        tabNotes.push({ kind: "answer", text: caseLine.text });
+      }
+    }
     var panels = {
       name: TEXT.panelsName,
       chosen: panelId,
+      notes: tabNotes,
       items: tabIds.map(function (id) {
         return { id: id, text: TEXT.panelNames[id], chosen: id === panelId, action: { type: "choose_panel", id: id } };
       })
@@ -3258,12 +3340,12 @@
         map_fit: mapScreen.fit.choice, panel: panelId, picked: pickedId
       },
       panels: panels,
-      help: buildHelp(),
+      help: buildHelp(folderOnly, tabIds),
       banner: banner,
       notice: buildNotice(results),
       scenarios: buildScenarios(model, scenarioId),
       dates: buildDates(dates, dateId),
-      strip: buildStrip(results, dates, dateId, has),
+      strip: buildStrip(results, dates, dateId, has, shown.answered !== null),
       rests_on: restsOn,
       corridors: corridors,
       story: buildStory(scenarioId !== null ? storyOf(model, scenarioId) : { story: null, testData: false }),

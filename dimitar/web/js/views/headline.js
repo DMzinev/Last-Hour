@@ -132,6 +132,17 @@
     if (main && main.setAttribute) {
       main.setAttribute("data-panel", panels.chosen);
     }
+    // The lines under the tabs (what the euros are; that an answer is on
+    // show), on the tabs where the lead block is out of sight.
+    var notes = dom.mount("view-tabnotes");
+    if (notes) {
+      dom.clear(notes);
+      if (dom.showMount(notes, panels.notes.length > 0)) {
+        panels.notes.forEach(function (note) {
+          notes.appendChild(dom.el("p", note.kind === "answer" ? "case-line case-answered" : "scope-line", note.text));
+        });
+      }
+    }
     // One tab only: nothing to choose, so no row of tabs.
     if (!dom.showMount(mount, panels.items.length > 1)) {
       return;

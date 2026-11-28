@@ -66,7 +66,7 @@
   // prepared results side by side ("if closed", "if open"); on the right the
   // two answer buttons. The engine's sentence, the note and what we lose if
   // we act on the wrong status sit behind one line, "Details".
-  function item(entry, send, detailsHeading) {
+  function item(entry, send, detailsHeading, openRows) {
     var box = dom.el("li", "check-item");
     if (entry.answer) {
       box.classList.add("check-answered");
@@ -116,7 +116,10 @@
     // shows the section on the map and what we know about it (a second press
     // takes the mark away).
     var foot = dom.el("div", "check-foot");
-    foot.appendChild(dom.folded("check-details", detailsHeading, details));
+    var fold = dom.folded("check-details", detailsHeading, details);
+    fold.setAttribute("data-section", String(entry.section));
+    fold.open = openRows.indexOf(String(entry.section)) !== -1;
+    foot.appendChild(fold);
     if (entry.pick && entry.pick.show) {
       var pickKey = ["check", entry.section, "pick"].join(":");
       foot.appendChild(dom.button(entry.pick.text, "text-button pick-button", entry.pick.action, send, pickKey, entry.picked === true));
@@ -125,10 +128,10 @@
     return box;
   }
 
-  function listOf(entries, send, detailsHeading) {
+  function listOf(entries, send, detailsHeading, openRows) {
     var list = dom.el("ul", "check-list");
     entries.forEach(function (entry) {
-      list.appendChild(item(entry, send, detailsHeading));
+      list.appendChild(item(entry, send, detailsHeading, openRows));
     });
     return list;
   }
@@ -150,6 +153,16 @@
     var oldFold = typeof mount.querySelector === "function" ? mount.querySelector(".check-fold") : null;
     var wasOpen = oldFold !== null && oldFold !== undefined && oldFold.open === true
       && oldFold.getAttribute("data-count") === String(view.more.length);
+    // The same holds for the "Details" of a row: the rows whose fold is open
+    // are remembered by the id of their section.
+    var openRows = [];
+    if (typeof mount.querySelectorAll === "function") {
+      Array.prototype.forEach.call(mount.querySelectorAll(".check-details"), function (node) {
+        if (node.open === true) {
+          openRows.push(node.getAttribute("data-section"));
+        }
+      });
+    }
     dom.clear(mount);
 
     mount.appendChild(dom.el("h2", "section-heading", view.heading));
@@ -160,12 +173,12 @@
       mount.appendChild(dom.el("p", "note", view.empty_text));
     }
 
-    mount.appendChild(listOf(view.items, send, view.details_heading));
+    mount.appendChild(listOf(view.items, send, view.details_heading, openRows));
 
     // The further sections, folded behind one line. The fold stays open
     // while one of them carries an answer.
     if (view.more.length) {
-      var fold = dom.folded("check-fold", view.more_heading, listOf(view.more, send, view.details_heading));
+      var fold = dom.folded("check-fold", view.more_heading, listOf(view.more, send, view.details_heading, openRows));
       fold.open = view.more_open || wasOpen;
       fold.setAttribute("data-count", String(view.more.length));
       mount.appendChild(fold);

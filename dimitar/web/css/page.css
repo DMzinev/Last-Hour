@@ -85,6 +85,9 @@ html {
   background: var(--ground);
   overflow-x: clip;
   scrollbar-color: var(--line) var(--ground);
+  /* The room of the scroll bar is kept, so that a bar that comes or goes does
+     not change the width of the map (the map is fitted anew when it does). */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -455,10 +458,13 @@ a:focus-visible,
   background: var(--panel);
 }
 
+/* A date is short and stays on one line by its own length; a label that is a
+   whole sentence (a scenario whose dates are periods) wraps in its button. */
 .date-main {
   font-size: var(--size-note);
   font-weight: 500;
-  white-space: nowrap;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .date-sub {
@@ -494,6 +500,24 @@ a:focus-visible,
 
 .tab-button {
   font-weight: 500;
+}
+
+/* The row of tabs and the column of the map clip what lies outside them, so
+   the focus ring of their buttons is drawn inside the button. */
+.tab-button:focus-visible,
+.date-button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* The lines under the tabs: what the euros are, and that an answer is on show. */
+.tab-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.tab-notes .case-line {
+  margin-top: 0;
 }
 
 /* One part at a time, on a screen: the main element names the tab on show
@@ -812,8 +836,14 @@ a:focus-visible,
   stroke-dasharray: 3 4;
 }
 
-.option-ring-sample {
+.option-ring-sample,
+.pick-ring-sample {
   stroke-width: 2;
+}
+
+/* The ring of a record takes a press: it picks the road under it. */
+.record-mark.is-pickable {
+  cursor: pointer;
 }
 
 /* The legend, inside the panel, under a rule, behind one line: open on a
@@ -1480,48 +1510,51 @@ thead th.col-chosen {
 }
 
 .check-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-1) var(--space-5);
-  align-items: start;
   padding: var(--space-3) 0 var(--space-1);
   border-top: 1px solid var(--line);
   font-size: var(--size-note);
 }
 
-/* The name stands beside the buttons; the two prepared results run under
-   both, across the whole row, so that they are not squeezed. */
+/* The name stands beside the buttons while both have room. The name keeps a
+   width that a road name can be read in; where the row is narrower than the
+   two together (a third button after an answer, a small window), the buttons
+   go under the name. The two prepared results run across the whole row. */
 .check-facts {
   display: contents;
 }
 
 .check-facts > .item-heading {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: center;
+  order: 1;
+  flex: 1 1 15rem;
   min-width: 0;
-}
-
-.check-facts > p {
-  grid-column: 1 / -1;
 }
 
 .check-buttons {
   display: flex;
+  flex: 0 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
   gap: var(--space-2) var(--space-3);
-  grid-column: 2;
-  grid-row: 1;
+  order: 2;
+  max-width: 100%;
+}
+
+.check-facts > p {
+  order: 3;
+  flex: 1 1 100%;
 }
 
 .check-foot {
   display: flex;
+  flex: 1 1 100%;
   align-items: flex-start;
   justify-content: space-between;
   gap: 0 var(--space-4);
-  grid-column: 1 / -1;
+  order: 4;
 }
 
 .check-details {
@@ -1807,19 +1840,9 @@ thead th.col-chosen {
     text-align: left;
   }
 
-  /* A section to check: the buttons go under its numbers. */
-  .check-item {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .check-buttons {
-    justify-content: flex-start;
-    grid-column: 1;
-    grid-row: auto;
-  }
-
+  /* A section to check: its name takes the line, the buttons go under it. */
   .check-facts > .item-heading {
-    grid-row: auto;
+    flex-basis: 100%;
   }
 
   /* The table scrolls sideways in its own box; the column that names the
@@ -1869,7 +1892,7 @@ thead th.col-chosen {
   .timeline,
   .check-buttons,
   .leaflet-control-container,
-  button:not(.option-name) {
+  button:not(.option-name):not(.strip-row) {
     display: none !important;
   }
 
@@ -1906,6 +1929,7 @@ thead th.col-chosen {
   .map-field,
   .map-field *,
   .bar-part,
+  .strip-bar,
   .key {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -1916,5 +1940,14 @@ thead th.col-chosen {
   .report,
   tr {
     break-inside: avoid;
+  }
+
+  /* A row of the strip is a button on a screen; on paper it is a plain row. */
+  .strip-row {
+    cursor: default;
+  }
+
+  .tab-notes {
+    display: none;
   }
 }

@@ -381,6 +381,16 @@
         interactive: true
       });
       ring.bindTooltip(hoverText(marker.hover), { sticky: true, className: "map-hover", opacity: 1 });
+      // The ring lies over the road of its record and takes the press meant
+      // for it: a press on the ring picks that road.
+      if (marker.pick_action) {
+        ring.options.className = marker.css_class + " is-pickable";
+        ring.on("click", function () {
+          if (k.send) {
+            k.send(marker.pick_action);
+          }
+        });
+      }
       ring.addTo(k.group);
     });
   }
@@ -521,6 +531,9 @@
     if (view.option_marks.length) {
       states.appendChild(legendEntry(ringSample("option-ring option-ring-sample"), view.option_marks_text));
     }
+    if (view.picked) {
+      states.appendChild(legendEntry(ringSample("pick-ring pick-ring-sample"), view.picked_text));
+    }
     k.legend.appendChild(states);
 
     if (view.widths.length) {
@@ -544,7 +557,7 @@
       });
       k.legend.appendChild(water);
     }
-    [view.widths_text, view.water.note, view.fit.note, view.not_drawn_text].forEach(function (note) {
+    [view.option_marks_note, view.widths_text, view.water.note, view.fit.note, view.not_drawn_text].forEach(function (note) {
       if (note) {
         k.legend.appendChild(dom.el("p", "legend-note", note));
       }

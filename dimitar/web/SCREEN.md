@@ -58,11 +58,16 @@ A figure that is not computed never holds a digit in `text` or `full`.
 | Field | Type | Meaning |
 |---|---|---|
 | `page` | object | The title and the sentence on the detour cost (section 4) |
-| `chosen` | object | The choices as resolved: `scenario`, `date`, `option` (ids or null), `check_first` (`{section, answer}` or null), `map_fit` (`"affected"` or `"whole"`). For reading only |
+| `chosen` | object | The choices as resolved: `scenario`, `date`, `option` (ids or null), `check_first` (`{section, answer}` or null), `map_fit` (`"affected"` or `"whole"`), `panel` (the id of the tab on show), `picked` (the id of the picked section or null). For reading only |
+| `panels` | object | The tabs of the right side and the lines under them (the notes of section 12, 20:38 and 22:45) |
+| `help` | object | The help of the page, a tab of its own (the notes of section 12, 20:59 and 22:45) |
 | `banner` | object | Section 5 |
 | `notice` | object | The test-data notice (section 5) |
 | `scenarios` | list | The scenario switch (section 6) |
 | `dates` | object | The date switch (section 6) |
+| `strip` | object | The detour cost per day of every date (the notes of section 12, 21:22) |
+| `rests_on` | object | What the lead number rests on (the notes of section 12, 22:34) |
+| `corridors` | object | The corridors behind the cost (the notes of section 12, 22:34) |
 | `story` | object | The story of the scenario, above the lead number (section 16) |
 | `records` | object | The records of a scenario folder without a results file (section 17) |
 | `lead` | object | The lead number (section 7) |
@@ -303,6 +308,19 @@ Where the report carries no label, `time`, `error`, `satellites` and `galileo` h
 | `sections[]` | list | Every line of the map file |
 | `markers[]` | list | Only for a scenario without a results file: one ring per record that holds on the chosen date (below). Empty otherwise |
 | `markers_legend` | object | `show`, `text`: what the records behind the rings say (`"Ring: a record that says closed"`; `"Ring: a record, status not computed"`); `css_class`: the class of the ring in the legend (where all records say the same, the class of the rings on the map plus `record-mark-in-legend`; where they differ, `record-mark record-mark-sample`) |
+| `water` | object | The water of the chosen date |
+| `places[]` | list | `id`, `name` (may be `""`), `named`, `position` `[lon, lat]`. Draw with a circle marker and a text label. **The order matters:** where two names would meet, the earlier one is written. First the main town of the scenario; then, for a scenario folder, the places by their number of people, larger first; then the rest as the map file has them. The number of people is used for this order only and is shown nowhere. **A results file lists the places of a state without the main town, so it holds no name for it: the page writes `"Main town"` there, which is what the file does say about that place.** A place without a name is drawn as an unnamed dot |
+| `legend[]` | list | The statuses that are on the map now: `status`, `text`, `style` (as below). Without a results file a plain road has status `"none"` and the text "Road (no status yet)", and a status reads "Closed, from a record" |
+| `widths[]` | list of 3, or empty | `importance`, `text`, `weight` in px. Empty unless a section on show carries an importance |
+| `widths_text` | text | `"Importance of the sections: not computed, so every section is drawn in the same width."` for a results file whose sections carry no importance; `""` otherwise |
+| `not_drawn_text` | text | A sentence when some sections of the results file, or a section that a record names, have no line; `""` otherwise |
+| `picked` | object or null | The picked section: `id`, `text` (its hover text, written under the map), `position` (the middle point of its line; half-way between the two ends of a line of two points) |
+| `info_empty_text` | text | The line under the map while nothing is picked |
+| `picked_text` | text | The words of the legend for the ring of the picked road; drawn only while a road is picked |
+| `option_marks[]` | list | `id`, `position`: the sections that the chosen option changes. Empty while an answer to "check first" is on show |
+| `option_marks_text` | text | The words of the legend for those rings |
+| `option_marks_note` | text | A sentence for the legend while an answer is on show and no such ring is drawn; `""` otherwise |
+| `legend_heading` | text | "Legend": the line that the legend sits behind |
 
 Changes of 28 Nov 2026, 20:14, after the hunt for bugs (they hold for sections 5, 10 and 13 as well):
 
@@ -323,12 +341,7 @@ Changes of 28 Nov 2026, 20:38, for the simpler page (`docs/plan/2026-11-28-dimit
 - **The design work** (21:22): `strip` (new, top level): `show` (a scenario with a results file and more than one date), `name`, `heading`, `note`, `rows[]` with `id`, `main` and `label` (the date), `chosen`, `value` (a figure: the detour cost per day of that date's own state), `share` and `width` (against the largest of the dates), `action` (`choose_date`). `map.option_marks[]` (`id`, `position`) and `map.option_marks_text`: the sections whose status a state of a step of the chosen option gives differently from the date's own state. `page.calculator` (`text`, `href`, `hint`): the link to the business calculator. Two functions beside `prepare`: `toAddress(choices)` and `fromAddress(text, model)`: the scenario, the date and the tab as a piece of the address of the page.
 - **After the audit of the Evros numbers** (22:34): `rests_on` (new, top level): `show`, `heading` ("What this number rests on"), `notes[]`: sentences drawn right under the lead number: that "at most" means a borrowed count (when the totals carry `at_most`); how many sections of the state on show are unclear and so counted as closed, and on how many of them the evidence is `modelled`; how many places of the date's own state keep a longer route to the main town, with the longest delay and its place (not under an answer). The page counts rows and compares; it adds nothing up. `corridors` (new, top level): `show`, `heading`, `note`, `rows[]` from `states[].corridors` of the state on show: `id`, `name` (as the traffic block names it), `has_route`, `no_route_text`, `vehicles`, `minutes` and `km` (figures with one decimal and a plus sign), `lost` and `km_cost` (figures; "at most" where the row carries `at_most`). The label of the second number `minutes` is "extra on the corridor the calculation calls main". A change of the part of the address after "#" opens that view without a reload.
 - **`map`** gains `legend_heading` ("Legend"): the legend sits behind that line, open on a window at least 1,100 px high.
-| `water` | object | The water of the chosen date |
-| `places[]` | list | `id`, `name` (may be `""`), `named`, `position` `[lon, lat]`. Draw with a circle marker and a text label. **The order matters:** where two names would meet, the earlier one is written. First the main town of the scenario; then, for a scenario folder, the places by their number of people, larger first; then the rest as the map file has them. The number of people is used for this order only and is shown nowhere. **A results file lists the places of a state without the main town, so it holds no name for it: the page writes `"Main town"` there, which is what the file does say about that place.** A place without a name is drawn as an unnamed dot |
-| `legend[]` | list | The statuses that are on the map now: `status`, `text`, `style` (as below). Without a results file a plain road has status `"none"` and the text "Road (no status yet)", and a status reads "Closed, from a record" |
-| `widths[]` | list of 3, or empty | `importance`, `text`, `weight` in px. Empty unless a section on show carries an importance |
-| `widths_text` | text | `"Importance of the sections: not computed, so every section is drawn in the same width."` for a results file whose sections carry no importance; `""` otherwise |
-| `not_drawn_text` | text | A sentence when some sections of the results file, or a section that a record names, have no line; `""` otherwise |
+- **After the review of the evening's changes** (22:45, `docs/reviews/2026-11-28-page-review-of-the-evening.md`): `panels.notes[]` (`kind`: `scope` or `answer`, `text`): the lines under the tabs, drawn into `view-tabnotes`: the sentence on the detour cost on the tabs `check` and `options`, and the line of `case_line` on `check`, `options` and `numbers` while an answer is on show (the tab `now` draws both itself). The action of the date that is on show carries `keep: true`: a press on it throws away neither the answer nor the pick. `strip.note` gains one sentence under an answer (the strip keeps the dates as the file gives them). `map.markers[]` gain `pick_action` (the pick of the road of the record, or null): the ring lies over the road and takes its press. `help.items[]` differ for a scenario shown from its folder (`TEXT.helpFolder`, `TEXT.helpRecords`): no "Check first", a text on "Records".
 
 `fit`: the two fits of the map.
 

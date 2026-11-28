@@ -52,17 +52,35 @@
     return active && active.getAttribute ? active.getAttribute("data-key") : null;
   }
 
+  // Puts the focus on the button with this name. Where that button is gone
+  // after the redraw (for example "Take the answer back", which exists only
+  // while an answer stands), the focus goes to the first button of the same
+  // group: the name of a button is "group:...:button".
   function focusKey(key) {
     if (!key) {
       return;
     }
-    Array.prototype.some.call(doc.querySelectorAll("[data-key]"), function (node) {
-      if (node.getAttribute("data-key") !== key) {
-        return false;
-      }
-      node.focus({ preventScroll: true });
-      return true;
-    });
+    var nodes = Array.prototype.slice.call(doc.querySelectorAll("[data-key]"));
+    var group = key.slice(0, key.lastIndexOf(":") + 1);
+    var same = nodes.filter(function (node) { return node.getAttribute("data-key") === key; });
+    var near = group ? nodes.filter(function (node) { return node.getAttribute("data-key").indexOf(group) === 0; }) : [];
+    var target = same[0] || near[0];
+    if (target) {
+      target.focus({ preventScroll: true });
+    }
+  }
+
+  // After "Show on the map": where the map is out of sight (a narrow window,
+  // where it stands above the lists), bring it into sight.
+  function showMapIfHidden() {
+    var map = doc.getElementById("view-map");
+    if (!map || typeof map.getBoundingClientRect !== "function" || typeof map.scrollIntoView !== "function") {
+      return;
+    }
+    var box = map.getBoundingClientRect();
+    if (box.bottom < 0 || box.top > root.innerHeight) {
+      map.scrollIntoView({ block: "start" });
+    }
   }
 
   function draw() {
@@ -84,6 +102,27 @@
   function send(action) {
     choices = state.reduce(choices, action);
     draw();
+    if (action && action.type === "pick_section" && choices.picked !== undefined) {
+      showMapIfHidden();
+    }
+  }
+
+  // Paper shows every part: a text that is folded behind one line on the
+  // screen (the legend of the map, the "Details" of a row) is opened for the
+  // print and closed again after it. Whether a fold is open is how the page
+  // is drawn, not a choice.
+  var openedForPrint = [];
+  if (typeof root.addEventListener === "function") {
+    root.addEventListener("beforeprint", function () {
+      openedForPrint = Array.prototype.filter.call(doc.querySelectorAll("details"), function (fold) {
+        return fold.open !== true;
+      });
+      openedForPrint.forEach(function (fold) { fold.open = true; });
+    });
+    root.addEventListener("afterprint", function () {
+      openedForPrint.forEach(function (fold) { fold.open = false; });
+      openedForPrint = [];
+    });
   }
 
   // An address typed or pasted into the same window (only the part after "#"

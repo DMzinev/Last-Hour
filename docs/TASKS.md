@@ -83,7 +83,8 @@ what the demo needs:
    until I have opened it from disk. **New for both of us: the places of the Gabrovo folder hold 131,826 people,
    the population grid 78,446 in the same area; Evros has the same fault, smaller. I propose the grid for every
    place (requirement D6).** `docs/reviews/2026-11-28-outside-assessment-of-2038-checked.md`.
-8. The decisions 025, 026 and 028 are mine; you have not seen them.
+8. The decisions 025, 026 and 028 are mine; you have not seen them. The measured Galileo report stands on a
+   footbridge (028): a yes or no from you is asked in the table.
 9. **Added 22:34: the Evros numbers were audited; please read `docs/reviews/2026-11-28-evros-numbers-audit.md`.**
    Your arithmetic is right: four recomputations with code written anew give your figures to the cent. But each
    figure is a worst case that we did not say in sight: (a) every "unclear" section is counted as closed, and on
@@ -93,8 +94,13 @@ what the demo needs:
    middle above the "at most" figure, because the traffic is drawn from 4,954 upward. Section 6 of the file has
    seven things that only the engine can change; the first is to write, for each date, the result with every
    unclear section open, so that the page can show both ends. **And one thing for a person: the operator's table
-   (stations 32 and 33) is not in the project; someone must open it and confirm 4,954, 5,889 and 2,137.** The measured Galileo report stands on a
-   footbridge (028): a yes or no from you is asked in the table.
+   (stations 32 and 33) is not in the project; someone must open it and confirm 4,954, 5,889 and 2,137.**
+10. **Added 22:48: the evening's changes to the page were reviewed (`docs/reviews/2026-11-28-page-review-of-the-evening.md`); two points are yours.**
+   (a) In `ivan/results/evros-2026.json` 881 of the 1,347 states hold an empty list of sections (the states behind
+   the options of an answer to "check first"), so the page cannot mark the roads that an option changes while an
+   answer is on show; it says so in the legend. If those states listed the id and status of their sections, it could.
+   (b) A field report of a results file has a position, but the page draws no ring for it; the Evros file has no
+   field report, so nothing is missing today. Do we want such a ring?
 
 ## Rules that keep us moving
 
