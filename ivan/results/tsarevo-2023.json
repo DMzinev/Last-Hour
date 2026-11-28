@@ -190,7 +190,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273488674-node-273877176"
+   "corridor": "gravity-node-273488674-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273488674",
@@ -202,7 +203,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273488674-node-273880326"
+   "corridor": "gravity-node-273488674-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273488674",
@@ -214,7 +216,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273488674-node-273881228"
+   "corridor": "gravity-node-273488674-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273488674",
@@ -226,7 +229,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273488674-node-273881365"
+   "corridor": "gravity-node-273488674-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273488674",
@@ -238,7 +242,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273488674-node-455943256"
+   "corridor": "gravity-node-273488674-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273488895",
@@ -250,7 +255,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273488895-node-273877176"
+   "corridor": "gravity-node-273488895-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273488895",
@@ -262,7 +268,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273488895-node-273880326"
+   "corridor": "gravity-node-273488895-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273488895",
@@ -274,7 +281,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273488895-node-273881228"
+   "corridor": "gravity-node-273488895-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273488895",
@@ -286,7 +294,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273488895-node-273881365"
+   "corridor": "gravity-node-273488895-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273488895",
@@ -298,7 +307,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273488895-node-455943256"
+   "corridor": "gravity-node-273488895-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273812277",
@@ -310,7 +320,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273812277-node-273877176"
+   "corridor": "gravity-node-273812277-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273812277",
@@ -322,7 +333,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273812277-node-273880326"
+   "corridor": "gravity-node-273812277-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273812277",
@@ -334,7 +346,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273812277-node-273881228"
+   "corridor": "gravity-node-273812277-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273812277",
@@ -346,7 +359,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273812277-node-273881365"
+   "corridor": "gravity-node-273812277-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273812277",
@@ -358,7 +372,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273812277-node-455943256"
+   "corridor": "gravity-node-273812277-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273814736",
@@ -370,7 +385,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273814736-node-273877176"
+   "corridor": "gravity-node-273814736-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273814736",
@@ -382,7 +398,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273814736-node-273880326"
+   "corridor": "gravity-node-273814736-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273814736",
@@ -394,7 +411,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273814736-node-273881228"
+   "corridor": "gravity-node-273814736-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273814736",
@@ -406,7 +424,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273814736-node-273881365"
+   "corridor": "gravity-node-273814736-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273814736",
@@ -418,7 +437,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273814736-node-455943256"
+   "corridor": "gravity-node-273814736-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273817090",
@@ -430,7 +450,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273817090-node-273877176"
+   "corridor": "gravity-node-273817090-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273817090",
@@ -442,7 +463,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273817090-node-273880326"
+   "corridor": "gravity-node-273817090-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273817090",
@@ -454,7 +476,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273817090-node-273881228"
+   "corridor": "gravity-node-273817090-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273817090",
@@ -466,7 +489,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273817090-node-273881365"
+   "corridor": "gravity-node-273817090-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273817090",
@@ -478,7 +502,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273817090-node-455943256"
+   "corridor": "gravity-node-273817090-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273817983",
@@ -490,7 +515,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273817983-node-273877176"
+   "corridor": "gravity-node-273817983-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273817983",
@@ -502,7 +528,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273817983-node-273880326"
+   "corridor": "gravity-node-273817983-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273817983",
@@ -514,7 +541,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273817983-node-273881228"
+   "corridor": "gravity-node-273817983-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273817983",
@@ -526,7 +554,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273817983-node-273881365"
+   "corridor": "gravity-node-273817983-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273817983",
@@ -538,7 +567,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273817983-node-455943256"
+   "corridor": "gravity-node-273817983-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273873631",
@@ -550,7 +580,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273873631-node-273877176"
+   "corridor": "gravity-node-273873631-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273873631",
@@ -562,7 +593,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273873631-node-273880326"
+   "corridor": "gravity-node-273873631-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273873631",
@@ -574,7 +606,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273873631-node-273881228"
+   "corridor": "gravity-node-273873631-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273873631",
@@ -586,7 +619,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273873631-node-273881365"
+   "corridor": "gravity-node-273873631-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273873631",
@@ -598,7 +632,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273873631-node-455943256"
+   "corridor": "gravity-node-273873631-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273873916",
@@ -610,7 +645,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273873916-node-273877176"
+   "corridor": "gravity-node-273873916-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273873916",
@@ -622,7 +658,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273873916-node-273880326"
+   "corridor": "gravity-node-273873916-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273873916",
@@ -634,7 +671,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273873916-node-273881228"
+   "corridor": "gravity-node-273873916-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273873916",
@@ -646,7 +684,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273873916-node-273881365"
+   "corridor": "gravity-node-273873916-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273873916",
@@ -658,7 +697,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273873916-node-455943256"
+   "corridor": "gravity-node-273873916-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273874896",
@@ -670,7 +710,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273874896-node-273877176"
+   "corridor": "gravity-node-273874896-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273874896",
@@ -682,7 +723,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273874896-node-273880326"
+   "corridor": "gravity-node-273874896-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273874896",
@@ -694,7 +736,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273874896-node-273881228"
+   "corridor": "gravity-node-273874896-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273874896",
@@ -706,7 +749,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273874896-node-273881365"
+   "corridor": "gravity-node-273874896-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273874896",
@@ -718,7 +762,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273874896-node-455943256"
+   "corridor": "gravity-node-273874896-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273874932",
@@ -730,7 +775,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273874932-node-273877176"
+   "corridor": "gravity-node-273874932-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273874932",
@@ -742,7 +788,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273874932-node-273880326"
+   "corridor": "gravity-node-273874932-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273874932",
@@ -754,7 +801,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273874932-node-273881228"
+   "corridor": "gravity-node-273874932-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273874932",
@@ -766,7 +814,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273874932-node-273881365"
+   "corridor": "gravity-node-273874932-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273874932",
@@ -778,7 +827,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273874932-node-455943256"
+   "corridor": "gravity-node-273874932-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273875703",
@@ -790,7 +840,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273875703-node-273877176"
+   "corridor": "gravity-node-273875703-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273875703",
@@ -802,7 +853,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273875703-node-273880326"
+   "corridor": "gravity-node-273875703-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273875703",
@@ -814,7 +866,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273875703-node-273881228"
+   "corridor": "gravity-node-273875703-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273875703",
@@ -826,7 +879,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273875703-node-273881365"
+   "corridor": "gravity-node-273875703-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273875703",
@@ -838,7 +892,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273875703-node-455943256"
+   "corridor": "gravity-node-273875703-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273876958",
@@ -850,7 +905,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273876958-node-273877176"
+   "corridor": "gravity-node-273876958-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273876958",
@@ -862,7 +918,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273876958-node-273880326"
+   "corridor": "gravity-node-273876958-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273876958",
@@ -874,7 +931,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273876958-node-273881228"
+   "corridor": "gravity-node-273876958-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273876958",
@@ -886,7 +944,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273876958-node-273881365"
+   "corridor": "gravity-node-273876958-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273876958",
@@ -898,7 +957,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273876958-node-455943256"
+   "corridor": "gravity-node-273876958-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273877176",
@@ -910,7 +970,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273877176-node-273877451"
+   "corridor": "gravity-node-273877176-node-273877451",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273877176",
@@ -922,7 +983,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273877176-node-273877739"
+   "corridor": "gravity-node-273877176-node-273877739",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273877176",
@@ -934,7 +996,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273877176-node-273881228"
+   "corridor": "gravity-node-273877176-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273877176",
@@ -946,7 +1009,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273877176-node-273881365"
+   "corridor": "gravity-node-273877176-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273877176",
@@ -958,7 +1022,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273877176-node-455943256"
+   "corridor": "gravity-node-273877176-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273877451",
@@ -970,7 +1035,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273877451-node-273880326"
+   "corridor": "gravity-node-273877451-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273877451",
@@ -982,7 +1048,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273877451-node-273881228"
+   "corridor": "gravity-node-273877451-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273877451",
@@ -994,7 +1061,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273877451-node-273881365"
+   "corridor": "gravity-node-273877451-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273877451",
@@ -1006,7 +1074,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273877451-node-455943256"
+   "corridor": "gravity-node-273877451-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273877739",
@@ -1018,7 +1087,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273877739-node-273880326"
+   "corridor": "gravity-node-273877739-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273877739",
@@ -1030,7 +1100,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273877739-node-273881228"
+   "corridor": "gravity-node-273877739-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273877739",
@@ -1042,7 +1113,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273877739-node-273881365"
+   "corridor": "gravity-node-273877739-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273877739",
@@ -1054,7 +1126,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273877739-node-455943256"
+   "corridor": "gravity-node-273877739-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273880326",
@@ -1066,7 +1139,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273880326-node-273881228"
+   "corridor": "gravity-node-273880326-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273880326",
@@ -1078,7 +1152,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273880326-node-273881365"
+   "corridor": "gravity-node-273880326-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
   },
   {
    "from": "node-273880326",
@@ -1090,7 +1165,8 @@
    },
    "kind": "gravity",
    "label": "Modelled",
-   "corridor": "gravity-node-273880326-node-455943256"
+   "corridor": "gravity-node-273880326-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
   }
  ],
  "gravity": {
@@ -1313,7 +1389,7 @@
     "lost_time_eur": null,
     "extra_km_eur": null,
     "detour_cost_eur_per_day": null,
-    "vehicles_per_day_with_no_route": 0,
+    "vehicles_per_day_with_no_route": null,
     "people_cut_off": 480,
     "output_exposed_eur_per_day": 13070.4,
     "output_per_person_per_day_eur": 27.23,

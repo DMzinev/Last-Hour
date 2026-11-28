@@ -19,7 +19,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from ivan.engine.run import _rank, _sort_check_first, main, run
+from ivan.engine.run import _check_first_sentence, _rank, _regret, _sort_check_first, main, run
 
 CONTRACTS = Path(__file__).resolve().parents[2] / "contracts"
 EXAMPLE_SOURCE = "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
@@ -163,11 +163,10 @@ class WorkedExampleRun(unittest.TestCase):
         self.assertAlmostEqual(option["detour_cost_eur"]["likely"], 12360, places=6)
         self.assertGreater(option["detour_cost_eur"]["p50"], 12360)
 
-    def test_c4_the_gravity_line_stands_apart_and_moves_no_counted_figure(self):
-        """Task T12: with the two gravity settings the file holds a Modelled line beside the counted one.
-        Toy values for the test only: Town A gets 1,000 people in a copy of the folder, so that its pairs
-        drive over X1 and X2. B - C drives over its own section BC, which nothing touches, so it is not written."""
-        folder = folder_in_todays_form(self.target / "gravity")
+    def run_with_gravity(self, name):
+        """Toy values for the tests only: Town A gets 1,000 people in a copy of the folder, so that its pairs
+        drive over X1 and X2, and the settings name the two gravity values."""
+        folder = folder_in_todays_form(self.target / name)
         places = read(folder / "places.json")
         places[0]["people"] = 1000
         write(folder / "places.json", places)
@@ -175,7 +174,12 @@ class WorkedExampleRun(unittest.TestCase):
         settings["car_trips_per_resident_per_day"] = {"low": 0.2, "likely": 0.25, "high": 0.3,
                                                       "label": "Assumed", "source": "test"}
         settings["mean_trip_km"] = {"low": 11.5, "likely": 12, "high": 12.5, "label": "Assumed", "source": "test"}
-        result = run(folder, settings)
+        return run(folder, settings)
+
+    def test_c4_the_gravity_line_stands_apart_and_moves_no_counted_figure(self):
+        """Task T12: with the two gravity settings the file holds a Modelled line beside the counted one.
+        B - C drives over its own section BC, which nothing touches, so it is not written."""
+        result = self.run_with_gravity("gravity")
         self.assertEqual(result["gravity"]["places_left_out"], [])
         self.assertEqual([row["corridor"] for row in result["traffic"] if row["kind"] == "gravity"],
                          ["gravity-A-B", "gravity-A-C"])
@@ -205,6 +209,12 @@ class WorkedExampleRun(unittest.TestCase):
         # The check against the counted corridors: one entry per corridor with a figure.
         self.assertEqual([check["corridor"] for check in result["gravity"]["checks"]], ["AB", "AC", "BC"])
 
+    def test_c4_every_gravity_row_of_traffic_names_its_source(self):
+        """Every number has a source (section 4.4): the page lists a gravity row without one as "not given"."""
+        rows = [row for row in self.run_with_gravity("gravity-source")["traffic"] if row["kind"] == "gravity"]
+        self.assertTrue(rows)
+        self.assertEqual({row["source"] for row in rows}, {"Engine: gravity estimate, see the block gravity"})
+
     def test_o1_each_date_gets_its_own_ranked_options(self):
         folder = folder_in_todays_form(self.target / "two-dates")
         scenario = read(folder / "scenario.json")
@@ -230,17 +240,76 @@ class WorkedExampleRun(unittest.TestCase):
         for loss in entry["loss_if_wrong"].values():
             self.assertEqual((loss["plan"], loss["vehicle_days_with_no_route"], loss["detour_cost_eur"]),
                              ("O3", 0, 0))
-        self.assertIn("not the choice: O3 is best either way", entry["sentence"])
-        self.assertIn("12,360 euros if closed, 10,470 euros if open", entry["sentence"])
+        # The best plan is named by its name, and its vehicle-days with no route differ too (500 and 0).
+        self.assertEqual(entry["sentence"],
+                         "Checking Road A - C (crossing X2) changes the cost of the best plan (12,360 euros if "
+                         "closed, 10,470 euros if open) and its vehicle-days with no route (500 if closed, 0 if "
+                         "open) but not the choice: \"Temporary X1, then X2, then repair X1\" is best either way.")
+
+    def test_o4_the_options_under_both_answers_keep_their_figures(self):
+        """Decision 033 changes no figure of the example: its steps that open or slow X2 are not first steps.
+        Detour cost, vehicle-days with no route, person-days cut off, output exposed, as before the decision."""
+        entry = self.result["check_first"][0]
+        expected = {
+            "if_closed": {"O3": (12360, 500, 700, 21000), "O1": (14220, 1500, 2100, 63000),
+                          "O2": (2460, 3000, 4200, 126000)},
+            "if_open": {"O3": (10470, 0, 0, 0), "O2": (14220, 0, 0, 0), "O1": (21330, 0, 0, 0)},
+        }
+        for side, figures in expected.items():
+            self.assertEqual([option["id"] for option in entry[side]["options"]], list(figures))
+            for option in entry[side]["options"]:
+                cost, vehicle_days, person_days, exposed = figures[option["id"]]
+                self.assertAlmostEqual(option["detour_cost_eur"]["likely"], cost, places=6)
+                self.assertEqual((option["vehicle_days_with_no_route"], option["person_days_cut_off"],
+                                  option["output_exposed_eur"]), (vehicle_days, person_days, exposed))
+
+    def test_o4_a_crossing_found_closed_stays_closed_in_the_first_step(self):
+        """Decision 033: a road found closed cannot be opened before any time has passed. A copy with two
+        one-step options of 1 day that open X2 "if it is found passable": O4 from the date's state, O5 from
+        every road open. Worked by hand from the example's states:
+          if closed, O4: X1 confirmed closed, X2 confirmed closed, the answer state: 500 vehicles with no route,
+                         700 people cut off, 21,000 euros exposed, 0 euros of detour
+          if closed, O5: X2 confirmed closed only: A - C via B, 820 euros, nobody cut off
+          if open,   O4: X1 confirmed closed, X2 confirmed open, the answer state: 2,370 euros, nobody cut off
+          if open,   O5: X2 confirmed open only: 0 euros"""
+        folder = folder_in_todays_form(self.target / "reopen-x2")
+        options = read(folder / "options.json")
+        step = {"name": "Reopen X2", "set": {"X2": "open"}, "days": 1, "label": "Assumed",
+                "source": "Made up for this test: one step that opens the crossing being checked"}
+        options.append({"id": "O4", "name": "Reopen X2 if it is found passable", "steps": [step]})
+        options.append({"id": "O5", "name": "Reopen X2 if it is found passable, every other road open",
+                        "steps_start_from": "all_open", "steps": [step]})
+        write(folder / "options.json", options)
+        result = run(folder, self.settings)
+        entry = result["check_first"][0]
+        names = {state["id"]: state["name"] for state in result["states"]}
+
+        def figures(side, option_id):
+            option = next(option for option in entry[side]["options"] if option["id"] == option_id)
+            self.assertEqual(len(option["steps"]), 1)
+            return (names[option["steps"][0]["state"]], option["vehicle_days_with_no_route"],
+                    option["person_days_cut_off"], option["output_exposed_eur"],
+                    round(option["detour_cost_eur"]["likely"], 6))
+
+        closed, opened = names[entry["if_closed"]["state"]], names[entry["if_open"]["state"]]
+        self.assertEqual(closed, "X1 confirmed closed, X2 confirmed closed")
+        self.assertEqual(opened, "X1 confirmed closed, X2 confirmed open")
+        self.assertEqual(figures("if_closed", "O4"), (closed, 500, 700, 21000, 0))
+        self.assertEqual(figures("if_closed", "O5"), ("X2 confirmed closed", 0, 0, 0, 820))
+        self.assertEqual(figures("if_open", "O4"), (opened, 0, 0, 0, 2370))
+        self.assertEqual(figures("if_open", "O5"), ("X2 confirmed open", 0, 0, 0, 0))
 
     # The names and the main-corridor minutes of the example's states before decision 031 (read from
     # contracts/worked-example.results.json at contract version 2); neither may change on the example.
+    # Decision 033 adds S8, the first step of every option under "if closed": X2 stays confirmed closed there.
+    # The two answer states keep S6 and S7 (the page reads them by id); the states of the options follow.
     EXAMPLE_STATES = {
         "S0": ("The day after the flood", None), "S1": ("X1 closed, X2 closed", None),
         "S2": ("X1 closed", 20.0), "S3": ("X2 closed", 0.0), "S4": ("X1 slow, X2 closed", 15.0),
         "S5": ("X1 slow", 15.0), "S6": ("X1 confirmed closed, X2 confirmed closed", None),
-        "S7": ("X1 confirmed closed, X2 confirmed open", 20.0), "S8": ("X1 closed, X2 confirmed open", 20.0),
-        "S9": ("X2 confirmed open", 0.0), "S10": ("X1 slow, X2 confirmed open", 15.0),
+        "S7": ("X1 confirmed closed, X2 confirmed open", 20.0),
+        "S8": ("X1 closed, X2 confirmed closed", None), "S9": ("X1 closed, X2 confirmed open", 20.0),
+        "S10": ("X2 confirmed open", 0.0), "S11": ("X1 slow, X2 confirmed open", 15.0),
     }
 
     def test_c6_the_main_corridor_of_the_example_is_ab_in_every_state(self):
@@ -265,6 +334,12 @@ class WorkedExampleRun(unittest.TestCase):
         self.assertEqual(main["X1 closed"], ("AB", 20.0))
         # The date's own state: both crossings shut, AB and AC have no route; AB is the first of the two.
         self.assertEqual(main["The day after the flood"], ("AB", None))
+
+    def test_o4_both_answer_states_come_before_the_states_of_the_options(self):
+        """Both answer states are made before either side's options are costed, so they keep consecutive ids
+        (S6 "if closed", S7 "if open") whatever new states the options' steps add. The page's tests read S7."""
+        entry = self.result["check_first"][0]
+        self.assertEqual((entry["if_closed"]["state"], entry["if_open"]["state"]), ("S6", "S7"))
 
     def test_o4_an_entry_says_what_the_answer_changes(self):
         """The two answer states of X2 in contracts/worked-example.results.json: "if closed" (S6) has 500
@@ -294,9 +369,10 @@ class WorkedExampleRun(unittest.TestCase):
             "S5": "1 section affected: 1 slow",
             "S6": "Road A - C (crossing X2): confirmed closed",
             "S7": "Road A - C (crossing X2): confirmed open",
-            "S8": "2 sections affected: 1 closed, 1 confirmed open",
-            "S9": "1 section affected: 1 confirmed open",
-            "S10": "2 sections affected: 1 slow, 1 confirmed open",
+            "S8": "2 sections affected: 1 closed, 1 confirmed closed",
+            "S9": "2 sections affected: 1 closed, 1 confirmed open",
+            "S10": "1 section affected: 1 confirmed open",
+            "S11": "2 sections affected: 1 slow, 1 confirmed open",
         })
 
     def test_o5_the_example_report_is_accepted(self):
@@ -441,6 +517,78 @@ class CheckFirstOrder(unittest.TestCase):
         self.assertEqual([entry["section"] for entry in entries],
                          ["real", "vehicles", "euros", "people", "still", "unknown", "late"])
 
+    def test_a_regret_known_on_one_side_only_is_read_from_that_side(self):
+        """_regret gives None for a side whose plan has unknown vehicle-days (F3); the order reads the other."""
+        one_sided = check_entry("one side", (100, 50.0), 0, 0.0, 0)
+        one_sided["loss_if_wrong"]["planned_for_open_found_closed"] = None
+        entries = [check_entry("none", (0, 0), 0, 0.0, 0), one_sided]
+        _sort_check_first(entries)
+        self.assertEqual([entry["section"] for entry in entries], ["one side", "none"])
+
+
+def plan(option_id, rank, vehicle_days, detour, at_most=False):
+    """One ranked row of `options` with only the fields that _regret and the sentence read."""
+    return {**option_row(option_id, vehicle_days, detour), "name": f"Reopen {option_id}", "rank": rank,
+            "at_most": at_most}
+
+
+def answered(closed_rows, open_rows):
+    """A "check first" entry from the options under the two answers, with its regrets as the run makes them."""
+    return {"if_closed": {"options": closed_rows}, "if_open": {"options": open_rows},
+            "loss_if_wrong": {"planned_for_closed_found_open": _regret(closed_rows, open_rows),
+                              "planned_for_open_found_closed": _regret(open_rows, closed_rows)}}
+
+
+class CheckFirstSentence(unittest.TestCase):
+    """Requirement O4: the sentence of an entry names plans by name, writes "at most" for an upper limit, and
+    never raises on an unknown part (review of 28 Nov 2026)."""
+
+    def test_the_same_cost_either_way_is_said_once(self):
+        """Compared as whole euros, the precision of the sentence."""
+        entry = answered([plan("A", 1, 0, 1234.4)], [plan("A", 1, 0, 1234.2)])
+        self.assertEqual(_check_first_sentence("the bridge", entry),
+                         'Checking the bridge changes neither the choice nor its cost: "Reopen A" is best either '
+                         'way (1,234 euros).')
+
+    def test_an_upper_limit_is_written_at_most(self):
+        entry = answered([plan("A", 1, 0, 1000.0, at_most=True)], [plan("A", 1, 0, 800.0, at_most=True)])
+        self.assertEqual(_check_first_sentence("the bridge", entry),
+                         'Checking the bridge changes the cost of the best plan (at most 1,000 euros if closed, at '
+                         'most 800 euros if open) but not the choice: "Reopen A" is best either way.')
+        entry = answered([plan("A", 1, 0, 1000.0, at_most=True)], [plan("A", 1, 0, 1000.0, at_most=True)])
+        self.assertTrue(_check_first_sentence("the bridge", entry).endswith("either way (at most 1,000 euros)."))
+
+    def test_different_best_plans_are_named(self):
+        """If closed, A costs 100 and B 300; if open, B costs 50 and A 200. Acting on "open" when the road is
+        closed adds 300 - 100 = 200 euros, the larger of the two regrets."""
+        entry = answered([plan("A", 1, 0, 100.0), plan("B", 2, 0, 300.0)],
+                         [plan("B", 1, 0, 50.0), plan("A", 2, 0, 200.0)])
+        self.assertEqual(_check_first_sentence("the bridge", entry),
+                         'Check the bridge first: if it is closed the best plan is "Reopen A", if it is open '
+                         '"Reopen B". Acting on the wrong answer ("Reopen B" instead of "Reopen A") adds 0 '
+                         'vehicle-days with no route and a change of the detour cost by +200 euros.')
+
+    def test_a_plan_with_unknown_vehicle_days_under_the_true_answer_has_no_regret(self):
+        """A plan that has no rank under the other answer (its vehicle-days with no route are unknown there, as
+        with unknown traffic) cannot be costed against the best plan: the regret is None, not a crash."""
+        closed_rows = [plan("A", 1, 0, 100.0), plan("B", 2, 0, 300.0)]
+        open_rows = [plan("B", 1, 0, 50.0), plan("A", None, None, 200.0)]
+        self.assertIsNone(_regret(closed_rows, open_rows))
+        self.assertEqual(_regret(open_rows, closed_rows)["detour_cost_eur"], 200.0)
+        # With one regret known, the sentence reads that one.
+        self.assertIn('("Reopen B" instead of "Reopen A") adds 0 vehicle-days',
+                      _check_first_sentence("the bridge", answered(closed_rows, open_rows)))
+
+    def test_with_no_regret_on_either_side_the_sentence_says_so(self):
+        entry = answered([plan("A", 1, 0, 100.0), plan("B", None, None, 300.0)],
+                         [plan("B", 1, 0, 50.0), plan("A", None, None, 200.0)])
+        self.assertEqual(entry["loss_if_wrong"],
+                         {"planned_for_closed_found_open": None, "planned_for_open_found_closed": None})
+        self.assertEqual(_check_first_sentence("the bridge", entry),
+                         'Check the bridge first: if it is closed the best plan is "Reopen A", if it is open '
+                         '"Reopen B". What acting on the wrong answer adds is not computed: each plan\'s '
+                         'vehicle-days with no route are unknown under the other answer.')
+
 
 if __name__ == "__main__":
     unittest.main()
@@ -462,6 +610,16 @@ class TsarevoRun(unittest.TestCase):
             for date in result["scenario"]["dates"]
         }
         self.assertEqual(cut_off, {"2023-09-05": ["Rezovo", "Sinemorets"], "2023-09-07": []})
+
+    def test_on_5_sep_the_vehicles_with_no_route_are_unknown_not_0(self):
+        """480 people are cut off on 5 Sep, but no counted corridor reaches them: no count covers their trips, so
+        the vehicles a day with no route are unknown. On 7 Sep nobody is cut off, and it is 0."""
+        result = run(TSAREVO, read(BULGARIA))
+        states = {s["id"]: s for s in result["states"]}
+        totals = {date["id"]: states[date["state"]]["totals"] for date in result["scenario"]["dates"]}
+        self.assertEqual(totals["2023-09-05"]["people_cut_off"], 480)
+        self.assertIsNone(totals["2023-09-05"]["vehicles_per_day_with_no_route"])
+        self.assertEqual(totals["2023-09-07"]["vehicles_per_day_with_no_route"], 0)
 
     def test_an_option_that_starts_from_all_open_leaves_out_the_closures_of_its_date(self):
         """steps_start_from "all_open" (dimitar/data/build_scenario.py): a section that no step sets is open. The

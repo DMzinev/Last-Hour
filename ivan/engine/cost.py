@@ -98,6 +98,7 @@ def state_cost(network, statuses, traffic, places, main_town, settings):
       - A corridor with no route is counted, not priced (decision 019, point 4).
       - A corridor with unknown traffic gets no euros; its extra minutes and km are still reported.
         A missing value stays missing: it is never treated as zero.
+      - With a place cut off and no counted corridor cut, the counted vehicles with no route are unknown.
       - The output exposed is people cut off x output per person per day. It is an upper bound and is never
         added to the detour cost (decision 020).
     """
@@ -116,7 +117,7 @@ def state_cost(network, statuses, traffic, places, main_town, settings):
     # One set of sums for the counted corridors and one for the modelled ones (requirement C4).
     # no_route_unknown: a cut corridor whose traffic is unknown makes the whole count unknown (D8).
     sums = {group: {"lost_time": 0.0, "extra_km": 0.0, "priced": 0, "without_traffic": 0, "no_route": 0,
-                    "no_route_unknown": False}
+                    "no_route_unknown": False, "cut": 0}
             for group in ("counted", "modelled")}
     for row in traffic:
         group = sums["modelled" if row.get("modelled") else "counted"]
@@ -137,6 +138,7 @@ def state_cost(network, statuses, traffic, places, main_town, settings):
         }
         corridors.append(line)
         if current is None:
+            group["cut"] += 1
             if vehicles is None:
                 group["no_route_unknown"] = True
             else:
@@ -179,6 +181,10 @@ def state_cost(network, statuses, traffic, places, main_town, settings):
         exposed = people_cut_off * output_per_person
 
     counted = _money_totals(sums["counted"])
+    # People are cut off, but no counted corridor is cut: no count covers their trips, so the vehicles with no
+    # route are unknown, not 0 (Tsarevo on 5 Sep 2023). The gravity line has its own figure and keeps it.
+    if cut_off and sums["counted"]["cut"] == 0:
+        counted["vehicles_per_day_with_no_route"] = None
     modelled = _money_totals(sums["modelled"]) if any(row.get("modelled") for row in traffic) else None
     return {
         "corridors": corridors,

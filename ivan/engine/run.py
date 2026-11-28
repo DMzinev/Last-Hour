@@ -52,6 +52,8 @@ STATE_NAME_LONGEST = 120
 # The order in which a count name lists the statuses: from the worst for traffic to the best.
 NAME_ORDER = ("closed", "confirmed_closed", "slow", "unclear", "confirmed_open")
 
+GRAVITY_ROW_SOURCE = "Engine: gravity estimate, see the block gravity"
+
 EXPOSED_NOTE = (
     "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost."
 )
@@ -561,12 +563,15 @@ class _Run:
                 continue
             name = self.section_names[section] or f"the unnamed section {section}"
             entry = {"date": date, "section": section}
-            for side, answer in (("if_closed", "confirmed_closed"), ("if_open", "confirmed_open")):
-                answered = {**statuses, section: answer}
-                state_id = self.state(date, answered, planned={section}, modelled=False,
+            sides = (("if_closed", "confirmed_closed"), ("if_open", "confirmed_open"))
+            # Both answer states first, then the options: the states that the options' steps add (decision 033)
+            # come after them, so the two answers keep consecutive ids, which the page's tests read.
+            for side, answer in sides:
+                state_id = self.state(date, {**statuses, section: answer}, planned={section}, modelled=False,
                                       name_if_long=f"{name}: {answer.replace('_', ' ')}")
-                entry[side] = {"state": state_id, "totals": self.states[state_id]["totals"],
-                               "options": self.options(date, answered, checked=section)}
+                entry[side] = {"state": state_id, "totals": self.states[state_id]["totals"]}
+            for side, answer in sides:
+                entry[side]["options"] = self.options(date, {**statuses, section: answer}, checked=section)
             entry["loss_if_wrong"] = {
                 "planned_for_closed_found_open": _regret(entry["if_closed"]["options"], entry["if_open"]["options"]),
                 "planned_for_open_found_closed": _regret(entry["if_open"]["options"], entry["if_closed"]["options"]),
@@ -585,8 +590,12 @@ class _Run:
 
         A step sets the status of the sections it names; a status that a step has set stays until a later
         step sets it again. A `checked` section answered "confirmed_open" stays open: no step closes a road
-        that was found passable. A step of unknown length, or a state with an unknown part, makes the option's
-        sum of that part unknown. The ranking is _rank's.
+        that was found passable. One answered "confirmed_closed" stays closed during the option's first step,
+        whatever that step sets, also for an option that starts from all_open: a road found closed cannot be
+        opened, or made slow, before any time has passed. From the second step on a step may set it, because
+        the days of the earlier steps are the time for the work. This mirrors the rule for "confirmed_open" and
+        is decision 033. A step of unknown length, or a state with an unknown part, makes the option's sum of
+        that part unknown. The ranking is _rank's.
         """
         rows = []
         runs = {}
@@ -595,11 +604,12 @@ class _Run:
             start = {} if option.get("steps_start_from") == "all_open" else statuses
             current, steps, labels = dict(start), [], []
             planned = {checked} if checked is not None else set()
-            for step in option["steps"]:
+            answer = statuses[checked] if checked is not None else None
+            for index, step in enumerate(option["steps"]):
                 current.update(step["set"])
                 planned.update(step["set"])
-                if checked is not None and statuses[checked] == "confirmed_open":
-                    current[checked] = "confirmed_open"
+                if answer == "confirmed_open" or (answer == "confirmed_closed" and index == 0):
+                    current[checked] = answer
                 state_id = self.state(date, current, planned, modelled=checked is None)
                 steps.append({"name": step["name"], "state": state_id, "days": step["days"]})
                 # A step's label is that of its days; a step of unknown length has no number to label.
@@ -711,14 +721,17 @@ def _regret(planned_rows, true_rows):
     In:  planned_rows  the ranked options under the answer that was assumed
          true_rows     the ranked options under the answer that turned out true
     Out: the best plan of planned_rows, costed under the true answer, minus the best plan of true_rows; None
-         if either answer leaves no ranked option. Of several equal best plans, the first in options.json is
-         taken (a convention).
+         if either answer leaves no ranked option, or if the chosen or the best plan has unknown vehicle-days
+         with no route under the true answer (a difference with an unknown side is unknown). Of several equal
+         best plans, the first in options.json is taken (a convention).
     """
     if planned_rows[0]["rank"] is None or true_rows[0]["rank"] is None:
         return None
     plan = planned_rows[0]["id"]
     chosen = next(row for row in true_rows if row["id"] == plan)
     best = true_rows[0]
+    if chosen["vehicle_days_with_no_route"] is None or best["vehicle_days_with_no_route"] is None:
+        return None
     detour = None
     if chosen["detour_cost_eur"] is not None and best["detour_cost_eur"] is not None:
         detour = chosen["detour_cost_eur"]["likely"] - best["detour_cost_eur"]["likely"]
@@ -790,9 +803,8 @@ def _sort_check_first(entries):
     """Sort the "check first" entries of one date in place (requirement O4).
 
     First by the larger regret, with the ranking of O1 (_loss_order); an entry with no regret goes after those
-    with one. Among equal regrets (on Evros every regret is 0, because the best plan is the same under both
-    answers): the larger change the answer makes to the vehicles a day with no route, then to the most likely
-    detour cost per day, then to the people cut off. The tie-break is decision 031 and is not a regret: it
+    with one. Among equal regrets (a regret is 0 wherever the best plan is the same under both answers): the
+    larger change the answer makes to the vehicles a day with no route, then to the most likely detour cost per day, then to the people cut off. The tie-break is decision 031 and is not a regret: it
     orders the checks by how much the answer moves the day's figures when it does not move the choice. Entries
     still equal keep the order of network.json (the sort is stable, also in reverse).
     """
@@ -822,22 +834,65 @@ def _state_name(not_open, name_if_long=None):
     return f"{len(statuses)} {noun} affected: {counts}"
 
 
+def _euros_of(option):
+    """The most likely detour cost of an option as the sentence writes it: "at most" for an upper limit."""
+    euros = _euros(_likely(option["detour_cost_eur"]))
+    return f"at most {euros}" if option["at_most"] and option["detour_cost_eur"] is not None else euros
+
+
+def _whole(value):
+    """A figure at the precision of the sentence (whole units); None stays None."""
+    return None if value is None else round(value)
+
+
 def _check_first_sentence(name, entry):
-    """One sentence for the "check first" block (requirement O4), from the most likely figures."""
-    best_closed = entry["if_closed"]["options"][0]
-    best_open = entry["if_open"]["options"][0]
+    """One sentence for the "check first" block (requirement O4), from the most likely figures.
+
+    Plans are named by their names, in double quotes. A plan whose figures use an upper limit says "at most".
+    With the same best plan either way, the sentence says whether its cost or its vehicle-days with no route
+    change, compared at the precision of the sentence: whole euros and whole vehicle-days.
+    """
+    closed_rows, open_rows = entry["if_closed"]["options"], entry["if_open"]["options"]
+    best_closed, best_open = closed_rows[0], open_rows[0]
     if best_closed["rank"] is None or best_open["rank"] is None:
         return f"Checking {name}: not computed; the options cannot be ranked with the data of this scenario."
     if best_closed["id"] == best_open["id"]:
-        return (f"Checking {name} changes the cost of the best plan ({_euros(_likely(best_closed['detour_cost_eur']))} "
-                f"if closed, {_euros(_likely(best_open['detour_cost_eur']))} if open) but not the choice: "
-                f"{best_closed['id']} is best either way.")
-    worst = max(entry["loss_if_wrong"].values(),
-                key=lambda loss: (loss["vehicle_days_with_no_route"], loss["detour_cost_eur"] or 0))
-    change = ("an unknown change of the detour cost" if worst["detour_cost_eur"] is None
-              else f"a change of the detour cost by {worst['detour_cost_eur']:+,.0f} euros")
-    return (f"Check {name} first: if it is closed the best plan is {best_closed['id']}, if it is open "
-            f"{best_open['id']}. Acting on the wrong answer ({worst['plan']} instead of {worst['best_plan']}) "
+        option = f'"{best_closed["name"]}"'
+        same_cost = _whole(_likely(best_closed["detour_cost_eur"])) == _whole(_likely(best_open["detour_cost_eur"]))
+        vehicle_days = (best_closed["vehicle_days_with_no_route"], best_open["vehicle_days_with_no_route"])
+        same_days = _whole(vehicle_days[0]) == _whole(vehicle_days[1])
+        days = f"({vehicle_days[0]:,.0f} if closed, {vehicle_days[1]:,.0f} if open)"
+        cost = f"({_euros_of(best_closed)} if closed, {_euros_of(best_open)} if open)"
+        if same_cost and same_days:
+            either = best_closed if best_closed["at_most"] else best_open
+            return (f"Checking {name} changes neither the choice nor its cost: {option} is best either way "
+                    f"({_euros_of(either)}).")
+        if same_cost:
+            return (f"Checking {name} changes the vehicle-days with no route of the best plan {days} but not "
+                    f"the choice or its cost: {option} is best either way ({_euros_of(best_closed)}).")
+        also = "" if same_days else f" and its vehicle-days with no route {days}"
+        return (f"Checking {name} changes the cost of the best plan {cost}{also} but not the choice: "
+                f"{option} is best either way.")
+    names = {row["id"]: f'"{row["name"]}"' for row in closed_rows}
+    first = (f"Check {name} first: if it is closed the best plan is {names[best_closed['id']]}, if it is open "
+             f"{names[best_open['id']]}.")
+    # Each regret with the options of the answer that turned out true, under which its two plans were costed.
+    losses = [(loss, rows) for loss, rows in ((entry["loss_if_wrong"]["planned_for_closed_found_open"], open_rows),
+                                              (entry["loss_if_wrong"]["planned_for_open_found_closed"], closed_rows))
+              if loss is not None]
+    if not losses:
+        return (f"{first} What acting on the wrong answer adds is not computed: each plan's vehicle-days with no "
+                "route are unknown under the other answer.")
+    worst, true_rows = max(losses, key=lambda pair: (pair[0]["vehicle_days_with_no_route"],
+                                                     pair[0]["detour_cost_eur"] or 0))
+    upper_limit = any(row["at_most"] for row in true_rows if row["id"] in (worst["plan"], worst["best_plan"]))
+    if worst["detour_cost_eur"] is None:
+        change = "an unknown change of the detour cost"
+    else:
+        change = f"a change of the detour cost by {worst['detour_cost_eur']:+,.0f} euros"
+        # A difference of two upper limits is not itself an upper limit, so it cannot be written "at most".
+        change += ", from figures that are only upper limits" if upper_limit else ""
+    return (f"{first} Acting on the wrong answer ({names[worst['plan']]} instead of {names[worst['best_plan']]}) "
             f"adds {worst['vehicle_days_with_no_route']:,.0f} vehicle-days with no route and {change}.")
 
 
@@ -926,9 +981,10 @@ def run(folder, settings):
             }
             for row in data["traffic"] if row.get("kind") != "gravity"
         ] + [
-            # A gravity row carries only what differs per pair; its source is that of the block `gravity`.
-            # With every field the Evros file passed 20 MB (requirement X6).
-            {key: row[key] for key in ("from", "to", "vehicles_per_day", "kind", "label")} | {"corridor": row["id"]}
+            # A gravity row carries only what differs per pair, and one short source that points to the block
+            # `gravity`. With every field the Evros file passed 20 MB (requirement X6).
+            {key: row[key] for key in ("from", "to", "vehicles_per_day", "kind", "label")}
+            | {"corridor": row["id"], "source": GRAVITY_ROW_SOURCE}
             for row in data["traffic"] if row.get("kind") == "gravity"
         ],
         "gravity": gravity,

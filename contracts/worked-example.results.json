@@ -1164,6 +1164,92 @@
   },
   {
    "id": "S8",
+   "name": "X1 closed, X2 confirmed closed",
+   "date": "day-0",
+   "corridors": [
+    {
+     "corridor": "AB",
+     "vehicles_per_day": 300,
+     "route": false,
+     "extra_minutes": null,
+     "extra_km": null,
+     "lost_time_eur": null,
+     "extra_km_eur": null,
+     "label": "Assumed",
+     "at_most": false,
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    },
+    {
+     "corridor": "AC",
+     "vehicles_per_day": 200,
+     "route": false,
+     "extra_minutes": null,
+     "extra_km": null,
+     "lost_time_eur": null,
+     "extra_km_eur": null,
+     "label": "Assumed",
+     "at_most": false,
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    },
+    {
+     "corridor": "BC",
+     "vehicles_per_day": 50,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "at_most": false,
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": {
+     "likely": 0.0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "extra_km_eur": {
+     "likely": 0.0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "detour_cost_eur_per_day": {
+     "likely": 0.0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "vehicles_per_day_with_no_route": 500,
+    "people_cut_off": 700,
+    "output_exposed_eur_per_day": 21000,
+    "output_per_person_per_day_eur": 30,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
+    "main_corridor": "AB",
+    "extra_minutes_main_corridor": null,
+    "label": "Assumed",
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
+   },
+   "sections": null,
+   "places": null
+  },
+  {
+   "id": "S9",
    "name": "X1 closed, X2 confirmed open",
    "date": "day-0",
    "corridors": [
@@ -1269,7 +1355,7 @@
    "places": null
   },
   {
-   "id": "S9",
+   "id": "S10",
    "name": "X2 confirmed open",
    "date": "day-0",
    "corridors": [
@@ -1375,7 +1461,7 @@
    "places": null
   },
   {
-   "id": "S10",
+   "id": "S11",
    "name": "X1 slow, X2 confirmed open",
    "date": "day-0",
    "corridors": [
@@ -1695,7 +1781,7 @@
       "steps": [
        {
         "name": "Build a temporary bypass at X1",
-        "state": "S1",
+        "state": "S8",
         "days": 1
        },
        {
@@ -1754,7 +1840,7 @@
       "steps": [
        {
         "name": "Repair X2",
-        "state": "S1",
+        "state": "S8",
         "days": 3
        },
        {
@@ -1808,7 +1894,7 @@
       "steps": [
        {
         "name": "Repair X1",
-        "state": "S1",
+        "state": "S8",
         "days": 6
        },
        {
@@ -1898,17 +1984,17 @@
       "steps": [
        {
         "name": "Build a temporary bypass at X1",
-        "state": "S8",
+        "state": "S9",
         "days": 1
        },
        {
         "name": "Repair X2",
-        "state": "S10",
+        "state": "S11",
         "days": 3
        },
        {
         "name": "Repair X1",
-        "state": "S10",
+        "state": "S11",
         "days": 6
        }
       ],
@@ -1957,12 +2043,12 @@
       "steps": [
        {
         "name": "Repair X1",
-        "state": "S8",
+        "state": "S9",
         "days": 6
        },
        {
         "name": "Repair X2",
-        "state": "S9",
+        "state": "S10",
         "days": 3
        }
       ],
@@ -2011,12 +2097,12 @@
       "steps": [
        {
         "name": "Repair X2",
-        "state": "S8",
+        "state": "S9",
         "days": 3
        },
        {
         "name": "Repair X1",
-        "state": "S8",
+        "state": "S9",
         "days": 6
        }
       ],
@@ -2080,7 +2166,7 @@
     "detour_cost_eur_per_day": -2370.0
    },
    "answer_changes_the_result": true,
-   "sentence": "Checking Road A - C (crossing X2) changes the cost of the best plan (12,360 euros if closed, 10,470 euros if open) but not the choice: O3 is best either way.",
+   "sentence": "Checking Road A - C (crossing X2) changes the cost of the best plan (12,360 euros if closed, 10,470 euros if open) and its vehicle-days with no route (500 if closed, 0 if open) but not the choice: \"Temporary X1, then X2, then repair X1\" is best either way.",
    "label": "Assumed",
    "source": "Engine: the same state and options costed twice, with this section closed and with it open"
   }

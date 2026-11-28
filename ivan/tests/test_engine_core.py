@@ -85,6 +85,17 @@ class SectionStatus(unittest.TestCase):
     def test_shallow_water_makes_a_section_slow(self):
         self.assertEqual(section_status(self.water(under_water_m=50, deep_m=19), "real"), "slow")
 
+    def test_water_of_unknown_depth_is_never_read_as_shallow(self):
+        """Rule P1, step 3: the under_water_m - depth_known_m metres have no known depth (flood.json of Evros,
+        field depth_known_m); they count with the deep metres, never with the shallow ones."""
+        def status(**changes):
+            return section_status(self.water(**changes), "real")
+        self.assertEqual(status(under_water_m=201.7, deep_m=0.0, depth_known_m=84.7), "closed")
+        self.assertEqual(status(under_water_m=50, deep_m=0.0, depth_known_m=50), "slow")
+        self.assertEqual(status(under_water_m=30, deep_m=10, depth_known_m=15), "closed")   # 10 deep + 15 unknown
+        # A row without the field (the worked example's) keeps today's reading.
+        self.assertEqual(status(under_water_m=201.7, deep_m=0.0), "slow")
+
     def test_less_than_twenty_metres_under_water_stays_open(self):
         self.assertEqual(section_status(self.water(under_water_m=19, deep_m=19), "real"), "open")
         self.assertEqual(section_status(None, "real"), "open")
@@ -163,6 +174,21 @@ class CostOfAState(unittest.TestCase):
         traffic = [dict(TRAFFIC[0]), {"corridor": "AC", "from": "A", "to": "C", "vehicles_per_day": None}]
         result = state_cost(NETWORK, {"X1": "closed", "X2": "closed", "BC": "open"}, traffic, PLACES, "A", SETTINGS)
         self.assertIsNone(result["totals"]["vehicles_per_day_with_no_route"])
+
+    def test_people_cut_off_whom_no_counted_corridor_covers_leave_the_vehicles_unknown(self):
+        """Both crossings closed cut off B and C, but the one counted corridor, B - C, still has its road: no
+        count covers the trips of the people cut off, so the vehicles with no route are unknown, not 0. The
+        gravity line keeps its own figure (the A - C model row is cut: 1,000)."""
+        traffic = [dict(TRAFFIC[2]), {"corridor": "AC-model", "from": "A", "to": "C", "vehicles_per_day": 1000,
+                                      "modelled": True}]
+        both = state_cost(NETWORK, {"X1": "closed", "X2": "closed", "BC": "open"}, traffic, PLACES, "A", SETTINGS)
+        self.assertEqual(both["totals"]["people_cut_off"], 700)
+        self.assertIsNone(both["totals"]["vehicles_per_day_with_no_route"])
+        self.assertEqual(both["totals"]["modelled"]["vehicles_per_day_with_no_route"], 1000)
+        # With nobody cut off, no corridor cut still means 0.
+        one = state_cost(NETWORK, {"X1": "closed", "X2": "open", "BC": "open"}, traffic[:1], PLACES, "A", SETTINGS)
+        self.assertEqual(one["totals"]["people_cut_off"], 0)
+        self.assertEqual(one["totals"]["vehicles_per_day_with_no_route"], 0)
 
     def test_a_modelled_corridor_has_its_own_line_and_never_enters_the_counted_one(self):
         """Requirement C4, decision 023: the gravity line stands apart."""
