@@ -19,7 +19,11 @@ A white line is an open road. A yellow line is a road that is slow, closed or un
 
 ## Now
 
-The number that leads is the people cut off when there are any, otherwise the detour cost per day. "At most" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. "Low to high" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below "low" and 1 in 10 exceeds "high". Where a scenario has several dates, a strip under the numbers shows the detour cost per day of each date; press a date to choose it.
+The number that leads is the people cut off when there are any, otherwise the detour cost per day. "At most" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. "Low to high" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below "low" and 1 in 10 exceeds "high".
+
+## What the number rests on
+
+Under the lead number, "What this number rests on" says in plain words what makes it a worst case: how many roads are unclear and counted as closed, whether the satellite saw water on them, and how many places keep a longer route. "The corridors behind this cost" lists each corridor with its extra minutes and kilometres. Where a scenario has several dates, a strip shows the detour cost per day of each date; press a date to choose it.
 
 ## Check first
 

@@ -142,6 +142,15 @@
     // the places of a state
     placeId: "id",
     placeName: "name",
+    placeMinutes: "extra_minutes_to_main_town",
+
+    // the corridors of a state: one row per corridor of the traffic block
+    stateCorridors: "corridors",
+    corridorId: "corridor",
+    corridorRoute: "route",
+    corridorMinutes: "extra_minutes",
+    corridorKm: "extra_km",
+    corridorVehicles: "vehicles_per_day",
 
     // block "options": one list over all dates; a row names its date and is
     // ranked among the options of that date
@@ -292,6 +301,8 @@
     kindReal: "real",
     kindHypothetical: "hypothetical",
     statusUnclear: "unclear",
+    // The evidence of a section whose water the satellite did not see.
+    evidenceModelled: "modelled",
     // The kinds of a traffic value that begin with these words rest on a
     // count: "count", "count_on_the_road"; "upper_limit", "upper_limit_from_neighbour".
     // The parts of the right side of the page, in the order of their tabs.
@@ -403,7 +414,17 @@
     shortNoRoute: "with no route: counted, not priced",
     shortExposed: "of output exposed (an upper bound, never added to the detour cost)",
     shortDetour: "detour cost: lost time and extra kilometres",
-    shortMinutes: "extra on the main corridor",
+    shortMinutes: "extra on the corridor the calculation calls main",
+    // What the lead number rests on, said in sight beside it (the audit of
+    // 28 Nov 2026: the number is right for its inputs, and the inputs are a
+    // worst case that the screen must name).
+    restsHeading: "What this number rests on",
+    restsAtMost: "\"At most\": no count exists on the stretch that carries this cost. It is priced with the count of a neighbouring stretch of the same road, taken as an upper limit.",
+    restsOpenLower: " If they are open, the cost is lower: \"Check first\" shows it for one section at a time.",
+    corridorsHeading: "The corridors behind this cost",
+    corridorsNote: "A corridor is a road between two places with its traffic. Each line is the calculation's own; the lost time and the extra kilometres of a corridor are its two parts of the detour cost.",
+    corridorNoRoute: "No route on this date: its vehicles are counted, not priced.",
+    unitKm: "km",
     checkDetails: "Details",
     checkUnnamed: "Unnamed road",
     planRoads: "Roads in this step",
@@ -443,7 +464,8 @@
       ["What the page shows", "A flood closes roads. This page shows what the closures cost per day as detour cost: the lost time and the extra kilometres of the traffic on the roads that are cut. Detour cost is one part of the indirect loss; lost working time and stopped business are not counted. People cut off and vehicles with no route are counted, never priced."],
       ["Scenario and date", "Choose a scenario at the top. A scenario with several dates has them under the map: the map and every number follow the chosen date. A hypothetical scenario is marked as such beside its name. The address of the page keeps the scenario, the date and the tab, so a reload or a copied address opens the same view."],
       ["The map", "A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open \"Legend\" under the map). Hatching is the water of the chosen date. A ring marks the place of a record or of a field report; a dashed yellow ring marks a road whose status the chosen option changes. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - zoom; with a mouse the map can be dragged."],
-      ["Now", "The number that leads is the people cut off when there are any, otherwise the detour cost per day. \"At most\" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. \"Low to high\" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below \"low\" and 1 in 10 exceeds \"high\". Where a scenario has several dates, a strip under the numbers shows the detour cost per day of each date; press a date to choose it."],
+      ["Now", "The number that leads is the people cut off when there are any, otherwise the detour cost per day. \"At most\" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. \"Low to high\" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below \"low\" and 1 in 10 exceeds \"high\"."],
+      ["What the number rests on", "Under the lead number, \"What this number rests on\" says in plain words what makes it a worst case: how many roads are unclear and counted as closed, whether the satellite saw water on them, and how many places keep a longer route. \"The corridors behind this cost\" lists each corridor with its extra minutes and kilometres. Where a scenario has several dates, a strip shows the detour cost per day of each date; press a date to choose it."],
       ["Check first", "The roads whose status is unclear. Each is counted as closed until a report arrives. \"Confirmed open\" or \"Confirmed closed\" switches the whole page to the result that the calculation prepared for that answer. One answer is kept at a time, and \"Take the answer back\" returns to the result of the date. \"Show on the map\" marks the road. An answer on this page is not a field report."],
       ["Options", "The options stand in the order the calculation gave them: fewest vehicle-days with no route first, then lowest detour cost. Press the name of an option to see its steps. The two bars of an option count different things and are never added."],
       ["Numbers and sources", "The table holds the numbers for now and for each option. Under it stand the sources of the data, the inputs of the calculation and the traffic of each corridor. Point at any number on the page to read its label and its source."],
@@ -771,6 +793,12 @@
       made.title = TEXT.atMostWhy + ". " + made.title;
     }
     return made;
+  }
+
+  // A length or a time with one decimal: rounding for the eye, as the euros
+  // are rounded to whole euros.
+  function formatTenth(number) {
+    return formatPlain(Math.round(number * 10) / 10);
   }
 
   // The same number as its range, low to high.
@@ -1296,6 +1324,94 @@
     };
   }
 
+  // What the lead number rests on: short sentences that stand in sight beside
+  // it. Each says something that the results file holds; nothing is computed
+  // beyond counting the sections and places that the sentence names.
+  //  - "at most": the mark of the engine on the totals of the state;
+  //  - how many sections are unclear and so counted as closed, and on how many
+  //    of them the evidence is the model, not the satellite;
+  //  - how many places keep a route to the main town that is longer, and the
+  //    longest of them (for the date's own state only: the places of an
+  //    answer's state are not what is on show).
+  function buildRestsOn(shown) {
+    var notes = [];
+    if (read(shown.totals, F.atMost) === true) {
+      notes.push(TEXT.restsAtMost);
+    }
+    var unclear = shown.sections.filter(function (entry) {
+      return read(entry, F.sectionStatus) === V.statusUnclear;
+    });
+    if (unclear.length > 0) {
+      var modelled = unclear.filter(function (entry) {
+        return read(entry, F.sectionEvidence) === V.evidenceModelled;
+      }).length;
+      var text = unclear.length === 1
+        ? "1 section is unclear and is counted as closed until a report arrives."
+        : formatPlain(unclear.length) + " sections are unclear and are counted as closed until a report arrives.";
+      if (modelled > 0) {
+        text += modelled === unclear.length
+          ? " On none of them did the satellite see water: the water is in the flood model only, or the section is a bridge over water."
+          : " On " + formatPlain(modelled) + " of them the satellite saw no water: the water is in the flood model only, or the section is a bridge over water.";
+      }
+      notes.push(text + TEXT.restsOpenLower);
+    }
+    if (shown.answered === null) {
+      var longer = 0;
+      var longest = null;
+      var longestName = null;
+      shown.places.forEach(function (place) {
+        var minutes = read(place, F.placeMinutes);
+        if (isNumber(minutes) && minutes > 0) {
+          longer += 1;
+          if (longest === null || minutes > longest) {
+            longest = minutes;
+            longestName = read(place, F.placeName);
+          }
+        }
+      });
+      if (longer > 0) {
+        notes.push((longer === 1 ? "1 place keeps" : formatPlain(longer) + " places keep")
+          + " a route to the main town that is longer than usual; the longest is +" + formatTenth(longest)
+          + " minutes" + (isText(longestName) ? " (" + longestName + ")" : "") + ". Their people are not counted as cut off.");
+      }
+    }
+    return { show: notes.length > 0, heading: TEXT.restsHeading, notes: notes };
+  }
+
+  // The corridors of the state on show, one row each: its extra minutes and
+  // kilometres and its two euro parts, as the results file gives them. The
+  // page adds nothing up: the two parts of a corridor stand side by side.
+  // "names" are the names of the corridors by id, as the traffic block shows them.
+  function buildCorridors(shown, names, why) {
+    var rows = list(read(shown.state, F.stateCorridors)).filter(isObject).map(function (entry) {
+      var id = read(entry, F.corridorId);
+      var by = cover(null, entry);
+      var minutes = read(entry, F.corridorMinutes);
+      var km = read(entry, F.corridorKm);
+      var vehicles = read(entry, F.corridorVehicles);
+      var hasRoute = read(entry, F.corridorRoute) !== false;
+      return {
+        id: (isText(id) || isNumber(id)) ? String(id) : "",
+        name: hasOwn(names, id) && isText(names[id]) ? names[id] : String(id),
+        has_route: hasRoute,
+        no_route_text: hasRoute ? "" : TEXT.corridorNoRoute,
+        vehicles: isNumber(vehicles)
+          ? figure((read(entry, F.atMost) === true ? TEXT.atMost + " " : "") + formatPlain(vehicles), TEXT.unitVehiclesPerDay, by)
+          : notComputed(by, TEXT.trafficNoValue),
+        minutes: isNumber(minutes)
+          ? figure("+" + formatTenth(minutes), TEXT.unitMinutes, by)
+          : notComputed(by, why || "the results file holds no extra minutes for this corridor"),
+        km: isNumber(km)
+          ? figure("+" + formatTenth(km), TEXT.unitKm, by)
+          : notComputed(by, why || "the results file holds no extra kilometres for this corridor"),
+        lost_name: "Lost time",
+        lost: held(entry, F.lostTime, TEXT.unitPerDay, formatInteger, why),
+        km_cost_name: "Extra kilometres",
+        km_cost: held(entry, F.extraKm, TEXT.unitPerDay, formatInteger, why)
+      };
+    });
+    return { show: rows.length > 0, heading: TEXT.corridorsHeading, note: TEXT.corridorsNote, rows: rows };
+  }
   // The second numbers, beside the lead number: the headline numbers of
   // requirement C6 that do not lead. None of them is added to another.
   function buildSecond(shown, leadKind, why) {
@@ -1323,7 +1439,8 @@
         range: heldRange(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger, why)
       },
       minutes: {
-        id: "minutes", name: TEXT.nameMinutes, note: "", label: TEXT.shortMinutes, hint: TEXT.nameMinutes,
+        id: "minutes", name: TEXT.nameMinutes, note: "", label: TEXT.shortMinutes,
+        hint: TEXT.nameMinutes + ". The calculation calls main the corridor with the most traffic; every corridor is listed under these numbers.",
         value: held(totals, F.mainCorridorMinutes, TEXT.unitMinutes, formatPlain, why || TEXT.whyNoMinutes),
         range: null
       }
@@ -3023,6 +3140,13 @@
       placeNames[read(place, F.placeId)] = read(place, F.placeName);
     });
     var sources = buildSources(results, placeNames);
+    // The names of the corridors, as the traffic block writes them.
+    var corridorNames = {};
+    sources.traffic.rows.forEach(function (row) { corridorNames[row.corridor] = row.name; });
+    var restsOn = folderOnly ? { show: false, heading: TEXT.restsHeading, notes: [] } : buildRestsOn(shown);
+    var corridors = folderOnly
+      ? { show: false, heading: TEXT.corridorsHeading, note: "", rows: [] }
+      : buildCorridors(shown, corridorNames, why);
     var records = {
       show: false, heading: TEXT.recordsHeading, intro: "", honesty_note: "", empty_text: "",
       not_placed_text: "", not_stated_text: "", cards: []
@@ -3140,6 +3264,8 @@
       scenarios: buildScenarios(model, scenarioId),
       dates: buildDates(dates, dateId),
       strip: buildStrip(results, dates, dateId, has),
+      rests_on: restsOn,
+      corridors: corridors,
       story: buildStory(scenarioId !== null ? storyOf(model, scenarioId) : { story: null, testData: false }),
       lead: lead,
       second: buildSecond(shown, lead.kind, why),
