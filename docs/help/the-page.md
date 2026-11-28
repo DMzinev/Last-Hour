@@ -2,7 +2,7 @@
 
 - This is the help of the page `dimitar/web/index.html`, as the tab "Help" of the page shows it (written 28 Nov 2026 with the guide's command `/hk-help`).
 - The words below are the page's own: they are kept in `dimitar/web/js/viewstate.js` (`TEXT.helpItems`), and a test checks that the buttons they name exist. Change them there, then copy them here.
-- To open the page: start a local server in `dimitar/web` (for example `python -m http.server 8766 --directory dimitar/web`) and open `http://localhost:8766/`, or open `dimitar/web/index.html` from disk. After a change of the page, reload with the cache off (Ctrl+F5).
+- To open the page: open `dimitar/web/index.html` from disk, or run `python -X utf8 dimitar/serve.py` in the top folder of the repository and open `http://localhost:8766/`. That small server tells the browser to keep no copy, so a reload always shows the files as they are; Python's own `http.server` does not, and a browser then shows an older copy of the page for a while.
 - The tabs of the page: "Now", "Check first" (a scenario with a result), "Options", "Records" (a scenario without a results file), "Numbers and sources", "Help".
 
 ## What the page shows
