@@ -1,0 +1,16 @@
+# The engine (ivan/engine/) and its tests need only Python 3: nothing to install (built with 3.14.4).
+# The page and the business calculator need nothing either; their tests need Node.js (built with 24.20.0).
+#
+# Below: the data work that builds the scenario folders (dimitar/data/) and its tests.
+# Versions are not pinned yet: the folders were built on Dimitar's computer, where `pip freeze` gives them.
+osmnx
+geopandas
+shapely
+pyproj
+pyogrio
+rasterio
+numpy
+pandas
+scipy
+networkx
+pytest

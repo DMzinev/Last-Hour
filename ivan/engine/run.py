@@ -90,7 +90,8 @@ def read_folder(folder):
     for record in data["records"]:
         must_be_known("section", record["section"], sections, "records.json")
         if record["section"] in reported:
-            # Which of two reports decides needs their time and the acceptance rule of requirement O5: task T4.
+            # Which of two reports decides needs the date each belongs to; records.json has no date id yet
+            # (Dimitar's task T2b). Until then a second record for a section is refused, not guessed between.
             problems.append(f"records.json has two records for section {record['section']!r}")
         reported.add(record["section"])
     for option in data["options"]:
@@ -325,20 +326,19 @@ class _Run:
         self.state_ids[key] = state_id
 
         cost = state_cost(self.network, statuses, self.traffic, self.places, self.scenario["main_town"], self.likely)
-        repeats = len(self.draws)
-        lost_time, extra_km, no_route = [0.0] * repeats, [0.0] * repeats, [0.0] * repeats
+        draws = len(self.draws)  # the most likely values, then the repeats
+        lost_time, extra_km, no_route = [0.0] * draws, [0.0] * draws, [0.0] * draws
         corridors = []
         for row in cost["corridors"]:
             corridor = row["corridor"]
-            source = self.traffic_rows[corridor]["source"]
-            out = dict(row)
             traffic_row = self.traffic_rows[corridor]
+            out = dict(row)
             out["label"] = weakest([traffic_row["label"], traffic_row.get("ends_label", traffic_row["label"]),
                                     self.unit_label])
             # Requirement C4: a count on a neighbouring section of the same road is only an upper limit.
             out["at_most"] = traffic_row.get("kind") == "upper_limit"
             out["source"] = (
-                f"Engine: the vehicles ({source}) x the extra time and distance on the network "
+                f"Engine: the vehicles ({traffic_row['source']}) x the extra time and distance on the network "
                 "x the unit values in `inputs`"
             )
             corridors.append(out)
@@ -666,11 +666,11 @@ def run(folder, settings):
         for place in data["places"] if place["id"] != scenario["main_town"]
     ]
     in_full = {date["state"]: date["id"] for date in dates}
+    places_about = {row["id"]: row for row in place_rows}
     states = []
     for state in engine.states.values():
         if state["id"] in in_full:
             about = {row["id"]: row for row in sections if row["date"] == in_full[state["id"]]}
-            places_about = {row["id"]: row for row in place_rows}
             state = {**state,
                      "sections": [{**about[row["id"]], **row} for row in state["sections"]],
                      "places": [{**places_about[row["id"]], **row} for row in state["places"]]}
@@ -732,7 +732,7 @@ def main(arguments=None):
     with open(out, "w", encoding="utf-8") as file:
         json.dump(results, file, indent=1, ensure_ascii=False)
         file.write("\n")
-    print(f"{out}: {len(results['states'])} states, {len(results['options'] or [])} options")
+    print(f"{out}: {len(results['states'])} states, {len(results['options'])} options")
 
 
 if __name__ == "__main__":
