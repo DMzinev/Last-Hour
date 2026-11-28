@@ -13,14 +13,15 @@
 - **Done on 28 Nov, late evening** (each is a row of the table below): T5c (stylesheet, specimen, typeface);
   the three things Dimitar found in the Evros results (decision 031); the one review of Ivan's side and its
   fixes (decisions 032, 033); O6 and the importance of a section (decision 034); the calculator's date choice
-  and levels of verification (B5); the best order of repairs from an optional file (O2, decision 035).
-  **Nothing is pushed**: twelve commits are local on `build`.
+  and levels of verification (B5); the best order of repairs from an optional file (O2, decision 035); and, on 29 Nov, a ceiling for the repair cost of
+  the flooded roads (C13, decision 036).
+  **Nothing is pushed**: seventeen commits are local on `build`.
 
 ## Waiting on Ivan
 
-- **A word to push.** `build` is twelve commits ahead of `origin/build`; Dimitar's seven commits of 20:49 are
+- **A word to push.** `build` is seventeen commits ahead of the remote `build`; Dimitar's seven commits of 20:49 are
   merged in. `docs/presentation/` is local only and is not in any commit (Ivan, 28 Nov).
-- **A read of decisions 031 to 035.** They were taken by the assistant on Ivan's instruction; their wording is
+- **A read of decisions 031 to 036.** They were taken by the assistant on Ivan's instruction; their wording is
   the assistant's.
 - **Finding 9 of the review: route by total cost or by time?** On Evros, 19 Feb, "Reopen the main road" costs
   more than "Wait" and ranks last, because the cost is measured on the fastest route (C3, a Must) and that
@@ -37,9 +38,9 @@
   report on a footbridge (decision 028); the order of the demo (Evros first, or past, present, future); the
   grid or the tag for the number of people (D6); his switch "only where the answer changes the cost" (the
   file now holds `answer_changes_the_result`, so the page would compute nothing).
-- **B8** (the supply-chain ripple) and **C13** (the repair cost of flooded roads): not built. For C13 the
-  source tables are read (`docs/experiments/2026-11-28-van-ginkel-road-damage-tables.md`); our flood data
-  holds depth classes, not depths, so it could only give an "at most" figure, and the page shows none.
+- **B8** (the supply-chain ripple): not built; "if time", and its data is not in the repository.
+- **C13 is built as a ceiling** (decision 036, 29 Nov): Ivan's read of the method, and a person's look at the
+  tables with the paper open. The page does not show it.
 
 ## Known state
 
@@ -50,7 +51,7 @@
   (`docs/experiments/2026-11-28-road-51-under-observed-water.md`). It is not in the engine yet.
 - The engine needs only Python's standard library. `pytest`, `geopandas` and `networkx` are not installed, so
   `dimitar/tests` cannot run here. Tests: `python3 -m unittest ivan/tests/test_engine_core.py
-  ivan/tests/test_engine_run.py ivan/tests/test_gravity.py` (104) and `node --test ivan/tests/business.test.js
+  ivan/tests/test_engine_run.py ivan/tests/test_gravity.py ivan/tests/test_engine_repair.py` (122) and `node --test ivan/tests/business.test.js
   dimitar/web/tests/` (94). A full Evros run takes 75 to 90 seconds.
 - The browser tool cannot open a `file://` address: the page and the calculator were seen through a local
   server only. Opened from disk with the network off (requirement S1) is still a person's check.
@@ -84,6 +85,7 @@ Status: `to do`, `in progress`, `blocked`, `done`. Time boxes are from plan revi
 | I2 | T14 | The one review of slice I2 and of the rest of Ivan's side, and its fixes | P1, C2, O4, H1, B1-B5 | 120 | T13 | Every A and B finding is fixed with a test, or waits for Ivan with a reason | judgement | done 28 Nov: `docs/reviews/2026-11-28-ivan-side-review.md`. 13 findings confirmed, 12 fixed (`f911aec`, `9b55960`, `51cad1f`, `3037a41`; decisions 032, 033), 1 waits for Ivan (finding 9), 14 in `docs/backlog.md`. The calculator gained a date choice, counted roads only, a note for an invalid figure, and the levels of verification (B5); tried in Chrome on the worked example and Tsarevo |
 | I2 | T15 | What an option avoids per day and its sentence (O6); what returns when a section alone is reopened, and its importance (S3) | O6, S3 | 60 | T14 | Both fields are in the results file and on the page, with no invented value | judgement | done 28 Nov (`b4b7de2`, decision 034). An independent check recomputed every option and every section: 0 mismatches. On Evros one section per date is "high" and most are "low" (road 51 is cut in several places at once). Three page tests of Dimitar's were changed |
 | I2 | T16 | The best order of repairs by trying all orders, from an optional `repairs.json` (O2) | O2 | 60 | T15 | No hand-written order is cheaper than the best order (an automatic test) | judgement | done 28 Nov (`7b623e1`, decision 035). `repair_order` is `null` in all four results files (no folder holds repair days for more than one site) and the page does not read it: **nothing of O2 is on the screen** |
+| I2 | T17 | A ceiling for the repair cost of the flooded roads, from the tables of van Ginkel et al. (2021) (C13) | C13 | 60 | T16; Q17 | One section recomputed by hand | judgement | done 29 Nov (decision 036): `ivan/engine/repair.py`, the block `road_repair`. Evros, at most: 2.65 / 4.25 / 2.68 / 3.01 million euros on the four dates (the low-flow curve: 1.06 / 1.82 / 1.36 / 1.20). Every value compared with the article's text by a second agent; sections of each road type recomputed by hand; 122 engine tests. The first build took the low-flow curve as the headline, which the check found is the bottom of the article's range, not a ceiling: corrected. **Not on the page** |
 
 - Slice I2 is size M, with one review after T4. The plan file `docs/plan/2026-11-28-ivan-engine.md` was never
   written: T3 was built against the example results file, which states its behaviour.

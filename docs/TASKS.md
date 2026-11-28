@@ -8,9 +8,9 @@
 ## Now
 
 - **State, 28 Nov 2026, midnight:** the engine runs on Evros, Tsarevo, Gabrovo and the worked example; the page
-  shows all four from one packed file; the results file is at `contract_version` 5. Ivan's side had its one
+  shows all four from one packed file; the results file is at `contract_version` 6. Ivan's side had its one
   review (`docs/reviews/2026-11-28-ivan-side-review.md`): 13 findings confirmed, 12 fixed, 1 waits for Ivan.
-  Tests on Ivan's machine: 104 of the engine, 94 of the page and the calculator, all passing. **Dimitar's data
+  Tests on Ivan's machine: 122 of the engine, 94 of the page and the calculator, all passing. **Dimitar's data
   tests were not run there** (no pytest). **Nothing of this is pushed yet.**
 - **Both space programmes are in what is delivered (X7).** Copernicus: the EMS flood maps of EMSR868 are the
   flood input of Evros, four dates. Galileo: one measured field report in the Gabrovo results, accepted by
@@ -53,10 +53,14 @@ need to know:
    state's totals; `if_closed_minus_if_open` and `answer_changes_the_result` per "check first" entry (for
    your switch "only where the answer changes the cost": the page would compare nothing itself; the yes is
    still Ivan's); `repair_order`, `null` in every file of today (decision 035: an optional `repairs.json` in
-   a scenario folder, if you ever have repair days with a source for more than one site).
+   a scenario folder, if you ever have repair days with a source for more than one site); and, since 29 Nov,
+   `road_repair`: a ceiling for the repair cost of the flooded roads per date and road type (decision 036;
+   Evros: at most 2.65 / 4.25 / 2.68 / 3.01 million euros). It is direct damage, shown apart and never added
+   to the detour cost; if you show it, show its notes with it.
 5. **Small things on the page that the review found** (`docs/backlog.md`): "28.7632 minutes" (four decimals);
    a negative "avoided" range beside a sentence that says "adds"; no credit line on the map itself (the
-   Leaflet attribution is hidden); the Tsarevo closure reports have no label.
+   Leaflet attribution is hidden); the Tsarevo closure reports have no label; the first "check first" row of
+   24 Feb shows the same figure under both answers, because the loss is behind "Details".
 6. **The typeface is here:** `ivan/design/fonts/SofiaSans-wght.ttf` with its licence, and
    `ivan/design/signpost.css` with a specimen page. Do not link `signpost.css` next to `page.css` as it is:
    some class and token names mean different things in the two files.
@@ -149,7 +153,7 @@ Time boxes are from plan revision 4; the box of T1c is the manager's (Assumed).
 | T6b-fix | Tsarevo: the closure record of the state bridge on road III-9901 is matched to section `6275678124-6275678125-0`, which is not on the fastest Tsarevo - Ahtopol route: closed, slow or open, the corridor gains 0.0 minutes. Check the match (the bridge piece `6275678127-6275678126-0` lies next to it) or whether a parallel road bypasses it | D4, O1 | Dimitar | 20 | T6b | Closing the bridge gives the Tsarevo - Ahtopol corridor a detour | **checked 28 Nov, 19:10; the done-when cannot be met from the data.** The match is right: the record stands 0.0 m from the middle of `6275678124-6275678125-0`, the only bridge piece of road 9901 at that point; the piece `6275678127-6275678126-0` is another bridge 7.1 km away, and closing it leaves Tsarevo - Ahtopol with no route. A parallel street does bypass the state bridge: on today's map the fastest route (15.35 min) runs over the municipal street Нестинарка, the street of the detour of 2023, and is 0.46 min faster than the way over the state bridge (15.81 min); every speed on that street is Assumed. Without the street and the bridge there is no route. Details in `dimitar/TASKS.md` |
 | T5a-fix | The page with the slimmer results form (spec 4.4): in `viewstate.js`, `shownResult`, an answered "check first" replaces whole section entries with the answer state's, which now hold only `id`, `status`, `evidence`; merge them into the base entry instead (`Object.assign({}, entry, over[id])`), or names and bridges vanish in the answered view. Also: the comment of `perDate` says it returns null when the date has nothing, but for a list it returns an empty list | S5, S13 | Dimitar | 10 | - | An answered "check first" keeps every section's name | **done** 28 Nov, 19:05: the answer's entry is merged into the date's own entry; money from an upper limit reads "at most"; two tests. The page shows the engine's Evros results |
 | T7d | Pin the versions in `requirements.txt` from the computer that built the scenario folders (`pip freeze` for the libraries listed there) | X3 | Dimitar | 5 | - | Every line of `requirements.txt` has a version | **done** 28 Nov, 19:06 (Python 3.12.10 on Dimitar's computer) |
-| T7a | Put it together: all tests pass, the demo runs with the network off, a backup video is recorded | S1, X5 | All | 90 | T5b | Saturday 23:00: the first complete demo | **in progress** 28 Nov, midnight: the engine's 104 tests and the 94 tests of the page and the calculator pass on Ivan's machine; the page was seen through a local server on Evros with the final data, no error in the console. Open: Dimitar's data tests on his machine; the page from disk with the network off; the video |
+| T7a | Put it together: all tests pass, the demo runs with the network off, a backup video is recorded | S1, X5 | All | 90 | T5b | Saturday 23:00: the first complete demo | **in progress** 28 Nov, midnight: the engine's 122 tests and the 94 tests of the page and the calculator pass on Ivan's machine; the page was seen through a local server on Evros with the final data, no error in the console. Open: Dimitar's data tests on his machine; the page from disk with the network off; the video |
 | T7b | README, and the branch `build` merged into the main branch | X4 | A person writes the README | 45 | T7a | Sunday 11:00: the main branch holds the code | to do |
 | T7c | Final checks, repository made public, upload | X2-X4, X6, H1-H4 | All | 45 | T7b | Uploaded by Sunday 14:30 | to do |
 
