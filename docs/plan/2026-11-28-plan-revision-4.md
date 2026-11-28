@@ -2,6 +2,12 @@
 
 - Date and time: 28 Nov 2026, 10:50 EET
 - Status: **draft, not approved.** Written by an AI assistant at a team member's request (`/hk-plan`). It waits for the team's "одобрявам". Nothing in it has been built.
+- Revised 28 Nov 2026, 11:25 EET, after `/hk-review-plan`. Four fixes, on a team member's answers in chat:
+  1. the depth rule for a section (section 2);
+  2. steps 2 and 5 are split (section 5);
+  3. owners stay as roles; the team names them before step 1;
+  4. what may be reused from `experiments/` (section 5).
+  The same answers also set the deadline at 15:00 on Sunday and allow finishing work on Sunday morning (section 6).
 - Desired result (from the team member): update the plan with the best proposals of the independent review.
 - What it is built from:
   1. the base plan: the teammate's review, `docs/reviews/2026-11-27-plan-review-and-model-proposal.md` (decision 009);
@@ -19,7 +25,7 @@ Each point changes or completes a recorded decision, so it is listed here and no
 | A | The 2-hour own Sentinel-1 map for Tsarevo 2023 is cancelled. The empty GFM result of 9 Sep 2023 is kept as a finding | Decision 003 | The teammate's review, our refinement and the independent review |
 | B | One options table in all three scenarios. The kind of action differs per scenario (section 3) | Decision 003; the "three modes" of the base plan | The independent review |
 | C | The "check first" block and the Galileo field report are on the main screen | Adds to the interface concept; it is in the base plan (6.1.8, 6.3) | The base plan; the independent review found it missing |
-| D | The order of evidence for passability (section 2), with the bridge rule | Completes decision 009, point 3 | The base plan (6.1.1); ordered by the independent review |
+| D | The order of evidence for passability (section 2), with the bridge rule and the depth rule for a section | Completes decision 009, point 3 | The base plan (6.1.1); ordered by the independent review; the depth rule chosen in chat by a team member |
 | E | Population from GHS-POP (licence to verify); OSM tags are the fallback | Open question since the base plan | All three reviews |
 | F | Upload by 14:30 on Sunday | Revision 3 (15:00-15:30) | Our refinement |
 | G | One interactive screen, with a print view for the brief; the map drawn from real road geometry | Decision 010 (proposed, the teammate's) | The independent review. **For the teammate to confirm** |
@@ -42,10 +48,11 @@ Each point changes or completes a recorded decision, so it is listed here and no
 |---|---|---|
 | 1 | A field report or a sourced closure record | `confirmed_open` or `confirmed_closed`. It overrides everything below |
 | 2 | A bridge or embankment over the water (OSM `bridge=yes`), or water only in the modelled layer where an observed layer exists (Evros 2026) | `unclear`. It becomes a "check first" candidate |
-| 3 | At least 20 m of the section under water, depth 0.3 m or more; or no depth data | `closed` (probable) |
-| 4 | At least 20 m of the section under water, depth below 0.3 m | `slow` (20 km/h, Assumed) |
+| 3 | At least 20 m of the section lie under water that is 0.3 m deep or more. Or: at least 20 m lie under water and there is no depth data | `closed` (probable) |
+| 4 | At least 20 m of the section lie under water, but less than 20 m of that is 0.3 m deep or more | `slow` (20 km/h, Assumed) |
 
 - Less than 20 m under water: `open`.
+- The depth rule was chosen in chat by a team member (28 Nov 2026) over "the deepest point" and "the mean depth": it uses the same 20 m as the cut rule, so one pixel alone cannot close a road.
 - An `unclear` section is computed in both states. The screen shows the "closed" branch until a report arrives, and says so.
 - Gabrovo (hypothetical) has only modelled water, so rule 2 applies there to bridges only.
 - To verify: the 0.3 m threshold and the slow speed (Pregnolato et al. 2017).
@@ -114,20 +121,23 @@ One file per scenario: `results/<scenario>.json`. Frozen in step 1. After that, 
 
 ## 5. Steps
 
-Time now: Saturday 10:50. Demo freeze: Saturday 23:00. Owners are suggestions, to confirm.
+Time now: Saturday 11:25. Owners are roles. **The team names the two developers before step 1** (a team member's answer in chat, 28 Nov 2026).
 
 | # | Step | Goal | Files | How we check | Minutes | Priority | Owner |
 |---|---|---|---|---|---|---|---|
 | 1 | Contract and mock | Both developers agree on section 4; a mock results file exists | `web/mock/worked-example.json` | The mock holds the table of section 4, and both developers have read it | 45 | P1 | Both developers |
-| 2 | Evros 2026 data | Scenario folder with sections, status per date, population, labels | `src/build_data.py`, `data/evros-2026/` | Our flooded km by road class against the CEMS figures for 19 Feb (1.6 / 4.6 / 0.5 km) | 120 | P1 | Developer 2 |
+| 2a | Evros 2026 data, 19 Feb | Scenario folder for one date: sections, bridges, status, population, labels | `src/build_data.py`, `data/evros-2026/` | Our flooded km by road class against the CEMS figures for 19 Feb (1.6 / 4.6 / 0.5 km) | 80 | P1 | Developer 2 |
+| 2b | Evros 2026 data, later dates | 24 Feb first; then 26 and 27 Feb | `data/evros-2026/` | The bypass street is dry on 24 Feb, as in the teammate's test | 40 | P1 for 24 Feb; P2 for the rest | Developer 2 |
 | 3 | Engine core | Passability, state cost in three types, cache | `src/engine.py`, `tests/` | The worked example gives the numbers of section 4. Added closure never lowers cost. The three types sum to the total. Time and distance come from the same route | 150 | P1 | Developer 1 |
 | 4 | Engine decisions | Options, paired draws, best order, check first, the results file | `src/engine.py`, `tests/`, `results/evros-2026.json` | No hand-written order beats the best order. Evros 19 Feb reproduces the two roads south of Didymoteicho | 150 | P1 | Developer 1 |
-| 5 | Static page | One screen on the mock first, then on real results | `web/` | Opened in a browser for each scenario, offline. A person outside the team answers "what does this flood cost per day, and where?" in ten seconds | 240 | P1 | Developer 2 |
+| 5a | Static page on the mock | The layout, the map, the headline, the chart and the table, filled from the mock | `web/` | Opens offline in a browser. A person outside the team answers "what does this flood cost per day, and where?" in ten seconds | 120 | P1 | Developer 2 |
+| 5b | Static page on real results | Scenario selector, date slider, the "check first" block with its button, labels and sources on hover | `web/`, `results/` | Opened in a browser for each scenario that has a results file | 120 | P1 | Developer 2 |
 | 6 | Tsarevo 2023 and Gabrovo | Two more scenario folders; closure list; one measured Galileo position | `data/tsarevo-2023/`, `data/gabrovo-hypothetical/`, `results/` | At least 3 sourced closures for Tsarevo. The Gabrovo page shows "Hypothetical scenario" on every view | 180 | P2 | Developer 2; non-developers for the closure list and the measurement |
 | 7 | Integration and submission | Demo frozen; README; `prototype` merged into `main`; upload | `README.md`, all | All tests pass. The demo runs offline. The repository is public before the upload | 180 | P1 | All |
 
-- Steps 2, 3 and 5 start together after step 1.
-- Raw downloads (CEMS packages, the JRC GeoTIFF) are reused from disk and stay out of the repository. No code is copied from `experiments/` or from `resilience-live` (decision 001).
+- Steps 2a, 3 and 5a start together after step 1. Step 5b needs the results file of step 4.
+- **What may be reused from `experiments/`** (a team member's answer in chat, 28 Nov 2026): only the downloaded data. That is the raw files (the CEMS packages, the JRC GeoTIFF), the cache of OSM requests and the study-area boundaries. They stay out of the repository.
+- **All code is new.** No code is copied from `experiments/` or from `resilience-live` (decision 001). The numbers of the A/B test and of the teammate's test are reproduced by the new code before anyone shows them.
 - Every new library or dataset gets its row in `docs/stack.md` with `/hk-stack-add` when it is first used. Expected: GHS-POP (row exists), a map library for the page (Leaflet proposed; licence to verify).
 
 **P2 inside the steps:** border nodes for through traffic; the print view; CSV export; the "pays for itself" sentence; Evros dates other than 19 Feb and one later date.
@@ -138,14 +148,17 @@ Time now: Saturday 10:50. Demo freeze: Saturday 23:00. Owners are suggestions, t
 
 | When | Checkpoint |
 |---|---|
-| Sat 12:00 | Contract frozen. The mock page opens. Evros 19 Feb overlay checked against the CEMS figures |
-| Sat 15:00 (technical mentors) | The worked example passes. `results/evros-2026.json` exists. **Decision: do Tsarevo and Gabrovo stay full or become light?** |
+| Sat 12:15 | Contract frozen; the mock file exists (step 1) |
+| Sat 15:00 (technical mentors) | The worked example passes (step 3). Evros 19 Feb checked against the CEMS figures (step 2a). The page opens on the mock (step 5a). **Decision: do Tsarevo and Gabrovo stay full or become light?** |
 | Sat 17:00-20:00 | Pitch workshop |
-| Sat 23:00 | Demo frozen; backup video recorded |
-| Sun 11:00-13:30 | README, final checks, merge into `main`, repository public |
+| Sat 23:00 | First complete demo; backup video recorded |
+| Sun morning, until 13:00 | Finishing work: clean up the idea, fix, polish (a team member's answer in chat, 28 Nov 2026). No new features |
+| Sun 11:00 | `prototype` merged into `main` for the first time, so `main` is never empty at the end |
+| Sun 13:00-14:00 | README, final checks, repository public |
 | Sun 14:30 at the latest | Upload to TAIKAI |
+| **Sun 15:00** | **Deadline** |
 
-The deadline: the teammate read the Rules of Contest (3.2.2) as "by 15:00"; our facts file lists a platform deadline of 16:00 EET. To verify with the organisers. The plan uses the earlier one.
+The deadline is 15:00 on Sunday: stated by a team member in chat on 28 Nov 2026, and read so by the teammate in the Rules of Contest (3.2.2). Our facts file also lists a platform deadline of 16:00 EET; the plan uses 15:00.
 
 **Cut order:**
 
@@ -192,10 +205,9 @@ Checked on 28 Nov 2026: its claim that `Main.dc.html` defines `checkFirst` but n
 1. Which case leads the demo and the pitch? (AI suggestion: Evros 2026 as the proof on real satellite data, Gabrovo for the local story, Tsarevo 2023 for the repair order.)
 2. Users: keep "state institutions and private companies" (decision 009), or name one primary user for the pitch as the independent review proposes?
 3. Decision 010 and point G: does the teammate confirm one screen, the print view and a map library?
-4. Who owns each step? Who compiles the Tsarevo closure list? Who takes the Galileo measurement, and with which phone app?
-5. How many working hours do the two developers have until Saturday 23:00?
-6. The submission deadline: 15:00 or 16:00 EET? (organisers)
-7. Sources for the value of time, the cost per km, the hours per trip that cannot be made, and the slow speed. (to verify)
+4. Which developer takes the engine and which the data and the page? (To name before step 1.) Who compiles the Tsarevo closure list? Who takes the Galileo measurement, and with which phone app?
+5. How many working hours does each developer have? (Not stated as a number. Sunday morning is available for finishing work.)
+6. Sources for the value of time, the cost per km, the hours per trip that cannot be made, and the slow speed. (to verify)
 
 ## 10. Risk (`/hk-risk`)
 
@@ -204,19 +216,19 @@ Scores: 1 low, 3 high.
 | Step | Unknowns | Dependencies | Size | Cost of failure | Sum |
 |---|---|---|---|---|---|
 | 1 Contract and mock | 1 | 1 | 1 | 3 | 6 |
-| 2 Evros 2026 data | 2 | 2 | 3 | 2 | 9 |
+| 2 Evros 2026 data (2a and 2b) | 2 | 2 | 3 | 2 | 9 |
 | 3 Engine core | 2 | 1 | 3 | 3 | 9 |
 | 4 Engine decisions | 2 | 1 | 3 | 2 | 8 |
-| 5 Static page | 2 | 2 | 3 | 2 | 9 |
+| 5 Static page (5a and 5b) | 2 | 2 | 3 | 2 | 9 |
 | 6 Tsarevo 2023 and Gabrovo | 3 | 3 | 3 | 1 | 10 |
 | 7 Integration and submission | 2 | 3 | 3 | 3 | 11 |
 
-- **Total:** 62 of 84. Planned work: 1,065 minutes (about 18 hours).
-- **Share of the remaining time:** not computed. The team has not stated the remaining hours (open question 5). With 2 developers × 11 hours until the freeze (Assumed), the plan takes about 80 %, and parts of steps 6 and 7 fall to non-developers and to Sunday.
-- **No step is above 50 % of the time.** Steps 2-7 are above 60 minutes each. Step 6 has the most unknowns: its light version is the cut at 15:00.
+- **Total:** 62 of 84. Planned work: 1,065 minutes (about 18 hours). The split of steps 2 and 5 did not change the total.
+- **Share of the remaining time:** the team has not stated the hours as a number (open question 5). A team member said that Sunday morning is also available. With 2 developers × about 15 hours each (11 on Saturday until 23:00 and 4 on Sunday until 13:00, **Assumed**), the plan takes about 60 % of the developer time. Parts of steps 6 and 7 fall to non-developers.
+- **No step is above 50 % of the time.** Every step except step 1 and step 2b is above 60 minutes. Step 6 has the most unknowns: its light version is the cut at 15:00.
 
 | Risk | Early sign | Fallback |
 |---|---|---|
 | The engine is not correct by 15:00 | The worked example fails at 14:00 | Evros 2026 only, with the state comparisons of section 3; Tsarevo and Gabrovo light |
 | Step 6 depends on people and on the field | Fewer than 3 sourced closures by 15:00; no phone shows the Galileo satellites in the fix | Use what is sourced; a clearly labelled simulated report for Gabrovo |
-| Submission: unclear deadline, empty `main` | No answer from the organisers by Saturday evening | Upload by 14:30; merge into `main` on Sunday at 11:00, before anything else |
+| Submission: Sunday's finishing work runs into the deadline; `main` is empty | Open fixes at Sunday 13:00 | No new features on Sunday; merge into `main` at 11:00; upload by 14:30 with what works |
