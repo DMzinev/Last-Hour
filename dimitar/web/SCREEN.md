@@ -197,7 +197,7 @@ One row:
 | `range_line.left`, `.width` | text | CSS texts for the line |
 | `range_line.text` | text | `"11,000 to 14,000 EUR"` or `"not computed"` |
 | `steps` | list of text | The names of the steps, in order |
-| `plan[]` | list | The steps of the option, in order. One step: `name`; `days_name` (`"Lasts"`); `days` (figure: `"3 days"`, or "not computed"); `sets_text`; `note`. For a results file `sets_text` is `"The roads in this step: <name of the state of the step>."` and `note` is `""`. For a scenario folder see below |
+| `plan[]` | list | The steps of the option, in order. One step: `name`; `days_name` (`"Days counted"`: a real duration in one scenario, the unit of a per-day comparison in another; the source of the number says which); `days` (figure: `"3 days"`, or "not computed"); `sets_text`; `note`. For a results file `sets_text` is `"The roads in this step: <name of the state of the step>."` and `note` is `""`. For a scenario folder see below |
 | `sureness[]` | list of figures | How sure the choice is (requirement O3): one sentence per other option, written around the engine's number: `"Ranks ahead of 'X2 first' in 100 % of the repeats."`; or one figure "not computed" |
 | `avoided` | figure | Euros avoided per day, low to high; "not computed" while the file leaves it empty |
 | `pays_for_itself` | figure | The engine's "pays for itself" sentence in `text`; "not computed" while the file leaves it empty |

@@ -1,7 +1,7 @@
 // What it does: draws the options. With a results file: in the order the
 //   engine ranked them (fewest vehicle-days with no route first, then lowest
 //   detour cost), one row per option: its rank and name (a text button; the
-//   chosen one is underlined) and how many days it lasts; then its
+//   chosen one is underlined) and how many days it is counted for; then its
 //   vehicle-days with no route with a bar of their own, its person-days cut
 //   off, its output exposed (an upper bound), and its detour cost with a
 //   stacked bar of the two cost types (lost time, extra kilometres) and a thin
@@ -89,7 +89,7 @@
     return box;
   }
 
-  // The steps of an option: the name of each step, how long it lasts, the
+  // The steps of an option: the name of each step, the days it is counted for, the
   // roads in that step and, where it has no days, why.
   function plan(steps) {
     var list = dom.el("ol", "steps plan");

@@ -2049,10 +2049,13 @@ test("the packed data.js holds every one of its source files as it is now, and l
   const idsIn = (folder, ending) => (fs.existsSync(folder)
     ? fs.readdirSync(folder).filter((name) => name.endsWith(ending)).map((name) => name.slice(0, -ending.length))
     : []);
+  // The pack for the demo: the engine's results, and beside them the example of agreement B (the
+  // engine's own output for the worked example), unless the engine's results hold the same id.
   const onDisk = fixtures
     ? Array.from(new Set(idsIn(path.join(ROOT, "contracts"), ".results.json")
       .concat(idsIn(path.join(WEB, "fixtures"), ".results.json")))).sort()
-    : idsIn(path.join(ROOT, "ivan", "results"), ".json").sort();
+    : Array.from(new Set(idsIn(path.join(ROOT, "ivan", "results"), ".json")
+      .concat(idsIn(path.join(ROOT, "contracts"), ".results.json")))).sort();
   assert.deepEqual(Object.keys(packed.results).sort(), onDisk,
     "data.js does not hold the same results files as the disk: " + again);
   assert.deepEqual(about.sources.filter((entry) => entry.kind === "results").map((entry) => entry.id).sort(), onDisk);
@@ -2103,4 +2106,57 @@ test("the packed data.js holds every one of its source files as it is now, and l
     assert.deepEqual(worked.options.rows.map((row) => row.total.text), ["12,360", "14,220", "2,460"]);
     assert.equal(worked.map.available, true);
   }
+});
+
+// --- Task T5a-fix (28 Nov 2026): the slimmer results form, and "at most" ----------------------
+
+test("an answered \"check first\" keeps the name of every section: the answer's entry holds only id, status and evidence", () => {
+  const model = freshModel();
+  const start = vs.initial(model);
+  const before = vs.prepare(model, start);
+  // The form itself: the state of the answer describes a section with three fields only.
+  const results = freshData().results[WORKED];
+  const entry = results.check_first.find((item) => item.section === "X2");
+  const answerState = results.states.find((state) => state.id === entry.if_open.state);
+  assert.deepEqual(Object.keys(answerState.sections.find((section) => section.id === "X2")).sort(),
+    ["evidence", "id", "status"]);
+  ["open", "closed"].forEach((answer) => {
+    const item = before.check_first.items[0];
+    const after = vs.prepare(model, vs.reduce(start, item.buttons.find((button) => button.id === answer).action));
+    assert.deepEqual(after.map.sections.map((section) => [section.id, section.name]),
+      before.map.sections.map((section) => [section.id, section.name]), `the names after the answer "${answer}"`);
+    assert.equal(after.map.sections.find((section) => section.id === "X2").status, `confirmed_${answer}`);
+    assert.equal(after.check_first.items[0].name, "Road A - C (crossing X2)");
+    assert.match(after.case_line.text, /Road A - C \(crossing X2\)/);
+  });
+});
+
+test("money that rests on an upper limit reads \"at most\"; counts and unmarked figures do not", () => {
+  const plain = screenWith(null);
+  const marked = screenWith((results) => {
+    const day = results.scenario.dates[0];
+    results.states.find((state) => state.id === day.state).totals.at_most = true;
+    results.options.find((option) => option.id === "O1").at_most = true;
+  });
+  // The totals of the date: the detour cost, its range and its two parts.
+  const detour = secondById(marked, "detour");
+  assert.equal(detour.value.full, "at most 0 EUR per day");
+  assert.equal(detour.value.at_most, true);
+  assert.match(detour.value.title, /^At most: the traffic of a corridor behind this figure is a count on a neighbouring stretch/);
+  assert.equal(secondById(plain, "detour").value.full, "0 EUR per day");
+  // The counts beside the cost are not priced from the upper limit: no mark.
+  assert.equal(marked.lead.value.full, "700 people");
+  assert.equal(secondById(marked, "no_route").value.full, "500 vehicles per day");
+  // The option that the engine marked, and only that one.
+  assert.equal(rowById(marked, "O1").total.text, "at most 14,220");
+  assert.equal(rowById(marked, "O1").range.full, "at most 14,220 to 14,220 EUR");
+  assert.equal(rowById(marked, "O3").total.text, "12,360");
+  assert.equal(rowById(marked, "O1").no_route.value.text, "1,500");
+  // The table: the three money rows of the two marked columns ("Now" and O1), nothing else.
+  const cell = (rowId, column) => marked.table.rows.find((row) => row.id === rowId).cells[column].text;
+  const column = marked.options.rows.findIndex((row) => row.id === "O1") + 1;
+  assert.deepEqual(["time", "km", "detour"].map((id) => cell(id, 0)), ["at most 0", "at most 0", "at most 0"]);
+  assert.deepEqual(["time", "km", "detour"].map((id) => cell(id, column)), ["at most 7,200", "at most 7,020", "at most 14,220"]);
+  assert.deepEqual(["no_route", "cut_off", "exposed"].map((id) => cell(id, column)), ["1,500", "2,100", "63,000"]);
+  assert.equal(JSON.stringify(plain).includes("at most"), false, "the contract file marks nothing");
 });

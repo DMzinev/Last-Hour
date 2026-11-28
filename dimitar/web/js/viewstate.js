@@ -125,6 +125,10 @@
     peopleCutOff: "people_cut_off",
     exposedPerDay: "output_exposed_eur_per_day",
     mainCorridorMinutes: "extra_minutes_main_corridor",
+    // true on the totals of a state, on a corridor and on an option when a
+    // corridor behind the figure is priced from an upper limit (a count on a
+    // neighbouring stretch of the same road): its money reads "at most"
+    atMost: "at_most",
 
     // the sections of a state
     sectionId: "id",
@@ -337,7 +341,8 @@
     storyTestData: "This text is test data of the page, not a finding.",
     noCalculation: "The calculation has not run for this scenario yet: no cost is shown.",
     whyNoCalculation: "the calculation has not run for this scenario yet",
-    optionsNotCalculated: "Each step is shown with the number of days that the data hold for it. "
+    optionsNotCalculated: "Each step is shown with the number of days it is counted for, as the data give it. "
+      + "That is not always how long the step lasts: the source of the number, under the pointer, says which. "
       + "No total is computed and nothing is added up.",
     stepNoDays: "No number of days in the data for this step.",
     stepDaysUnreadable: "The number of days of this step is not in a form the page reads.",
@@ -403,7 +408,7 @@
     optionExposed: "Output exposed (an upper bound)",
     optionDetour: "Detour cost",
     legendNoRoute: "Vehicle-days with no route (a count, not euros)",
-    stepLasts: "Lasts",
+    stepLasts: "Days counted",
     stepState: "The roads in this step: ",
     tableCaption: "The numbers: now and for each option",
     tableNow: "Now",
@@ -448,6 +453,8 @@
     trafficNoneFolder: "No corridor in the traffic file of this scenario folder.",
     trafficNoValue: "the file holds no traffic value for this corridor, so it gets no euros",
     trafficAtMost: "At most (counted on a neighbouring stretch of the same road; it prices nothing)",
+    atMost: "at most",
+    atMostWhy: "At most: the traffic of a corridor behind this figure is a count on a neighbouring stretch of the same road, taken as an upper limit",
     widthsNone: "Importance of the sections: not computed, so every section is drawn in the same width.",
     mapNone: "No map file for this scenario.",
     mapPositionOrder: "longitude, latitude"
@@ -538,8 +545,10 @@
   }
 
   // The entries of a block for one date. A block is either an object keyed by
-  // the date id or a plain list whose entries name their date. Returns null if
-  // the file holds nothing for the date.
+  // the date id or a plain list whose entries name their date. For a list the
+  // answer is a list, empty when no entry is of the date; for an object it is
+  // the list under the date, or null when there is none; anything else gives
+  // null.
   function perDate(block, dateId) {
     if (Array.isArray(block)) {
       return block.filter(function (entry) {
@@ -673,7 +682,31 @@
     var value = read(parent, key);
     var by = cover(value, parent);
     var main = central(value);
-    return main === null ? notComputed(by, reason) : figure((format || formatInteger)(main), unit, by);
+    if (main === null) {
+      return notComputed(by, reason);
+    }
+    return markedAtMost(figure(atMostWords(parent, key) + (format || formatInteger)(main), unit, by), parent, key);
+  }
+
+  // The money figures of a state's totals, of a corridor and of an option
+  // that the engine marks as resting on an upper limit: the words "at most"
+  // stand before the number, as the engine's mark asks. Counts of vehicles,
+  // people and days are not marked: the upper limit prices, it does not count.
+  function isAtMost(parent, key) {
+    return read(parent, F.atMost) === true
+      && [F.lostTime, F.extraKm, F.detourPerDay, F.optionDetour].indexOf(key) !== -1;
+  }
+
+  function atMostWords(parent, key) {
+    return isAtMost(parent, key) ? TEXT.atMost + " " : "";
+  }
+
+  function markedAtMost(made, parent, key) {
+    if (isAtMost(parent, key)) {
+      made.at_most = true;
+      made.title = TEXT.atMostWhy + ". " + made.title;
+    }
+    return made;
   }
 
   // The same number as its range, low to high.
@@ -686,7 +719,7 @@
       return notComputed(by, reason || "the results file holds no range for this number");
     }
     var show = format || formatInteger;
-    return figure(show(low) + " to " + show(high), unit, by);
+    return markedAtMost(figure(atMostWords(parent, key) + show(low) + " to " + show(high), unit, by), parent, key);
   }
 
   function sentenceFigure(sentence, holder, reason) {
@@ -904,7 +937,10 @@
     shown.name = read(branchState, F.stateName);
     shown.sections = baseSections.map(function (entry) {
       var id = read(entry, F.sectionId);
-      return hasOwn(over, id) ? over[id] : entry;
+      // The answer's entry holds only what the answer changes (id, status,
+      // evidence): it is laid over the date's own entry, which keeps the
+      // name, the bridge and the rest of the section's description.
+      return hasOwn(over, id) ? Object.assign({}, entry, over[id]) : entry;
     });
     shown.options = optionsOf(read(branch, F.branchOptions), dateId);
     shown.answered = answered;

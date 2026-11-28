@@ -1,10 +1,14 @@
 # What it does: packs results files, map files and, for a scenario that has no
 #   results file yet, the small files of its scenario folder into ONE classic
 #   script file, because a page opened from disk may not read data files. The text
-#   of each file is copied as it is; no number is changed, rounded or reformatted.
+#   of each file is copied as it is, without the white space between its values;
+#   no number is changed, rounded or reformatted.
 # What it reads:
 #   default       every ivan/results/*.json, each with the map file
-#                 dimitar/scenarios/<id>/map.json (if it exists);
+#                 dimitar/scenarios/<id>/map.json (if it exists); and every
+#                 contracts/<id>.results.json (the engine's own output for the
+#                 worked example) with contracts/<id>/map.json, unless the
+#                 engine's results hold a file with the same id;
 #   --fixtures    every contracts/<id>.results.json (the example of agreement B:
 #                 the engine's own output for the worked example), each with
 #                 the map file contracts/<id>/map.json (if it exists);
@@ -51,6 +55,7 @@
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -77,11 +82,23 @@ def refuse_constant(name):
     raise ValueError("the file holds %s, which is not valid in a results file" % name)
 
 
+# A text of JSON, or a run of white space outside any text.
+WHITE_SPACE_OUTSIDE_TEXTS = re.compile(r'("(?:\\.|[^"\\])*")|\s+')
+
+
+def without_white_space(text):
+    """The same JSON with the white space between its values left out. A text in quotes is kept
+    as it is, and so is every number, character for character: nothing is parsed or written anew."""
+    return WHITE_SPACE_OUTSIDE_TEXTS.sub(lambda found: found.group(1) or "", text)
+
+
 def read_json_text(path):
-    """Returns the text of a JSON file, unchanged apart from a leading byte-order mark.
-    The text is parsed once only to make sure it is valid; the parsed value is thrown away."""
+    """Returns the text of a JSON file without a leading byte-order mark and without the white
+    space between its values (a results file written with one value per line is then about half
+    as large). The text is parsed once only to make sure it is valid; the parsed value is thrown away."""
     text = path.read_text(encoding="utf-8-sig").strip()
     json.loads(text, parse_constant=refuse_constant)
+    text = without_white_space(text)
     # Two characters are legal in JSON but end a line in older script readers.
     return text.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
@@ -108,9 +125,19 @@ def find_results(fixtures):
                 found.append((scenario_id, results_file, None))
         found.sort(key=lambda item: item[0])
     else:
+        taken = set()
         for results_file in sorted(RESULTS_DIR.glob("*.json")):
             scenario_id = results_file.stem
             found.append((scenario_id, results_file, SCENARIOS_DIR / scenario_id / "map.json"))
+            taken.add(scenario_id)
+        # The example of agreement B is the engine's own output for the worked example. It is
+        # shown beside the real scenarios (docs/SPEC.md, section 3.10, line 1); its banner says
+        # that it is hypothetical. A results file of the engine with the same id wins.
+        for results_file in sorted(CONTRACTS_DIR.glob("*" + RESULTS_ENDING)):
+            scenario_id = results_file.name[: -len(RESULTS_ENDING)]
+            if scenario_id not in taken:
+                found.append((scenario_id, results_file, CONTRACTS_DIR / scenario_id / "map.json"))
+        found.sort(key=lambda item: item[0])
     return [(i, r, m if (m is not None and m.exists()) else None, m) for i, r, m in found]
 
 
