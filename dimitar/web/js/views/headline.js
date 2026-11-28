@@ -118,6 +118,25 @@
     mount.appendChild(list);
   }
 
+  // Whose data this is, in sight under the map on every tab: the flood map of
+  // the date with its provider, the other providers, a measured field report;
+  // and one button that opens the full list of sources.
+  function drawCredits(screen, send) {
+    var mount = dom.mount("view-credits");
+    if (!mount) {
+      return;
+    }
+    dom.clear(mount);
+    var credits = screen.credits;
+    if (!dom.showMount(mount, credits.show)) {
+      return;
+    }
+    credits.lines.forEach(function (line) {
+      mount.appendChild(dom.el("p", "map-credit map-credit-" + line.kind, line.text));
+    });
+    mount.appendChild(dom.button(credits.button.text, "text-button map-credit-button", credits.button.action, send, credits.button.key));
+  }
+
   // The tabs of the right side: one part of the page is on show at a time,
   // and the map stays in sight. The name of the part on show is written on
   // the main element; the stylesheet hides the parts of the other tabs.
@@ -130,6 +149,14 @@
     var panels = screen.panels;
     var main = dom.mount("view-main");
     if (main && main.setAttribute) {
+      // Another tab: the part that comes into sight rises in briefly (the
+      // stylesheet does it, and does nothing for a person who asked for less
+      // motion). The mark is taken away again, so that a redraw of the same
+      // tab moves nothing.
+      if (main.getAttribute("data-panel") !== panels.chosen && main.classList && typeof root.setTimeout === "function") {
+        main.classList.add("panel-enter");
+        root.setTimeout(function () { main.classList.remove("panel-enter"); }, 450);
+      }
       main.setAttribute("data-panel", panels.chosen);
     }
     // The lines under the tabs (what the euros are; that an answer is on
@@ -351,6 +378,7 @@
   views.headline = function (screen, send) {
     drawTop(screen, send);
     drawDates(screen, send);
+    drawCredits(screen, send);
     drawTabs(screen, send);
     drawLead(screen, send);
   };

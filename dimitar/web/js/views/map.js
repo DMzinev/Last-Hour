@@ -57,6 +57,14 @@
 
   // Fixed sizes of things on the map that show no number.
   var PLACE_DOT_RADIUS = 4;
+  // The dot of a place by the rank of its kind (1 city, 2 town, 3 village, 4 hamlet).
+  var PLACE_DOT_BY_RANK = { 1: 6, 2: 5, 3: 3.5, 4: 2.5 };
+  // The casing of a road: a line of the ground colour under it, this much wider.
+  var CASING_EXTRA = 2;
+  // The zoom from which the map counts as "middle" and as "near": the
+  // stylesheet shows streets, small names and minor road numbers by them.
+  var ZOOM_MIDDLE = 11;
+  var ZOOM_NEAR = 13;
   var RECORD_RING_RADIUS = 11;
   var RECORD_RING_WIDTH = 3;
   var PICK_RING_RADIUS = 18;
@@ -79,10 +87,13 @@
   var FIT_SMALLEST_FIELD = [160, 64];
   // A window at least this high, in px, has room for the map, its open legend
   // and the timeline of the dates together (the stylesheet gives the map the
-  // window's height less 350, at most 720).
+  // window's height less 420, at most 720).
   var LEGEND_OPEN_FROM_HEIGHT = 1180;
 
   var kept = null;
+  // A person who asked the system for less motion gets no gliding map.
+  var REDUCED_MOTION = typeof root.matchMedia === "function"
+    && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // THE ONE SWAP: [longitude, latitude] -> [latitude, longitude], for one
   // position or for any nest of positions (a line, a ring, a list of rings).
@@ -108,6 +119,10 @@
     // know it. A screen reader hears it when it changes.
     var info = dom.el("p", "map-info");
     info.setAttribute("aria-live", "polite");
+    // The chips of the statuses: what is on the map, counted; a press brings
+    // the roads of one status forward.
+    var chips = dom.el("div", "map-chips");
+    chips.setAttribute("role", "group");
     var legend = dom.el("div", "map-legend");
     // The legend sits behind one line, so that the map with it is never
     // taller than the window: open on a tall window, closed on a low one.
@@ -120,7 +135,10 @@
     var map = L.map(canvas, {
       attributionControl: false,
       zoomControl: true,
-      scrollWheelZoom: false,
+      // The wheel zooms the map while the pointer is over it, as on the maps
+      // people know; the page scrolls when the pointer is beside the map.
+      scrollWheelZoom: true,
+      wheelPxPerZoomLevel: 90,
       dragging: !L.Browser.mobile,
       // No fading: a name that is taken away is gone at once, so that a redraw
       // never finds the names of the drawing before it.
@@ -129,8 +147,13 @@
       zoomDelta: 0.5
     });
 
+    // A scale bar: the plainest sign of a real map. The credit line names the
+    // source of the roads, as its licence asks; its words come from the screen object.
+    L.control.scale({ imperial: false, maxWidth: 120, position: "bottomleft" }).addTo(map);
+    var credit = L.control.attribution({ prefix: false, position: "bottomright" }).addTo(map);
+
     var renderers = {};
-    ["water", "roads", "sections", "marks", "places"].forEach(function (name) {
+    ["backdrop", "water", "roads", "sections", "marks", "places", "labels"].forEach(function (name) {
       var pane = ["nh", name].join("-");
       map.createPane(pane).classList.add("map-pane", pane);
       renderers[name] = L.svg({ pane: pane });
@@ -151,6 +174,12 @@
       send: null,       // where the fit button sends its action
       fitAction: null,  // the action of the fit button, as the screen object gave it
       info: info,
+      chips: chips,
+      credit: credit,
+      creditText: "",   // the words of the credit line that are on the map now
+      fitting: false,   // true while the page itself moves the map (a fit, a move to a picked road)
+      userView: false,  // true once the user has zoomed or dragged: the view is then theirs
+      fitKey: null,     // the scenario and the kind of fit that the map was last fitted for
       pickedId: null    // the section that the map was last moved to
     };
 
@@ -162,12 +191,24 @@
         k.send(k.fitAction);
       }
     });
-    dom.add(field, [canvas, k.fitButton, empty, info, legendFold, defs]);
+    dom.add(field, [canvas, k.fitButton, empty, chips, info, legendFold, defs]);
     mount.appendChild(field);
 
     // After a zoom the names sit elsewhere: decide again which ones have room.
     map.on("zoomend", function () {
+      zoomClass(k);
       declutter(k);
+    });
+    // A zoom or a drag that the page did not start is the user's: from then
+    // on the view is theirs, and a press on a tab, an option, an answer or a
+    // date does not take it away. The fit button and another scenario do.
+    map.on("zoomend dragend", function () {
+      if (!k.fitting) {
+        k.userView = true;
+      }
+    });
+    map.on("moveend", function () {
+      k.fitting = false;
     });
     // The field got another size (the window was made narrower or wider, the
     // tablet was turned): show the area again in the new field.
@@ -190,6 +231,17 @@
       });
     }
     return k;
+  }
+
+  // Writes on the map field whether the map is far, middle or near, so that
+  // the stylesheet can show the streets, the small names and the numbers of
+  // the minor roads only when there is room for them.
+  function zoomClass(k) {
+    var zoom = k.map.getZoom();
+    var name = zoom >= ZOOM_NEAR ? "map-z-near" : (zoom >= ZOOM_MIDDLE ? "map-z-middle" : "map-z-far");
+    ["map-z-far", "map-z-middle", "map-z-near"].forEach(function (one) {
+      k.canvas.classList.toggle(one, one === name);
+    });
   }
 
   function overlap(a, b) {
@@ -230,8 +282,27 @@
   // area is another one (another scenario or date, the fit button) or the
   // field has another size, so the user's zoom survives a click on an option
   // or on an answer: such a click changes neither.
-  function fit(k, bounds) {
+  // Marks a move of the map as the page's own, so that it is not taken for
+  // the user's. The mark goes when the move ends, and in any case after a
+  // moment (a move to the place where the map already is ends without a sign).
+  function pageMoves(k) {
+    k.fitting = true;
+    root.setTimeout(function () { k.fitting = false; }, 800);
+  }
+
+  function fit(k, bounds, fitKey) {
     var size = k.map.getSize();
+    // Another scenario, or the fit button: the view starts anew.
+    if (fitKey !== undefined && fitKey !== k.fitKey) {
+      k.fitKey = fitKey;
+      k.userView = false;
+      k.fitted = null;
+    }
+    // The user's own zoom stays over a change of tab, of date, of option and
+    // over a field that got a few pixels wider or narrower.
+    if (k.userView && k.fitted !== null) {
+      return;
+    }
     if (size.x < FIT_SMALLEST_FIELD[0] || size.y < FIT_SMALLEST_FIELD[1]) {
       // The map tool remembers the size it measured and, until it has shown
       // an area once, does not measure again by itself. So a page first
@@ -246,16 +317,65 @@
       return;
     }
     if (bounds) {
+      // The first fit is set at once; a later one (another date, the fit
+      // button) glides there, so that the eye can follow where the map goes.
+      pageMoves(k);
       k.map.fitBounds(swap(bounds), {
         paddingTopLeft: FIT_ROOM_TOP_LEFT,
         paddingBottomRight: FIT_ROOM_BOTTOM_RIGHT,
         maxZoom: FIT_CLOSEST_ZOOM,
-        animate: false
+        animate: k.fitted !== null && !REDUCED_MOTION,
+        duration: 0.45
       });
+      if (k.fitted === null || REDUCED_MOTION) {
+        k.fitting = false;
+      }
     } else {
       k.map.fitWorld({ animate: false });
     }
     k.fitted = wanted;
+    zoomClass(k);
+  }
+
+  // The backdrop: rivers and the state border, under the water and the roads.
+  // The name of a river is written once, at the middle of its longest line.
+  function drawBackdrop(k, view) {
+    view.border.forEach(function (line) {
+      k.L.polyline(swap(line), {
+        pane: "nh-backdrop", renderer: k.renderers.backdrop, weight: 1.5, className: "border-line", interactive: false
+      }).addTo(k.group);
+    });
+    view.rivers.forEach(function (river) {
+      if (!river.lines.length) {
+        return;
+      }
+      k.L.polyline(swap(river.lines), {
+        pane: "nh-backdrop", renderer: k.renderers.backdrop,
+        weight: river.kind === "river" ? 2.5 : 1, className: "river river-" + river.kind, interactive: false
+      }).addTo(k.group);
+      if (!river.label || river.kind !== "river") {
+        return;
+      }
+      var longest = river.lines.reduce(function (best, line) { return line.length > best.length ? line : best; }, river.lines[0]);
+      var label = dom.el("span", "", river.label);
+      if (river.name_original) {
+        label.title = river.name_original;
+      }
+      k.L.marker(swap(longest[Math.floor(longest.length / 2)]), {
+        pane: "nh-labels", interactive: false, keyboard: false,
+        icon: k.L.divIcon({ className: "river-label", html: label, iconSize: null })
+      }).addTo(k.group);
+    });
+  }
+
+  // The numbers of the roads, as small plates on the roads.
+  function drawRoadLabels(k, labels) {
+    labels.forEach(function (label) {
+      k.L.marker(swap(label.position), {
+        pane: "nh-labels", interactive: false, keyboard: false,
+        icon: k.L.divIcon({ className: "road-shield road-shield-" + label.group, html: dom.el("span", "", label.text), iconSize: null })
+      }).addTo(k.group);
+    });
   }
 
   function drawOutline(k, outline) {
@@ -333,14 +453,32 @@
       }
       plain[key].lines.push(swap(section.line));
     });
+    // The streets first and the main roads last, so that a main road lies
+    // over a street. Under each group of a known class lies its casing: the
+    // same lines in the ground colour, a little wider, which parts a road
+    // from the roads it crosses, as on a printed road map.
+    plainOrder.sort(function (a, b) { return (plain[a].style.rank || 0) - (plain[b].style.rank || 0); });
     plainOrder.forEach(function (key) {
-      k.L.polyline(plain[key].lines, lineOptions(k, plain[key].style, "roads")).addTo(k.group);
+      var style = plain[key].style;
+      if (style.group) {
+        var casing = lineOptions(k, style, "roads");
+        casing.weight = style.weight + CASING_EXTRA;
+        casing.className = "road road-casing road-g-" + style.group;
+        casing.dashArray = null;
+        k.L.polyline(plain[key].lines, casing).addTo(k.group);
+      }
+      k.L.polyline(plain[key].lines, lineOptions(k, style, "roads")).addTo(k.group);
     });
 
     // The line as prepared, and a wide unseen line over it that carries the hover text.
     named.forEach(function (section) {
       var line = swap(section.line);
-      k.L.polyline(line, lineOptions(k, section.style, "sections")).addTo(k.group);
+      var look = lineOptions(k, section.style, "sections");
+      // A road of another status than the one brought forward is drawn fainter.
+      if (section.dimmed) {
+        look.className += " is-dimmed";
+      }
+      k.L.polyline(line, look).addTo(k.group);
       if (!section.hover) {
         return;
       }
@@ -416,7 +554,11 @@
     }).addTo(k.group);
     if (k.pickedId !== picked.id) {
       k.pickedId = picked.id;
-      k.map.panTo(at, { animate: false });
+      pageMoves(k);
+      k.map.panTo(at, { animate: !REDUCED_MOTION, duration: 0.35 });
+      if (REDUCED_MOTION) {
+        k.fitting = false;
+      }
     }
   }
 
@@ -442,21 +584,27 @@
       var dot = k.L.circleMarker(swap(place.position), {
         pane: "nh-places",
         renderer: k.renderers.places,
-        radius: PLACE_DOT_RADIUS,
+        radius: PLACE_DOT_BY_RANK[place.rank] || PLACE_DOT_RADIUS,
         stroke: false,
         fillOpacity: 1,
-        className: place.named ? "place-dot" : "place-dot place-unnamed",
+        className: (place.named ? "place-dot" : "place-dot place-unnamed") + " place-r" + (place.rank || 3),
         interactive: place.named
       });
       dot.addTo(k.group);
       if (!place.named) {
         return;
       }
-      dot.bindTooltip(dom.el("span", "", place.name), {
+      // The label is in Latin letters; the name as the file writes it, where
+      // it differs, is its hover text.
+      var label = dom.el("span", "", place.name);
+      if (place.name_original) {
+        label.title = place.name_original;
+      }
+      dot.bindTooltip(label, {
         permanent: true,
         direction: "right",
         offset: PLACE_LABEL_OFFSET,
-        className: "place-label",
+        className: "place-label place-r" + (place.rank || 3),
         opacity: 1
       });
       k.named.push(dot);
@@ -536,6 +684,22 @@
     }
     k.legend.appendChild(states);
 
+    // The kinds of road, the rivers and the border: what is drawn under the statuses.
+    if (view.roads_legend.length || view.backdrop_legend.length) {
+      var base = dom.el("ul", "legend-list");
+      view.roads_legend.forEach(function (item) {
+        base.appendChild(legendEntry(lineSample({
+          css_class: item.css_class, colour: "currentColor", weight: item.weight, line_cap: "round", dash: null
+        }), item.text));
+      });
+      view.backdrop_legend.forEach(function (item) {
+        base.appendChild(legendEntry(lineSample({
+          css_class: item.css_class, colour: "currentColor", weight: item.id === "stream" ? 1 : 2, line_cap: "round", dash: null
+        }), item.text));
+      });
+      k.legend.appendChild(base);
+    }
+
     if (view.widths.length) {
       var widths = dom.el("ul", "legend-list");
       view.widths.forEach(function (item) {
@@ -557,7 +721,7 @@
       });
       k.legend.appendChild(water);
     }
-    [view.option_marks_note, view.widths_text, view.water.note, view.fit.note, view.not_drawn_text].forEach(function (note) {
+    [view.option_marks_note, view.widths_text, view.water.note, view.backdrop_note, view.fit.note, view.not_drawn_text].forEach(function (note) {
       if (note) {
         k.legend.appendChild(dom.el("p", "legend-note", note));
       }
@@ -580,6 +744,23 @@
     k.legendFold.hidden = !view.available;
     k.info.hidden = !view.available;
     k.info.textContent = view.picked ? view.picked.text : view.info_empty_text;
+    // The chips, drawn anew from the screen object; the map field knows
+    // whether one status is brought forward, for the stylesheet.
+    dom.clear(k.chips);
+    k.chips.hidden = !(view.available && view.chips.length > 0);
+    k.chips.setAttribute("aria-label", view.chips_name);
+    view.chips.forEach(function (chip) {
+      var button = dom.button("", "map-chip", chip.action, send, chip.key, chip.chosen);
+      button.appendChild(dom.el("span", "chip-count", chip.count_text));
+      button.appendChild(dom.space());
+      button.appendChild(dom.el("span", "chip-text", chip.text));
+      button.title = view.chips_name;
+      if (chip.chosen) {
+        button.classList.add("is-on");
+      }
+      k.chips.appendChild(button);
+    });
+    k.canvas.classList.toggle("map-focus", !!view.focus);
     k.info.classList.toggle("has-pick", !!view.picked);
     k.legendFold.firstChild.textContent = view.legend_heading;
 
@@ -596,14 +777,21 @@
 
     k.bounds = view.fit.bounds;
     k.map.invalidateSize(false);
-    fit(k, view.fit.bounds);
+    fit(k, view.fit.bounds, [screen.chosen.scenario, view.fit.choice].join("|"));
+    if (k.creditText !== view.credit) {
+      if (k.creditText) { k.credit.removeAttribution(k.creditText); }
+      if (view.credit) { k.credit.addAttribution(view.credit); }
+      k.creditText = view.credit;
+    }
     drawOutline(k, view.area_outline);
+    drawBackdrop(k, view);
     drawWater(k, view.water);
     drawSections(k, view.sections);
     drawMarkers(k, view.markers);
     drawOptionMarks(k, view.option_marks);
     drawPicked(k, view.picked);
     drawPlaces(k, view.places);
+    drawRoadLabels(k, view.road_labels);
     drawLegend(k, view);
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

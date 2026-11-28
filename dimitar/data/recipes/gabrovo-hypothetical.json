@@ -341,5 +341,20 @@
       "Sevlievo",
       "Tryavna"
     ]
+  },
+  "map_extras": {
+    "about": "Read by dimitar/data/map_extras.py only (build_scenario.py does not read it). That step adds the background of the map to map.json of the built folder: the class, the number and the bridges of the drawn roads and the names of the places (from network.json and places.json of the folder), points for the road numbers, and the rivers and the state border from saved answers of OpenStreetMap that are already on the computer. It asks no server. Paths are relative to this file",
+    "ref_prefixes_dropped": {},
+    "label_every_km": 10,
+    "label_min_km": 1,
+    "rivers": [
+      {
+        "answer": "../raw/gabrovo/cache/0855c9519079b69fefce28a17329bec0266c65b9.json",
+        "kinds": ["river"],
+        "note": "The answer the bridge for people on foot was read from (map state of 28 Nov 2026, 13:36 UTC). Its only waterway is the river Yantra (four ways). No tributary and no other river of the area is in any saved answer"
+      }
+    ],
+    "border": null,
+    "backdrop_note": "Background: only the river Yantra is drawn; its tributaries and the other rivers of the area are not, because they are not in the saved data, so a place without a blue line may still have a river. No state border lies in the area. Source: (c) OpenStreetMap contributors, ODbL."
   }
 }

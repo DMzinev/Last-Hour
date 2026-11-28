@@ -73,6 +73,10 @@
     scenarioKind: "kind",
     scenarioBanner: "banner",
     scenarioDates: "dates",
+    // What a date of a results file says about its flood map.
+    dateProduct: "product",
+    dateSatellite: "satellite",
+    dateTimeUtc: "time_utc",
     dateId: "id",
     dateLabel: "label",
     dateState: "state",          // the id of the state of the date
@@ -206,6 +210,13 @@
     mapShallow: "shallow",
     mapPlaces: "places",
     mapArea: "mapped_area",
+    // What makes the drawing read as a road map (written by dimitar/data/map_extras.py).
+    mapRoadClasses: "road_classes",
+    mapPlaceInfo: "place_info",
+    mapRivers: "rivers",
+    mapBorder: "border",
+    mapRoadLabels: "road_labels",
+    mapBackdropNote: "backdrop_note",
 
     // the optional block "story" of the map file (the page alone reads it)
     mapStory: "story",
@@ -358,8 +369,8 @@
     testData: "Test data",
     testDataSentence: "Test data: these numbers only try the page out. They are not results of the calculation.",
     storyTestData: "This text is test data of the page, not a finding.",
-    noCalculation: "The calculation has not run for this scenario yet: no cost is shown.",
-    whyNoCalculation: "the calculation has not run for this scenario yet",
+    noCalculation: "No cost is shown: the page holds no results file for this scenario. It shows the map, the records and the options as the folder of the scenario states them.",
+    whyNoCalculation: "the page holds no results file for this scenario",
     optionsNotCalculated: "Each step is shown with the number of days it is counted for, as the data give it. "
       + "That is not always how long the step lasts: the source of the number, under the pointer, says which. "
       + "No total is computed and nothing is added up.",
@@ -389,6 +400,17 @@
     fitNoteAffected: "The map opens on the affected part: the sections that are not open, the records and the water of the date.",
     fitNoteWhole: "The map shows the whole area.",
     roadNoStatus: "Road (no status yet)",
+    roadGroups: {
+      major: "Main road (motorway, trunk or primary)",
+      main: "Secondary road",
+      local: "Local road",
+      street: "Street or minor road"
+    },
+    riverText: "River",
+    streamText: "Stream",
+    borderText: "State border",
+    chipsName: "Roads on the map by status: press one to bring it forward",
+    mapCredit: "Roads, places and rivers: \u00a9 OpenStreetMap contributors",
     recordsNotDrawn: "Some records name a section that has no line in the map file; that section is not drawn.",
     leadHeading: "Detour cost per day",
     leadHeadingPeople: "People cut off",
@@ -420,7 +442,16 @@
     // worst case that the screen must name).
     restsHeading: "What this number rests on",
     restsAtMost: "\"At most\": no count exists on the stretch that carries this cost. It is priced with the count of a neighbouring stretch of the same road, taken as an upper limit.",
-    restsOpenLower: " If they are open, the cost is lower: \"Check first\" shows it for one section at a time.",
+    // What "check first" holds for the unclear sections, said as a count of
+    // rows whose two prepared results differ. Nothing is promised beyond it.
+    restsCheckSome: ", one answer alone changes the numbers shown for this date: see \"Check first\".",
+    restsCheckEach: " An answer changes the numbers shown for this date: see \"Check first\".",
+    restsCheckNone: " The file holds the result for one section answered at a time; on this date no single answer changes the numbers shown.",
+    restsCheckPlain: " \"Check first\" shows the result for one section answered at a time.",
+    creditsFlood: "Flood map of this date: ",
+    creditsOther: "Other data: ",
+    creditsAll: "All sources",
+    creditsMeasured: "Measured field report on this date: ",
     corridorsHeading: "The corridors behind this cost",
     corridorsNote: "A corridor is a road between two places with its traffic. Each line is the calculation's own; the lost time and the extra kilometres of a corridor are its two parts of the detour cost.",
     corridorNoRoute: "No route on this date: its vehicles are counted, not priced.",
@@ -442,7 +473,7 @@
     optionsNoRank: "The results file gives these options no rank: they stand in the order of the file.",
     optionsScale: "The first bar of an option is its vehicle-days with no route, drawn against the largest such "
       + "number among the options. The second bar is its detour cost (lost time, then extra kilometres), drawn "
-      + "against the largest detour cost among the options. The two bars count different things and are never added.",
+      + "against the largest detour cost among the options. The two bars count different things and are never added. A vehicle-day is one vehicle with no route for one day.",
     optionNoRoute: "Vehicle-days with no route",
     optionCutOff: "Person-days cut off",
     optionExposed: "Output exposed (an upper bound)",
@@ -463,7 +494,8 @@
     helpItems: [
       ["What the page shows", "A flood closes roads. This page shows what the closures cost per day as detour cost: the lost time and the extra kilometres of the traffic on the roads that are cut. Detour cost is one part of the indirect loss; lost working time and stopped business are not counted. People cut off and vehicles with no route are counted, never priced."],
       ["Scenario and date", "Choose a scenario at the top. A scenario with several dates has them under the map: the map and every number follow the chosen date. A hypothetical scenario is marked as such beside its name. The address of the page keeps the scenario, the date and the tab, so a reload or a copied address opens the same view."],
-      ["The map", "A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open \"Legend\" under the map). Hatching is the water of the chosen date. On the tab \"Options\", a dashed yellow ring marks a road whose status the chosen option changes; a larger dashed ring marks the road you picked. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - zoom; with a mouse the map can be dragged."],
+      ["The map", "A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open \"Legend\" under the map). Hatching is the water of the chosen date. On the tab \"Options\", a dashed yellow ring marks a road whose status the chosen option changes; a larger dashed ring marks the road you picked. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - and the wheel zoom; with a mouse the map can be dragged. Your zoom stays when you change the tab or the date; \"Whole area\" starts it anew. The chips under the map count the roads by status; press one to bring those roads forward."],
+      ["Names, roads and sources on the map", "A name that the map data give only in Greek or Cyrillic letters is also shown in Latin letters; the Latin form is our own letter-by-letter rendering for reading, not an official name. A main road is drawn wider than a street. Rivers, the state border and road numbers are drawn where the data on hand hold them; the legend says what is missing. The scale bar is the map's own. The lines under the map name whose data the picture is: the flood map of the chosen date with its provider, and the other providers; \"All sources\" opens the full list."],
       ["Now", "The number that leads is the people cut off when there are any, otherwise the detour cost per day. \"At most\" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. \"Low to high\" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below \"low\" and 1 in 10 exceeds \"high\"."],
       ["What the number rests on", "Under the lead number, \"What this number rests on\" says in plain words what makes it a worst case: how many roads are unclear and counted as closed, whether the satellite saw water on them, and how many places keep a longer route. \"The corridors behind this cost\" lists each corridor with its extra minutes and kilometres. Where a scenario has several dates, a strip shows the detour cost per day of each date; press a date to choose it."],
       ["Check first", "The roads whose status is unclear. Each is counted as closed until a report arrives. \"Confirmed open\" or \"Confirmed closed\" switches the whole page to the result that the calculation prepared for that answer. The sections whose answer changes a number shown stand first. One answer is kept at a time, and \"Take the answer back\" returns to the result of the date. \"Show on the map\" marks the road. While an answer is on show, a line under the tabs says so, and the strip of dates keeps every date as the file gives it. An answer on this page is not a field report."],
@@ -614,6 +646,20 @@
   };
   var WIDTH = { low: 2, medium: 4, high: 6 };
   var WIDTH_BASE = 1.5; // a road of the map file that the results file does not mention
+  // A road map tells a main road from a street by its width. The class of a
+  // road is the map file's (OpenStreetMap's "highway"); the page groups the
+  // classes into four and draws each group in one width. Every width stays
+  // below the widths of a status, so that a status is never taken for a class.
+  var ROAD_GROUP = {
+    motorway: "major", motorway_link: "major", trunk: "major", trunk_link: "major",
+    primary: "major", primary_link: "major",
+    secondary: "main", secondary_link: "main",
+    tertiary: "local", tertiary_link: "local"
+  };
+  var ROAD_GROUPS = ["street", "local", "main", "major"];   // drawn in this order, the main roads on top
+  var WIDTH_GROUP = { major: 3, main: 2.25, local: 1.5, street: 1 };
+  // The kind of a place decides the size of its name; a place of an unknown kind is drawn as a village.
+  var PLACE_RANK = { city: 1, town: 2, village: 3, hamlet: 4 };
   // The width of a section whose importance is not computed, and of a section
   // that a record of a scenario folder names (a folder holds no importance:
   // that is the engine's). One width for all of them; the legend then shows
@@ -922,6 +968,12 @@
     if (isText(picked)) {
       copy.picked = picked;
     }
+    // The status that the user brought forward on the map (the other roads
+    // are drawn fainter). Not kept over another scenario.
+    var focus = read(choices, "focus");
+    if (isText(focus)) {
+      copy.focus = focus;
+    }
     return copy;
   }
 
@@ -934,6 +986,7 @@
   //   { type: "choose_map_fit", fit: "whole" | "affected" }
   //   { type: "choose_panel", id: one of V.panels }
   //   { type: "pick_section", id }        (the same id again takes the pick back)
+  //   { type: "focus_status", status }  (a status of the map brought forward; the same again takes it back)
   // One answer is kept at a time: the results file prepares one result per
   // crossing, not one per combination of crossings.
   function reduce(choices, action) {
@@ -948,6 +1001,14 @@
         delete next.map_fit;
         delete next.panel;
         delete next.picked;
+        delete next.focus;
+      }
+    } else if (type === "focus_status") {
+      // The same status again takes the focus back.
+      if (isText(action.status) && next.focus !== action.status) {
+        next.focus = action.status;
+      } else {
+        delete next.focus;
       }
     } else if (type === "pick_section") {
       if (isText(action.id) && next.picked !== action.id) {
@@ -1379,7 +1440,7 @@
   //  - how many places keep a route to the main town that is longer, and the
   //    longest of them (for the date's own state only: the places of an
   //    answer's state are not what is on show).
-  function buildRestsOn(shown) {
+  function buildRestsOn(shown, checks) {
     var notes = [];
     if (read(shown.totals, F.atMost) === true) {
       notes.push(TEXT.restsAtMost);
@@ -1399,7 +1460,18 @@
           ? " On none of them did the satellite see water: the water is in the flood model only, or the section is a bridge over water."
           : " On " + formatPlain(modelled) + " of them the satellite saw no water: the water is in the flood model only, or the section is a bridge over water.";
       }
-      notes.push(text + TEXT.restsOpenLower);
+      // "checks": how many rows of "check first" there are and for how many
+      // the two prepared results differ (counted by buildCheckFirst).
+      if (checks && checks.total > 0 && checks.changing === checks.total) {
+        text += TEXT.restsCheckEach;
+      } else if (checks && checks.total > 0 && checks.changing > 0) {
+        text += " For " + formatPlain(checks.changing) + " of the " + formatPlain(checks.total) + TEXT.restsCheckSome;
+      } else if (checks && checks.total > 0 && checks.all_same) {
+        text += TEXT.restsCheckNone;
+      } else {
+        text += TEXT.restsCheckPlain;
+      }
+      notes.push(text);
     }
     if (shown.answered === null) {
       var longer = 0;
@@ -2272,7 +2344,7 @@
       var heading = TEXT.checkUnnamed + " (section " + String(section) + ")";
       if (isText(named)) {
         // A name that several sections share is followed by the id of the section.
-        heading = timesNamed[named] > 1 ? named + " (section " + String(section) + ")" : named;
+        heading = timesNamed[named] > 1 ? withLatin(named) + " (section " + String(section) + ")" : withLatin(named);
       }
       return {
         section: section,
@@ -2280,8 +2352,13 @@
         // The same in two parts, for the heading of the row: the name in
         // bold, and the id of the section (where the name alone does not tell
         // the rows apart) as a small line under it.
-        title: isText(named) ? named : TEXT.checkUnnamed,
-        id_text: (!isText(named) || timesNamed[named] > 1) ? "section " + String(section) : "",
+        // The bold name is in Latin letters; a name written in other letters
+        // stands in the small line, before the id.
+        title: isText(named) ? latinOf(named) : TEXT.checkUnnamed,
+        id_text: [
+          hasOtherLetters(named) ? named : "",
+          (!isText(named) || timesNamed[named] > 1) ? "section " + String(section) : ""
+        ].filter(isText).join(", "),
         // The engine's own sentence, as written.
         sentence: sentenceFigure(sentence, by, "the results file holds no sentence for this section"),
         shown_as_text: TEXT.checkShownAs,
@@ -2480,9 +2557,80 @@
     };
   }
 
+  // Names in Latin letters, for display only. The page is in English and is
+  // read by people who do not read Greek or Cyrillic letters: a name they
+  // cannot read is a name they cannot say or find. The name of the file is
+  // never changed; the page writes the Latin form beside it or in its place
+  // and keeps the original where it can be seen. (The idea and the Greek
+  // table come from the outside review on branch "review-comments".)
+  // Greek: a simple letter table, not the official standard ELOT 743.
+  // Bulgarian: the official streamlined system of 2009.
+  var GREEK_PAIRS = { "ου": "ou", "αι": "ai", "ει": "ei", "οι": "oi", "μπ": "b", "ντ": "d", "γγ": "ng", "γκ": "gk" };
+  var GREEK_LETTERS = {
+    "α": "a", "β": "v", "γ": "g", "δ": "d", "ε": "e", "ζ": "z", "η": "i", "θ": "th",
+    "ι": "i", "κ": "k", "λ": "l", "μ": "m", "ν": "n", "ξ": "x", "ο": "o", "π": "p",
+    "ρ": "r", "σ": "s", "ς": "s", "τ": "t", "υ": "y", "φ": "f", "χ": "ch", "ψ": "ps", "ω": "o"
+  };
+  var CYRILLIC_LETTERS = {
+    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ж": "zh", "з": "z",
+    "и": "i", "й": "y", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p",
+    "р": "r", "с": "s", "т": "t", "у": "u", "ф": "f", "х": "h", "ц": "ts", "ч": "ch",
+    "ш": "sh", "щ": "sht", "ъ": "a", "ь": "y", "ю": "yu", "я": "ya"
+  };
+
+  function hasOtherLetters(text) {
+    return isText(text) && /[\u0370-\u03FF\u1F00-\u1FFF\u0400-\u04FF]/.test(text);
+  }
+
+  // The name in Latin letters; a name that is already in Latin letters comes
+  // back as it is.
+  function latinOf(text) {
+    if (!hasOtherLetters(text)) {
+      return text;
+    }
+    // Greek accents are dropped; "й" keeps its mark (it is a letter of its own).
+    var plain = text.replace(/й/g, "\u0001").replace(/Й/g, "\u0002")
+      .normalize("NFD").replace(/[\u0300-\u036F]/g, "")
+      .replace(/\u0001/g, "й").replace(/\u0002/g, "Й");
+    var out = "";
+    var at = 0;
+    while (at < plain.length) {
+      var pair = plain.slice(at, at + 2);
+      var letter = plain.charAt(at);
+      var lower = letter.toLowerCase();
+      var isUpper = letter !== lower;
+      var latin = null;
+      var step = 1;
+      if (hasOwn(GREEK_PAIRS, pair.toLowerCase())) {
+        latin = GREEK_PAIRS[pair.toLowerCase()];
+        step = 2;
+      } else if (pair.toLowerCase() === "ия" && !/[\u0400-\u04FF]/.test(plain.charAt(at + 2))) {
+        // Bulgarian: "ия" at the end of a word is written "ia".
+        latin = "ia";
+        step = 2;
+      } else if (hasOwn(GREEK_LETTERS, lower)) {
+        latin = GREEK_LETTERS[lower];
+      } else if (hasOwn(CYRILLIC_LETTERS, lower)) {
+        latin = CYRILLIC_LETTERS[lower];
+      }
+      if (latin === null) {
+        out += letter;
+      } else {
+        out += isUpper ? latin.charAt(0).toUpperCase() + latin.slice(1) : latin;
+      }
+      at += step;
+    }
+    return out;
+  }
+
+  // The name as the file gives it and, after it, the same name in Latin letters.
+  function withLatin(text) {
+    return hasOtherLetters(text) ? text + " (" + latinOf(text) + ")" : text;
+  }
+
   function hoverOfSection(entry, status, answered) {
     var pieces = [];
-    var name = read(entry, F.sectionName);
+    var name = withLatin(read(entry, F.sectionName));
     var evidence = read(entry, F.sectionEvidence);
     var depth = read(entry, F.sectionDepthClass);
     var importance = read(entry, F.sectionImportance);
@@ -2635,6 +2783,16 @@
       affected: { available: false, bounds: null },
       area_outline: null,
       sections: [],
+      rivers: [],
+      border: [],
+      road_labels: [],
+      roads_legend: [],
+      backdrop_legend: [],
+      backdrop_note: "",
+      credit: "",
+      chips: [],
+      chips_name: "",
+      focus: null,
       picked: null,
       info_empty_text: "",
       option_marks: [],
@@ -2673,6 +2831,17 @@
     var importanceGiven = false;
     var lines = read(map, F.mapSections);
     lines = isObject(lines) ? lines : {};
+    // The group of each road, by id, where the map file gives the classes.
+    var groupOf = {};
+    var groupsDrawn = {};
+    var classes = read(map, F.mapRoadClasses);
+    if (isObject(classes)) {
+      Object.keys(classes).forEach(function (roadClass) {
+        list(classes[roadClass]).forEach(function (id) {
+          groupOf[id] = hasOwn(ROAD_GROUP, roadClass) ? ROAD_GROUP[roadClass] : "street";
+        });
+      });
+    }
     var box = newBox();    // the whole area
     var part = newBox();   // the affected part
     var present = {};
@@ -2706,6 +2875,18 @@
       }
       var marked = entry !== null || record !== null;
       var style = styleOf(status, record !== null ? WIDTH_OF_RECORD : importance, marked);
+      // The group of the road, where the map file gives its class. A plain
+      // road is drawn in the width of its group; a road with a status keeps
+      // the width of its status.
+      var group = hasOwn(groupOf, id) ? groupOf[id] : null;
+      if (!marked && group !== null) {
+        style.weight = WIDTH_GROUP[group];
+        style.dash = null;
+        style.css_class += " road-g-" + group;
+        groupsDrawn[group] = true;
+      }
+      style.group = marked ? null : group;
+      style.rank = marked || group === null ? 0 : ROAD_GROUPS.indexOf(group);
       if (marked || about.calculated) {
         present[style.status] = true;
       } else {
@@ -2749,6 +2930,33 @@
     var missing = entries.filter(function (entry) {
       return !hasOwn(drawn, read(entry, F.sectionId));
     }).length;
+
+    // The chips over the map: how many drawn roads carry each status that is
+    // not "open", counted by the page from the sections on show (it counts
+    // rows; it adds no amounts). A press on a chip brings the roads of that
+    // status forward: the others are drawn fainter until the same chip is
+    // pressed again.
+    var countOf = {};
+    sections.forEach(function (section) {
+      if ((section.in_results || section.from_record) && section.status !== "open") {
+        countOf[section.status] = (hasOwn(countOf, section.status) ? countOf[section.status] : 0) + 1;
+      }
+    });
+    var focus = hasOwn(countOf, about.focus) ? about.focus : null;
+    var chips = V.statuses.concat(["unknown"]).filter(function (status) { return hasOwn(countOf, status); }).map(function (status) {
+      return {
+        status: status,
+        text: LINE[status].text,
+        count_text: formatPlain(countOf[status]),
+        css_class: "road road-" + status.replace(/_/g, "-"),
+        chosen: status === focus,
+        key: "map:focus:" + status,
+        action: { type: "focus_status", status: status }
+      };
+    });
+    sections.forEach(function (section) {
+      section.dimmed = focus !== null && !((section.in_results || section.from_record) && section.status === focus);
+    });
 
     // A ring at the place of each record that holds on the date: a bridge is a
     // short piece and would be lost on the map without it. The place is the
@@ -2828,14 +3036,75 @@
         placeIds.push(id);
       }
     });
+    // What the map file says about a place: its name and its kind (from the
+    // places file of the scenario folder). A results file lists the places of
+    // a state without the main town; its name is then taken from here.
+    var placeInfo = read(map, F.mapPlaceInfo);
+    placeInfo = isObject(placeInfo) ? placeInfo : {};
+    function placeName(id) {
+      var fromFile = read(placeInfo[id], "name");
+      if (isText(names[id]) && !(names[id] === TEXT.mainTown && isText(fromFile))) {
+        return names[id];
+      }
+      return isText(fromFile) ? fromFile : (isText(names[id]) ? names[id] : "");
+    }
+    function placeRank(id) {
+      var kind = read(placeInfo[id], "kind");
+      return hasOwn(PLACE_RANK, kind) ? PLACE_RANK[kind] : PLACE_RANK.village;
+    }
+    // The order in which names are written where two would meet: the main
+    // town first, then the larger kinds of place before the smaller ones;
+    // inside a kind the order stays as it was. Display work.
+    var firstId = placeIds.length > 0 && about.placeOrder.indexOf(placeIds[0]) === 0 ? placeIds[0] : null;
+    placeIds = placeIds.map(function (id, index) { return { id: id, index: index }; }).sort(function (a, b) {
+      if (a.id === firstId) { return -1; }
+      if (b.id === firstId) { return 1; }
+      var byRank = placeRank(a.id) - placeRank(b.id);
+      return byRank !== 0 ? byRank : a.index - b.index;
+    }).map(function (item) { return item.id; });
     var places = placeIds.map(function (id) {
       widen(box, positions[id]);
+      var name = placeName(id);
       return {
         id: id,
-        name: isText(names[id]) ? names[id] : "",
-        named: isText(names[id]),
+        name: isText(name) ? latinOf(name) : "",
+        // The name as the file writes it, where the label is its Latin form.
+        name_original: hasOtherLetters(name) ? name : "",
+        named: isText(name),
+        kind: isText(read(placeInfo[id], "kind")) ? read(placeInfo[id], "kind") : null,
+        rank: placeRank(id),
         position: positions[id]
       };
+    });
+
+    // The backdrop of the map: rivers, the state border and the numbers of
+    // the roads, as the map file gives them. They are drawn under the roads
+    // and carry no result.
+    var rivers = list(read(map, F.mapRivers)).filter(isObject).map(function (river) {
+      var name = read(river, "name");
+      var latin = read(river, "name_latin");
+      return {
+        kind: read(river, "kind") === "stream" ? "stream" : "river",
+        label: isText(latin) ? latin : (isText(name) ? latinOf(name) : ""),
+        name_original: hasOtherLetters(name) ? name : "",
+        lines: list(read(river, "lines"))
+      };
+    });
+    var border = list(read(map, F.mapBorder));
+    var roadLabels = list(read(map, F.mapRoadLabels)).filter(isObject).map(function (label) {
+      var roadClass = read(label, "road_class");
+      return {
+        text: String(read(label, "text")),
+        position: read(label, "position"),
+        group: hasOwn(ROAD_GROUP, roadClass) ? ROAD_GROUP[roadClass] : "street"
+      };
+    }).filter(function (label) { return Array.isArray(label.position); });
+    var backdropLegend = [];
+    if (rivers.some(function (river) { return river.kind === "river"; })) { backdropLegend.push({ id: "river", text: TEXT.riverText, css_class: "river river-river" }); }
+    if (rivers.some(function (river) { return river.kind === "stream"; })) { backdropLegend.push({ id: "stream", text: TEXT.streamText, css_class: "river river-stream" }); }
+    if (border.length > 0) { backdropLegend.push({ id: "border", text: TEXT.borderText, css_class: "border-line" }); }
+    var roadsLegend = ROAD_GROUPS.slice().reverse().filter(function (group) { return groupsDrawn[group] === true; }).map(function (group) {
+      return { group: group, text: TEXT.roadGroups[group], weight: WIDTH_GROUP[group], css_class: "road road-open road-base road-g-" + group };
     });
 
     var outline = read(map, F.mapArea);
@@ -2898,6 +3167,16 @@
       affected: { available: affected !== null, bounds: affected },
       area_outline: Array.isArray(outline) && outline.length > 0 ? outline : null,
       sections: sections,
+      rivers: rivers,
+      border: border,
+      road_labels: roadLabels,
+      roads_legend: roadsLegend,
+      backdrop_legend: backdropLegend,
+      backdrop_note: isText(read(map, F.mapBackdropNote)) ? read(map, F.mapBackdropNote) : "",
+      credit: TEXT.mapCredit,
+      chips: chips,
+      chips_name: TEXT.chipsName,
+      focus: focus,
       picked: pickedOf(sections),
       info_empty_text: about.calculated
         ? TEXT.mapInfoKey + ((deep.length > 0 || shallow.length > 0) ? TEXT.mapInfoWater : "") + TEXT.mapInfoPress
@@ -3261,24 +3540,33 @@
       banner.text = TEXT.noScenario;
     }
 
+    // The same names for a sentence: the name of the file with its Latin form.
+    var spokenNames = {};
+    Object.keys(sectionNames).forEach(function (id) { spokenNames[id] = withLatin(sectionNames[id]); });
+
     var lead = buildLead(shown, dateLabel, why);
-    var caseLine = buildCaseLine(shown, sectionNames, testData);
+    var caseLine = buildCaseLine(shown, spokenNames, testData);
     var table = buildTable(shown, options, why);
     var checkFirst = buildCheckFirst(shown, answer, results, {
       names: sectionNames, optionNames: optionNames, dateId: dateId, testData: testData
     });
-    var reports = buildReports(results, sectionNames);
+    var reports = buildReports(results, spokenNames);
     // The names of the places of the date's state, by id: the two ends of a
     // corridor of a results file are ids of places.
     var placeNames = {};
     list(shown.places).filter(isObject).forEach(function (place) {
-      placeNames[read(place, F.placeId)] = read(place, F.placeName);
+      placeNames[read(place, F.placeId)] = latinOf(read(place, F.placeName));
     });
     var sources = buildSources(results, placeNames);
     // The names of the corridors, as the traffic block writes them.
     var corridorNames = {};
     sources.traffic.rows.forEach(function (row) { corridorNames[row.corridor] = row.name; });
-    var restsOn = folderOnly ? { show: false, heading: TEXT.restsHeading, notes: [] } : buildRestsOn(shown);
+    var checkRows = checkFirst.items.concat(checkFirst.more);
+    var restsOn = folderOnly ? { show: false, heading: TEXT.restsHeading, notes: [] } : buildRestsOn(shown, {
+      total: checkRows.length,
+      changing: checkRows.filter(function (item) { return item.changes; }).length,
+      all_same: checkRows.every(function (item) { return item.same_result; })
+    });
     var corridors = folderOnly
       ? { show: false, heading: TEXT.corridorsHeading, note: "", rows: [] }
       : buildCorridors(shown, corridorNames, why);
@@ -3323,6 +3611,64 @@
       recordsOfDate = allRecords.filter(function (record) { return holdsOn(record, dateId, dateEntries); });
     }
 
+    // Whose data this is, said in sight under the map: the flood map of the
+    // chosen date with its provider, the other providers, and a measured field
+    // report with the satellite systems its position came from. Every word
+    // is read from the files; the tab "Numbers and sources" has the rest.
+    var creditLines = [];
+    if (has && !folderOnly) {
+      var rawDate = list(read(read(results, F.scenario), F.scenarioDates)).filter(isObject).filter(function (one) {
+        return read(one, F.dateId) === dateId;
+      })[0];
+      var product = read(rawDate, F.dateProduct);
+      var sourceList = list(read(results, F.sources)).filter(isObject);
+      var floodSource = isText(product) ? sourceList.filter(function (row) {
+        return isText(read(row, F.sourceAddress)) && read(row, F.sourceAddress).indexOf(product) !== -1;
+      })[0] : undefined;
+      if (floodSource !== undefined && isText(read(floodSource, F.sourceProvider))) {
+        var image = [read(rawDate, F.dateSatellite), isText(read(rawDate, F.dateTimeUtc)) ? read(rawDate, F.dateTimeUtc) + " UTC" : ""].filter(isText).join(", ");
+        creditLines.push({
+          kind: "flood",
+          text: TEXT.creditsFlood + read(floodSource, F.sourceProvider) + ", product " + product
+            + (image ? " (satellite image: " + image + ")." : ".")
+        });
+      }
+      var others = [];
+      sourceList.forEach(function (row) {
+        var provider = read(row, F.sourceProvider);
+        if (isText(provider) && others.indexOf(provider) === -1
+            && !(floodSource !== undefined && provider === read(floodSource, F.sourceProvider))) {
+          others.push(provider);
+        }
+      });
+      if (others.length > 0) {
+        creditLines.push({ kind: "other", text: TEXT.creditsOther + others.join("; ") + "." });
+      }
+    } else if (folderOnly) {
+      recordsOfDate.forEach(function (record) {
+        var systems = list(read(record, F.recordSystems)).filter(isText);
+        if (read(record, F.recordKind) !== "measured" || systems.length === 0) {
+          return;
+        }
+        var galileo = read(record, F.recordGalileo);
+        var error = read(record, F.recordError);
+        var facts = [
+          isNumber(galileo) ? formatPlain(galileo) + " Galileo satellites" : "",
+          isNumber(error) ? "reported position error " + formatTenth(error) + " m" : ""
+        ].filter(isText).join("; ");
+        creditLines.push({
+          kind: "measured",
+          text: TEXT.creditsMeasured + String(read(record, F.recordStatus)) + ", position from a phone that used "
+            + systems.join(", ") + (facts ? " (" + facts + ")." : ".") + " " + TEXT.reportsHonesty.split(". ").slice(1).join(". ")
+        });
+      });
+    }
+    var credits = {
+      show: creditLines.length > 0,
+      lines: creditLines,
+      button: { text: TEXT.creditsAll, key: "credits:all", action: { type: "choose_panel", id: "numbers" } }
+    };
+
     var placed = placesOf(results, folderOnly ? folder : null, shown.places);
     var mapScreen = buildMap(map, dateId, dateLabel, {
       entries: shown.sections,
@@ -3333,6 +3679,7 @@
       calculated: !folderOnly,
       fitChoice: asked.map_fit,
       picked: asked.picked,
+      focus: asked.focus,
       // Under an answer to "check first" the options on show are the answer's
       // and are compared with another state than the date's own: no ring then.
       optionSections: (folderOnly || shown.answered !== null)
@@ -3418,6 +3765,7 @@
       dates: buildDates(dates, dateId),
       strip: buildStrip(results, dates, dateId, has, shown.answered !== null),
       rests_on: restsOn,
+      credits: credits,
       corridors: corridors,
       story: buildStory(scenarioId !== null ? storyOf(model, scenarioId) : { story: null, testData: false }),
       lead: lead,
@@ -3484,6 +3832,8 @@
     FIELDS: F,
     TEXT: TEXT,
     format: {
+      // Names in Latin letters, for display (tested on its own).
+      latin: latinOf,
       integer: formatInteger,
       plain: formatPlain
     }

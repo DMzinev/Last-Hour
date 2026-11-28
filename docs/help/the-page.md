@@ -15,7 +15,11 @@ Choose a scenario at the top. A scenario with several dates has them under the m
 
 ## The map
 
-A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open "Legend" under the map). Hatching is the water of the chosen date. On the tab "Options", a dashed yellow ring marks a road whose status the chosen option changes; a larger dashed ring marks the road you picked. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - zoom; with a mouse the map can be dragged.
+A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open "Legend" under the map). Hatching is the water of the chosen date. On the tab "Options", a dashed yellow ring marks a road whose status the chosen option changes; a larger dashed ring marks the road you picked. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - and the wheel zoom; with a mouse the map can be dragged. Your zoom stays when you change the tab or the date; "Whole area" starts it anew. The chips under the map count the roads by status; press one to bring those roads forward.
+
+## Names, roads and sources on the map
+
+A name that the map data give only in Greek or Cyrillic letters is also shown in Latin letters; the Latin form is our own letter-by-letter rendering for reading, not an official name. A main road is drawn wider than a street. Rivers, the state border and road numbers are drawn where the data on hand hold them; the legend says what is missing. The scale bar is the map's own. The lines under the map name whose data the picture is: the flood map of the chosen date with its provider, and the other providers; "All sources" opens the full list.
 
 ## Now
 

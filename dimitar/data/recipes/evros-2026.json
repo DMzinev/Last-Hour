@@ -191,5 +191,23 @@
       "tolerance_note": "Our own limit for the test (Assumed): our total may differ from the service's estimate by a quarter",
       "source": "The same table, row 'Estimated population', column 'Total in AOI' (about 46,000); read on 28 Nov 2026. The sheet says that the estimate is based on the Copernicus Global Human Settlement Layer"
     }
+  },
+  "map_extras": {
+    "about": "Read by dimitar/data/map_extras.py only (build_scenario.py does not read it). That step adds the background of the map to map.json of the built folder: the class, the number and the bridges of the drawn roads and the names of the places (from network.json and places.json of the folder), points for the road numbers, and the rivers and the state border from saved answers of OpenStreetMap that are already on the computer. It asks no server. Paths are relative to this file",
+    "ref_prefixes_dropped": {
+      "ΕΟ": "Greek letters E and O: Εθνική Οδός, a national road. The number is written without it ('ΕΟ51' becomes '51'); map.json keeps the original under road_refs_original"
+    },
+    "label_every_km": 10,
+    "label_min_km": 1,
+    "rivers": [],
+    "rivers_note": "No saved answer on the computer holds a river, a stream or a lake of this area, so none is drawn. The river Evros needs a new download",
+    "border": {
+      "outlines": [
+        "../raw/cache/a45216f4815b0f04a9e8a445db2ff223ead7703c.json",
+        "../raw/cache/5f78179dda150bd9aa9e237b6e620322e45f92b8.json"
+      ],
+      "note": "The outlines of Greece (relation 192307) and of Bulgaria (relation 186382) as OpenStreetMap's place search gave them when the study areas were built; licence line in the files: 'Data (c) OpenStreetMap contributors, ODbL 1.0'. Their edge inside the box of the map is the state border. To verify: where the border and the river Evros part"
+    },
+    "backdrop_note": "Background: only the state border is drawn (the edge of Greece and of Bulgaria in OpenStreetMap), cut to the frame of the roads; it is a border line, not the river, and where the two part was not checked. No river, stream or lake is drawn, because none is in the saved data. Source: (c) OpenStreetMap contributors, ODbL."
   }
 }

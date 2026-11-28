@@ -61,7 +61,7 @@
 
   /* The map is never taller than the window lets it be: it stays in sight
      while the right side is read. */
-  --map-height: clamp(240px, calc(100vh - 350px), 720px);
+  --map-height: clamp(240px, calc(100vh - 420px), 720px);
 
   /* One radius for a control, one for a panel; the side of a colour key. */
   --radius-control: 4px;
@@ -414,6 +414,33 @@ a:focus-visible,
   overflow-y: auto;
 }
 
+/* Whose data this is, under the map: small type, the flood map's line in the
+   colour of the text because it names the source of the picture above it. */
+.map-credits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0);
+  font-size: var(--size-legend);
+  color: var(--muted);
+}
+
+.map-credit {
+  margin: 0;
+  max-width: 78ch;
+}
+
+.map-credit-flood,
+.map-credit-measured {
+  color: var(--text);
+}
+
+.map-credit-button {
+  align-self: flex-start;
+  min-height: 28px;
+  padding: 0;
+  font-size: var(--size-legend);
+}
+
 /* The timeline of the dates, under the map: one outlined button per date, in
    the order of the file; the chosen date is filled with yellow. */
 .timeline {
@@ -595,7 +622,9 @@ a:focus-visible,
 
 /* The map tool's panes, from the bottom up: water, roads, sections, the rings
    of the records, places. */
+.leaflet-pane.nh-backdrop { z-index: 405; }
 .leaflet-pane.nh-water { z-index: 410; }
+.leaflet-pane.nh-labels { z-index: 437; }
 .leaflet-pane.nh-roads { z-index: 420; }
 .leaflet-pane.nh-sections { z-index: 430; }
 .leaflet-pane.nh-marks { z-index: 435; }
@@ -647,6 +676,258 @@ a:focus-visible,
 .road-base {
   stroke: var(--muted);
   stroke-opacity: 0.75;
+}
+
+/* ---- Motion: little, short, and only as an answer to what the user did ----
+   The part of a tab rises in; the bars of the dates grow once; the ring of the
+   picked road breathes; a road answers the pointer. Nothing moves by itself
+   otherwise, and nothing at all for a person who asked for less motion. */
+@keyframes panel-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes ring-breathe {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.35; }
+}
+
+.panel-enter .column-side > [data-in] {
+  animation: panel-rise 220ms ease-out both;
+}
+
+.panel-enter .strip-bar,
+.panel-enter .bar-part {
+  transform-origin: left center;
+  animation: bar-grow 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.pick-ring {
+  animation: ring-breathe 1.8s ease-in-out infinite;
+}
+
+.road,
+.river,
+.place-dot {
+  transition: stroke-opacity 180ms ease-out, fill-opacity 180ms ease-out, opacity 180ms ease-out;
+}
+
+/* A road answers the pointer with a soft yellow halo along its whole length. */
+.road-hit:hover {
+  stroke: var(--yellow);
+  stroke-opacity: 0.3;
+}
+
+/* One status brought forward: the other roads, the rivers and the places step back. */
+.road.is-dimmed {
+  stroke-opacity: 0.16;
+}
+
+.map-focus .road-base,
+.map-focus .road-casing,
+.map-focus .river,
+.map-focus .border-line {
+  opacity: 0.35;
+}
+
+/* The chips of the statuses, between the map and the line under it. */
+.map-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.map-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--size-legend);
+  transition: border-color 140ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+}
+
+.map-chip:hover {
+  border-color: var(--muted);
+}
+
+.map-chip .chip-count {
+  color: var(--yellow);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-chip.is-on {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: var(--ground);
+}
+
+.map-chip.is-on .chip-count {
+  color: var(--ground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-enter .column-side > [data-in],
+  .panel-enter .strip-bar,
+  .panel-enter .bar-part,
+  .pick-ring {
+    animation: none;
+  }
+
+  .road,
+  .river,
+  .place-dot,
+  .map-chip {
+    transition: none;
+  }
+}
+
+/* ---- The road map under the statuses ----
+   A road map tells a main road from a street by width and tone. The tones
+   are the two text tokens at different strengths: no new colour. White at
+   full strength and yellow stay the colours of a status. */
+.road-g-major {
+  stroke: var(--text);
+  stroke-opacity: 0.62;
+}
+
+.road-g-main {
+  stroke: var(--text);
+  stroke-opacity: 0.42;
+}
+
+.road-g-local {
+  stroke: var(--muted);
+  stroke-opacity: 0.8;
+}
+
+.road-g-street {
+  stroke: var(--muted);
+  stroke-opacity: 0.42;
+}
+
+/* The casing of a road: the colour of the map's ground, so that a road is
+   parted from the roads it crosses. */
+.road-casing {
+  stroke: var(--panel);
+  stroke-opacity: 1;
+}
+
+/* Far away the streets and the streams are left out, as on any road map;
+   they come in as the map is zoomed. */
+.map-z-far .road-g-street,
+.map-z-far .river-stream,
+.map-z-far .road-shield-local,
+.map-z-far .road-shield-street,
+.map-z-middle .road-shield-street {
+  display: none;
+}
+
+/* Rivers in the colour of water, the state border as a quiet dash-dot line. */
+.river {
+  fill: none;
+  stroke: var(--water);
+  stroke-opacity: 0.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.river-stream {
+  stroke-opacity: 0.55;
+}
+
+.border-line {
+  fill: none;
+  stroke: var(--muted);
+  stroke-opacity: 0.9;
+  stroke-dasharray: 10 4 2 4;
+}
+
+/* The name of a river, along its line; the number of a road, as a small plate. */
+.leaflet-marker-icon.river-label,
+.leaflet-marker-icon.road-shield {
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  white-space: nowrap;
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.river-label > span {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  color: var(--water);
+  font-size: var(--size-legend);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 3px var(--panel), 0 0 3px var(--panel);
+}
+
+.road-shield > span {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The name of a place by the kind of place: a city and a town in larger and
+   heavier type, a hamlet in the muted colour. */
+.leaflet-tooltip.place-label.place-r1 {
+  font-size: var(--size-body);
+  font-weight: 700;
+}
+
+.leaflet-tooltip.place-label.place-r2 {
+  font-weight: 600;
+}
+
+.leaflet-tooltip.place-label.place-r3 {
+  font-size: var(--size-legend);
+}
+
+.leaflet-tooltip.place-label.place-r4 {
+  font-size: var(--size-legend);
+  color: var(--muted);
+}
+
+/* The scale bar and the credit line of the map tool, in the look of the page. */
+.leaflet-container .leaflet-control-scale-line {
+  border: 1px solid var(--muted);
+  border-top: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 500 11px/1.4 var(--face);
+  text-shadow: none;
+}
+
+.leaflet-container .leaflet-control-attribution {
+  padding: 0 var(--space-1);
+  background: transparent;
+  color: var(--muted);
+  font: 400 11px/1.4 var(--face);
 }
 
 .road-hit {
@@ -1994,6 +2275,7 @@ thead th.col-chosen {
   }
 
   .tab-notes,
+  .map-chips,
   .map-info:not(.has-pick) {
     display: none;
   }

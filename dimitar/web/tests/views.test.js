@@ -28,7 +28,7 @@ const WORKED = "worked-example";
 const FOLDER_ID = "after-flood-example";
 
 function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, "utf8").replace(/^﻿/, ""));
+  return JSON.parse(fs.readFileSync(file, "utf8").replace(/^/, ""));
 }
 
 // ---------------------------------------------------------------------------
@@ -319,7 +319,7 @@ test("pressing the buttons redraws the page: an answer to \"check first\", takin
   texts = page.texts();
   assert.match(texts["view-top"], /Test data: these numbers only try the page out/);
   assert.match(texts["view-lead"], /not computed/);
-  assert.match(texts["view-lead"], /The calculation has not run for this scenario yet: no cost is shown\./);
+  assert.match(texts["view-lead"], /No cost is shown: the page holds no results file for this scenario\./);
   assert.doesNotMatch(texts["view-lead"] + texts["view-options"], /EUR/);
   ["Days counted: 12 days", "Days counted: 30 days", "Road status in this step: closed.", "Detour cost: not computed",
     "No number of days in the data for this step."]

@@ -193,5 +193,33 @@
     "date_states": {
       "source": "Said plainly: the roads are OpenStreetMap of 28 Nov 2026, not the roads of September 2023. Only the placed records of the date are taken away; the closures named in closed_but_not_placed of the date are not, so more pairs may have had no route. The engine counts a trip between two places without a route as a trip that cannot be made (docs/SPEC.md, requirement C10)"
     }
+  },
+  "map_extras": {
+    "about": "Read by dimitar/data/map_extras.py only (build_scenario.py does not read it). That step adds the background of the map to map.json of the built folder: the class, the number and the bridges of the drawn roads and the names of the places (from network.json and places.json of the folder), points for the road numbers, and the rivers and the state border from saved answers of OpenStreetMap that are already on the computer. It asks no server. Paths are relative to this file",
+    "ref_prefixes_dropped": {},
+    "label_every_km": 10,
+    "label_min_km": 1,
+    "rivers": [
+      {
+        "answer": "../raw/cache/920f33603087ce7b6a1d2f1c38fdcc90f9543879.json",
+        "kinds": ["river", "stream"],
+        "map_state": "2026-11-27T23:01:53Z",
+        "northmost_point_lat": 42.2819049,
+        "note": "The waterways (river, stream, canal) that the first trials downloaded; map_state is the time the answer itself gives. northmost_point_lat is the northmost point of the answer, read from it; the box of the map goes further north, so streams near the north side of the map may be missing (to verify). No text of this block may type a date or a number: a test of the recipe looks for each in the files of the event"
+      }
+    ],
+    "border": {
+      "outlines": [
+        "../raw/cache/5f78179dda150bd9aa9e237b6e620322e45f92b8.json"
+      ],
+      "only_along": {
+        "answer": "../raw/cache/920f33603087ce7b6a1d2f1c38fdcc90f9543879.json",
+        "tags": {"boundary": "administrative", "admin_level": "2"},
+        "within_m": 5,
+        "why": "The outline of Bulgaria from the place search takes in coastal sea, so its east side is not a shore and not a land border. The waterways answer tags the ways of the Rezovska river as the state border (the tags above): only the stretches of the outline that run along those ways are kept, which leaves the sea side out"
+      },
+      "note": "The outline of Bulgaria as OpenStreetMap's place search gave it; the licence line in the file names OpenStreetMap contributors and the ODbL"
+    },
+    "backdrop_note": "Background: the rivers and streams of OpenStreetMap as the team saved them (most streams have no name); streams near the north edge of the map may be missing, and no sea, shoreline or lake is drawn. The state border is drawn only where it runs in the Rezovska river inside the frame of the roads, not at sea. Source: (c) OpenStreetMap contributors, ODbL."
   }
 }

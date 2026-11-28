@@ -109,6 +109,16 @@ what the demo needs:
    If the engine itself sorted `check_first` so that the sections whose answer changes the result come first, the
    page would need no such step. Also from the same critique (`docs/reviews/2026-11-28-design-critique-by-outside-rule-sets.md`):
    nine changes of the look and the order of the first screen; none touches your stylesheet tokens or `docs/design/`.
+12. **Added 29 Nov, 00:19: the map now reads like a road map, and three things touch your side.**
+   (a) `dimitar/data/map_extras.py` adds keys to `map.json` only (road classes and numbers, place kinds, rivers,
+   the state border); `network.json` and every other file of the folders are byte for byte as before, and your
+   40 tests pass. (b) The map now carries a scale bar and road numbers ("51", "A21"): they are not results, but
+   requirement S3 says "No numbers on the map". I read it as "no result on the map"; say if you read it otherwise.
+   (c) Under the map the page names the provider of the flood map of the date (Copernicus Emergency Management
+   Service) and, for Gabrovo, the measured report with its satellite systems: requirement X7 asks for both credits.
+   Where every kind of data comes from, with what is still "to verify": `docs/reviews/2026-11-29-where-the-data-come-from.md`.
+   One thing found there for you: the population grid is, by its own document, part of the Copernicus emergency
+   service; `sources.json` and `docs/stack.md` name only the Joint Research Centre.
 
 ## Rules that keep us moving
 
