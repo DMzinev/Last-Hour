@@ -314,6 +314,14 @@ a:focus-visible,
   font-weight: 600;
 }
 
+/* The link to the business calculator, at the right end of the top line. */
+.top-link {
+  margin-left: auto;
+  padding: var(--space-2) 0;
+  font-size: var(--size-note);
+  white-space: nowrap;
+}
+
 /* What kind of scenario this is, always in sight, in an outline. "Real event"
    is grey; "Hypothetical scenario" is yellow, because it must not be missed. */
 .banner {
@@ -796,6 +804,17 @@ a:focus-visible,
   stroke-dasharray: 4 5;
 }
 
+/* The dashed yellow ring of a road whose status the chosen option changes. */
+.option-ring {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-dasharray: 3 4;
+}
+
+.option-ring-sample {
+  stroke-width: 2;
+}
+
 /* The legend, inside the panel, under a rule, behind one line: open on a
    tall window, closed on a low one (js/views/map.js decides once). */
 .map-legend-fold {
@@ -958,7 +977,8 @@ a:focus-visible,
   color: var(--text);
 }
 
-.strip-row:hover .strip-bar {
+.strip-row:hover .strip-bar,
+.strip-row:active .strip-bar {
   background: var(--text);
 }
 

@@ -2397,3 +2397,56 @@ test("the cost by date: one row per date, each number read from that date's own 
   assert.equal(hole.strip.rows[1].value.text, NOT_COMPUTED);
   assert.equal(hole.strip.rows[1].width, "0%");
 });
+test("the roads that the chosen option changes are marked on the map (requirement S14)", () => {
+  const model = freshModel();
+  const results = model.results[WORKED];
+  const start = vs.initial(model);
+  const base = {};
+  results.states.find((one) => one.id === results.scenario.dates[0].state).sections
+    .forEach((entry) => { base[entry.id] = entry.status; });
+  // The test's own reading of the file: the sections that a step of the option lists with another status.
+  function expected(optionId) {
+    const ids = [];
+    results.options.find((option) => option.id === optionId).steps.forEach((step) => {
+      results.states.find((one) => one.id === step.state).sections.forEach((entry) => {
+        if (base[entry.id] !== undefined && entry.status !== base[entry.id] && !ids.includes(entry.id)) { ids.push(entry.id); }
+      });
+    });
+    return ids.sort();
+  }
+  results.options.forEach((option) => {
+    const screen = vs.prepare(model, vs.reduce(start, { type: "choose_option", id: option.id }));
+    assert.equal(screen.chosen.option, option.id);
+    assert.deepEqual(screen.map.option_marks.map((mark) => mark.id).sort(), expected(option.id), "the marks of " + option.id);
+    screen.map.option_marks.forEach((mark) => {
+      const line = screen.map.sections.find((section) => section.id === mark.id).line;
+      assert.ok(line.includes(mark.position), "a mark stands on a point of its own section");
+    });
+  });
+  assert.ok(expected(results.options[0].id).length > 0, "the worked example has such a road, so the test tests something");
+  assert.match(vs.prepare(model, start).map.option_marks_text, /the chosen option changes/);
+});
+
+test("the address of the page keeps the scenario, the date and the tab, and nothing else", () => {
+  const data = freshData();
+  withTwoDates(data.results[WORKED]);
+  const model = modelApi.create(data);
+  let choices = vs.reduce(vs.initial(model), { type: "choose_date", id: "day-1" });
+  choices = vs.reduce(choices, { type: "choose_panel", id: "options" });
+  choices = vs.reduce(choices, { type: "answer_check_first", section: "X2", answer: "open" });
+  const address = vs.toAddress(choices);
+  assert.equal(address, "scenario=worked-example&date=day-1&tab=options");
+  const back = vs.fromAddress("#" + address, model);
+  assert.equal(back.scenario, WORKED);
+  assert.equal(back.date, "day-1");
+  assert.equal(back.panel, "options");
+  assert.equal(back.check_first, null, "an answer is not carried by the address");
+  // An address that names nothing, or a scenario that the data do not hold, opens the page as always.
+  assert.deepEqual(vs.fromAddress("", model), vs.initial(model));
+  assert.deepEqual(vs.fromAddress("#scenario=no-such&date=day-1", model), vs.initial(model));
+  assert.deepEqual(vs.fromAddress("#scenario=%E0%A4%A&tab=<script>", model), vs.initial(model));
+  // The link to the calculator is a constant of the page.
+  const page = vs.prepare(model, choices).page;
+  assert.equal(page.calculator.href, "../../ivan/calc/business.html");
+  assert.ok(fs.existsSync(path.join(WEB, page.calculator.href)), "the calculator is where the link points");
+});

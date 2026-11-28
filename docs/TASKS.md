@@ -73,7 +73,17 @@ what the demo needs:
 6. **Terms of use still "to verify":** the Eurostat tables, the two map layers of the Joint Research Centre and
    the traffic counts of Egnatia Odos (`docs/stack.md`, `README.md`). You opened those sources; the counts'
    terms are the least certain.
-7. The decisions 025, 026 and 028 are mine; you have not seen them. The measured Galileo report stands on a
+7. **Added 21:22: the page changed a good deal this evening; your decision 017 stands.** I asked for a plan with
+   React or a ready component library and chose neither: React would change how the page is built, not how it
+   looks, and a build step puts requirement S1 at risk (`docs/plan/2026-11-28-dimitar-react-front-end.md` has
+   the three ways and their cost). What was built instead, in plain scripts and your ten colours: tabs on the
+   right with the map kept in sight; the dates as a timeline under the map; a strip of the detour cost by date;
+   "check first" as short rows that show their road on the map; rings on the roads an option changes (S14);
+   a "Help" tab; a link to your calculator. The newest of it is on the side branch `build-dimitar-design`
+   until I have opened it from disk. **New for both of us: the places of the Gabrovo folder hold 131,826 people,
+   the population grid 78,446 in the same area; Evros has the same fault, smaller. I propose the grid for every
+   place (requirement D6).** `docs/reviews/2026-11-28-outside-assessment-of-2038-checked.md`.
+8. The decisions 025, 026 and 028 are mine; you have not seen them. The measured Galileo report stands on a
    footbridge (028): a yes or no from you is asked in the table.
 
 ## Rules that keep us moving

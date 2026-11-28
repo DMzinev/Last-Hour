@@ -11,15 +11,15 @@ A flood closes roads. This page shows what the closures cost per day as detour c
 
 ## Scenario and date
 
-Choose a scenario at the top. A scenario with several dates has them under the map: the map and every number follow the chosen date. A hypothetical scenario is marked as such under its name.
+Choose a scenario at the top. A scenario with several dates has them under the map: the map and every number follow the chosen date. A hypothetical scenario is marked as such beside its name. The address of the page keeps the scenario, the date and the tab, so a reload or a copied address opens the same view.
 
 ## The map
 
-A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open "Legend" under the map). Hatching is the water of the chosen date. A ring marks the place of a record or of a field report. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - zoom; with a mouse the map can be dragged.
+A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open "Legend" under the map). Hatching is the water of the chosen date. A ring marks the place of a record or of a field report; a dashed yellow ring marks a road whose status the chosen option changes. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - zoom; with a mouse the map can be dragged.
 
 ## Now
 
-The number that leads is the people cut off when there are any, otherwise the detour cost per day. "At most" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. "Low to high" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below "low" and 1 in 10 exceeds "high".
+The number that leads is the people cut off when there are any, otherwise the detour cost per day. "At most" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. "Low to high" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below "low" and 1 in 10 exceeds "high". Where a scenario has several dates, a strip under the numbers shows the detour cost per day of each date; press a date to choose it.
 
 ## Check first
 
@@ -40,6 +40,10 @@ Every number says how we know it. Observed: seen or measured. Derived: computed 
 ## What the page does not do
 
 It computes nothing: every number is read from a results file made by the calculation. "Not computed" means that the file holds no value; it never means zero. A scenario without a results file shows its map, its records and its options, and no cost.
+
+## For a business
+
+The link at the top right opens the business calculator, a page of its own, where a business enters its own figures. It opens when this page is opened from the folder of the repository.
 
 ## Limits of this help
 

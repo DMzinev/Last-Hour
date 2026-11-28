@@ -60,6 +60,7 @@
   var RECORD_RING_RADIUS = 11;
   var RECORD_RING_WIDTH = 3;
   var PICK_RING_RADIUS = 18;
+  var OPTION_RING_RADIUS = 14;
   var HOVER_LINE_WIDTH = 16;
   // The name of a place: its box starts left of the dot, so that the box
   // covers the dot too; the stylesheet keeps the text right of the dot.
@@ -409,6 +410,22 @@
     }
   }
 
+  // A dashed yellow ring on every road whose status the chosen option changes.
+  function drawOptionMarks(k, marks) {
+    marks.forEach(function (mark) {
+      k.L.circleMarker(swap(mark.position), {
+        pane: "nh-marks",
+        renderer: k.renderers.marks,
+        radius: OPTION_RING_RADIUS,
+        weight: 2,
+        opacity: 1,
+        fill: false,
+        className: "option-ring",
+        interactive: false
+      }).addTo(k.group);
+    });
+  }
+
   function drawPlaces(k, places) {
     k.named = [];
     places.forEach(function (place) {
@@ -501,6 +518,9 @@
     if (view.markers_legend.show) {
       states.appendChild(legendEntry(ringSample(view.markers_legend.css_class), view.markers_legend.text));
     }
+    if (view.option_marks.length) {
+      states.appendChild(legendEntry(ringSample("option-ring option-ring-sample"), view.option_marks_text));
+    }
     k.legend.appendChild(states);
 
     if (view.widths.length) {
@@ -568,6 +588,7 @@
     drawWater(k, view.water);
     drawSections(k, view.sections);
     drawMarkers(k, view.markers);
+    drawOptionMarks(k, view.option_marks);
     drawPicked(k, view.picked);
     drawPlaces(k, view.places);
     drawLegend(k, view);

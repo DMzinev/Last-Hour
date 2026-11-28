@@ -2,7 +2,8 @@
 
 - Written: 28 Nov 2026, 21:15 EET, by Dimitar's assistant, with the guide's command `/hk-plan`.
 - Asked by Dimitar in chat at 21:08: "by the whole documentation and the plan, make a plan for building a front end that looks good, with React or a library that looks good; a plan in which I put this assistant to work, so that we finish things."
-- Status: **approved by Dimitar in chat at 21:21 ("Одобрявам") for way A: no React, the design work only (steps 5, 6 and 7).** His four answers are at the end of "Open questions". Ways B and C stay written down and are not taken. Ivan has not seen it.
+- Status: **approved by Dimitar in chat at about 21:17 ("Одобрявам") for way A: no React, the design work only (steps 5, 6 and 7).** His four answers are at the end of "Open questions". Ways B and C stay written down and are not taken. Ivan has not seen it.
+- **Done by 21:22, on the side branch `build-dimitar-design`: steps 5 and 6.** Left: step 7 (Dimitar opens the page from disk; then his yes for `build`). The times of the approval were first written two to four minutes ahead of the clock and are corrected here.
 - **It changes a recorded decision.** Decision 017 (Ivan, accepted) chose "plain script files in three layers, no framework and no build step" and named React with its cost; `docs/SPEC.md`, section 4, repeats it. Ways B and C need a new decision record and a word to Ivan before any code.
 
 ## Understanding
@@ -94,7 +95,7 @@ so that `build` keeps the working page of `6ee5b61` until the new one passes ste
 5. **Who tells Ivan, and does the work wait for his answer?** Decision 017 is his record; the page is Dimitar's part. Proposed: Dimitar decides for his part, the record says so, and a message goes on the shared board.
 6. **`htm` or plain calls?** `htm` (Apache 2.0, one small file) lets a component be written as a readable template. Without it every element is a function call: one file fewer, harder to read. Proposed: with `htm`.
 
-### Dimitar's answers (in chat, 28 Nov 2026, 21:20)
+### Dimitar's answers (in chat, 28 Nov 2026, about 21:15)
 
 1. **Way A: no React; the design work only** (steps 5, 6 and 7). Ways B and C are not taken; no file is downloaded and no decision changes.
 2. **The work runs this evening until it is done,** also past 23:00. Sunday morning stays without new features.

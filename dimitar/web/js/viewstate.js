@@ -441,19 +441,24 @@
     helpHeading: "Help: how to read this page",
     helpItems: [
       ["What the page shows", "A flood closes roads. This page shows what the closures cost per day as detour cost: the lost time and the extra kilometres of the traffic on the roads that are cut. Detour cost is one part of the indirect loss; lost working time and stopped business are not counted. People cut off and vehicles with no route are counted, never priced."],
-      ["Scenario and date", "Choose a scenario at the top. A scenario with several dates has them under the map: the map and every number follow the chosen date. A hypothetical scenario is marked as such under its name."],
-      ["The map", "A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open \"Legend\" under the map). Hatching is the water of the chosen date. A ring marks the place of a record or of a field report. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - zoom; with a mouse the map can be dragged."],
-      ["Now", "The number that leads is the people cut off when there are any, otherwise the detour cost per day. \"At most\" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. \"Low to high\" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below \"low\" and 1 in 10 exceeds \"high\"."],
+      ["Scenario and date", "Choose a scenario at the top. A scenario with several dates has them under the map: the map and every number follow the chosen date. A hypothetical scenario is marked as such beside its name. The address of the page keeps the scenario, the date and the tab, so a reload or a copied address opens the same view."],
+      ["The map", "A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open \"Legend\" under the map). Hatching is the water of the chosen date. A ring marks the place of a record or of a field report; a dashed yellow ring marks a road whose status the chosen option changes. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - zoom; with a mouse the map can be dragged."],
+      ["Now", "The number that leads is the people cut off when there are any, otherwise the detour cost per day. \"At most\" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. \"Low to high\" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below \"low\" and 1 in 10 exceeds \"high\". Where a scenario has several dates, a strip under the numbers shows the detour cost per day of each date; press a date to choose it."],
       ["Check first", "The roads whose status is unclear. Each is counted as closed until a report arrives. \"Confirmed open\" or \"Confirmed closed\" switches the whole page to the result that the calculation prepared for that answer. One answer is kept at a time, and \"Take the answer back\" returns to the result of the date. \"Show on the map\" marks the road. An answer on this page is not a field report."],
       ["Options", "The options stand in the order the calculation gave them: fewest vehicle-days with no route first, then lowest detour cost. Press the name of an option to see its steps. The two bars of an option count different things and are never added."],
       ["Numbers and sources", "The table holds the numbers for now and for each option. Under it stand the sources of the data, the inputs of the calculation and the traffic of each corridor. Point at any number on the page to read its label and its source."],
       ["The five labels", "Every number says how we know it. Observed: seen or measured. Derived: computed from observed data. Modelled: produced by someone's computer model. Declared: typed in by a user from their own records (the business calculator, a page of its own). Assumed: our own assumption. A number computed from several inputs carries the label of its weakest input."],
-      ["What the page does not do", "It computes nothing: every number is read from a results file made by the calculation. \"Not computed\" means that the file holds no value; it never means zero. A scenario without a results file shows its map, its records and its options, and no cost."]
+      ["What the page does not do", "It computes nothing: every number is read from a results file made by the calculation. \"Not computed\" means that the file holds no value; it never means zero. A scenario without a results file shows its map, its records and its options, and no cost."],
+      ["For a business", "The link at the top right opens the business calculator, a page of its own, where a business enters its own figures. It opens when this page is opened from the folder of the repository."]
     ],    legendHeading: "Legend",
     datesName: "Date",
     stripHeading: "Detour cost per day, date by date",
     stripNote: "Each bar is the detour cost per day of its date, drawn against the largest of the dates. Press a date to choose it.",
     stripName: "Cost by date",
+    optionRing: "Dashed yellow ring: a road whose status the chosen option changes",
+    calculatorText: "For a business: the calculator",
+    calculatorHref: "../../ivan/calc/business.html",
+    calculatorHint: "Opens the business calculator, a page of its own (ivan/calc/business.html). It opens when this page is opened from the folder of the repository.",
     pickShow: "Show on the map",
     pickHide: "Shown on the map",
     mapInfoEmpty: "Press a marked road on the map, or \"Show on the map\" in the list, to read what we know about it.",
@@ -2351,6 +2356,29 @@
   //   calculated   true when a results file stands behind the map
   //   fitChoice    "whole", "affected" or undefined (the user's choice)
   //   shown        what is on show (for an answer to "check first")
+  // The sections whose status the chosen option changes (requirement S14):
+  // those that a state of one of its steps lists with another status than the
+  // date's own state has. Statuses are compared, nothing is computed.
+  // "heldStatus" are the statuses of the date's own state, by id.
+  function changedByOption(results, optionRows, optionId, heldStatus) {
+    var ids = [];
+    list(optionRows).filter(isObject).forEach(function (option) {
+      if (read(option, F.optionId) !== optionId) {
+        return;
+      }
+      list(read(option, F.optionSteps)).filter(isObject).forEach(function (step) {
+        var state = stateById(results, read(step, F.optionStepState));
+        list(read(state, F.stateSections)).filter(isObject).forEach(function (entry) {
+          var id = read(entry, F.sectionId);
+          if (hasOwn(heldStatus, id) && read(entry, F.sectionStatus) !== heldStatus[id] && ids.indexOf(id) === -1) {
+            ids.push(id);
+          }
+        });
+      });
+    });
+    return ids;
+  }
+
   // The picked section of the map, for its mark and for the line under the
   // map: its id, what we know about it (the words of its hover text) and the
   // place of the mark (the middle point of its line as the map file gives it).
@@ -2385,6 +2413,8 @@
       sections: [],
       picked: null,
       info_empty_text: "",
+      option_marks: [],
+      option_marks_text: "",
       markers: [],
       markers_legend: { show: false, text: "", css_class: "record-mark record-mark-sample" },
       legend_heading: TEXT.legendHeading,
@@ -2635,6 +2665,13 @@
       sections: sections,
       picked: pickedOf(sections),
       info_empty_text: TEXT.mapInfoEmpty,
+      // A dashed ring on every drawn section that the chosen option changes.
+      option_marks: sections.filter(function (section) {
+        return list(about.optionSections).indexOf(section.id) !== -1;
+      }).map(function (section) {
+        return { id: section.id, position: section.line[Math.floor(section.line.length / 2)] };
+      }),
+      option_marks_text: TEXT.optionRing,
       markers: markers,
       // The ring of the legend is drawn as the rings on the map are: where
       // all records say the same, in the class of that status; where they
@@ -3037,6 +3074,7 @@
       calculated: !folderOnly,
       fitChoice: asked.map_fit,
       picked: asked.picked,
+      optionSections: folderOnly ? [] : changedByOption(results, shown.options, options.chosen, heldStatus),
       shown: shown
     });
 
@@ -3088,7 +3126,8 @@
         scope_sentence: TEXT.scope,
         has_scenario: has || folderOnly,
         calculated: has,
-        no_calculation_text: folderOnly ? TEXT.noCalculation : ""
+        no_calculation_text: folderOnly ? TEXT.noCalculation : "",
+        calculator: { text: TEXT.calculatorText, href: TEXT.calculatorHref, hint: TEXT.calculatorHint }
       },
       chosen: {
         scenario: scenarioId, date: dateId, option: options.chosen, check_first: answer,
@@ -3115,10 +3154,54 @@
     };
   }
 
+  // The view as a piece of the address of the page (after "#"), so that a
+  // reload or a link opens the same scenario, date and tab. Only these three
+  // choices are written: ids of the data and a word of the page.
+  function toAddress(choices) {
+    var copy = copyChoices(choices);
+    var pieces = [];
+    [["scenario", copy.scenario], ["date", copy.date], ["tab", copy.panel]].forEach(function (pair) {
+      if (isText(pair[1])) {
+        pieces.push(pair[0] + "=" + encodeURIComponent(pair[1]));
+      }
+    });
+    return pieces.join("&");
+  }
+
+  // The choices that a piece of an address names, laid over the opening
+  // choices. A scenario that the data do not hold is ignored, and with it the
+  // date; an unknown date or tab falls back when the screen is prepared.
+  function fromAddress(text, model) {
+    var choices = initial(model);
+    var held = {};
+    String(text || "").replace(/^#/, "").split("&").forEach(function (piece) {
+      var at = piece.indexOf("=");
+      if (at > 0) {
+        try {
+          held[piece.slice(0, at)] = decodeURIComponent(piece.slice(at + 1));
+        } catch (error) {
+          // A broken piece of the address is left out.
+        }
+      }
+    });
+    if (isText(held.scenario) && list(read(model, "order")).indexOf(held.scenario) !== -1) {
+      choices = reduce(choices, { type: "choose_scenario", id: held.scenario });
+      if (isText(held.date)) {
+        choices = reduce(choices, { type: "choose_date", id: held.date });
+      }
+    }
+    if (isText(held.tab)) {
+      choices = reduce(choices, { type: "choose_panel", id: held.tab });
+    }
+    return choices;
+  }
+
   var api = {
     initial: initial,
     reduce: reduce,
     prepare: prepare,
+    toAddress: toAddress,
+    fromAddress: fromAddress,
     FIELDS: F,
     TEXT: TEXT,
     format: {

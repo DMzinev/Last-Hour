@@ -62,6 +62,15 @@
     if (screen.scenarios.length) {
       bar.appendChild(switchRow("Scenario", screen.scenarios, "name", send));
     }
+    // The business calculator is a page of its own: a plain link, whose
+    // address is a constant of the page, never a text of the data.
+    var calculator = screen.page.calculator;
+    if (calculator) {
+      var link = dom.el("a", "top-link", calculator.text);
+      link.setAttribute("href", calculator.href);
+      link.title = calculator.hint;
+      bar.appendChild(link);
+    }
     mount.appendChild(bar);
 
     mount.appendChild(dom.el("h1", "page-heading", screen.banner.name || screen.page.title));

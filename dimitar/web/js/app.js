@@ -21,7 +21,31 @@
   var VIEW_NAMES = ["headline", "story", "map", "options", "table", "checkfirst", "records", "reports", "sources", "help"];
 
   var model = NextHour.model.fromGlobal();
-  var choices = state.initial(model);   // the one and only place of the choices
+  // The opening choices: those that the address of the page names (after "#"),
+  // or else the first scenario. Reading the address must never stop the page.
+  function openingChoices() {
+    try {
+      return state.fromAddress(root.location.hash, model);
+    } catch (error) {
+      return state.initial(model);
+    }
+  }
+
+  // Writes the scenario, the date and the tab into the address, without a new
+  // entry in the browser's history. Where the browser refuses (some do for a
+  // page opened from disk), the page goes on without it.
+  function writeAddress() {
+    try {
+      var wanted = "#" + state.toAddress(choices);
+      if (root.location.hash !== wanted) {
+        root.history.replaceState(null, "", wanted);
+      }
+    } catch (error) {
+      // The address stays as it is.
+    }
+  }
+
+  var choices = openingChoices();   // the one and only place of the choices
 
   function focusedKey() {
     var active = doc.activeElement;
@@ -54,6 +78,7 @@
       }
     });
     focusKey(key);
+    writeAddress();
   }
 
   function send(action) {
