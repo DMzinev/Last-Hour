@@ -83,8 +83,13 @@
     }
   }
 
+  // The screen object that is on show: the player and the keys read the dates
+  // and the tabs from it, so that they send only actions that it gave.
+  var lastScreen = null;
+
   function draw() {
     var screen = state.prepare(model, choices);
+    lastScreen = screen;
     var key = focusedKey();
     doc.title = [screen.banner.name, screen.page.title].filter(Boolean).join(", ");
     VIEW_NAMES.forEach(function (name) {
@@ -99,12 +104,131 @@
     writeAddress();
   }
 
-  function send(action) {
+  // A person who asked the system for less motion gets none of the page's own.
+  var REDUCED_MOTION = typeof root.matchMedia === "function"
+    && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // "byPlayer" is true when the player sent the action: any other choice of
+  // a date or a scenario stops the player, so that it never fights the hand.
+  function send(action, byPlayer) {
+    var type = action ? action.type : "";
+    if (byPlayer !== true && (type === "choose_date" || type === "choose_scenario")) {
+      stopPlayer();
+    }
     choices = state.reduce(choices, action);
-    draw();
+    // Another tab or scenario: where the browser can, the old view glides
+    // into the new one (the map column is kept out of it by the stylesheet).
+    if (!REDUCED_MOTION && typeof doc.startViewTransition === "function"
+        && (type === "choose_panel" || type === "choose_scenario")) {
+      doc.documentElement.classList.add("has-view-transitions");
+      doc.startViewTransition(draw);
+    } else {
+      draw();
+    }
     if (action && action.type === "pick_section" && choices.picked !== undefined) {
       showMapIfHidden();
     }
+  }
+
+  // ---- The player: the dates of a scenario shown one after another ----
+  // It presses nothing of its own: each step is the action of the next date
+  // button, as the screen object gives it. The views read "playing" to draw
+  // the button; a view never starts or stops the timer itself.
+  var PLAYER_STEP_MS = 1400;
+  var playerTimer = null;
+  var player = NextHour.player = { playing: false, toggle: togglePlayer, step: stepDate };
+
+  function dateIndex() {
+    var items = lastScreen && lastScreen.dates.show ? lastScreen.dates.items : [];
+    var at = -1;
+    items.forEach(function (item, index) { if (item.chosen) { at = index; } });
+    return { items: items, at: at };
+  }
+
+  // One date forward or back. Says whether there was a date to go to.
+  function stepDate(delta, byPlayer) {
+    var dates = dateIndex();
+    var next = dates.items[dates.at + delta];
+    if (dates.at === -1 || !next) {
+      return false;
+    }
+    send(next.action, byPlayer === true);
+    return true;
+  }
+
+  function stopPlayer() {
+    if (playerTimer !== null) {
+      root.clearTimeout(playerTimer);
+      playerTimer = null;
+    }
+    player.playing = false;
+  }
+
+  function playerTick() {
+    playerTimer = null;
+    if (!player.playing) {
+      return;
+    }
+    if (!stepDate(1, true)) {
+      stopPlayer();
+      draw();
+      return;
+    }
+    playerTimer = root.setTimeout(playerTick, PLAYER_STEP_MS);
+  }
+
+  function togglePlayer() {
+    if (player.playing) {
+      stopPlayer();
+      draw();
+      return;
+    }
+    var dates = dateIndex();
+    if (dates.items.length < 2) {
+      return;
+    }
+    player.playing = true;
+    // From the last date the story starts again at the first.
+    if (dates.at === dates.items.length - 1) {
+      send(dates.items[0].action, true);
+    } else {
+      draw();
+    }
+    playerTimer = root.setTimeout(playerTick, PLAYER_STEP_MS);
+  }
+
+  // ---- Keys for a live demo ----
+  // Space: play or pause the dates. Left and right: the date before and
+  // after. 1 to 6: the tabs in their order. A key typed into a field, a key
+  // with Ctrl or Alt, and the arrows inside the map are left alone.
+  if (typeof doc.addEventListener === "function") {
+    doc.addEventListener("keydown", function (event) {
+      var target = event.target || {};
+      var tag = target.tagName ? String(target.tagName).toLowerCase() : "";
+      if (event.ctrlKey || event.metaKey || event.altKey || !lastScreen) {
+        return;
+      }
+      if (tag === "input" || tag === "textarea" || tag === "select" || target.isContentEditable) {
+        return;
+      }
+      var inMap = typeof target.closest === "function" && target.closest(".leaflet-container") !== null;
+      if (event.key === " " || event.code === "Space") {
+        if (tag === "button" || tag === "a" || tag === "summary") {
+          return;
+        }
+        event.preventDefault();
+        togglePlayer();
+      } else if ((event.key === "ArrowRight" || event.key === "ArrowLeft") && !inMap) {
+        if (stepDate(event.key === "ArrowRight" ? 1 : -1)) {
+          event.preventDefault();
+        }
+      } else if (/^[1-9]$/.test(event.key)) {
+        var item = lastScreen.panels.items[Number(event.key) - 1];
+        if (item) {
+          send(item.action);
+        }
+      }
+    });
   }
 
   // Paper shows every part: a text that is folded behind one line on the

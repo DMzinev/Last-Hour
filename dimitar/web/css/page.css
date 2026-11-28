@@ -68,7 +68,7 @@
 
   /* The map is never taller than the window lets it be: it stays in sight
      while the right side is read. */
-  --map-height: clamp(240px, calc(100vh - 420px), 720px);
+  --map-height: clamp(240px, calc(100vh - 468px), 720px);
 
   /* One radius for a control, one for a panel; the side of a colour key. */
   --radius-control: 4px;
@@ -757,6 +757,108 @@ a:focus-visible,
   html {
     scroll-behavior: auto;
   }
+}
+/* ---- The player of the dates, and the glide between views (29 Nov 2026) ----
+   One button plays the dates one after another; the slider is the same choice
+   as the date buttons under it. */
+.player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  margin-bottom: var(--space-2);
+}
+
+.player-button {
+  flex: none;
+  min-height: 32px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--size-legend);
+  font-weight: 600;
+}
+
+.player-button::before {
+  content: "\25B6";
+  margin-right: var(--space-2);
+  font-size: 10px;
+}
+
+.player-button.is-on {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+.player-button.is-on::before {
+  content: "\2759\2759";
+  letter-spacing: -2px;
+}
+
+.player-slider {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--yellow);
+  background: transparent;
+}
+
+/* The lead number never changes its width while it rolls. */
+.lead-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Where the browser can glide from one view to the next: the map column is
+   kept out of the glide (it stays as it is), the rest cross-fades quickly,
+   and the yellow line of the chosen tab slides to its new place. */
+.column-map {
+  view-transition-name: map-column;
+}
+
+::view-transition-old(map-column),
+::view-transition-new(map-column) {
+  animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+@media screen {
+  .tabs .tab-button {
+    position: relative;
+  }
+
+  .tabs .tab-button.is-current,
+  .tabs .tab-button.is-current:hover {
+    border-bottom-color: transparent;
+  }
+
+  .tabs .tab-button.is-current::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--yellow);
+    view-transition-name: tab-ink;
+  }
+}
+
+::view-transition-group(tab-ink) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* With the glide of the browser the part of a tab does not also rise in. */
+.has-view-transitions .panel-enter .column-side > [data-in] {
+  animation: none;
 }
 /* ---- Motion: little, short, and only as an answer to what the user did ----
    The part of a tab rises in; the bars of the dates grow once; the ring of the
@@ -2420,6 +2522,7 @@ thead th.col-chosen {
 
   .tab-notes,
   .map-chips,
+  .player,
   .map-info:not(.has-pick) {
     display: none;
   }

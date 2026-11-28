@@ -102,6 +102,36 @@
     }
     dom.clear(mount);
     mount.setAttribute("aria-label", dates.name);
+    // The player: one button that shows the dates one after another, and a
+    // slider over them. Both only press the date buttons below; the wiring
+    // (js/app.js) holds the timer.
+    var player = NextHour.player;
+    if (player) {
+      var bar = dom.el("div", "player");
+      var playText = player.playing ? "Pause" : "Play the dates";
+      var play = dom.button(playText, "player-button", null, function () { player.toggle(); }, "player:toggle", player.playing);
+      play.title = "Shows the dates one after another (Space). Left and right arrows: the date before and after.";
+      if (player.playing) {
+        play.classList.add("is-on");
+      }
+      bar.appendChild(play);
+      var slider = dom.el("input", "player-slider");
+      slider.type = "range";
+      slider.min = "0";
+      slider.max = String(dates.items.length - 1);
+      slider.step = "1";
+      dates.items.forEach(function (item, index) { if (item.chosen) { slider.value = String(index); } });
+      slider.setAttribute("aria-label", dates.name);
+      slider.setAttribute("data-key", "player:slider");
+      slider.addEventListener("input", function () {
+        var item = dates.items[Number(slider.value)];
+        if (item && !item.chosen) {
+          send(item.action);
+        }
+      });
+      bar.appendChild(slider);
+      mount.appendChild(bar);
+    }
     var list = dom.el("div", "timeline-dates");
     dates.items.forEach(function (item) {
       var key = [dates.name, item.id].join(":");
@@ -184,6 +214,9 @@
     });
   }
 
+  // The lead number that was drawn last: where the next one rolls from.
+  var lastLead = { key: null, text: null };
+
   function drawLead(screen, send) {
     var mount = dom.mount("view-lead");
     if (!mount) {
@@ -195,7 +228,15 @@
     mount.appendChild(dom.el("h2", "section-heading", lead.heading));
 
     var number = dom.el("p", "lead-number");
-    number.appendChild(dom.figure(lead.value, "lead-value", "text"));
+    var leadFigure = dom.figure(lead.value, "lead-value", "text");
+    number.appendChild(leadFigure);
+    // The lead number rolls from the value that stood here before, when both
+    // are of the same scenario and the same kind of number.
+    var rollKey = [screen.chosen.scenario, lead.heading].join("|");
+    if (lastLead.key === rollKey && lead.value.computed) {
+      dom.roll(leadFigure, lastLead.text, lead.value.text);
+    }
+    lastLead = { key: rollKey, text: lead.value.computed ? lead.value.text : null };
     if (lead.value.unit) {
       number.appendChild(dom.el("span", "lead-unit", lead.value.unit));
     }
