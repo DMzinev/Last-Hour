@@ -44,5 +44,49 @@
   "downloaded": "2026-11-28",
   "sha256": "30ebfa0050f56bbe885535d533686882dd48a56b74fffd946c4c6c6e26706d00",
   "label": "Observed (official statistics)"
+ },
+ {
+  "file": "eurostat-naio_10_cp1700-EL.json",
+  "what": "Symmetric input-output table at basic prices, product by product, domestic uses, million euro; years with values: 2010, 2015 and 2020",
+  "provider": "Eurostat",
+  "address": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/naio_10_cp1700?format=JSON&lang=EN&unit=MIO_EUR&stk_flow=DOM&sinceTimePeriod=2010&geo=EL",
+  "licence": "to verify (Eurostat's reuse terms were not opened)",
+  "downloaded": "2026-11-28",
+  "sha256": "08a206ea7282f0c1291c6605579ede8bc2bce592430a198d2fffe65563e4d9bf",
+  "label": "Observed (official statistics)"
+ },
+ {
+  "file": "eurostat-naio_10_cp1700-BG.json",
+  "what": "Symmetric input-output table at basic prices, product by product, domestic uses, million euro; years with values: 2010 only",
+  "provider": "Eurostat",
+  "address": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/naio_10_cp1700?format=JSON&lang=EN&unit=MIO_EUR&stk_flow=DOM&sinceTimePeriod=2010&geo=BG",
+  "licence": "to verify (Eurostat's reuse terms were not opened)",
+  "downloaded": "2026-11-28",
+  "sha256": "5f011a26aec1d1f65f70891d1708acd5a6653607e5ccf6465e39afead3f03c6c",
+  "label": "Observed (official statistics)"
+ },
+ {
+  "file": "multipliers-EL-2015.json",
+  "what": "Leontief output multipliers per product group, Greece 2015",
+  "provider": "Computed by us from the Eurostat table above",
+  "made_by": "docs/experiments/code/leontief_multipliers.py",
+  "sha256": "cffb69eb6f0c63c99671f6453c32a456341cd54ae8fd44ab1e60be4bc3184f28",
+  "label": "Modelled (a static input-output model on official statistics)"
+ },
+ {
+  "file": "multipliers-EL-2020.json",
+  "what": "Leontief output multipliers per product group, Greece 2020, a pandemic year",
+  "provider": "Computed by us from the Eurostat table above",
+  "made_by": "docs/experiments/code/leontief_multipliers.py",
+  "sha256": "2e4e3ca0ba9de25a720385b9dcc6034bb0cbeccab0416aa6e01c26cf752bb113",
+  "label": "Modelled (a static input-output model on official statistics)"
+ },
+ {
+  "file": "multipliers-BG-2010.json",
+  "what": "Leontief output multipliers per product group, Bulgaria 2010",
+  "provider": "Computed by us from the Eurostat table above",
+  "made_by": "docs/experiments/code/leontief_multipliers.py",
+  "sha256": "93427f01cf59f6e46b01609c3b25b35729a4cf865faec85c2ca561901471c09b",
+  "label": "Modelled (a static input-output model on official statistics)"
  }
 ]

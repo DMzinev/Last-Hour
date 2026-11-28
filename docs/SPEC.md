@@ -178,6 +178,7 @@ Decision 021, and `docs/spec/2026-11-28-verifiable-indirect-cost-system.md` for 
 | B5 | Show next to every figure the business entered how far it was verified: Declared (typed), Documented (the document and page are named and the file's checksum is recorded), Confirmed (signed off by a named third party). Never show a higher level than was reached | Tried with one figure at each level | Should | The verifiable-system note, 4.3 |
 | B6 | Let the business save an evidence file for one flood: its figures with their levels, our facts (which road, which days, the detour) with their sources, and every result line. The file is saved on its own computer | The file opens and a person recomputes one line from it | Should | The same note, 4.1 |
 | B7 | Load several evidence files and show an event ledger: one line per source with its level; totals only over lines of the same kind | Three files give three lines and one total | If time | The same note, 4.4 |
+| B8 | Add one line to the business's result: the ripple at its suppliers = its turnover lost on the days at risk × (the output multiplier of its sector − 1), from the national input-output table of Eurostat. Label it Modelled and say what it leaves out: customers, imports, other suppliers | One line recomputed by hand from the multiplier table | If time | The research brief, section 11 |
 
 ### 3.10 The proof of concept: what must run on Sunday
 
@@ -363,6 +364,7 @@ Q16 (does the published forest pass the check against our counts?): answered by 
 | 28 Nov 2026, evening | Version 8. Section 1 says it is a proof of concept; new section 3.10 (what must run on Sunday, in cut order); C6 (which number leads); S10 (three readers on one switch) | Ivan: "proof of concept for indirect costs based on floods; we begin the development" |
 | 28 Nov 2026, evening | S6 (a timeline with a play button), S12 (a dark dashboard with the map first), new S13-S15 (pointing at the map, the option on the map, dragging and zooming a real map) | Ivan's three answers after seeing the white screen. Decision 022 |
 | 28 Nov 2026, evening | Section 3.8: the checks are goals, not gates; V1, V2, V3, V5 and C10 are Should; D3 no longer blocks T4 | Ivan: a proof of concept does not need to be fully verifiable |
+| 28 Nov 2026, evening | New B8 (if time): the ripple at a business's suppliers, from Leontief multipliers computed by us on Eurostat's input-output tables. CLIMADA's supply-chain module stays the named reference | Ivan: "can we use it in some way?" |
 
 ## 8. How a part gets built: slices, plans, one review
 

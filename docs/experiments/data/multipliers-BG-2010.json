@@ -1,0 +1,522 @@
+{
+ "CPA_A01": {
+  "label": "Products of agriculture, hunting and related services",
+  "output_meur": 3679.86,
+  "multiplier": 1.839
+ },
+ "CPA_A02": {
+  "label": "Products of forestry, logging and related services",
+  "output_meur": 390.11,
+  "multiplier": 1.673
+ },
+ "CPA_A03": {
+  "label": "Fish and other fishing products; aquaculture products; support services to fishing",
+  "output_meur": 26.05,
+  "multiplier": 1.584
+ },
+ "CPA_B": {
+  "label": "Mining and quarrying",
+  "output_meur": 1375.62,
+  "multiplier": 1.628
+ },
+ "CPA_B05": {
+  "label": "Coal and lignite",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_B06": {
+  "label": "Crude petroleum and natural gas",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_B07": {
+  "label": "Metal ores",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_B08": {
+  "label": "Other mining and quarrying products",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_B09": {
+  "label": "Mining support services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_C10-12": {
+  "label": "Food, beverages and tobacco products",
+  "output_meur": 4619.26,
+  "multiplier": 2.069
+ },
+ "CPA_C10": {
+  "label": "Food products",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_C11": {
+  "label": "Beverages",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_C12": {
+  "label": "Tobacco products",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_C13-15": {
+  "label": "Textiles, wearing apparel, leather and related products",
+  "output_meur": 1578.91,
+  "multiplier": 1.646
+ },
+ "CPA_C13": {
+  "label": "Textiles",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_C14": {
+  "label": "Wearing apparel",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_C15": {
+  "label": "Leather and related products",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_C16": {
+  "label": "Wood and of products of wood and cork, except furniture; articles of straw and plaiting materials",
+  "output_meur": 335.53,
+  "multiplier": 1.916
+ },
+ "CPA_C17": {
+  "label": "Paper and paper products",
+  "output_meur": 383.75,
+  "multiplier": 1.705
+ },
+ "CPA_C18": {
+  "label": "Printing and recording services",
+  "output_meur": 269.47,
+  "multiplier": 1.903
+ },
+ "CPA_C19": {
+  "label": "Coke and refined petroleum products",
+  "output_meur": 2817.26,
+  "multiplier": 1.61
+ },
+ "CPA_C20": {
+  "label": "Chemicals and chemical products",
+  "output_meur": 839.8,
+  "multiplier": 1.758
+ },
+ "CPA_C21": {
+  "label": "Basic pharmaceutical products and pharmaceutical preparations",
+  "output_meur": 515.34,
+  "multiplier": 1.64
+ },
+ "CPA_C22": {
+  "label": "Rubber and plastic products",
+  "output_meur": 782.05,
+  "multiplier": 1.622
+ },
+ "CPA_C23": {
+  "label": "Other non-metallic mineral products",
+  "output_meur": 934.44,
+  "multiplier": 1.729
+ },
+ "CPA_C24": {
+  "label": "Basic metals",
+  "output_meur": 3237.45,
+  "multiplier": 1.886
+ },
+ "CPA_C25": {
+  "label": "Fabricated metal products, except machinery and equipment",
+  "output_meur": 960.59,
+  "multiplier": 1.754
+ },
+ "CPA_C26": {
+  "label": "Computer, electronic and optical products",
+  "output_meur": 386.17,
+  "multiplier": 1.569
+ },
+ "CPA_C27": {
+  "label": "Electrical equipment",
+  "output_meur": 786.29,
+  "multiplier": 1.795
+ },
+ "CPA_C28": {
+  "label": "Machinery and equipment n.e.c.",
+  "output_meur": 914.32,
+  "multiplier": 1.77
+ },
+ "CPA_C29": {
+  "label": "Motor vehicles, trailers and semi-trailers",
+  "output_meur": 629.15,
+  "multiplier": 1.758
+ },
+ "CPA_C30": {
+  "label": "Other transport equipment",
+  "output_meur": 299.21,
+  "multiplier": 1.753
+ },
+ "CPA_C31_32": {
+  "label": "Furniture and other manufactured goods",
+  "output_meur": 536.69,
+  "multiplier": 1.797
+ },
+ "CPA_C31": {
+  "label": "Furniture",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_C32": {
+  "label": "Other manufactured goods",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_C33": {
+  "label": "Repair and installation services of machinery and equipment",
+  "output_meur": 411.26,
+  "multiplier": 1.646
+ },
+ "CPA_D": {
+  "label": "Electricity, gas, steam and air conditioning",
+  "output_meur": 3518.0,
+  "multiplier": 1.483
+ },
+ "CPA_E36": {
+  "label": "Natural water; water treatment and supply services",
+  "output_meur": 251.7,
+  "multiplier": 1.553
+ },
+ "CPA_E37-39": {
+  "label": "Sewerage services; sewage sludge; waste collection, treatment and disposal services; materials recovery services; remediation services and other waste management services",
+  "output_meur": 445.77,
+  "multiplier": 1.859
+ },
+ "CPA_E37": {
+  "label": "Sewerage services; sewage sludge",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_E38": {
+  "label": "Waste collection, treatment and disposal services; materials recovery services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_E39": {
+  "label": "Remediation services and other waste management services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_F": {
+  "label": "Constructions and construction works",
+  "output_meur": 8070.24,
+  "multiplier": 1.863
+ },
+ "CPA_F41": {
+  "label": "Buildings and building construction works",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_F42": {
+  "label": "Constructions and construction works for civil engineering",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_F43": {
+  "label": "Specialised construction works",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_G45": {
+  "label": "Wholesale and retail trade and repair services of motor vehicles and motorcycles",
+  "output_meur": 689.6,
+  "multiplier": 1.62
+ },
+ "CPA_G46": {
+  "label": "Wholesale trade services, except of motor vehicles and motorcycles",
+  "output_meur": 3946.08,
+  "multiplier": 1.785
+ },
+ "CPA_G47": {
+  "label": "Retail trade services, except of motor vehicles and motorcycles",
+  "output_meur": 2314.39,
+  "multiplier": 1.539
+ },
+ "CPA_H49": {
+  "label": "Land transport services and transport services via pipelines",
+  "output_meur": 3934.18,
+  "multiplier": 1.645
+ },
+ "CPA_H50": {
+  "label": "Water transport services",
+  "output_meur": 247.85,
+  "multiplier": 1.696
+ },
+ "CPA_H51": {
+  "label": "Air transport services",
+  "output_meur": 598.92,
+  "multiplier": 1.836
+ },
+ "CPA_H52": {
+  "label": "Warehousing and support services for transportation",
+  "output_meur": 893.28,
+  "multiplier": 1.742
+ },
+ "CPA_H53": {
+  "label": "Postal and courier services",
+  "output_meur": 243.54,
+  "multiplier": 1.668
+ },
+ "CPA_I": {
+  "label": "Accommodation and food services",
+  "output_meur": 1771.2,
+  "multiplier": 1.663
+ },
+ "CPA_I55": {
+  "label": "Accommodation services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_I56": {
+  "label": "Food and beverage serving services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_J58": {
+  "label": "Publishing services",
+  "output_meur": 234.58,
+  "multiplier": 1.673
+ },
+ "CPA_J59_60": {
+  "label": "Motion picture, video and television programme production services, sound recording and music publishing; programming and broadcasting services",
+  "output_meur": 435.19,
+  "multiplier": 1.851
+ },
+ "CPA_J59": {
+  "label": "Motion picture, video and television programme production services, sound recording and music publishing",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_J60": {
+  "label": "Programming and broadcasting services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_J61": {
+  "label": "Telecommunications services",
+  "output_meur": 1554.26,
+  "multiplier": 1.664
+ },
+ "CPA_J62_63": {
+  "label": "Computer programming, consultancy and related services; Information services",
+  "output_meur": 991.48,
+  "multiplier": 1.585
+ },
+ "CPA_J62": {
+  "label": "Computer programming, consultancy and related services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_J63": {
+  "label": "Information services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_K64": {
+  "label": "Financial services, except insurance and pension funding",
+  "output_meur": 2783.45,
+  "multiplier": 1.31
+ },
+ "CPA_K65": {
+  "label": "Insurance, reinsurance and pension funding services, except compulsory social security",
+  "output_meur": 1059.34,
+  "multiplier": 1.582
+ },
+ "CPA_K66": {
+  "label": "Services auxiliary to financial services and insurance services",
+  "output_meur": 185.75,
+  "multiplier": 1.528
+ },
+ "CPA_L68A": {
+  "label": "Imputed rents of owner-occupied dwellings",
+  "output_meur": 3365.29,
+  "multiplier": 1.111
+ },
+ "CPA_L68B": {
+  "label": "Real estate services excluding imputed rents",
+  "output_meur": 1516.24,
+  "multiplier": 1.713
+ },
+ "CPA_M69_70": {
+  "label": "Legal and accounting services; services of head offices; management consultancy services",
+  "output_meur": 859.03,
+  "multiplier": 1.687
+ },
+ "CPA_M69": {
+  "label": "Legal and accounting services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_M70": {
+  "label": "Services of head offices; management consulting services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_M71": {
+  "label": "Architectural and engineering services; technical testing and analysis services",
+  "output_meur": 840.49,
+  "multiplier": 1.726
+ },
+ "CPA_M72": {
+  "label": "Scientific research and development services",
+  "output_meur": 316.43,
+  "multiplier": 1.42
+ },
+ "CPA_M73": {
+  "label": "Advertising and market research services",
+  "output_meur": 739.93,
+  "multiplier": 2.401
+ },
+ "CPA_M74_75": {
+  "label": "Other professional, scientific and technical services and veterinary services",
+  "output_meur": 359.12,
+  "multiplier": 1.871
+ },
+ "CPA_M74": {
+  "label": "Other professional, scientific and technical services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_M75": {
+  "label": "Veterinary services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_N77": {
+  "label": "Rental and leasing services",
+  "output_meur": 340.21,
+  "multiplier": 1.615
+ },
+ "CPA_N78": {
+  "label": "Employment services",
+  "output_meur": 95.85,
+  "multiplier": 1.532
+ },
+ "CPA_N79": {
+  "label": "Travel agency, tour operator and other reservation services and related services",
+  "output_meur": 465.73,
+  "multiplier": 1.927
+ },
+ "CPA_N80-82": {
+  "label": "Security and investigation services; services to buildings and landscape; office administrative, office support and other business support services",
+  "output_meur": 813.36,
+  "multiplier": 1.738
+ },
+ "CPA_N80": {
+  "label": "Security and investigation services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_N81": {
+  "label": "Services to buildings and landscape",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_N82": {
+  "label": "Office administrative, office support and other business support services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_O": {
+  "label": "Public administration and defence services; compulsory social security services",
+  "output_meur": 2962.7,
+  "multiplier": 1.385
+ },
+ "CPA_P": {
+  "label": "Education services",
+  "output_meur": 1932.43,
+  "multiplier": 1.32
+ },
+ "CPA_Q86": {
+  "label": "Human health services",
+  "output_meur": 1548.61,
+  "multiplier": 1.512
+ },
+ "CPA_Q87_88": {
+  "label": "Residential care services; social work services without accommodation",
+  "output_meur": 273.42,
+  "multiplier": 1.691
+ },
+ "CPA_Q87": {
+  "label": "Residential care services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_Q88": {
+  "label": "Social work services without accommodation",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_R90-92": {
+  "label": "Creative, arts, entertainment, library, archive, museum, other cultural services; gambling and betting services",
+  "output_meur": 790.1,
+  "multiplier": 2.098
+ },
+ "CPA_R90": {
+  "label": "Creative, arts and entertainment services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_R91": {
+  "label": "Library, archive, museum and other cultural services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_R92": {
+  "label": "Gambling and betting services",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_R93": {
+  "label": "Sporting services and amusement and recreation services",
+  "output_meur": 194.63,
+  "multiplier": 1.82
+ },
+ "CPA_S94": {
+  "label": "Services furnished by membership organisations",
+  "output_meur": 224.92,
+  "multiplier": 1.412
+ },
+ "CPA_S95": {
+  "label": "Repair services of computers and personal and household goods",
+  "output_meur": 232.34,
+  "multiplier": 1.515
+ },
+ "CPA_S96": {
+  "label": "Other personal services",
+  "output_meur": 223.79,
+  "multiplier": 1.483
+ },
+ "CPA_T": {
+  "label": "Services of households as employers; undifferentiated goods and services produced by households for own use",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_T97": {
+  "label": "Services of households as employers of domestic personnel",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_T98": {
+  "label": "Undifferentiated goods and services produced by private households for own use",
+  "output_meur": 0.0,
+  "multiplier": null
+ },
+ "CPA_U": {
+  "label": "Services provided by extraterritorial organisations and bodies",
+  "output_meur": 0.0,
+  "multiplier": null
+ }
+}

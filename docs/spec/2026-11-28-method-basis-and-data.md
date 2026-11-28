@@ -195,6 +195,21 @@ for a business, or the output exposed, are the direct shock; CLIMADA's supply-ch
 through the economy". If the team later wants only the multiplier, a Leontief inverse can be computed from a
 published national input-output table in a few lines of our own code, with no GPL library.
 
+**Tried the same evening: the Leontief step with our own code.** Eurostat's symmetric input-output table
+(`naio_10_cp1700`, domestic uses, million euro; **opened** and saved) gives, with a matrix inverse in numpy:
+
+| Country, year | Lowest | Middle | Highest | Food products | Construction | Land transport | Accommodation and food services |
+|---|---|---|---|---|---|---|---|
+| Greece 2015 | 1.00 | 1.56 | 2.05 | 1.85 | 1.85 | 1.67 | 1.63 |
+| Greece 2020 (a pandemic year) | 1.00 | 1.50 | 1.93 | 1.82 | 1.75 | 1.58 | 1.52 |
+| Bulgaria 2010 (the only year with values) | 1.11 | 1.67 | 2.40 | 2.07 | 1.86 | 1.65 | 1.66 |
+
+A multiplier of 1.67 means: one euro less of final demand for that product goes with 0.67 euro less output at
+its suppliers inside the country. It is the same step as the static Leontief model of CLIMADA's module, on a
+national table. Limits: it is static and looks only at suppliers, not at customers; it is a national average;
+imports are left out; it assumes that nobody finds another supplier. Code:
+`docs/experiments/code/leontief_multipliers.py`; data and checksums: `docs/experiments/data/`.
+
 ## 7. Not checked
 
 No paper in section 2 or 3 was opened in full. Section 8: the ETH data set itself (licence, size, whether our
