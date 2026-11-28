@@ -6,10 +6,11 @@
 
 ## Now
 
-- **Next task:** T12 (gravity for roads with no count: Tsarevo, the Evros local roads), once Dimitar's population
-  grid is in; Tsarevo also waits for T6b-fix. T4 is done: `ivan/results/evros-2026.json` (18.5 MB) from
-  `ivan/settings/greece.settings.json`. Road 51 between Soufli and Didymoteicho is priced from station 33 as an
-  upper limit ("at most", C4). One corridor was recomputed by hand by the assistant; Ivan has not.
+- **Next task:** T6e: run the engine on `dimitar/scenarios/tsarevo-2023/` and `gabrovo-hypothetical/` (pulled
+  28 Nov, evening). Write `ivan/settings/bulgaria.settings.json` first, the way `greece.settings.json` is written
+  (values of `docs/spec/2026-11-28-final-idea.md`, inputs table; only ranges with a source, decision 024). The
+  Gabrovo results file must hold the measured Galileo report with its verdict: that closes X7 (Must). Then T12
+  (gravity for roads with no count). T4 is done: `ivan/results/evros-2026.json`.
 - **First prompt:** `Read docs/SPEC.md and ivan/TASKS.md and continue with task T4.`
 - **Done on 28 Nov:** T1b (the example results file), T10 (the business calculator), T3, T11 (the business
   section, a page of its own: open `ivan/calc/business.html` and choose `contracts/worked-example.results.json`).
