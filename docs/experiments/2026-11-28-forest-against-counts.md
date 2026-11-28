@@ -51,4 +51,7 @@ boxes: median 22; from 10 to 50 for most.
   positions are not published in the files we have, so each row matches a section near the named place.
 - The counts are from 2014-2016, the Gabrovo figures from a traffic study of 2008, the forest from 2015.
 - Six comparisons are few. They are all we have.
-- The extraction code was written for this check and is not in the repository.
+- The check can be repeated. The 1,035 sections are saved in `docs/experiments/data/forest-sections-2015.json`
+  (752 KB, with its checksum and origin in `docs/experiments/data/sources.json`); the table of section 2 is
+  rebuilt from it by `python3 docs/experiments/code/compare_forest_with_counts.py`. The two scripts that read the
+  archive over the network are next to it. The archive itself (3.3 GB) is not in the repository.

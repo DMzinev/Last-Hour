@@ -1,0 +1,48 @@
+[
+ {
+  "file": "forest-sections-2015.json",
+  "what": "The 1,035 road sections of the data set that lie in three boxes (Evros, Gabrovo, Tsarevo), with their points in longitude and latitude and all attribute fields",
+  "provider": "ETH Zürich Research Collection; M. J. van Strien and A. Grêt-Regamey",
+  "address": "https://doi.org/10.3929/ethz-b-000666313",
+  "file_address": "https://www.research-collection.ethz.ch/server/api/core/bitstreams/c636dbe0-3179-4cf6-9c97-e6d3c1c14f41/content",
+  "member": "2015/GRIP4_ExSet_2015_AADTpred_20240312.shp and .dbf",
+  "licence": "Creative Commons Attribution 4.0 International (the repository record)",
+  "downloaded": "2026-11-28",
+  "raw_size_bytes": 3293897250,
+  "raw_checksum": null,
+  "raw_checksum_note": "The archive was read in parts over the network and not stored, so it has no checksum here",
+  "sha256": "34576f6b6b5dbfec6da39e631e0a174328a623e41e2162a08c2929d8bd8888d2",
+  "made_by": "docs/experiments/code/fetch_road_sections.py, then fetch_traffic_values.py",
+  "label": "Modelled"
+ },
+ {
+  "file": "eurostat-nama_10r_3gva.json",
+  "what": "Gross value added at basic prices by NUTS 3 region, 2020-2024, four units",
+  "provider": "Eurostat",
+  "address": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3gva?format=JSON&lang=EN&geo=EL511&geo=BG341&geo=BG322&nace_r2=TOTAL&sinceTimePeriod=2020",
+  "licence": "to verify (Eurostat's reuse terms were not opened)",
+  "downloaded": "2026-11-28",
+  "sha256": "21d2f24e1f89e944e9e9e70a91d76dea3b45b30f69bb1c41fc97909ff910b418",
+  "label": "Observed (official statistics)"
+ },
+ {
+  "file": "eurostat-nama_10r_3popgdp.json",
+  "what": "Average annual population by NUTS 3 region, thousand persons",
+  "provider": "Eurostat",
+  "address": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3popgdp?format=JSON&lang=EN&geo=EL511&geo=BG341&geo=BG322&unit=THS&lastTimePeriod=3",
+  "licence": "to verify",
+  "downloaded": "2026-11-28",
+  "sha256": "5b329e4781f618064c93ca34fbf999164a716d223a8aacaa5d46064e0e1744f6",
+  "label": "Observed (official statistics)"
+ },
+ {
+  "file": "eurostat-nama_10r_3empers.json",
+  "what": "Employment by NUTS 3 region, thousand persons",
+  "provider": "Eurostat",
+  "address": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3empers?format=JSON&lang=EN&geo=EL511&geo=BG341&geo=BG322&nace_r2=TOTAL&wstatus=EMP&unit=THS&lastTimePeriod=3",
+  "licence": "to verify",
+  "downloaded": "2026-11-28",
+  "sha256": "30ebfa0050f56bbe885535d533686882dd48a56b74fffd946c4c6c6e26706d00",
+  "label": "Observed (official statistics)"
+ }
+]

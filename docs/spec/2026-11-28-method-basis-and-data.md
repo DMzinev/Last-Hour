@@ -104,7 +104,7 @@ price its detour.
 |---|---|---|
 | 1. Traffic on a road, first choice | A count on that road (Observed) | Road 51 has two stations; road I-5 and road II-99 have figures |
 | 2. Traffic on a road, second choice | A published random-forest estimate with its own range | Global series of traffic on extra-urban roads, Scientific Data 2024 (**opened** in its open-access copy): a quantile regression forest gives, per road section, the median daily traffic and a 5 %-95 % range for 2015; trained on 99,328 counted sections, Bulgaria among them (UNECE census 2015); 92 % of held-out counts fall inside its 90 % range; pseudo-R² 0.74. Data: ETH Zürich, DOI 10.3929/ethz-b-000666313 |
-| 3. Cost of the closure | Vehicles × people per car × extra hours × value of time, plus vehicles × extra km × cost per km | The road user cost of a detour: FHWA, "Work Zone Road User Costs" (FHWA-HOP-12-005); Indiana design manual, chapter 81 (vehicle cost = unit cost × daily traffic × detour length) |
+| 3. Cost of the closure | Vehicles × people per car × extra hours × value of time, plus vehicles × extra km × cost per km | The road user cost of a detour: FHWA, "Work Zone Road User Costs" (FHWA-HOP-12-005), section 2 (**opened**): the delay of a detour is the detour's travel time minus the normal one, times the vehicles, valued at the hourly value of a person's time times the people per vehicle; extra miles are priced at a flat rate per mile. The report states the time part as a formula and the distance part in words. Indiana design manual, chapter 81 (search summary): vehicle cost = unit cost × daily traffic × detour length |
 | 4. Check | The forest's range against our own counts (road 51 stations 32 and 33, road 52 station 34, the Bulgarian figures) | Our counts, opened |
 
 **Why this answers the feedback.** The method has three factors that anyone can check. The traffic is counted,
@@ -161,6 +161,11 @@ and not only the traffic.
   leaves that cost to later work. That is the part we compute.
 - The mentor's point stands for rows three and four: they cannot be estimated here without data nobody has
   published.
+
+## 10. Where the evidence of this brief is kept
+
+The Eurostat answers behind section 9 and the road sections behind section 8 are saved in
+`docs/experiments/data/`, each with its address, date and checksum in `sources.json` there.
 
 ## 7. Not checked
 
