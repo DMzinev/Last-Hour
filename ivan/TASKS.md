@@ -16,8 +16,9 @@
 
 ## Waiting on Ivan
 
-- **The push.** The branch `build` has many local commits that `origin` does not have. Dimitar sees none of the
-  specification from version 4 on, the decisions 018-022, the example file or the code until it is pushed.
+- **Tell Dimitar that `build` is pushed** (28 Nov): the specification from version 4 on, decisions 018-023, the
+  engine, the example results file and the business section. The remote also has a branch `build-dimitar` that
+  nobody on this machine has read.
 - **The bridge screenshots** for the one measured Galileo report (requirement X7, task T6d). Nine images arrived in
   `Documents/Images` (outside this repository) on 28 Nov; nobody has read them yet.
 - **A yes on the dashboard sketch** (decision 022): `docs/design/canvas-v2/Dashboard.dc.html`, also on the design
