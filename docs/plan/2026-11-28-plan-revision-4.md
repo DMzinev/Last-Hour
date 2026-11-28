@@ -1,8 +1,12 @@
-# Plan, revision 4 (draft): indirect flood costs on three scenarios
+# Plan, revision 4: indirect flood costs on three scenarios
 
 - Date and time: 28 Nov 2026, 10:50 EET
-- Status: **draft, not approved.** Written by an AI assistant at a team member's request (`/hk-plan`). It waits for the team's "одобрявам". Nothing in it has been built.
-- Revised 28 Nov 2026, 11:25 EET, after `/hk-review-plan`. Four fixes, on a team member's answers in chat:
+- Status: **approved by a team member in chat on 28 Nov 2026, 11:12 EET ("одобрявам").** Decision record: `docs/decisions/011-plan-revision-4-approved.md`.
+  - Written by an AI assistant at that team member's request (`/hk-plan`).
+  - Points A-F of section 0 are confirmed with the approval. **Point G waits for the teammate** (it concerns decision 010).
+  - The teammate has not yet reviewed this plan.
+  - Nothing in it has been built.
+- Revised 28 Nov 2026, 11:05 EET, after `/hk-review-plan`. Four fixes, on a team member's answers in chat:
   1. the depth rule for a section (section 2);
   2. steps 2 and 5 are split (section 5);
   3. owners stay as roles; the team names them before step 1;
@@ -13,12 +17,14 @@
   1. the base plan: the teammate's review, `docs/reviews/2026-11-27-plan-review-and-model-proposal.md` (decision 009);
   2. decisions 001-009; decision 010 is still a proposal;
   3. the independent review, `docs/reviews/2026-11-28-antigravity-review.md` (a different AI model family). Section 7 says what was taken from it and what was not.
-- **This file is meant to be read alone.** For code, it replaces revision 3 (`2026-11-27-approved-plan.md`) once approved. Until then revision 3 with decisions 008 and 009 applies.
+- **This file is meant to be read alone.** It replaces revision 3 (`2026-11-27-approved-plan.md`), which is kept as history.
 - Scenario names: **Evros 2026**, **Tsarevo 2023**, **Gabrovo (hypothetical)**. Folder names: `evros-2026`, `tsarevo-2023`, `gabrovo-hypothetical`.
 
 ## 0. What approving this plan confirms
 
 Each point changes or completes a recorded decision, so it is listed here and not hidden in the text.
+
+**Outcome, 28 Nov 2026, 11:12:** points A-F are confirmed by a team member's approval (decision 011). Point G is still open.
 
 | # | Point | What it changes | Who proposed it |
 |---|---|---|---|
@@ -121,7 +127,7 @@ One file per scenario: `results/<scenario>.json`. Frozen in step 1. After that, 
 
 ## 5. Steps
 
-Time now: Saturday 11:25. Owners are roles. **The team names the two developers before step 1** (a team member's answer in chat, 28 Nov 2026).
+Written on Saturday at 11:05. Owners are roles. **The team names the two developers before step 1** (a team member's answer in chat, 28 Nov 2026).
 
 | # | Step | Goal | Files | How we check | Minutes | Priority | Owner |
 |---|---|---|---|---|---|---|---|

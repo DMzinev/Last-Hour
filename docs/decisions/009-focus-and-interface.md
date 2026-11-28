@@ -1,7 +1,7 @@
 # 009. Focus on flood indirect costs with water depth; a map for the picture, charts and tables for the numbers
 
 - Date and time: 28 Nov 2026, night
-- Status: accepted (a team member's answers in chat on 28 Nov 2026). It replaces points 3 and 5 of decision 008.
+- Status: accepted (a team member's answers in chat on 28 Nov 2026). It replaces points 3 and 5 of decision 008. **Point 7 (users) is replaced by decision 013:** one main user; companies are second. Decision 011 completes point 3 with the depth rule for a section.
 - What was asked and what follows: points 1, 2, 3 (the 0.3 m threshold), 5, 6 (NACH), 7 and 8 were stated or chosen in chat. Points marked "(from the base plan)" follow from point 1 and were not asked separately.
 - Context:
   - A teammate's review (`docs/reviews/2026-11-27-plan-review-and-model-proposal.md`, prototype branch) proposed a leaner model and app.

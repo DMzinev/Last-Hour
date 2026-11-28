@@ -8,6 +8,7 @@
   - charts and tables for the numbers, broken down by cost type;
   - simple enough for any professional user.
 - **Taken from the teammate's UI brief** (`docs/reviews/2026-11-27-plan-review-and-model-proposal.md`, sections 6.4 and 9.6): one screen, line patterns not colour alone, labels and sources on hover, the "hypothetical scenario" banner, the date slider, a static page, export.
+- **Added by decision 011 (28 Nov 2026):** the "check first" block and the Galileo field report are on the main screen. They are not drawn in the layout below; see `docs/plan/2026-11-28-plan-revision-4.md`, sections 3 and 4.
 - **Everything else is this document's proposal:** the layout, the importance classes, the two headline numbers, the chart and table design, and the examples of users.
 
 ## 1. Principle

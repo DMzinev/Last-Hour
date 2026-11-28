@@ -100,14 +100,15 @@ Full tables and limits: `docs/experiments/2026-11-28-ab-robustness-results.md`. 
   - sources for the value of time and the cost per km;
   - the Tsarevo flood date.
 
-## 7. Addendum, 28 Nov 2026, morning (09:45-11:00 EET)
+## 7. Addendum, 28 Nov 2026, morning (09:45-11:30 EET)
 
 | Time | Step | Done | Left |
 |---|---|---|---|
 | 09:46 | Independent review by a different AI model family (Antigravity / Gemini), requested by a team member | `docs/reviews/2026-11-28-antigravity-review.md`. It changed no existing file | The team has not discussed it |
 | 10:50 | `/hk-plan` and `/hk-risk`: plan revision 4, with the best proposals of that review | `docs/plan/2026-11-28-plan-revision-4.md` (**draft, not approved**). Its section 7 lists what was taken and what was not; its section 0 lists the points that change recorded decisions | The team's "одобрявам"; the teammate's view on decision 010 and point G; the open questions in its section 9 |
-
-| 11:25 | `/hk-review-plan` on revision 4 (in chat): "execute after fixes". Four fixes applied on a team member's answers | Depth rule: a section is closed when at least 20 m of it lie under water 0.3 m deep or more. Steps 2 and 5 split. Owners stay as roles. From `experiments/` only the downloaded data may be reused; all code is new. Also stated: the deadline is 15:00 on Sunday, and Sunday morning is for finishing work | The team's "одобрявам"; the names of the two developers; the working hours as a number |
+| 11:05 | `/hk-review-plan` on revision 4 (in chat): "execute after fixes". Four fixes applied on a team member's answers | Depth rule: a section is closed when at least 20 m of it lie under water 0.3 m deep or more. Steps 2 and 5 split. Owners stay as roles. From `experiments/` only the downloaded data may be reused; all code is new. Also stated: the deadline is 15:00 on Sunday, and Sunday morning is for finishing work | The team's "одобрявам"; the names of the two developers; the working hours as a number |
+| 11:12 | A team member approved revision 4 in chat ("одобрявам"). `/hk-decision` | `docs/decisions/011-plan-revision-4-approved.md`. Revision 4 replaces revision 3. Status lines updated in decision 003, in revision 3 and in the interface concept | The teammate's review of the plan; point G and decision 010; the names of the two developers; step 1 |
+| 11:20 | A team member asked for spec-driven work, managed by the AI assistant, with questions asked for everything unanswered and with plain wording. Four questions answered in chat. `/hk-decision` twice | `docs/SPEC.md` (requirements with checks, plain words, open questions Q1-Q9) and `docs/TASKS.md` (tasks, rules, "Later" list). Decision 012 (way of working; the assistant writes the code of this folder's tasks). Decision 013 (Evros 2026 leads; screen in English; one main user, which replaces point 7 of decision 009) | The teammate has not seen these files. Questions Q1 and Q6 block the first task |
 
 - One claim of the independent review was checked and holds: `docs/design/canvas/Main.dc.html` defines `checkFirst` and never shows it.
 - Not taken from it, because recorded decisions or instructions say otherwise: leading with the % rise instead of euros (decision 008); one primary user (decision 009, left as an open question); a separate `docs/SPEC.md`; fewer hk-* gates.
