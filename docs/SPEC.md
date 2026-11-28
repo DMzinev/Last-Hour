@@ -69,6 +69,7 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | D8 | Write a missing value as "unknown", never as zero | A search of the scenario folder by a person | Must | Working rules |
 | D9 | Do not price a road from the published random forest (ETH Zürich, 2015, CC BY 4.0). It was checked against our counts on 28 Nov 2026: its 5 %-95 % range spans a factor of 10 to 50 for a single road, and its middle value was 2 to 7 times off on five of six roads. It may appear only as background, labelled Modelled | The comparison is in `docs/experiments/2026-11-28-forest-against-counts.md` | Must | Dec. 019; the check |
 | D10 | Take the region's output per person per day from Eurostat's regional accounts (gross value added and population of the NUTS 3 region; the year is stated). For 2023: Evros 34.5 euros, Burgas 27.2, Gabrovo 29.8 | The scenario folder holds the value with its two source figures; a person recomputes it | Should | Dec. 020 |
+| D11 | Show the published forest's value and range beside the traffic of each corridor as background, labelled Modelled and "not used for the cost" (D9) | The value is in the results file and on the page for one corridor | If time | Dec. 020 |
 
 ### 3.2 Which roads are passable
 
@@ -102,7 +103,7 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 |---|---|---|---|---|
 | O1 | Compare options, ranked first by fewer vehicle-days with no route and then by lower detour cost. Evros, in full: wait for the water to drain; keep the bypass street passable; reopen the main road if its bridge is found passable. Tsarevo and Gabrovo: one comparison each | The options are in the results file of each scenario | Must for Evros; Should for the others | Plan 3; FI 7 |
 | O2 | Find the best order of repairs by trying all orders (up to 6 sites; one crew; at most one temporary bridge, Assumed). A destroyed bridge takes months, not days | No hand-written order is cheaper than the best order | Should | Plan 3; FI 10 |
-| O3 | Say how sure the choice is: "Option A is cheaper than option B in N % of the repeats" | The sentence is in the results file | Must | Plan 2 |
+| O3 | Say how sure the choice is: "Option A ranks ahead of option B in N % of the repeats", by the ranking of O1 | The sentence is in the results file | Must | Plan 2 |
 | O4 | For each `unclear` section, say what we lose if we act on its wrong status. The largest loss is "check first" | For Evros, the main road with the bridge appears in the list | Must | Plan 3 |
 | O5 | Mark each field report as measured, replayed from a record, or simulated. Accept a report only if its position error is below half the distance to the nearest other candidate crossing. If the phone reports signal interference, ask for a second report | A small test for each rule | Must | Plan 3 |
 | O6 | Add one sentence per option: "This action avoids X-Y euros per day, so a measure that costs less than K × X pays for itself in K days" | The sentence is on the screen | Should | Plan 2 |
@@ -220,15 +221,15 @@ The folders carry names of people, not of jobs, because each person has two jobs
 | `scenario` | id, name, kind, banner text, dates, sources |
 | `inputs` | Each uncertain input: low / most likely / high, label, source |
 | `sources` | The `sources.json` of the scenario folder, unchanged |
-| `traffic` | Per corridor: the vehicles per day used, low and high, label, provider and year, and which kind of value it is (C4) |
-| `sections` (per date) | id, name, status, evidence (`field`, `record`, `observed`, `modelled`), depth class, flooded metres, bridge, importance (`high`, `medium`, `low`: from the detour cost that returns when this section alone is reopened; the class limits are a setting) |
+| `traffic` | Per corridor: the vehicles per day used, low and high, label, provider and year, and which kind of value it is (C4); if time, the forest's value and range as background (D11) |
+| `sections` (per date) | id, name, status, evidence (`field`, `record`, `observed`, `modelled`), depth class, flooded metres, bridge, importance (`high`, `medium`, `low`: from the vehicles with no route and the detour cost that return when this section alone is reopened; the class limits are a setting) |
 | `states` (per date or step) | Per corridor: vehicles per day, extra minutes, extra km, lost time and extra km in euros (`p10`, `p50`, `p90` each), or "no route". Totals: detour cost per day; vehicles a day with no route; people cut off; output exposed, with the value per person behind it |
 | `places` (per date) | id, name, extra minutes to the main town, route yes or no. It serves the "For residents" view (S10) |
-| `options` | id, name, actions; per date where the scenario has dates, over the steps where the option is a sequence of repairs: lost time and extra km in euros (`p10`, `p50`, `p90`), vehicle-days with no route, person-days cut off, output exposed, rank; share of repeats in which it is cheaper than each other option; euros avoided per day; the "pays for itself" sentence |
+| `options` | id, name, actions; per date where the scenario has dates, over the steps where the option is a sequence of repairs: lost time and extra km in euros (`p10`, `p50`, `p90`), vehicle-days with no route, person-days cut off, output exposed, rank; share of repeats in which it ranks ahead of each other option; euros avoided per day; the "pays for itself" sentence |
 | `check_first` (per date) | section id, loss if wrong, the result if open and the result if closed, each in the form of an entry of `states` and of `options`; one sentence |
 | `field_reports` | As in `records.json`, with the engine's verdict: accepted, or second report needed |
 | `road_repair` (if time) | Per date and road type: flooded metres, cost per km, share, euros; label and source (C13) |
-| Every number | label and source |
+| Every number | label and source. The `label` and `source` of an object cover every number inside it that has no label of its own |
 
 - Every sum, rank and sentence is made by the engine. A value the engine could not compute is `null`, and the page shows "not computed".
 - The engine is started with one command per scenario folder and gives the same file for the same inputs (the 1,000 repeats use a fixed starting number). The command also names the settings file. The worked example has its own, `contracts/worked-example.settings.json`, with its toy values (C7).
@@ -322,6 +323,7 @@ Q16 (does the published forest pass the check against our counts?): answered by 
 | 28 Nov 2026, afternoon | Version 5. The method: traffic per road times its detour, no trip estimate between places. Changed: section 2 (corridor, traffic of a corridor, four labels), D7, C1-C11, O1 (ranking), S4, H1; `counts.json` and `trips.json` become `traffic.json`; new `sources.json`; blocks `traffic` and `sources`. New: D9, section 3.8 (V1-V5), Q16. Gone: the fit, the hours for a trip that cannot be made, the headline "rise of total travel cost" | A mentor's feedback; decision 019 |
 | 28 Nov 2026, later | D9 and C4 after the forest was checked against our counts: it is not used for euros. A count on a neighbouring section gives an upper limit. Q16 closed | `docs/experiments/2026-11-28-forest-against-counts.md` |
 | 28 Nov 2026, late afternoon | Version 6. The whole file read again and brought in step. New: the two section 1 bullets (three computed parts and two named gaps; what is new); "people cut off" and "output exposed" in section 2; D10, C12, C13, H5, H6; block `road_repair`; section 4.8 (architecture choices); Q17. Changed: C2, C4, C6, C7, S4, H4, V2, V3; `scenario.json`, `traffic.json`, `traffic`, `sections`, `states`, `options`; sections 4.6 and 5; the header | Ivan: the mentor meant the whole indirect cost, and the architecture choices must be marked. Decision 020 |
+| 28 Nov 2026, evening | While writing the example of agreement B (task T1b): D11 (the forest as background, if time); O3 and `options` say "ranks ahead", because options are ranked first by vehicle-days with no route; `sections` importance counts those vehicles too; an object's label and source cover its numbers | Task T1b |
 
 ## 8. How a part gets built: slices, plans, one review
 

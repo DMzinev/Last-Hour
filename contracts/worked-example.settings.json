@@ -1,0 +1,49 @@
+{
+ "about": "Toy values of the worked example. They test the arithmetic, not the real inputs.",
+ "value_of_time_eur_per_person_hour": {
+  "low": 12,
+  "likely": 12,
+  "high": 12,
+  "label": "Assumed",
+  "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6",
+  "note": "The example gives 12 EUR per vehicle-hour; with one person per car that is the same number."
+ },
+ "cost_per_km_eur_per_car": {
+  "low": 0.3,
+  "likely": 0.3,
+  "high": 0.3,
+  "label": "Assumed",
+  "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+ },
+ "people_per_car": {
+  "low": 1,
+  "likely": 1,
+  "high": 1,
+  "label": "Assumed",
+  "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+ },
+ "slow_speed_kmh": {
+  "low": 24,
+  "likely": 24,
+  "high": 24,
+  "label": "Assumed",
+  "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6",
+  "note": "The example's temporary bypass runs at half speed; the A-B road is 12 km in 15 minutes, so 24 km/h."
+ },
+ "depth_limit_m": {
+  "low": 0.3,
+  "likely": 0.3,
+  "high": 0.3,
+  "label": "Assumed",
+  "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+ },
+ "output_per_person_per_day_eur": {
+  "low": 30,
+  "likely": 30,
+  "high": 30,
+  "label": "Assumed",
+  "source": "docs/decisions/020-scope-architecture-and-what-is-new.md"
+ },
+ "repeats": 1000,
+ "seed": 20261128
+}

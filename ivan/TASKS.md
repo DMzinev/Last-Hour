@@ -7,8 +7,8 @@
 ## Now
 
 - **Before the engine (T1b, T3, T4): the method question.** A mentor's feedback on 28 Nov says the gravity model has too few inputs here. `docs/spec/2026-11-28-method-basis-and-data.md`, section 8, proposes traffic per road from counts and a published random forest, with a go or no-go check. **Decided: decisions 019 and 020, and `docs/SPEC.md` version 6.** Q16 is answered: the forest is not used for euros (`docs/experiments/2026-11-28-forest-against-counts.md`).
-- **Next task:** T5d, then T5c, then T1b.
-- **First prompt:** `Read docs/SPEC.md and ivan/TASKS.md and continue with task T5d.`
+- **Next task:** T3 (the engine, part 1), in a new session with a plan (slice I2 is size M). T5d and T5c (the look) follow; T1b is done.
+- **First prompt:** `Read docs/SPEC.md and ivan/TASKS.md and continue with task T3.`
 
 ## Folder
 
@@ -25,7 +25,7 @@ Status: `to do`, `in progress`, `blocked`, `done`. Time boxes are from plan revi
 
 | Slice | # | Task | Serves | Minutes | Needs first | Done when | Effort | Status |
 |---|---|---|---|---|---|---|---|---|
-| 0 | T1b | Write the example of the results file from the worked example: `contracts/worked-example.results.json`, with every block of `docs/SPEC.md`, section 4.4, and the toy values as `contracts/worked-example.settings.json` | X1, C7 | 30 | - | The file holds the three options (12,360 / 14,220 / 2,460 euros of detour cost; 500 / 1,500 / 3,000 trip-days with no route; 700 / 2,100 / 4,200 person-days cut off; 21,000 / 63,000 / 126,000 euros of output exposed at the toy value of 30 euros per person per day; decisions 019 and 020), and every number has a label | judgement | to do |
+| 0 | T1b | Write the example of the results file from the worked example: `contracts/worked-example.results.json`, with every block of `docs/SPEC.md`, section 4.4, and the toy values as `contracts/worked-example.settings.json` | X1, C7 | 30 | - | The file holds the three options (12,360 / 14,220 / 2,460 euros of detour cost; 500 / 1,500 / 3,000 trip-days with no route; 700 / 2,100 / 4,200 person-days cut off; 21,000 / 63,000 / 126,000 euros of output exposed at the toy value of 30 euros per person per day; decisions 019 and 020), and every number has a label | judgement | done 28 Nov; waits for Dimitar's yes in T1c |
 | I1 | T5d | Bring the design in step with `docs/SPEC.md` version 4, keeping the "Signpost" look: one screen and a print view in `docs/design/canvas/`, and a component in `docs/design/DESIGN.md`, section 7, for each of: the "check first" block and the field report with the Galileo position (S5, X7); the date slider and the banner (S6); label and source on a number (S7); the "For residents" view (S10); two depth classes of water and the six statuses (S3); the third headline number (C6); the two sentences of O3 and O6. Five labels (H1); the wording "detour cost" (H2) | S3, S5-S7, S10, S12, H1, H2, X7 | 45 | - | Every requirement of `docs/SPEC.md`, section 3.5, has a named component in section 7; the main sketch shows the worked example on one screen; Ivan says yes | judgement | in progress: drawn in `docs/design/canvas-v2/`; waits for Ivan's yes, and for an update after decision 019: two cost parts, the counts and the output exposed as their own lines, four labels (decisions 019 and 020) |
 | I1 | T5c | The "Signpost" look as one stylesheet and a specimen page, lifted from the sketches in `docs/design/canvas/` | S12 | 30 | T5d | `ivan/design/specimen.html` shows every element of `docs/design/DESIGN.md`, section 7, with its class name, with the network off | polish | to do |
 | I2 | T3 | Engine, part 1: status of sections, cost of one state in three parts | P1-P3, C1-C3, C7-C10 | 150 | T1c | The worked example and the automatic tests pass | judgement | to do |

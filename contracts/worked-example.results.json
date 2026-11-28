@@ -1,0 +1,987 @@
+{
+ "contract_version": 1,
+ "scenario": {
+  "id": "worked-example",
+  "name": "Worked example",
+  "kind": "hypothetical",
+  "banner": "Worked example: illustrative numbers, all assumed",
+  "dates": [],
+  "main_town": "A",
+  "region": {
+   "code": null,
+   "output_per_person_per_day_eur": 30,
+   "year": null,
+   "label": "Assumed",
+   "source": "docs/decisions/020-scope-architecture-and-what-is-new.md"
+  }
+ },
+ "inputs": {
+  "value_of_time_eur_per_person_hour": {
+   "low": 12,
+   "likely": 12,
+   "high": 12,
+   "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6",
+   "note": "The example gives 12 EUR per vehicle-hour; with one person per car that is the same number."
+  },
+  "cost_per_km_eur_per_car": {
+   "low": 0.3,
+   "likely": 0.3,
+   "high": 0.3,
+   "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+  },
+  "people_per_car": {
+   "low": 1,
+   "likely": 1,
+   "high": 1,
+   "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+  },
+  "slow_speed_kmh": {
+   "low": 24,
+   "likely": 24,
+   "high": 24,
+   "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6",
+   "note": "The example's temporary bypass runs at half speed; the A-B road is 12 km in 15 minutes, so 24 km/h."
+  },
+  "depth_limit_m": {
+   "low": 0.3,
+   "likely": 0.3,
+   "high": 0.3,
+   "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+  },
+  "output_per_person_per_day_eur": {
+   "low": 30,
+   "likely": 30,
+   "high": 30,
+   "label": "Assumed",
+   "source": "docs/decisions/020-scope-architecture-and-what-is-new.md"
+  }
+ },
+ "sources": [
+  {
+   "provider": "The team",
+   "address": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6",
+   "licence": "MIT (this repository)",
+   "downloaded": null,
+   "checksum": null
+  }
+ ],
+ "traffic": [
+  {
+   "corridor": "AB",
+   "from": "A",
+   "to": "B",
+   "vehicles_per_day": {
+    "value": 300,
+    "low": 300,
+    "high": 300
+   },
+   "year": null,
+   "month": null,
+   "kind": "given",
+   "provider": "The team's worked example",
+   "background_model": null,
+   "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+  },
+  {
+   "corridor": "AC",
+   "from": "A",
+   "to": "C",
+   "vehicles_per_day": {
+    "value": 200,
+    "low": 200,
+    "high": 200
+   },
+   "year": null,
+   "month": null,
+   "kind": "given",
+   "provider": "The team's worked example",
+   "background_model": null,
+   "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+  },
+  {
+   "corridor": "BC",
+   "from": "B",
+   "to": "C",
+   "vehicles_per_day": {
+    "value": 50,
+    "low": 50,
+    "high": 50
+   },
+   "year": null,
+   "month": null,
+   "kind": "given",
+   "provider": "The team's worked example",
+   "background_model": null,
+   "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+  }
+ ],
+ "states": [
+  {
+   "id": "S0",
+   "name": "X1 and X2 are closed",
+   "corridors": [
+    {
+     "corridor": "AB",
+     "vehicles_per_day": 300,
+     "route": false,
+     "extra_minutes": null,
+     "extra_km": null,
+     "lost_time_eur": null,
+     "extra_km_eur": null,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "corridor": "AC",
+     "vehicles_per_day": 200,
+     "route": false,
+     "extra_minutes": null,
+     "extra_km": null,
+     "lost_time_eur": null,
+     "extra_km_eur": null,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "corridor": "BC",
+     "vehicles_per_day": 50,
+     "route": true,
+     "extra_minutes": 0,
+     "extra_km": 0,
+     "lost_time_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": {
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "extra_km_eur": {
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "detour_cost_eur_per_day": {
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "vehicles_per_day_with_no_route": 500,
+    "people_cut_off": 700,
+    "output_exposed_eur_per_day": 21000,
+    "output_per_person_per_day_eur": 30,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "extra_minutes_main_corridor": null,
+    "label": "Assumed",
+    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+   },
+   "sections": [
+    {
+     "id": "X1",
+     "name": "Crossing X1",
+     "status": "closed",
+     "evidence": "record",
+     "depth_class": null,
+     "flooded_m": null,
+     "bridge": true,
+     "importance": "high",
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "id": "X2",
+     "name": "Crossing X2",
+     "status": "closed",
+     "evidence": "record",
+     "depth_class": null,
+     "flooded_m": null,
+     "bridge": true,
+     "importance": "high",
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ],
+   "places": [
+    {
+     "id": "B",
+     "name": "Village B",
+     "route": false,
+     "extra_minutes_to_main_town": null,
+     "people": 400,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "id": "C",
+     "name": "Village C",
+     "route": false,
+     "extra_minutes_to_main_town": null,
+     "people": 300,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ]
+  },
+  {
+   "id": "S1",
+   "name": "X1 is open and X2 is closed",
+   "corridors": [
+    {
+     "corridor": "AB",
+     "vehicles_per_day": 300,
+     "route": true,
+     "extra_minutes": 0,
+     "extra_km": 0,
+     "lost_time_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "corridor": "AC",
+     "vehicles_per_day": 200,
+     "route": true,
+     "extra_minutes": 10,
+     "extra_km": 7,
+     "lost_time_eur": {
+      "p10": 400.0,
+      "p50": 400.0,
+      "p90": 400.0
+     },
+     "extra_km_eur": {
+      "p10": 420.0,
+      "p50": 420.0,
+      "p90": 420.0
+     },
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "corridor": "BC",
+     "vehicles_per_day": 50,
+     "route": true,
+     "extra_minutes": 0,
+     "extra_km": 0,
+     "lost_time_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": {
+     "p10": 400.0,
+     "p50": 400.0,
+     "p90": 400.0
+    },
+    "extra_km_eur": {
+     "p10": 420.0,
+     "p50": 420.0,
+     "p90": 420.0
+    },
+    "detour_cost_eur_per_day": {
+     "p10": 820.0,
+     "p50": 820.0,
+     "p90": 820.0
+    },
+    "vehicles_per_day_with_no_route": 0,
+    "people_cut_off": 0,
+    "output_exposed_eur_per_day": 0,
+    "output_per_person_per_day_eur": 30,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "extra_minutes_main_corridor": 0,
+    "label": "Assumed",
+    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+   },
+   "sections": [
+    {
+     "id": "X1",
+     "name": "Crossing X1",
+     "status": "open",
+     "evidence": "record",
+     "depth_class": null,
+     "flooded_m": null,
+     "bridge": true,
+     "importance": null,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "id": "X2",
+     "name": "Crossing X2",
+     "status": "closed",
+     "evidence": "record",
+     "depth_class": null,
+     "flooded_m": null,
+     "bridge": true,
+     "importance": "high",
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ],
+   "places": [
+    {
+     "id": "B",
+     "name": "Village B",
+     "route": true,
+     "extra_minutes_to_main_town": 0,
+     "people": 400,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "id": "C",
+     "name": "Village C",
+     "route": true,
+     "extra_minutes_to_main_town": 10,
+     "people": 300,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "name": "X1 is closed and X2 is open",
+   "corridors": [
+    {
+     "corridor": "AB",
+     "vehicles_per_day": 300,
+     "route": true,
+     "extra_minutes": 20,
+     "extra_km": 13,
+     "lost_time_eur": {
+      "p10": 1200.0,
+      "p50": 1200.0,
+      "p90": 1200.0
+     },
+     "extra_km_eur": {
+      "p10": 1170.0,
+      "p50": 1170.0,
+      "p90": 1170.0
+     },
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "corridor": "AC",
+     "vehicles_per_day": 200,
+     "route": true,
+     "extra_minutes": 0,
+     "extra_km": 0,
+     "lost_time_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "corridor": "BC",
+     "vehicles_per_day": 50,
+     "route": true,
+     "extra_minutes": 0,
+     "extra_km": 0,
+     "lost_time_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": {
+     "p10": 1200.0,
+     "p50": 1200.0,
+     "p90": 1200.0
+    },
+    "extra_km_eur": {
+     "p10": 1170.0,
+     "p50": 1170.0,
+     "p90": 1170.0
+    },
+    "detour_cost_eur_per_day": {
+     "p10": 2370.0,
+     "p50": 2370.0,
+     "p90": 2370.0
+    },
+    "vehicles_per_day_with_no_route": 0,
+    "people_cut_off": 0,
+    "output_exposed_eur_per_day": 0,
+    "output_per_person_per_day_eur": 30,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "extra_minutes_main_corridor": 20,
+    "label": "Assumed",
+    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+   },
+   "sections": [
+    {
+     "id": "X1",
+     "name": "Crossing X1",
+     "status": "closed",
+     "evidence": "record",
+     "depth_class": null,
+     "flooded_m": null,
+     "bridge": true,
+     "importance": "high",
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "id": "X2",
+     "name": "Crossing X2",
+     "status": "open",
+     "evidence": "record",
+     "depth_class": null,
+     "flooded_m": null,
+     "bridge": true,
+     "importance": null,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ],
+   "places": [
+    {
+     "id": "B",
+     "name": "Village B",
+     "route": true,
+     "extra_minutes_to_main_town": 20,
+     "people": 400,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "id": "C",
+     "name": "Village C",
+     "route": true,
+     "extra_minutes_to_main_town": 0,
+     "people": 300,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "name": "X1 has a temporary bypass and X2 is closed",
+   "corridors": [
+    {
+     "corridor": "AB",
+     "vehicles_per_day": 300,
+     "route": true,
+     "extra_minutes": 15,
+     "extra_km": 0,
+     "lost_time_eur": {
+      "p10": 900.0,
+      "p50": 900.0,
+      "p90": 900.0
+     },
+     "extra_km_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "corridor": "AC",
+     "vehicles_per_day": 200,
+     "route": true,
+     "extra_minutes": 25,
+     "extra_km": 7,
+     "lost_time_eur": {
+      "p10": 1000.0,
+      "p50": 1000.0,
+      "p90": 1000.0
+     },
+     "extra_km_eur": {
+      "p10": 420.0,
+      "p50": 420.0,
+      "p90": 420.0
+     },
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "corridor": "BC",
+     "vehicles_per_day": 50,
+     "route": true,
+     "extra_minutes": 0,
+     "extra_km": 0,
+     "lost_time_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": {
+     "p10": 1900.0,
+     "p50": 1900.0,
+     "p90": 1900.0
+    },
+    "extra_km_eur": {
+     "p10": 420.0,
+     "p50": 420.0,
+     "p90": 420.0
+    },
+    "detour_cost_eur_per_day": {
+     "p10": 2320.0,
+     "p50": 2320.0,
+     "p90": 2320.0
+    },
+    "vehicles_per_day_with_no_route": 0,
+    "people_cut_off": 0,
+    "output_exposed_eur_per_day": 0,
+    "output_per_person_per_day_eur": 30,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "extra_minutes_main_corridor": 15,
+    "label": "Assumed",
+    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+   },
+   "sections": [
+    {
+     "id": "X1",
+     "name": "Crossing X1",
+     "status": "slow",
+     "evidence": "record",
+     "depth_class": null,
+     "flooded_m": null,
+     "bridge": true,
+     "importance": "high",
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "id": "X2",
+     "name": "Crossing X2",
+     "status": "closed",
+     "evidence": "record",
+     "depth_class": null,
+     "flooded_m": null,
+     "bridge": true,
+     "importance": "high",
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ],
+   "places": [
+    {
+     "id": "B",
+     "name": "Village B",
+     "route": true,
+     "extra_minutes_to_main_town": 15,
+     "people": 400,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "id": "C",
+     "name": "Village C",
+     "route": true,
+     "extra_minutes_to_main_town": 25,
+     "people": 300,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "name": "X1 has a temporary bypass and X2 is open",
+   "corridors": [
+    {
+     "corridor": "AB",
+     "vehicles_per_day": 300,
+     "route": true,
+     "extra_minutes": 15,
+     "extra_km": 0,
+     "lost_time_eur": {
+      "p10": 900.0,
+      "p50": 900.0,
+      "p90": 900.0
+     },
+     "extra_km_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "corridor": "AC",
+     "vehicles_per_day": 200,
+     "route": true,
+     "extra_minutes": 0,
+     "extra_km": 0,
+     "lost_time_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "corridor": "BC",
+     "vehicles_per_day": 50,
+     "route": true,
+     "extra_minutes": 0,
+     "extra_km": 0,
+     "lost_time_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": {
+     "p10": 900.0,
+     "p50": 900.0,
+     "p90": 900.0
+    },
+    "extra_km_eur": {
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "detour_cost_eur_per_day": {
+     "p10": 900.0,
+     "p50": 900.0,
+     "p90": 900.0
+    },
+    "vehicles_per_day_with_no_route": 0,
+    "people_cut_off": 0,
+    "output_exposed_eur_per_day": 0,
+    "output_per_person_per_day_eur": 30,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "extra_minutes_main_corridor": 15,
+    "label": "Assumed",
+    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+   },
+   "sections": [
+    {
+     "id": "X1",
+     "name": "Crossing X1",
+     "status": "slow",
+     "evidence": "record",
+     "depth_class": null,
+     "flooded_m": null,
+     "bridge": true,
+     "importance": "high",
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "id": "X2",
+     "name": "Crossing X2",
+     "status": "open",
+     "evidence": "record",
+     "depth_class": null,
+     "flooded_m": null,
+     "bridge": true,
+     "importance": null,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ],
+   "places": [
+    {
+     "id": "B",
+     "name": "Village B",
+     "route": true,
+     "extra_minutes_to_main_town": 15,
+     "people": 400,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    {
+     "id": "C",
+     "name": "Village C",
+     "route": true,
+     "extra_minutes_to_main_town": 0,
+     "people": 300,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    }
+   ]
+  }
+ ],
+ "options": [
+  {
+   "id": "O3",
+   "name": "Temporary bypass on X1, then repair X2, then X1",
+   "steps": [
+    {
+     "state": "S0",
+     "days": 1
+    },
+    {
+     "state": "S3",
+     "days": 3
+    },
+    {
+     "state": "S4",
+     "days": 6
+    }
+   ],
+   "days": 10,
+   "lost_time_eur": {
+    "p10": 11100.0,
+    "p50": 11100.0,
+    "p90": 11100.0
+   },
+   "extra_km_eur": {
+    "p10": 1260.0,
+    "p50": 1260.0,
+    "p90": 1260.0
+   },
+   "detour_cost_eur": {
+    "p10": 12360.0,
+    "p50": 12360.0,
+    "p90": 12360.0
+   },
+   "vehicle_days_with_no_route": 500,
+   "person_days_cut_off": 700,
+   "output_exposed_eur": 21000,
+   "avoided_eur_per_day": null,
+   "pays_for_itself_sentence": null,
+   "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6",
+   "rank": 1,
+   "ranks_ahead_of_share_pct": {
+    "O1": 100,
+    "O2": 100
+   }
+  },
+  {
+   "id": "O1",
+   "name": "Repair X2 first, then X1",
+   "steps": [
+    {
+     "state": "S0",
+     "days": 3
+    },
+    {
+     "state": "S2",
+     "days": 6
+    }
+   ],
+   "days": 9,
+   "lost_time_eur": {
+    "p10": 7200.0,
+    "p50": 7200.0,
+    "p90": 7200.0
+   },
+   "extra_km_eur": {
+    "p10": 7020.0,
+    "p50": 7020.0,
+    "p90": 7020.0
+   },
+   "detour_cost_eur": {
+    "p10": 14220.0,
+    "p50": 14220.0,
+    "p90": 14220.0
+   },
+   "vehicle_days_with_no_route": 1500,
+   "person_days_cut_off": 2100,
+   "output_exposed_eur": 63000,
+   "avoided_eur_per_day": null,
+   "pays_for_itself_sentence": null,
+   "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6",
+   "rank": 2,
+   "ranks_ahead_of_share_pct": {
+    "O3": 0,
+    "O2": 100
+   }
+  },
+  {
+   "id": "O2",
+   "name": "Repair X1 first, then X2",
+   "steps": [
+    {
+     "state": "S0",
+     "days": 6
+    },
+    {
+     "state": "S1",
+     "days": 3
+    }
+   ],
+   "days": 9,
+   "lost_time_eur": {
+    "p10": 1200.0,
+    "p50": 1200.0,
+    "p90": 1200.0
+   },
+   "extra_km_eur": {
+    "p10": 1260.0,
+    "p50": 1260.0,
+    "p90": 1260.0
+   },
+   "detour_cost_eur": {
+    "p10": 2460.0,
+    "p50": 2460.0,
+    "p90": 2460.0
+   },
+   "vehicle_days_with_no_route": 3000,
+   "person_days_cut_off": 4200,
+   "output_exposed_eur": 126000,
+   "avoided_eur_per_day": null,
+   "pays_for_itself_sentence": null,
+   "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6",
+   "rank": 3,
+   "ranks_ahead_of_share_pct": {
+    "O3": 0,
+    "O1": 0
+   }
+  }
+ ],
+ "check_first": [
+  {
+   "section": "X2",
+   "sentence": "If X2 is in fact undamaged, repairing it first makes no sense.",
+   "loss_if_wrong": null,
+   "if_closed": {
+    "state": "S0",
+    "totals": {
+     "lost_time_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "detour_cost_eur_per_day": {
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "vehicles_per_day_with_no_route": 500,
+     "people_cut_off": 700,
+     "output_exposed_eur_per_day": 21000,
+     "output_per_person_per_day_eur": 30,
+     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+     "extra_minutes_main_corridor": null,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    "options": [
+     "O3",
+     "O1",
+     "O2"
+    ]
+   },
+   "if_open": {
+    "state": "S2",
+    "totals": {
+     "lost_time_eur": {
+      "p10": 1200.0,
+      "p50": 1200.0,
+      "p90": 1200.0
+     },
+     "extra_km_eur": {
+      "p10": 1170.0,
+      "p50": 1170.0,
+      "p90": 1170.0
+     },
+     "detour_cost_eur_per_day": {
+      "p10": 2370.0,
+      "p50": 2370.0,
+      "p90": 2370.0
+     },
+     "vehicles_per_day_with_no_route": 0,
+     "people_cut_off": 0,
+     "output_exposed_eur_per_day": 0,
+     "output_per_person_per_day_eur": 30,
+     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+     "extra_minutes_main_corridor": 20,
+     "label": "Assumed",
+     "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+    },
+    "options": null
+   },
+   "label": "Assumed",
+   "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
+  }
+ ],
+ "field_reports": [],
+ "road_repair": null
+}

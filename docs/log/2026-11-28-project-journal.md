@@ -211,3 +211,6 @@ by a person); owners and licences in `docs/stack.md`; plan revision 4 with the 1
   (`docs/experiments/2026-11-28-forest-against-counts.md`). Decision 020 and `docs/SPEC.md` version 6: three
   computed parts (detour cost; output exposed in places cut off, from Eurostat; road repair cost if time) and
   two named gaps; the architecture choices in one table; what is new for the pitch.
+- Task T1b done: `contracts/worked-example.results.json` and `contracts/worked-example.settings.json`, with every
+  block of agreement B. Check: the parts add up to requirement C7 (12,360 / 14,220 / 2,460 euros; order O3, O1,
+  O2). Not checked: Dimitar has not read it (T1c). Remaining for Ivan: T3.
