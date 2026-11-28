@@ -256,11 +256,11 @@ Ideas that are kept for later are in the "Later" list of `docs/TASKS.md`.
 
 Answered by decisions 014 and 017, and removed from this list: Q1 (roles), Q2 (the look), Q3 (money values), Q4 (the Tsarevo closures; the flood was on 5 Sep 2023), Q6 (branch `prototype`), Q7 (English, to confirm), Q8 (the two values stay Assumed).
 
-Raised by the document review of 28 Nov 2026 and answered by decision 018, points 10-12: Q13 (the limit of 5.6 km per person per day is withdrawn: its source covers urban trips only), Q14 (the fit uses all counted vehicles and says so; which months a ratio comes from is said with the count), Q15 (five labels; the weakest input decides). Ivan has not yet read these three points.
+Raised by the document review of 28 Nov 2026 and answered by decision 018, points 10-12: Q13 (the limit of 5.6 km per person per day is withdrawn: its source covers urban trips only), Q14 (the fit uses all counted vehicles and says so; which months a ratio comes from is said with the count), Q15 (five labels; the weakest input decides). Ivan left the choice to the reviewer in chat, on the test "most realistic to develop and back up"; the reasons are in decision 018.
 
 | # | Question, in plain words | Suggestion | Who answers | It blocks |
 |---|---|---|---|---|
-| Q5 | Who measures a position on a Yantra bridge in Gabrovo, and with which phone app? | Anyone with an Android phone; GPSTest or GnssLogger | The team | T6d |
+| Q5 | Who measures a position on a Yantra bridge in Gabrovo, and with which phone app? | Anyone with an Android phone; GPSTest or GnssLogger. The person stands on a bridge that carries a road of the Gabrovo network; a footbridge is not a section. About 20 minutes | The team | T6d |
 | Q9 | How many hours can each developer work today and on Sunday morning? | - | Both developers | The risk estimate only |
 | Q10 | Does Dimitar say yes to: the roles, the branch `build` and the two work folders of decision 017; the two agreements and the three-layer page; the way of working of section 8; the early cut (FI 7); no background map (FI 2); the "For residents" view and the closures file in Dimitar's column (decision 015); the corrections of decision 018, with `options.json` and `trips.json` added to agreement A? | Yes to all seven | Dimitar | T1c |
 | Q11 | What do the organisers say about the pitch language, and about code written before the event? | Ask at the next mentor slot | The coordinator | The pitch |

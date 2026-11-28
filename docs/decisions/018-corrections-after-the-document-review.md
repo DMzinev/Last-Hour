@@ -2,8 +2,10 @@
 
 - Date and time: 28 Nov 2026, 13:31 EET
 - Status: accepted by Ivan's instruction in chat on 28 Nov 2026 ("fix A and B findings in place; a decision is
-  corrected by a status line or a new record"). The wording is the reviewer's (an AI assistant); **Ivan has not
-  yet read each point. Dimitar has not yet seen it (question Q10 of `docs/SPEC.md`).**
+  corrected by a status line or a new record"). The wording is the reviewer's (an AI assistant). Points 10-13
+  were put to Ivan in chat; his answer: "take the decision that is the most realistic to develop and back
+  up". They stand on that test (below). **Dimitar has not yet seen this record (question Q10 of
+  `docs/SPEC.md`).**
 - Context:
   - One review of the specification, the stack register, decisions 001-017 and the data-backed approaches:
     `docs/reviews/2026-11-28-spec-stack-decisions.md`.
@@ -83,6 +85,13 @@
     supports Galileo (its repository page); that it shows the count on its screen is to check on the phone.
   - Inputs confirmed in the same review: EU handbook on the external costs of transport (CE Delft for the
     European Commission, 2019), tables 87 and 94; the direct-award limit on a law site.
+- Why points 10-13 stand on Ivan's test (most realistic to develop, and backed by a source):
+  - 10: no limit means no code for it, and the only figure offered measures another quantity (Eurostat).
+  - 11: the total count of 2,137 vehicles is printed in the operator's table; the split into cars rests on a
+    legend that the operator does not publish, so a cars-only fit cannot be backed today.
+  - 12: one rule and five words; every label can be traced to the definitions of the specification.
+  - 13: the team is in Gabrovo this weekend, so one measured position is a walk of about 20 minutes (task
+    T6d), and it is the only real Galileo data in the demo. Without it the Galileo part is simulated only.
 - Reason: each point either lets task T1 freeze a form that the worked example can be written in, or stops a
   label from saying more than the data hold.
 - Consequences:

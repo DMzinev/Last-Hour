@@ -3,7 +3,7 @@
 Verdict: **accepted with fixes made.** One A and fourteen B, all fixed in place; no A or B open. Fixes are
 SELF, not reviewed again. Documents only; no code exists. Rules for the fixes (Ivan, in chat): no invented
 value; nothing tailored to one case; every decision backed by a named source. Rows 8-10 needed a choice:
-decision 018, points 10-12, for Ivan to read. The sources of each point are listed in that record.
+decision 018, points 10-12; Ivan left it to the reviewer. The sources of each point are listed in that record.
 
 ## Findings
 
@@ -75,7 +75,7 @@ Geofabrik, Sofia Sans, the AI tools. The phone app. The rows of finding 15 and t
 | Who | What |
 |---|---|
 | Dimitar | Decisions 011-018, none seen: Q10, seven points; blocks T1c |
-| Ivan | Decision 018, above all points 10-12 |
+| Ivan | Nothing: points 10-13 of decision 018 were left to the reviewer in chat and stand |
 | The team | Q5, Q12 |
 | The organisers | Q11; not asked in any file: submission channel, pitch length, an AI-use rule |
 
