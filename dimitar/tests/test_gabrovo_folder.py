@@ -9,7 +9,7 @@ What they prove:
 - an option may close sections named by their id, and a wrong id stops the build;
 - requirement X7: the folder holds one field report of kind "measured" with Galileo satellites above
   zero, on a section of the network, and the engine accepts it;
-- the what-if: each of six options closes the bridge pieces of one street of the centre, nothing else;
+- the what-if: each option closes the bridge pieces of one street (six of the centre, and Hemus on road I-5), nothing else;
 - decision 024: no number of people, no traffic value and no end of a corridor is labelled Assumed.
 
 Run from the repository folder:  python -I -X utf8 -m pytest dimitar/tests -q -p no:cacheprovider
@@ -167,7 +167,9 @@ def test_each_of_six_options_closes_the_bridge_pieces_of_one_street_and_nothing_
     assert list(options)[0] == "every-bridge-open" and options["every-bridge-open"]["steps"][0]["set"] == {}
     streets = {"closed-otets-paisiy": "Отец Паисий", "closed-dr-nikola-vasiliadi": "Д-р Никола Василиади",
                "closed-yuriy-venelin": "Юрий Венелин", "closed-skobelevska": "Скобелевска",
-               "closed-aprilovska": "Априловска", "closed-sazaklyatie": "Съзаклятие"}
+               "closed-aprilovska": "Априловска", "closed-sazaklyatie": "Съзаклятие",
+               # Added by Ivan's side on 28 Nov 2026: the bridge of road I-5 on the route of the priced corridor.
+               "closed-hemus": "бул. Хемус"}
     assert set(options) == set(streets) | {"every-bridge-open"}
     closed_anywhere = []
     for option_id, street in streets.items():
@@ -179,7 +181,7 @@ def test_each_of_six_options_closes_the_bridge_pieces_of_one_street_and_nothing_
             piece = data["piece"][section]
             assert piece["bridge"] is True and piece["name"] == street, (option_id, section)
         closed_anywhere += list(chosen)
-    assert len(closed_anywhere) == len(set(closed_anywhere)) == 7, "seven bridge pieces: one street has two"
+    assert len(closed_anywhere) == len(set(closed_anywhere)) == 8, "eight bridge pieces: one street has two"
     assert FOOTBRIDGE not in closed_anywhere, "the bridge of the report is not part of the what-if"
     assert set(closed_anywhere) <= set(data["map"]["sections"])
 

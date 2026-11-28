@@ -265,6 +265,31 @@
           "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast: no flood map puts water on this bridge. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
         }
       ]
+    },
+    {
+      "id": "closed-hemus",
+      "name": "Bridge of Hemus boulevard (road I-5) closed",
+      "steps": [
+        {
+          "name": "The road bridge of Hemus boulevard (road I-5) in Gabrovo is closed for cars",
+          "set": [
+            {
+              "status": "closed",
+              "sections": [
+                "1700133142-2145359640-0"
+              ],
+              "expect": {
+                "name": "бул. Хемус",
+                "ref": "5",
+                "bridge": true
+              }
+            }
+          ],
+          "days": 1,
+          "label": "Assumed",
+          "source": "A stated what-if of this hypothetical scenario, added by Ivan's side on 28 Nov 2026 (Ivan, in chat): the one road bridge of the network on the fastest route of road I-5, Gabrovo - Shipka, the only corridor with a traffic figure, inside the city. The six bridges of the centre are off that route, so their options cost 0 euros. Not an event and not a forecast: no flood map puts water on this bridge. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
+        }
+      ]
     }
   ],
   "counts": [],
