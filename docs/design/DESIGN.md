@@ -4,6 +4,9 @@
 - Status: the look was confirmed by one team member (decisions 010 and 014, point 2). **Updated on 28 Nov 2026
   (task T5d) to `docs/SPEC.md` version 4: one screen and a print view, and a component for every screen
   requirement.** The look itself did not change. Nobody has yet reviewed how the screens render.
+  **Decision 019 (28 Nov 2026) changes two things that this file and the sketches still show the old way: the
+  cost has two parts in euros (lost time, extra kilometres) with the vehicles that have no route as a count,
+  and there are four labels again.**
 - Follows: decision 009 and `docs/spec/2026-11-28-interface-concept.md` (the map for the picture, charts and
   tables for the numbers, by cost type; no hospital access in the demo).
 - Sketches: `docs/design/canvas-v2/` holds the source of the two current artboards; `docs/design/canvas/` holds

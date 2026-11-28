@@ -6,6 +6,7 @@
   were put to Ivan in chat; his answer: "take the decision that is the most realistic to develop and back
   up". They stand on that test (below). **Dimitar has not yet seen this record (question Q10 of
   `docs/SPEC.md`).** Q10: Ivan answered yes on Dimitar's behalf in chat on 28 Nov 2026 ("take my word as Dimitar's"). Dimitar has not confirmed it himself.
+- Later: points 5, 10 and 11, and the label "Fitted" of point 12, are replaced by decision 019.
 - Context:
   - One review of the specification, the stack register, decisions 001-017 and the data-backed approaches:
     `docs/reviews/2026-11-28-spec-stack-decisions.md`.

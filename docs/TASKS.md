@@ -78,7 +78,9 @@ Neither column has spare time before the 23:00 checkpoint, and Dimitar's is the 
 | Field reports with a checked satellite signal | The final idea, section 5 | No claim this weekend |
 | The second mapped area of the Evros flood (Feres) | The final idea, section 3 | Not this weekend |
 | Current traffic counts from both road operators | The final idea, section 8b | Ask after the weekend |
-| Fit the trip estimate to passenger cars only (vehicle class 2 of the road 51 counts) | Decision 018, point 11 | The table has no legend of the classes; a person confirms it first |
+| Count only passenger cars on a corridor (vehicle class 2 of the road 51 counts) | Decision 018, point 11 | The table has no legend of the classes; a person confirms it first |
+| A random forest or XGBoost model of traffic trained by us on European counts (Great Britain, Czechia, Poland, the UNECE census) | Decision 019; `docs/spec/2026-11-28-method-basis-and-data.md`, section 8 | It needs features for thousands of count points; not by Sunday |
+| The general indirect loss with an input-output model of the regional economy | The same brief, section 1 | It needs regional supply-and-use tables |
 
 ## Done
 

@@ -204,3 +204,6 @@ by a person); owners and licences in `docs/stack.md`; plan revision 4 with the 1
 - Task T5d: the design brought in step with specification version 4. One screen and a print view drawn in
   `docs/design/canvas-v2/`; `docs/design/DESIGN.md`, section 7, names a component and a class for every screen
   requirement. Not checked: how the artboards render. Q10 answered by Ivan on Dimitar's behalf.
+- A mentor's feedback on the method, twice. Research brief: `docs/spec/2026-11-28-method-basis-and-data.md`.
+  Decision 019 and `docs/SPEC.md` version 5: traffic per road times its detour, no trip estimate between
+  places; verifiable at five points (section 3.8). Open: Q16, the published forest against our counts.

@@ -7,6 +7,10 @@
   yet seen them. Decision 7 changes how decision 003 is applied and waits for that developer's yes.
 - Corrected on 28 Nov 2026, 13:31, after the document review (decision record 018): section 0, row 8;
   section 2, the labels of the sourced inputs; section 4, the road 51 counts; section 8b, gaps 1 and 3.
+- **Replaced in part by decision record 019 (28 Nov 2026):** the trip estimate between places (gravity model), its
+  fit to the counts and the hours for a trip that cannot be made no longer describe the method. This concerns
+  section 0, rows 8, 17, 18 and 20, and sections 2, 4 (the use of the counts) and 8b. The cases, the sources
+  and the business model stand.
 - Why one more file: the specification says what to build. It does not hold the business model, a checked list
   of the space data, or the two models written out once. This file adds those three. Everything else points to
   `docs/SPEC.md`, `docs/TASKS.md` and decisions 001-013.
