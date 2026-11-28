@@ -140,6 +140,7 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | H4 | Show a figure from the earlier trials only until the engine has produced its own (C11). After that, only the engine's numbers | Read by a person before the pitch | Must | FI 19 |
 | H5 | Call the output exposed "an upper bound: what a day of full standstill would be worth". Never call it a loss | Read by a person | Must | Dec. 020 |
 | H6 | Name in the pitch and in the README the two parts we do not compute (businesses that enter no figures of their own; supply-chain effects) and the data that would close each | Read by a person | Must | Dec. 020, 021 |
+| H7 | Hold no made-up data, in any scenario. Rough but real data is allowed with its label; a value with nothing behind it is null, never a default. Only the worked example, a test fixture, holds toy values | The engine refuses a scenario folder with a number of people or vehicles labelled Assumed (automatic test) | Must | Dec. 024 |
 
 ### 3.7 Delivery
 
@@ -365,6 +366,7 @@ Q16 (does the published forest pass the check against our counts?): answered by 
 | 28 Nov 2026, evening | S6 (a timeline with a play button), S12 (a dark dashboard with the map first), new S13-S15 (pointing at the map, the option on the map, dragging and zooming a real map) | Ivan's three answers after seeing the white screen. Decision 022 |
 | 28 Nov 2026, evening | Section 3.8: the checks are goals, not gates; V1, V2, V3, V5 and C10 are Should; D3 no longer blocks T4 | Ivan: a proof of concept does not need to be fully verifiable |
 | 28 Nov 2026, evening | New B8 (if time): the ripple at a business's suppliers, from Leontief multipliers computed by us on Eurostat's input-output tables. CLIMADA's supply-chain module stays the named reference | Ivan: "can we use it in some way?" |
+| 28 Nov 2026, evening | New H7: no made-up data, proof of concept included; the engine refuses it | Ivan; decision 024 |
 
 ## 8. How a part gets built: slices, plans, one review
 

@@ -206,6 +206,31 @@ class WorkedExampleRun(unittest.TestCase):
             x1 = next(section for section in state["sections"] if section["id"] == "X1")
             self.assertEqual((x1["status"], x1["evidence"]), ("closed", "observed"))
 
+    def test_a_made_up_number_in_a_scenario_folder_is_refused(self):
+        """Decision 024: a number about the world labelled Assumed is made up. Only the worked example, a test
+        fixture, may hold them. Unknown (null) is allowed."""
+        folder = folder_in_todays_form(self.target / "made-up")
+        scenario = read(folder / "scenario.json")
+        scenario["id"] = "some-real-place"
+        write(folder / "scenario.json", scenario)
+        with self.assertRaisesRegex(ValueError, "made up.*Village B.*AB"):
+            run(folder, self.settings)
+        # Rough but real data passes: people unknown, traffic with a source of its own.
+        places = read(folder / "places.json")
+        traffic = read(folder / "traffic.json")
+        for row in places:
+            row["people"] = None
+        for row in traffic:
+            row["label"] = "Observed"
+        write(folder / "places.json", places)
+        write(folder / "traffic.json", traffic)
+        result = run(folder, self.settings)
+        self.assertIsNone(self.first_state_totals(result)["people_cut_off"])
+
+    @staticmethod
+    def first_state_totals(result):
+        return next(s for s in result["states"] if s["id"] == result["scenario"]["dates"][0]["state"])["totals"]
+
     def test_a_folder_that_names_an_unknown_section_is_refused(self):
         folder = folder_in_todays_form(self.target / "unknown-section")
         flood = read(folder / "flood.json")

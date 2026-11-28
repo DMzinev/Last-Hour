@@ -33,6 +33,9 @@ CONTRACT_VERSION = 1
 # From the strongest to the weakest way of knowing a number (docs/SPEC.md, section 2).
 LABELS = ["Observed", "Derived", "Modelled", "Declared", "Assumed"]
 
+# Scenario folders whose numbers are toy values on purpose, so that the arithmetic can be checked by hand.
+TEST_FIXTURES = {"worked-example"}
+
 # The files of agreement A that the engine reads. map.json is for the page only.
 FILES = ("scenario", "network", "places", "flood", "options", "records", "traffic")
 
@@ -100,6 +103,17 @@ def read_folder(folder):
         must_be_known("place", row["from"], places, "traffic.json")
         must_be_known("place", row["to"], places, "traffic.json")
     must_be_known("place", data["scenario"]["main_town"], places, "scenario.json")
+
+    # Decision 024: a number about the world labelled Assumed is made up, and is refused. Rough but real data
+    # passes; a value nobody knows is null. Only the worked example, a test fixture of toy values, is exempt.
+    if data["scenario"]["id"] not in TEST_FIXTURES:
+        made_up = [f"people of {place['name']}" for place in data["places"]
+                   if place["people"] is not None and place["label"] == "Assumed"]
+        made_up += [f"traffic of corridor {row['id']}" for row in data["traffic"]
+                    if row["vehicles_per_day"]["value"] is not None and row["label"] == "Assumed"]
+        if made_up:
+            problems.append("these numbers are made up (label Assumed; give a source or write null): "
+                            + ", ".join(made_up))
     if problems:
         raise ValueError("The scenario folder does not fit together: " + "; ".join(problems))
     return data
