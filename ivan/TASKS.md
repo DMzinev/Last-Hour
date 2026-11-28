@@ -2,30 +2,44 @@
 
 - Only Ivan and his assistant write in the folder `ivan/`. Everything may be read.
 - What to build: `docs/SPEC.md`, section 3. The folders and the two agreements: section 4. How a slice gets built: section 8. Joint tasks and the cut order: `docs/TASKS.md`.
-- Last update: 28 Nov 2026, after the document review.
+- Last update: 28 Nov 2026, midnight, after the one review of Ivan's side and its fixes.
 
 ## Now
 
-- **Next task:** T5c (the stylesheet and specimen page), after Ivan's yes on T5d. T12 is done (see its row).
-- **First prompt:** `Read docs/SPEC.md and ivan/TASKS.md and continue with task T5c.`
-- **Done on 28 Nov:** T1b (the example results file), T10 (the business calculator), T3, T11 (the business
-  section, a page of its own: open `ivan/calc/business.html` and choose `contracts/worked-example.results.json`).
-  T5d is drawn and waits for Ivan's yes.
+- **Next task:** nothing is open on this board that the assistant can do alone. What is left needs Ivan
+  (below), Dimitar (his page and his test suite) or a person (the checks named in
+  `docs/reviews/2026-11-28-ivan-side-review.md`, "Not checked").
+- **First prompt:** `Read docs/SPEC.md and ivan/TASKS.md and continue with what Ivan decides from "Waiting on Ivan".`
+- **Done on 28 Nov, late evening** (each is a row of the table below): T5c (stylesheet, specimen, typeface);
+  the three things Dimitar found in the Evros results (decision 031); the one review of Ivan's side and its
+  fixes (decisions 032, 033); O6 and the importance of a section (decision 034); the calculator's date choice
+  and levels of verification (B5); the best order of repairs from an optional file (O2, decision 035).
+  **Nothing is pushed**: twelve commits are local on `build`.
 
 ## Waiting on Ivan
 
-- **Tell Dimitar the results file changed** (28 Nov, T12, `contract_version` 2): each state's and option's `modelled`
-  line (null in "check first"), the block `gravity`; a state's `corridors` stay counted only. His page does not show
-  the modelled line yet. Also **three files of his** (decision 029): the Hemus option in `dimitar/data/recipes/gabrovo-hypothetical.json` and `options.json`, and his test `test_gabrovo_folder.py` extended to it (not run here: no pytest). The notes of his `scenario.json` still say "six bridges".
-- **Tell Dimitar that `build` is pushed** (28 Nov): the specification from version 4 on, decisions 018-023, the
-  engine, the example results file and the business section. The remote also has a branch `build-dimitar` that
-  nobody on this machine has read.
-- **The Galileo report (T6d)** is read: `docs/experiments/2026-11-28-galileo-report-yantra-bridge.md` (a Yantra
-  bridge in Gabrovo, 3.6 m, 5 Galileo satellites). Its `status` in the hypothetical scenario is for the team to decide.
-- **A yes on the dashboard sketch** (decision 022): `docs/design/canvas-v2/Dashboard.dc.html`, also on the design
-  canvas at https://claude.ai/code/artifact/aff0f40a-9ef9-44f9-8c1e-c520f747f294 (private to Ivan).
-- **A read of decisions 019 to 022.** Their wording is the assistant's.
-- **B8:** build the supply-chain ripple line, or leave it as a pitch sentence.
+- **A word to push.** `build` is twelve commits ahead of `origin/build`; Dimitar's seven commits of 20:49 are
+  merged in. `docs/presentation/` is local only and is not in any commit (Ivan, 28 Nov).
+- **A read of decisions 031 to 035.** They were taken by the assistant on Ivan's instruction; their wording is
+  the assistant's.
+- **Finding 9 of the review: route by total cost or by time?** On Evros, 19 Feb, "Reopen the main road" costs
+  more than "Wait" and ranks last, because the cost is measured on the fastest route (C3, a Must) and that
+  route is longer in kilometres. Routing by total cost ends it and changes C3, C8, a test and all four
+  results files. Until then the option's own sentence says why (decision 034).
+- **Tell Dimitar** (the message is written in `docs/TASKS.md`): the results file is at `contract_version` 5;
+  **eight files of his folder were changed by Ivan's side** and his test suite was not run here (no pytest).
+- **A person looks at table 5.1 of the AECOM report** to confirm 4,379 vehicles a day on the pass (decision 032).
+- **A yes on the look:** the dashboard sketch (decision 022, `docs/design/canvas-v2/Dashboard.dc.html`) and the
+  specimen `ivan/design/specimen.html` (seen by the assistant in Chrome, not by Ivan).
+- **T1c:** Ivan's yes to Dimitar's example folder and the field names he chose (`dimitar/TASKS.md`, "What T1a
+  chose"). The engine reads every one of them today.
+- **Dimitar's questions that only Ivan answers** (`dimitar/TASKS.md`, "Needs from the other"): the measured
+  report on a footbridge (decision 028); the order of the demo (Evros first, or past, present, future); the
+  grid or the tag for the number of people (D6); his switch "only where the answer changes the cost" (the
+  file now holds `answer_changes_the_result`, so the page would compute nothing).
+- **B8** (the supply-chain ripple) and **C13** (the repair cost of flooded roads): not built. For C13 the
+  source tables are read (`docs/experiments/2026-11-28-van-ginkel-road-damage-tables.md`); our flood data
+  holds depth classes, not depths, so it could only give an "at most" figure, and the page shows none.
 
 ## Known state
 
@@ -34,8 +48,12 @@
 - Real Copernicus flood data for Evros (19 and 24 Feb) is on this machine in `../local-work/data/emsr868_del` and
   `emsr868_m2`, outside the repository. A one-off overlay found 529 m of road 51 under the observed water
   (`docs/experiments/2026-11-28-road-51-under-observed-water.md`). It is not in the engine yet.
-- The engine core needs only Python's standard library. `pytest` and `networkx` are not installed; tests run with
-  `python3 -m unittest ivan/tests/test_engine_core.py` and `node --test ivan/tests/business.test.js`.
+- The engine needs only Python's standard library. `pytest`, `geopandas` and `networkx` are not installed, so
+  `dimitar/tests` cannot run here. Tests: `python3 -m unittest ivan/tests/test_engine_core.py
+  ivan/tests/test_engine_run.py ivan/tests/test_gravity.py` (104) and `node --test ivan/tests/business.test.js
+  dimitar/web/tests/` (94). A full Evros run takes 75 to 90 seconds.
+- The browser tool cannot open a `file://` address: the page and the calculator were seen through a local
+  server only. Opened from disk with the network off (requirement S1) is still a person's check.
 - Dimitar's board still names the files of an older agreement A. Only Dimitar writes in `dimitar/`.
 
 ## Folder
@@ -55,13 +73,17 @@ Status: `to do`, `in progress`, `blocked`, `done`. Time boxes are from plan revi
 |---|---|---|---|---|---|---|---|---|
 | 0 | T1b | Write the example of the results file from the worked example: `contracts/worked-example.results.json`, with every block of `docs/SPEC.md`, section 4.4, and the toy values as `contracts/worked-example.settings.json` | X1, C7 | 30 | - | The file holds the three options (12,360 / 14,220 / 2,460 euros of detour cost; 500 / 1,500 / 3,000 trip-days with no route; 700 / 2,100 / 4,200 person-days cut off; 21,000 / 63,000 / 126,000 euros of output exposed at the toy value of 30 euros per person per day; decisions 019 and 020), and every number has a label | judgement | done 28 Nov; waits for Dimitar's yes in T1c |
 | I4 | T10 | The business calculator: one function in `ivan/calc/business.js` and its tests in `ivan/tests/business.test.js` | B2, B4 | 30 | T1b | The automatic test of requirement B2 passes with the three options of the worked example | routine | done 28 Nov: 9 tests pass (`node --test ivan/tests/business.test.js`) |
-| I4 | T11 | The business section: a form for a business's own figures and its result, as a page of its own until the main page exists (decision 023) | B1-B4 | 45 | T10, T3 | With the figures of requirement B2 the page shows its three results; an empty figure shows "not entered" | routine | done 28 Nov: `ivan/calc/business.html` and `business-page.js`. Tried in Chrome through a local server: 426 / 0, 0 / 1,000 and 246 / 4,000 euros. Not tried: opened from disk, and by Ivan. Not built: levels of verification (B5), the evidence file (B6) |
+| I4 | T11 | The business section: a form for a business's own figures and its result, as a page of its own until the main page exists (decision 023) | B1-B4 | 45 | T10, T3 | With the figures of requirement B2 the page shows its three results; an empty figure shows "not entered" | routine | done 28 Nov: `ivan/calc/business.html` and `business-page.js`. Tried in Chrome through a local server: 426 / 0, 0 / 1,000 and 246 / 4,000 euros. Not tried: opened from disk, and by Ivan. The levels of verification (B5) are task T14; the evidence file (B6) is cut |
 | I1 | T5d | Bring the design in step with `docs/SPEC.md` version 4, keeping the "Signpost" look: one screen and a print view in `docs/design/canvas/`, and a component in `docs/design/DESIGN.md`, section 7, for each of: the "check first" block and the field report with the Galileo position (S5, X7); the date slider and the banner (S6); label and source on a number (S7); the "For residents" view (S10); two depth classes of water and the six statuses (S3); the third headline number (C6); the two sentences of O3 and O6. Five labels (H1); the wording "detour cost" (H2) | S3, S5-S7, S10, S12, H1, H2, X7 | 45 | - | Every requirement of `docs/SPEC.md`, section 3.5, has a named component in section 7; the main sketch shows the worked example on one screen; Ivan says yes | judgement | redrawn as a dark dashboard on the real Evros map (decision 022; `docs/design/canvas-v2/Dashboard.dc.html`); seen in a browser; waits for Ivan's yes |
-| I1 | T5c | The look of decision 022 (dark dashboard; white print view) as one stylesheet and a specimen page, lifted from the sketches in `docs/design/canvas/` | S12 | 30 | T5d | `ivan/design/specimen.html` shows every element of `docs/design/DESIGN.md`, section 7, with its class name, with the network off | polish | to do |
+| I1 | T5c | The look of decision 022 (dark dashboard; white print view) as one stylesheet and a specimen page, lifted from the sketches in `docs/design/canvas/` | S12 | 30 | T5d | `ivan/design/specimen.html` shows every element of `docs/design/DESIGN.md`, section 7, with its class name, with the network off | polish | done 28 Nov (`c95250c`): `ivan/design/signpost.css`, `specimen.html`, `fonts/SofiaSans-wght.ttf` with its licence (SIL OFL 1.1). All 46 classes of section 7 are in both files; no network resource. Seen in Chrome through a local server: the font loads, the print view is white. Not seen by Ivan. The page does not load it; its class names clash with `page.css` in places (`docs/backlog.md`) |
 | I2 | T3 | Engine, part 1: status of sections, cost of one state in three parts | P1-P3, C1-C3, C7-C10 | 150 | T1c | The worked example and the automatic tests pass | judgement | done 28 Nov: `ivan/engine/status.py`, `cost.py` and `run.py`; 30 tests pass (`python3 -m unittest ivan/tests/test_engine_core.py ivan/tests/test_engine_run.py`). The command: `python3 -m ivan.engine.run <scenario folder> --settings <settings file>`. Not tried by a person yet |
 | I2 | T4 | Engine, part 2: traffic per corridor (decision 019), ranges, options, "check first", the results file | C4-C6, C11, O1, O3-O6, H4 | 150 | T3; the Evros folder (T2a) | `ivan/results/evros-2026.json` exists. A person recomputes one corridor by hand from the results file (C10); the difference to the two earlier trials is written down (C11) | judgement | **done** 28 Nov (C11 in `docs/log/2026-11-28-session-log.md`) |
 | I2 | T12 | Traffic on a road with no count from a gravity model, scaled to the counted road; its distance parameter with a range from a published source (decision 023) | C4 | 90 | T4; a real scenario folder; the source of the parameter; `docs/SPEC.md` changed first | The results file holds a modelled line apart from the counted one, labelled Modelled | judgement | done 28 Nov: `ivan/engine/gravity.py`; the three results files hold `gravity` and a `modelled` line per state and option (`traffic_label` Modelled); the ranking stays on the counted line. Checks: Evros count 4,954, model 4,087; Gabrovo I-5 study 1,788, model 993. Tsarevo now has modelled euros. 54 tests pass. Not tried by a person. Open: `docs/backlog.md`, four T12 lines |
 | I3 | T6e | Engine runs for Tsarevo and Gabrovo: one comparison each; our traffic on road I-5 against the report's range | O1, O2, C4 | 30 | T4; the two folders (T6b, T6c) | Two results files; the Gabrovo file says "Hypothetical scenario" | routine | done 28 Nov: `ivan/results/tsarevo-2023.json` and `gabrovo-hypothetical.json` with `ivan/settings/bulgaria.settings.json`. Gabrovo: banner in the file; I-5 uses the report's 1,788 (1,788-2,215) vehicles a day; the Galileo report is accepted (X7). The six centre bridges cost 0 (off the route of I-5); the added option "Hemus boulevard (road I-5) closed" costs 109 euros a day (96-130), decision 029. Tsarevo: the engine now reads `records_on_some_dates` and `steps_start_from` (two bugs): 5 Sep has 480 people cut off (Sinemorets, Rezovo), as the folder's own check says; the options cut nobody off and have no euros (no traffic figure) |
+| I2 | T13 | The three things Dimitar found in the Evros results: the order of "check first", the minutes on the main corridor, state names of 2,500 characters | O4, C6 | 45 | T4 | The order ranks; the headline minutes are those of the corridor that carries the cost; no name over 120 characters | judgement | done 28 Nov (`fb6f1e9`, decision 031): Evros reads 2.0 / 28.8 / 21.9 / 34.1 extra minutes; each entry holds `if_closed_minus_if_open` and `answer_changes_the_result` |
+| I2 | T14 | The one review of slice I2 and of the rest of Ivan's side, and its fixes | P1, C2, O4, H1, B1-B5 | 120 | T13 | Every A and B finding is fixed with a test, or waits for Ivan with a reason | judgement | done 28 Nov: `docs/reviews/2026-11-28-ivan-side-review.md`. 13 findings confirmed, 12 fixed (`f911aec`, `9b55960`, `51cad1f`, `3037a41`; decisions 032, 033), 1 waits for Ivan (finding 9), 14 in `docs/backlog.md`. The calculator gained a date choice, counted roads only, a note for an invalid figure, and the levels of verification (B5); tried in Chrome on the worked example and Tsarevo |
+| I2 | T15 | What an option avoids per day and its sentence (O6); what returns when a section alone is reopened, and its importance (S3) | O6, S3 | 60 | T14 | Both fields are in the results file and on the page, with no invented value | judgement | done 28 Nov (`b4b7de2`, decision 034). An independent check recomputed every option and every section: 0 mismatches. On Evros one section per date is "high" and most are "low" (road 51 is cut in several places at once). Three page tests of Dimitar's were changed |
+| I2 | T16 | The best order of repairs by trying all orders, from an optional `repairs.json` (O2) | O2 | 60 | T15 | No hand-written order is cheaper than the best order (an automatic test) | judgement | done 28 Nov (`7b623e1`, decision 035). `repair_order` is `null` in all four results files (no folder holds repair days for more than one site) and the page does not read it: **nothing of O2 is on the screen** |
 
 - Slice I2 is size M, with one review after T4. The plan file `docs/plan/2026-11-28-ivan-engine.md` was never
   written: T3 was built against the example results file, which states its behaviour.
