@@ -233,3 +233,7 @@ by a person); owners and licences in `docs/stack.md`; plan revision 4 with the 1
 - At Ivan's word the hand-typed `contracts/worked-example.results.json` was replaced by the engine's output: eight
   states, the date `day-0`, the six statuses. The engine's tests now compare with it exactly (30 pass); the
   calculator's tests still pass (9). Not checked: Dimitar has not read the new file (T1c).
+- 17:15. Decision 023: each method on the link where it has data (Monte Carlo built; gravity for roads with no
+  count and a decision tree for "check first" to build; linear programming and learned models on the roadmap).
+  Task T11 done: the business section `ivan/calc/business.html`. Check: in Chrome through a local server it
+  gives the three results of requirement B2. Not checked: opened from disk; tried by a person.

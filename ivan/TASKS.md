@@ -10,7 +10,8 @@
   worked example it gives the figures worked out by hand. `contracts/worked-example.results.json` is now the
   engine's own output (Ivan, in chat on 28 Nov: "replace it"). Ivan has not tried the command by hand.
 - **First prompt:** `Read docs/SPEC.md and ivan/TASKS.md and continue with task T4.`
-- **Done on 28 Nov:** T1b (the example results file), T10 (the business calculator), T3.
+- **Done on 28 Nov:** T1b (the example results file), T10 (the business calculator), T3, T11 (the business
+  section, a page of its own: open `ivan/calc/business.html` and choose `contracts/worked-example.results.json`).
   T5d is drawn and waits for Ivan's yes.
 
 ## Waiting on Ivan
@@ -52,10 +53,12 @@ Status: `to do`, `in progress`, `blocked`, `done`. Time boxes are from plan revi
 |---|---|---|---|---|---|---|---|---|
 | 0 | T1b | Write the example of the results file from the worked example: `contracts/worked-example.results.json`, with every block of `docs/SPEC.md`, section 4.4, and the toy values as `contracts/worked-example.settings.json` | X1, C7 | 30 | - | The file holds the three options (12,360 / 14,220 / 2,460 euros of detour cost; 500 / 1,500 / 3,000 trip-days with no route; 700 / 2,100 / 4,200 person-days cut off; 21,000 / 63,000 / 126,000 euros of output exposed at the toy value of 30 euros per person per day; decisions 019 and 020), and every number has a label | judgement | done 28 Nov; waits for Dimitar's yes in T1c |
 | I4 | T10 | The business calculator: one function in `ivan/calc/business.js` and its tests in `ivan/tests/business.test.js` | B2, B4 | 30 | T1b | The automatic test of requirement B2 passes with the three options of the worked example | routine | done 28 Nov: 9 tests pass (`node --test ivan/tests/business.test.js`) |
+| I4 | T11 | The business section: a form for a business's own figures and its result, as a page of its own until the main page exists (decision 023) | B1-B4 | 45 | T10, T3 | With the figures of requirement B2 the page shows its three results; an empty figure shows "not entered" | routine | done 28 Nov: `ivan/calc/business.html` and `business-page.js`. Tried in Chrome through a local server: 426 / 0, 0 / 1,000 and 246 / 4,000 euros. Not tried: opened from disk, and by Ivan. Not built: levels of verification (B5), the evidence file (B6) |
 | I1 | T5d | Bring the design in step with `docs/SPEC.md` version 4, keeping the "Signpost" look: one screen and a print view in `docs/design/canvas/`, and a component in `docs/design/DESIGN.md`, section 7, for each of: the "check first" block and the field report with the Galileo position (S5, X7); the date slider and the banner (S6); label and source on a number (S7); the "For residents" view (S10); two depth classes of water and the six statuses (S3); the third headline number (C6); the two sentences of O3 and O6. Five labels (H1); the wording "detour cost" (H2) | S3, S5-S7, S10, S12, H1, H2, X7 | 45 | - | Every requirement of `docs/SPEC.md`, section 3.5, has a named component in section 7; the main sketch shows the worked example on one screen; Ivan says yes | judgement | redrawn as a dark dashboard on the real Evros map (decision 022; `docs/design/canvas-v2/Dashboard.dc.html`); seen in a browser; waits for Ivan's yes |
 | I1 | T5c | The look of decision 022 (dark dashboard; white print view) as one stylesheet and a specimen page, lifted from the sketches in `docs/design/canvas/` | S12 | 30 | T5d | `ivan/design/specimen.html` shows every element of `docs/design/DESIGN.md`, section 7, with its class name, with the network off | polish | to do |
 | I2 | T3 | Engine, part 1: status of sections, cost of one state in three parts | P1-P3, C1-C3, C7-C10 | 150 | T1c | The worked example and the automatic tests pass | judgement | done 28 Nov: `ivan/engine/status.py`, `cost.py` and `run.py`; 30 tests pass (`python3 -m unittest ivan/tests/test_engine_core.py ivan/tests/test_engine_run.py`). The command: `python3 -m ivan.engine.run <scenario folder> --settings <settings file>`. Not tried by a person yet |
 | I2 | T4 | Engine, part 2: traffic per corridor (decision 019), ranges, options, "check first", the results file | C4-C6, C11, O1, O3-O6, H4 | 150 | T3; the Evros folder (T2a) | `ivan/results/evros-2026.json` exists. A person recomputes one corridor by hand from the results file (C10); the difference to the two earlier trials is written down (C11) | judgement | to do |
+| I2 | T12 | Traffic on a road with no count from a gravity model, scaled to the counted road; its distance parameter with a range from a published source (decision 023) | C4 | 90 | T4; a real scenario folder; the source of the parameter; `docs/SPEC.md` changed first | The results file holds a modelled line apart from the counted one, labelled Modelled | judgement | to do |
 | I3 | T6e | Engine runs for Tsarevo and Gabrovo: one comparison each; our traffic on road I-5 against the report's range | O1, O2, C4 | 30 | T4; the two folders (T6b, T6c) | Two results files; the Gabrovo file says "Hypothetical scenario" | routine | to do |
 
 - Slice I2 is size M, with one review after T4. The plan file `docs/plan/2026-11-28-ivan-engine.md` was never
@@ -67,6 +70,12 @@ Status: `to do`, `in progress`, `blocked`, `done`. Time boxes are from plan revi
     "most likely".
   - The importance of a section needs class limits (section 4.4). No source gives them, so the engine writes
     "not computed". A rank needs no limit.
+  - "Check first" becomes a decision tree with no probability (decision 023): for each unclear section, what the
+    best plan under one answer costs under the other. A break-even probability is not one number here, because
+    the ranking puts vehicle-days with no route first. Worked by hand, not by the engine: if X2 is open, O3
+    costs 10,470 euros and is still the best, so in the example the check changes the cost and not the choice.
+  - A business in the main town is not in the place list of the business section: the results file has no row
+    for the main town.
   - "The main corridor" of requirement C6 has no definition. The engine takes the corridor with the most traffic
     and says in the code that this is a convention.
 - Order: T5d and T5c first (Ivan, in chat on 28 Nov: the look first; Dimitar's page waits for it). T5d exists because the design was written before specification versions 2-4. Then T1b, then T1c with Dimitar, then T3 and T4.

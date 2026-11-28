@@ -1,0 +1,138 @@
+<!doctype html>
+<!--
+  The business section (docs/SPEC.md, section 3.9, requirements B1 to B4).
+
+  Purpose:  a business types in its own figures and sees its own detour cost and its gross profit at risk for
+            one option of one flood.
+  Data in:  a results file of the engine (agreement B), chosen by the person from their own disk; the figures
+            the person types (label: Declared).
+  Data out: what is shown on the screen. Nothing is sent or stored (requirement B4).
+
+  It is a page of its own until the main page exists; there it becomes the "For a business" view. The class
+  names are those of docs/design/DESIGN.md, section 7, and the colours those of its section 0, so that the
+  styles can move to the shared stylesheet (task T5c) unchanged.
+
+  It opens from disk with the network off: two plain scripts, no web font, nothing loaded from elsewhere.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Next Hour: what a closure costs your business</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ground: #15171C; --panel: #1C1F26; --line: #2C313B;
+    --text: #E9ECF1; --muted: #9BA5B5; --yellow: #FFD500;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 24px 40px; background: var(--ground); color: var(--text);
+    font: 17px/1.45 "Sofia Sans", "DIN Next", "Helvetica Neue", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  main { max-width: 1240px; margin: 0 auto; }
+  h1 { margin: 0 0 8px; font-size: 44px; font-weight: 500; line-height: 1.1; }
+  h2 { margin: 40px 0 12px; font-size: 22px; font-weight: 500; }
+  p { margin: 0 0 12px; max-width: 70ch; }
+  .muted, .calc__hint { color: var(--muted); font-size: 15px; }
+  .plate { display: inline-block; margin: 16px 0 0; padding: 4px 12px; border: 2px solid var(--text); font-size: 15px; }
+  .calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 32px; margin-top: 24px; }
+  .calc__field label { display: block; margin-bottom: 4px; }
+  .calc__field input, .calc__field select {
+    width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--panel); color: var(--text); font: inherit;
+  }
+  .calc__field input:focus-visible, .calc__field select:focus-visible { outline: 2px solid var(--yellow); outline-offset: 1px; }
+  .calc__hint { margin: 4px 0 0; }
+  .calc__totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 32px; }
+  .calc__total { border-top: 2px solid var(--text); padding-top: 12px; }
+  .calc__total strong { display: block; font-size: 44px; font-weight: 500; line-height: 1.15; }
+  .calc__line { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .calc__line span { display: block; }
+  .problems { color: var(--yellow); }
+</style>
+</head>
+<body>
+<main>
+  <h1>What this costs your business</h1>
+  <p>You bring your figures. We bring the days your road was cut and the detour. Nothing you type leaves this
+    page, and nothing is kept when you close it.</p>
+  <p class="muted">This is the detour cost and the gross profit at risk of one business: one part of the
+    indirect loss of a flood. It is an estimate from your own figures, not a claim and not a valuation.</p>
+
+  <form id="business" class="calc" autocomplete="off">
+    <div class="calc__field">
+      <label for="results-file">The results file of the flood</label>
+      <input id="results-file" type="file" accept=".json,application/json">
+      <p class="calc__hint">A file written by the engine, for example
+        <code>contracts/worked-example.results.json</code>. It is read on this computer only.</p>
+    </div>
+    <div class="calc__field">
+      <label for="place">Where you are</label>
+      <select id="place" disabled></select>
+      <p class="calc__hint">The place whose road to the main town decides whether you can work.</p>
+    </div>
+    <div class="calc__field">
+      <label for="corridor">The road your vehicles use</label>
+      <select id="corridor" disabled></select>
+    </div>
+    <div class="calc__field">
+      <label for="option">The action to look at</label>
+      <select id="option" disabled></select>
+      <p class="calc__hint">In the order the engine ranks them: fewest vehicle-days with no route first.</p>
+    </div>
+    <div class="calc__field">
+      <label for="trips">Your vehicle trips a day on that road</label>
+      <input id="trips" type="number" min="0" step="any" inputmode="decimal">
+      <p class="calc__hint">From your own delivery or dispatch records. One way counts as one trip.</p>
+    </div>
+    <div class="calc__field">
+      <label for="profit">Your gross profit a day, in euros</label>
+      <input id="profit" type="number" min="0" step="any" inputmode="decimal">
+      <p class="calc__hint">Gross profit of last year from your income statement (turnover minus the costs
+        that stop when you stop), divided by the days you work.</p>
+    </div>
+    <div class="calc__field">
+      <label for="stock">Days of stock</label>
+      <input id="stock" type="number" min="0" step="any" inputmode="decimal">
+      <p class="calc__hint">How many days you can keep working with no road. Left empty, it counts as none.</p>
+    </div>
+    <div class="calc__field">
+      <label for="hour">Your cost per vehicle-hour, in euros (optional)</label>
+      <input id="hour" type="number" min="0" step="any" inputmode="decimal">
+      <p class="calc__hint" id="hour-hint"></p>
+    </div>
+    <div class="calc__field">
+      <label for="km">Your cost per kilometre, in euros (optional)</label>
+      <input id="km" type="number" min="0" step="any" inputmode="decimal">
+      <p class="calc__hint" id="km-hint"></p>
+    </div>
+  </form>
+
+  <p id="scenario" class="plate" hidden></p>
+
+  <section id="result" hidden aria-live="polite">
+    <h2>Your result for this action</h2>
+    <div class="calc__totals">
+      <div class="calc__total">
+        Extra cost of working
+        <strong id="detour"></strong>
+        <span class="muted">The detour cost of your own trips on the days with a road.</span>
+      </div>
+      <div class="calc__total">
+        Gross profit at risk
+        <strong id="at-risk"></strong>
+        <span class="muted" id="at-risk-how"></span>
+      </div>
+    </div>
+    <h2>How each figure is made</h2>
+    <div id="lines"></div>
+    <p id="problems" class="problems"></p>
+    <p class="muted" id="labels"></p>
+  </section>
+</main>
+<script src="business.js"></script>
+<script src="business-page.js"></script>
+</body>
+</html>
