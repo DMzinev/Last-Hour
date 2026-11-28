@@ -12,7 +12,7 @@
     "vehicle_classes": null,
     "year": null,
     "month": null,
-    "range_note": "No count and no transport study of this road was found (the block 'traffic' of tsarevo-2023.closure-records.json says where we looked). The value is empty: the corridor shows its extra minutes and kilometres and gets no euros",
+    "range_note": "No count and no transport study of this road was found (the block 'traffic' of tsarevo-2023.closure-records.json says where we looked). The value is empty: the corridor gets no euros. On the map of 28 Nov 2026 the fastest route between its two ends does not cross the piece of the destroyed bridge, so the corridor shows no extra minutes and no extra kilometres when the bridge is closed; the routes that do cross it are in scenario.json, 'checks'. A count of road III-9901 must not be put on these two ends without looking at that",
     "kind": "unknown",
     "provider": null,
     "ends_label": "Observed",

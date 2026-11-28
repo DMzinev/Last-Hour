@@ -18,7 +18,7 @@
     "ends_label": "Observed",
     "ends_note": "The count itself names the stretch: road 51 between Didymoteicho and Thourio",
     "label": "Observed",
-    "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr), station 33; read by the teammate on 28 Nov 2026. The count is ten years older than the flood: its age is stated, not scaled (decision 019, point 6)",
+    "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr), station 33; read by the teammate on 28 Nov 2026. The count is ten years older than the flood: its age is stated, not scaled (decision 019, point 6). The operator calls these figures a first analysis (as recorded in docs/spec/2026-11-28-final-idea.md, section 4; the operator's file was not opened by the data work: to verify)",
     "counted_at": {"section": "1306652894-1306652912-0", "placed": "On the piece of road ΕΟ51 nearest to the middle between the places Didymoteicho and Thourio (634 m away; road type trunk, name Αρδανίου - Ορεστιάδας)", "label": "Derived; the exact place of the station is to verify"}
   },
   {

@@ -10,8 +10,12 @@ Writes: nothing by itself. build_scenario.py turns the table into places.json.
 
 A place without a usable population tag has no number of people: the value is
 empty (unknown). No default by type of place is filled in, and no number is
-ever written as zero (decision 024: no made-up data). The European population
-grid is to fill these places later (docs/TASKS.md, task T2c).
+ever written as zero (decision 024: no made-up data).
+
+Where the recipe names a population grid and its file is on the computer,
+such a place takes the people of the grid cells that lie nearest to it
+(docs/TASKS.md, task T2c). That number is labelled Modelled: the grid is a
+model, and "nearest" is our rule for sharing it among places.
 """
 
 import re
@@ -19,6 +23,10 @@ import re
 import numpy as np
 import osmnx as ox
 import pandas as pd
+import rasterio
+import rasterio.windows
+import shapely
+from pyproj import Transformer
 from scipy.spatial import cKDTree
 
 WGS84 = "EPSG:4326"
@@ -144,3 +152,89 @@ def tie_to_junctions(places, junctions):
     out["junction"] = junctions["id"].to_numpy()[index]
     out["junction_m"] = np.round(distance, 1)
     return out
+
+
+# ---------------------------------------------------------------- the population grid
+
+def grid_people_by_place(places, grid_path, area, metric_crs):
+    """Share the people of a population grid among the places: each cell goes to its nearest place.
+
+    Input: places = the table of places (x, y in metres of metric_crs);
+      grid_path = the grid as rasterio opens it (a .tif, or "zip://<archive>!<file.tif>"):
+      one number of people per cell, cells without a value negative or "no data";
+      area = the outline of the study area (longitude and latitude);
+      metric_crs = the coordinate system in metres of the places.
+    Output: (people per place as decimal numbers, in the order of the table;
+      the people of all the cells counted; the number of cells counted).
+
+    Only cells whose middle lies inside the study area are counted, so the sum
+    over the places is the grid's own total for the area. "Nearest" is measured
+    in metres between the middle of the cell and the point of the place. This
+    is our rule for sharing a grid among places, not a count of each village.
+    """
+    with rasterio.open(grid_path) as grid:
+        to_grid = Transformer.from_crs(WGS84, grid.crs.to_wkt(), always_xy=True)
+        outline = shapely.transform(area, lambda c: np.column_stack(to_grid.transform(c[:, 0], c[:, 1])))
+        left, bottom, right, top = outline.bounds
+        window = rasterio.windows.from_bounds(left, bottom, right, top, transform=grid.transform)
+        window = window.round_offsets(op="floor").round_lengths(op="ceil")
+        window = window.intersection(rasterio.windows.Window(0, 0, grid.width, grid.height))
+        values = grid.read(1, window=window).astype("float64")
+        if grid.nodata is not None:
+            values[values == grid.nodata] = np.nan
+        corner = grid.window_transform(window)
+        to_metric = Transformer.from_crs(grid.crs.to_wkt(), metric_crs, always_xy=True)
+    rows, cols = np.nonzero(values > 0)            # a negative or missing value is "no data", not people
+    people = values[rows, cols]
+    x, y = rasterio.transform.xy(corner, rows, cols, offset="center")
+    x, y = np.asarray(x, dtype="float64"), np.asarray(y, dtype="float64")
+    inside = shapely.contains_xy(outline, x, y)
+    people, x, y = people[inside], x[inside], y[inside]
+    metres_x, metres_y = to_metric.transform(x, y)
+    _, nearest = cKDTree(places[["x", "y"]].to_numpy()).query(np.column_stack([metres_x, metres_y]))
+    share = np.bincount(nearest, weights=people, minlength=len(places))
+    return share, float(people.sum()), int(len(people))
+
+
+def fill_from_grid(places, share, spec):
+    """Give the places without a population tag the people of the grid cells nearest to them.
+
+    Input: places = the table of places; share = people per place from
+      grid_people_by_place(); spec = the "grid" block of the recipe ("name",
+      "label", "source").
+    Output: (the table, a summary for the checks of scenario.json).
+
+    A place with a population tag keeps its tag. A place whose cells hold no
+    people stays unknown: an empty value, never zero.
+    """
+    out = places.copy()
+    tagged = out["people"].notna().to_numpy()
+    filled = 0
+    for i in np.nonzero(~tagged)[0]:
+        index = out.index[i]
+        number = int(round(share[i]))
+        if number > 0:
+            out.at[index, "people"] = number
+            out.at[index, "label"] = spec["label"]
+            out.at[index, "source"] = (f"No population tag in OpenStreetMap. {spec['name']}: the sum of the grid cells "
+                                       "of the study area that lie nearer to this place than to any other place of "
+                                       f"places.json (our rule for sharing the grid). {spec['source']}")
+            filled += 1
+        else:
+            out.at[index, "source"] = out.at[index, "source"] + f". {spec['name']} has no people in the cells nearest to this place"
+    summary = {
+        "what": f"People of the study area by the population grid ({spec['name']}), next to the population tags",
+        "grid_people_in_study_area": round(float(share.sum())),
+        "places_filled_from_the_grid": filled,
+        "people_filled_from_the_grid": int(out.loc[~tagged, "people"].sum()),
+        "places_still_without_a_number": int(out["people"].isna().sum()),
+        "places_with_a_population_tag": int(tagged.sum()),
+        "their_people_by_tag": int(out.loc[tagged, "people"].sum()),
+        "their_people_by_grid": round(float(share[tagged].sum())),
+        "label": spec["label"],
+        "source": "Counted by the build. Each cell of the grid inside the study area goes to the place nearest to its "
+                  "middle. A place with a population tag keeps the tag (Observed) and its grid figure is shown here "
+                  "only for comparison; a place without a tag takes its grid figure. The two kinds of number are of "
+                  "different years and makers, so the total of places.json is not the grid's total. " + spec["source"],
+    }
+    return out, summary

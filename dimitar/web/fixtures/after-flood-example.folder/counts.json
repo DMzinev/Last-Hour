@@ -1,0 +1,16 @@
+[
+  {
+    "section": "R1",
+    "station": "T-1",
+    "where": "The road from Old Bridge Town to the main bridge",
+    "vehicles_per_day": 1800,
+    "by_class": null,
+    "year": 2020,
+    "month": "May",
+    "label": "Assumed",
+    "source": "Made up for this test folder; no station counted it",
+    "use": "fit",
+    "use_note": "Made up: the one count of the test folder",
+    "range_vehicles_per_day": [1650, 1950]
+  }
+]

@@ -93,12 +93,25 @@ def test_people_against_the_service_estimate(data):
 
 
 def test_no_number_of_people_is_made_up(data):
-    """Task T2c, decision 024: a place without a population tag has an empty value, not a default."""
+    """Task T2c, decision 024: a number of people is a population tag or the population grid, never a default."""
     assert not [p["name"] for p in data["places"] if p["label"] == "Assumed"]
-    unknown = [p for p in data["places"] if p["people"] is None]
-    assert unknown, "OpenStreetMap has no population tag for many villages of the area"
-    assert all("unknown" in p["source"] and "no default" in p["source"] for p in unknown)
-    assert all(p["source"] == "OpenStreetMap population tag" for p in data["places"] if p["people"] is not None)
+    tagged = [p for p in data["places"] if p["label"] == "Observed"]
+    gridded = [p for p in data["places"] if p["label"] == "Modelled"]
+    assert len(tagged) + len(gridded) == len(data["places"]) and tagged and gridded
+    assert all(p["source"] == "OpenStreetMap population tag" and p["people"] > 0 for p in tagged)
+    for p in gridded:
+        assert p["people"] > 0 and "GHS-POP R2023A" in p["source"] and "No population tag" in p["source"]
+        assert "nearer to this place than to any other" in p["source"], "the rule that shares the grid is said"
+    # The summary of the build: what the grid holds for the area, next to the tags.
+    written = next(c for c in data["scenario"]["checks"] if "grid_people_in_study_area" in c)
+    assert written["places_filled_from_the_grid"] == len(gridded)
+    assert written["people_filled_from_the_grid"] == sum(p["people"] for p in gridded)
+    assert written["their_people_by_tag"] == sum(p["people"] for p in tagged)
+    assert written["places_still_without_a_number"] == sum(p["people"] is None for p in data["places"])
+    print(f"The population grid holds {written['grid_people_in_study_area']} people in the study area; "
+          f"{len(gridded)} places take {written['people_filled_from_the_grid']} of them; the {len(tagged)} "
+          f"tagged places have {written['their_people_by_tag']} by tag and {written['their_people_by_grid']} "
+          f"by the grid")
 
 
 def test_both_counts_stand_on_road_51(data):
@@ -188,7 +201,7 @@ def test_deep_water_by_the_depth_classes_is_not_handed_over_as_shallow(data):
 
 def test_no_zero_stands_for_unknown(data):
     assert all(p["people"] is None or p["people"] > 0 for p in data["places"])
-    assert all(p["label"] == "Observed" and p["source"] for p in data["places"])
+    assert all(p["label"] in ("Observed", "Modelled") and p["source"] for p in data["places"])
     assert all(p["length_m"] > 0 and p["speed_kmh"] > 0 for p in data["network"]["pieces"])
     assert all(c["vehicles_per_day"] > 0 and c["by_class"] is None for c in data["counts"])
     # The options are compared per day of a date: each step is costed for one day, and its text says that
@@ -317,6 +330,8 @@ def test_every_raw_file_in_our_hands_has_a_checksum():
     assert all(s["provider"] and s["address"] and s["licence"] for s in sources)
     packages = [s for s in sources if "EMSR868" in s["address"]]
     assert len(packages) == 4, "one flood map package per date"
+    grid = [s for s in sources if "GHS_POP" in s["address"]]
+    assert len(grid) == 1 and len(grid[0]["checksum"]) == 64 and "source is acknowledged" in grid[0]["licence"]
     for s in packages:
         assert len(s["checksum"]) == 64 and s["checksum_kind"] == "SHA-256" and s["downloaded"] == "2026-11-28"
     without = [s for s in sources if s["checksum"] is None]
@@ -338,4 +353,4 @@ def test_the_engine_finds_every_id_it_needs_in_the_folder():
     sys.path.insert(0, str(ROOT))
     from ivan.engine.run import read_folder
     folder = read_folder(FOLDER)
-    assert len(folder["traffic"]) == 1 and len(folder["sources"]) == 8
+    assert len(folder["traffic"]) == 1 and len(folder["sources"]) == 9

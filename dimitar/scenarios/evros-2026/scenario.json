@@ -65,7 +65,7 @@
     {
       "what": "Number of people of a place",
       "label": "Assumed",
-      "source": "The OpenStreetMap population tag where there is one (Observed, label of the place); otherwise the number is empty (unknown): no default is filled in (decision 024). The European population grid is to fill it (task T2c)"
+      "source": "The OpenStreetMap population tag where there is one (Observed, label of the place); otherwise the people of the cells of the population grid GHS-POP R2023A (estimate for 2025) that lie nearest to the place (Modelled, label of the place); empty (unknown) where the grid has no people there. No default is filled in (decision 024)"
     },
     {
       "what": "Traffic counts on road 51",
@@ -82,6 +82,7 @@
     "The data only measure. Whether a section is open, slow, closed or unclear is decided by the engine (docs/SPEC.md, rule P1).",
     "One piece of road is one section. A bridge is a piece of its own.",
     "contract_version is 4. Version 2: flood.json has two fields more than the worked example (version 1), both waiting for the yes of the engine's author. observed_water_m: the metres of the piece in water that the satellite saw (under_water_m counts seen and modelled water together). depth_known_m: the metres of the piece's water for which the depth is known. counts.json has two optional fields more: use_note and range_vehicles_per_day. Version 3 (used by the Tsarevo folder): a record names the dates it holds on (holds_on). Version 4, the form of docs/SPEC.md version 5 and later: traffic.json (the daily traffic of each corridor), sources.json (where each raw input came from, with a checksum) and the block region of this file.",
+    "TO VERIFY, people: the numbers of people are of two kinds that do not add up cleanly. A place with a population tag keeps the tag (Observed; the year of a tag is not stated in OpenStreetMap). A place without one takes the cells of the population grid nearest to its point (Modelled, estimate for 2025). A place without a tag that lies at the edge of a town therefore takes cells whose people the town's tag also counts: the largest case is the hamlet 'Σ.Ο.Α. Στρατοπέδου Σταθάτου'. So the total of places.json is above the grid's own total for the study area; both totals are in 'checks' (the entry that begins 'People of the study area by the population grid'). The other way to read requirement D6 is the grid for every place, with the tags only as a comparison: for the two developers to decide.",
     "counts.json is kept beside traffic.json for now: it says on which road piece each counting station was placed, and the page still reads it. Its fields 'use' and 'use_note' speak of fitting a trip estimate; decision 019 removed that step, so nothing is fitted and those two fields are history.",
     "TO AGREE BEFORE THE ENGINE READS deep_m: a number in deep_m (also 0.0) does not mean that the depth of all the piece's water is known. Where under_water_m - depth_known_m is 20 m or more, at least 20 m of water have no known depth, and rule P1 has no case for 'depth known for a part'. Our proposal: such metres count as 'no depth is known'. check_folder.py lists these rows as a warning.",
     "TO VERIFY, depth: each package gives the depth twice, as a picture and as areas of depth classes, and on 24 and 27 Feb the two do not agree (measured on 28 Nov 2026; the service's documents were not read, so which one is right is not established). On 19 and 26 Feb the picture has a value for nearly all the road metres in water, its most frequent value on the roads is 0.05 m, and no road metre has a picture value below 0.3 m inside a class of 0.50 m or more. On 24 and 27 Feb the picture has a value for only a part of the water, its smallest value is 0.15 m (24,550 of its 58,617 cells on 24 Feb; 24,008 of 62,019 on 27 Feb), and on 2.54 km of road (24 Feb) and 1.12 km (27 Feb) it is below 0.3 m where the class is 0.50 m or more. deep_m and the deep water of map.json count a metre as deep when either source says so; the kilometres by each source and the kilometres of disagreement are in 'checks', one entry per date.",
@@ -135,14 +136,27 @@
     },
     {
       "what": "People of our places inside the area that the service mapped. Our figure counts only the places that have a number: it is a lower bound while some places have none",
-      "ours": 43001,
-      "places_counted": 25,
-      "places_without_a_number": 25,
+      "ours": 55175,
+      "places_counted": 50,
+      "places_without_a_number": 0,
       "service_estimate": 46000,
-      "difference": -2999,
-      "difference_share": -0.065,
-      "label": "Derived",
-      "source": "Ours: the sum of people of places.json for the places inside mapped_area of map.json that have a population tag in OpenStreetMap. No default is filled in for the others (decision 024). The service's: The same table, row 'Estimated population', column 'Total in AOI' (about 46,000); read on 28 Nov 2026. The sheet says that the estimate is based on the Copernicus Global Human Settlement Layer"
+      "difference": 9175,
+      "difference_share": 0.199,
+      "of_which_from_the_population_grid": 12174,
+      "label": "Modelled",
+      "source": "Ours: the sum of people of places.json for the places inside mapped_area of map.json that have a number: a population tag of OpenStreetMap, or the population grid where the recipe names one. No default is filled in for the others (decision 024). The service's: The same table, row 'Estimated population', column 'Total in AOI' (about 46,000); read on 28 Nov 2026. The sheet says that the estimate is based on the Copernicus Global Human Settlement Layer"
+    },
+    {
+      "what": "People of the study area by the population grid (The population grid GHS-POP R2023A of the Global Human Settlement Layer, its estimate for 2025, cells of 100 m), next to the population tags",
+      "grid_people_in_study_area": 53928,
+      "places_filled_from_the_grid": 38,
+      "people_filled_from_the_grid": 15126,
+      "places_still_without_a_number": 0,
+      "places_with_a_population_tag": 34,
+      "their_people_by_tag": 49979,
+      "their_people_by_grid": 38802,
+      "label": "Modelled",
+      "source": "Counted by the build. Each cell of the grid inside the study area goes to the place nearest to its middle. A place with a population tag keeps the tag (Observed) and its grid figure is shown here only for comparison; a place without a tag takes its grid figure. The two kinds of number are of different years and makers, so the total of places.json is not the grid's total. Schiavina M., Freire S., Carioli A., MacManus K. (2023): GHS-POP R2023A - GHS population grid multitemporal (1975-2030). European Commission, Joint Research Centre (JRC). doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE. Tile R5_C21, downloaded on 28 Nov 2026. A model, not a count: its documentation (GHSL Data Package 2023, section 2.5) calls it residential population estimates at 5 years interval, derived from census data. 2025 is the estimate nearest to the flood of February 2026"
     },
     {
       "what": "Depth sources on 2026-02-19: the depth picture against the depth classes, on the road pieces",
@@ -198,6 +212,6 @@
     "population_thousand": 144.79,
     "days_per_year": 365,
     "label": "Derived",
-    "source": "Eurostat regional accounts, NUTS 3 region EL511 (Evros), 2023: gross value added at basic prices, current prices, 1,825.03 million euros (table nama_10r_3gva) divided by the average annual population, 144.79 thousand persons (table nama_10r_3popgdp), divided by 365 days. Both tables were downloaded by the teammate on 28 Nov 2026 and are kept in docs/experiments/data/; the two figures were read from those files by us on 28 Nov 2026. docs/SPEC.md, requirement D10, states 34.5 euros for the same year"
+    "source": "Eurostat regional accounts, NUTS 3 region EL511 (Evros), 2023: gross value added at basic prices, current prices, 1,825.03 million euros (table nama_10r_3gva) divided by the average annual population, 144.79 thousand persons (table nama_10r_3popgdp), divided by 365 days. Both tables were downloaded by the teammate on 28 Nov 2026 and are kept in docs/experiments/data/; the two figures were read from those files by us on 28 Nov 2026. docs/SPEC.md, requirement D10, states 34.5 euros for the same year. Eurostat flags both figures as provisional in the downloaded files (tables last updated on 23 Mar 2026 and 10 Feb 2026)"
   }
 }

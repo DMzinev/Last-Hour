@@ -19,7 +19,11 @@ from pathlib import Path
 REQUIRED = ["scenario.json", "network.json", "places.json", "flood.json", "options.json",
             "records.json", "counts.json", "map.json"]
 OPTIONAL = ["trips.json", "traffic.json", "sources.json"]   # the last two: specification version 5 and later
-LABELS = {"Observed", "Derived", "Modelled", "Fitted", "Assumed"}
+LABELS = {"Observed", "Derived", "Modelled", "Declared", "Assumed"}   # the five labels of docs/SPEC.md, section 2
+# What a traffic value is. The same list as KINDS of agreement_files.py, which writes the file (a test compares
+# the two); it is repeated here so that this check needs no other file of the data work.
+TRAFFIC_KINDS = ["count", "transport_study", "upper_limit_from_neighbour", "unknown", "given"]
+KINDS_WITHOUT_A_VALUE = {"unknown", "upper_limit_from_neighbour"}
 STATUSES = {"open", "slow", "closed"}
 KINDS = {"measured", "replay_of_record", "simulated"}
 COUNT_USES = {"fit", "upper_limit", "check_range"}
@@ -310,13 +314,20 @@ def check(folder):
         v = t.get("vehicles_per_day")
         if not isinstance(v, dict) or not {"value", "low", "high"} <= set(v):
             err(f"{where}: 'vehicles_per_day' needs value, low and high (each may be empty)")
-        elif v["value"] is None:
-            warn(f"{where}: the traffic is unknown, so the corridor gets no euros")
-        elif v["value"] <= 0 or (v["low"] is None) != (v["high"] is None) or (
-                v["low"] is not None and not v["low"] <= v["value"] <= v["high"]):
-            err(f"{where}: the value must be above zero and lie inside its range; unknown is empty, never zero")
-        if not has_label(t) or not t.get("kind") or (t.get("kind") != "unknown" and not t.get("provider")):
-            err(f"{where}: needs a kind, a label and a source, and a provider unless the traffic is unknown")
+        else:
+            if v["value"] is None:
+                warn(f"{where}: the traffic is unknown, so the corridor gets no euros")
+            elif v["value"] <= 0 or (v["low"] is None) != (v["high"] is None) or (
+                    v["low"] is not None and not 0 < v["low"] <= v["value"] <= v["high"]):
+                err(f"{where}: the value must be above zero and lie inside its range; unknown is empty, never zero")
+            # The engine prices any row that has a value, whatever its kind says: the two must agree.
+            if t.get("kind") in TRAFFIC_KINDS and (v["value"] is None) != (t["kind"] in KINDS_WITHOUT_A_VALUE):
+                err(f"{where}: kind '{t['kind']}' does not fit its value: a counted or studied road has a value, "
+                    "an unknown one and an upper limit have none")
+        if t.get("kind") not in TRAFFIC_KINDS:
+            err(f"{where}: 'kind' must be one of {TRAFFIC_KINDS}")
+        if not has_label(t) or (t.get("kind") != "unknown" and not t.get("provider")):
+            err(f"{where}: needs a label and a source, and a provider unless the traffic is unknown")
         if "Assumed" in (t.get("label"), t.get("ends_label")) and sc["id"] != "worked-example":
             err(f"{where}: its traffic or its two ends are labelled Assumed. A corridor needs a source for both "
                 "(decision 024); the engine refuses the folder")
