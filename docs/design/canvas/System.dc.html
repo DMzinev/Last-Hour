@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Next Hour: design system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--ground:#ffffff;--ink:#10264d;--muted:#4c5b78;--rule:#d9dfea;--sign:#1b4fa8;--sign-yellow:#ffd500;--water:#9dc3f2;--c-cannot:#d9730d;--c-time:#2f6fd0;--c-km:#2a9d8f;--face:"Sofia Sans","DIN Next","Helvetica Neue",Arial,sans-serif}
+body{margin:0}
+a{color:#10264d}a:hover{color:#1b4fa8}
+::selection{background:#ffd500;color:#10264d}
+button:focus-visible{outline:3px solid #1b4fa8;outline-offset:3px}
+</style>
+</helmet>
+<div style="font-family: var(--face); color: var(--ink); background: var(--ground); min-height: 1040px; box-sizing: border-box; padding: 40px 40px; font-variant-numeric: tabular-nums">
+  <div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h1 style="margin: 0; font-size: 44px; line-height: 1.1; font-weight: 500">Signpost, the design system of The Next Hour</h1>
+      <p style="margin: 0; font-size: 18px; line-height: 1.4; max-width: 68ch">The screen borrows from road signs: one blue field carries the map, and everything else is plain text on white. Roads are the subject, so the sign is the only loud thing on the page.</p>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: flex-start">
+      <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 36px">
+        <section style="display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 22px; font-weight: 500">Colour</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px">
+            <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 6px; background: #10264d"></div><div style="font-size: 15px; font-weight: 500">Ink #10264D</div><div style="font-size: 14px; color: var(--muted)">All text and the main button</div></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 6px; background: #1b4fa8"></div><div style="font-size: 15px; font-weight: 500">Sign blue #1B4FA8</div><div style="font-size: 14px; color: var(--muted)">The map field, once per screen</div></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 6px; background: #ffd500"></div><div style="font-size: 15px; font-weight: 500">Sign yellow #FFD500</div><div style="font-size: 14px; color: var(--muted)">Affected roads and local-script names, on blue only</div></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 6px; background: #9dc3f2"></div><div style="font-size: 15px; font-weight: 500">Water #9DC3F2</div><div style="font-size: 14px; color: var(--muted)">The flood hatch on the map</div></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 6px; background: #ffffff; border: 1px solid #d9dfea; box-sizing: border-box"></div><div style="font-size: 15px; font-weight: 500">Ground #FFFFFF</div><div style="font-size: 14px; color: var(--muted)">The page. Muted text is #4C5B78</div></div>
+          </div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 22px; font-weight: 500">Cost types in charts</h2>
+          <div style="display: flex; gap: 2px; height: 24px; max-width: 520px">
+            <div style="width: 55%; background: var(--c-cannot); border-radius: 4px"></div>
+            <div style="width: 30%; background: var(--c-time); border-radius: 4px"></div>
+            <div style="width: 15%; background: var(--c-km); border-radius: 4px"></div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 15px">
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: var(--c-cannot)"></span>Trips that cannot be made #D9730D</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: var(--c-time)"></span>Lost time #2F6FD0</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 2px; background: var(--c-km)"></span>Extra kilometres #2A9D8F</span>
+          </div>
+          <p style="margin: 0; font-size: 15px; color: var(--muted); max-width: 60ch">Always in this order, with a 2 px gap. Numbers and names stay in ink, never in the colour of the bar</p>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 22px; font-weight: 500">Type</h2>
+          <div style="font-size: 44px; font-weight: 500; line-height: 1.1">18,000 EUR a day</div>
+          <div style="font-size: 22px; font-weight: 500">Cost of each option</div>
+          <div style="font-size: 17px; line-height: 1.4">Sofia Sans in three weights: 400, 500 and 600. Size carries the hierarchy</div>
+          <div style="font-size: 17px; line-height: 1.4">One family for all three scripts of the scenarios: Gabrovo, Габрово, Διδυμότειχο</div>
+          <div style="font-size: 15px; color: var(--muted)">Labels are sentence case, one step smaller, never in capitals</div>
+        </section>
+      </div>
+      <div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 36px">
+        <section style="display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 22px; font-weight: 500">Roads on the map</h2>
+          <div style="background: var(--sign); color: #ffffff; border-radius: 16px; outline: 3px solid #ffffff; outline-offset: -13px; padding: 30px 30px 26px; box-sizing: border-box">
+            <svg viewBox="0 0 440 250" role="img" aria-label="The four road states and the three widths for importance" style="width: 100%; height: auto">
+              <path d="M10 30 H170" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/><text x="190" y="36" font-size="18" fill="#ffffff">Open</text>
+              <path d="M10 76 H170" stroke="#ffd500" stroke-width="7" stroke-dasharray="22 6"/><text x="190" y="82" font-size="18" fill="#ffffff">Slow, water below 0.3 m</text>
+              <path d="M10 122 H170" stroke="#ffd500" stroke-width="7" stroke-dasharray="12 10"/><text x="190" y="128" font-size="18" fill="#ffffff">Closed, 0.3 m or more</text>
+              <path d="M10 168 H170" stroke="#ffd500" stroke-width="7" stroke-dasharray="2 12" stroke-linecap="round"/><text x="190" y="174" font-size="18" fill="#ffffff">Unclear, check on site</text>
+              <path d="M10 222 H56" stroke="#ffd500" stroke-width="4" stroke-dasharray="12 10"/><path d="M68 222 H114" stroke="#ffd500" stroke-width="7" stroke-dasharray="12 10"/><path d="M126 222 H172" stroke="#ffd500" stroke-width="10" stroke-dasharray="12 10"/><text x="190" y="228" font-size="18" fill="#ffffff">Width: low, medium, high cost</text>
+            </svg>
+          </div>
+          <p style="margin: 0; font-size: 15px; color: var(--muted); max-width: 56ch">Pattern and colour together, so the map also reads in black and white. No numbers on the map</p>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 22px; font-weight: 500">Controls</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center">
+            <button style="min-height: 46px; padding: 0 18px; border-radius: 6px; border: 0; background: var(--ink); color: #ffffff; font: 500 16px var(--face); cursor: pointer">Export the table (CSV)</button>
+            <div style="display: flex; gap: 4px">
+              <button style="min-height: 44px; padding: 0 12px; background: none; border: 0; border-bottom: 3px solid #10264d; color: #10264d; font: 500 16px var(--face); cursor: pointer">19 Feb</button>
+              <button style="min-height: 44px; padding: 0 12px; background: none; border: 0; border-bottom: 3px solid transparent; color: #4c5b78; font: 500 16px var(--face); cursor: pointer">24 Feb</button>
+            </div>
+          </div>
+          <p style="margin: 0; font-size: 15px; color: var(--muted); max-width: 56ch">A button says what it does. The current choice is underlined</p>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 6px">
+          <h2 style="margin: 0; font-size: 22px; font-weight: 500">Where a number comes from</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 15px"><span style="flex: 0 0 92px; font-weight: 500">Observed</span><span style="flex: 1 1 240px; color: var(--muted)">Seen by a satellite or recorded on site</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 15px"><span style="flex: 0 0 92px; font-weight: 500">Derived</span><span style="flex: 1 1 240px; color: var(--muted)">Computed from observed data</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 15px"><span style="flex: 0 0 92px; font-weight: 500">Modelled</span><span style="flex: 1 1 240px; color: var(--muted)">From a hazard or depth model</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 15px"><span style="flex: 0 0 92px; font-weight: 500">Assumed</span><span style="flex: 1 1 240px; color: var(--muted)">Our own choice of a value</span></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

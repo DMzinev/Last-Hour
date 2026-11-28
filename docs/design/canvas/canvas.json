@@ -1,0 +1,16 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-27T23:40:00Z"},
+  "title": "The Next Hour – simplified screen",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1360, "h": 1040, "title": "A. Map and numbers", "expand": "fill", "is_interactive": true},
+    "Briefing.dc.html": {"x": 1440, "y": 0, "w": 1360, "h": 1040, "title": "B. Brief for printing", "expand": "fill", "is_interactive": true},
+    "Options.dc.html": {"x": 2880, "y": 0, "w": 1360, "h": 1040, "title": "C. Options first", "expand": "fill", "is_interactive": true},
+    "System.dc.html": {"x": 4320, "y": 0, "w": 1360, "h": 1040, "title": "Design system", "expand": "fill"}
+  },
+  "order": ["Main.dc.html", "Briefing.dc.html", "Options.dc.html", "System.dc.html"],
+  "notes": {},
+  "designSystems": []
+}

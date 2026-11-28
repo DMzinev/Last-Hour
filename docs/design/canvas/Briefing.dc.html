@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Next Hour: brief for printing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--ground:#ffffff;--ink:#10264d;--muted:#4c5b78;--rule:#d9dfea;--sign:#1b4fa8;--sign-yellow:#ffd500;--water:#9dc3f2;--c-cannot:#d9730d;--c-time:#2f6fd0;--c-km:#2a9d8f;--face:"Sofia Sans","DIN Next","Helvetica Neue",Arial,sans-serif}
+body{margin:0}
+a{color:#10264d}a:hover{color:#1b4fa8}
+::selection{background:#ffd500;color:#10264d}
+button:focus-visible{outline:3px solid #1b4fa8;outline-offset:3px}
+</style>
+</helmet>
+<div style="font-family: var(--face); color: var(--ink); background: var(--ground); min-height: 1040px; box-sizing: border-box; padding: 40px 40px; font-variant-numeric: tabular-nums">
+  <div style="max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px">
+    <header style="display: flex; flex-wrap: wrap; gap: 8px 32px; align-items: baseline; justify-content: space-between">
+      <div style="font-size: 17px; font-weight: 600">The Next Hour</div>
+      <div style="font-size: 16px; color: var(--muted)">{{ scenario.banner }}</div>
+    </header>
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <h1 style="margin: 0; font-size: 38px; line-height: 1.15; font-weight: 500; text-wrap: balance">{{ v.finding }}</h1>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 40px; align-items: baseline">
+        <div style="font-size: 44px; font-weight: 500; line-height: 1">{{ v.perDay }}</div>
+        <div style="font-size: 20px"><span style="font-weight: 600">{{ v.rise }}</span> travel cost in the network</div>
+      </div>
+      <p style="margin: 0; font-size: 17px; line-height: 1.4">{{ v.perDayNote }}</p>
+    </div>
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 500">Cost by type</h2>
+      <div style="overflow-x: auto">
+        <div role="table" style="min-width: 440px; font-size: 16px">
+          <div role="row" style="display: grid; grid-template-columns: minmax(0, 2.2fr) repeat(4, minmax(0, 1fr)); gap: 12px; padding: 6px 0; color: var(--muted)">
+            <span role="columnheader">Cost type</span><span role="columnheader" style="text-align: right">Per day now</span><span role="columnheader" style="text-align: right">{{ head.a }}</span><span role="columnheader" style="text-align: right">{{ head.b }}</span><span role="columnheader" style="text-align: right">{{ head.c }}</span>
+          </div>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+            <div role="row" style="display: grid; grid-template-columns: minmax(0, 2.2fr) repeat(4, minmax(0, 1fr)); gap: 12px; padding: 9px 0; border-top: 1px solid var(--rule); font-weight: {{ r.weight }}">
+              <span role="cell">{{ r.name }}</span><span role="cell" style="text-align: right">{{ r.now }}</span><span role="cell" style="text-align: right">{{ r.a }}</span><span role="cell" style="text-align: right">{{ r.b }}</span><span role="cell" style="text-align: right">{{ r.c }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <span style="font-size: 14px; color: var(--muted)">EUR. All figures are assumed</span>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 500">Options, cheapest first</h2>
+      <ol style="margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 10px; font-size: 17px; line-height: 1.35">
+        <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
+          <li><span style="font-weight: 500">{{ o.name }}.</span> {{ o.total }} over {{ o.days }}</li>
+        </sc-for>
+      </ol>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 22px; font-weight: 500">Check on site first</h2>
+      <sc-for list="{{ checkFirst }}" as="c" hint-placeholder-count="1">
+        <p style="margin: 0; font-size: 17px; line-height: 1.4"><span style="font-weight: 600">{{ c.crossing }}.</span> {{ c.why }}</p>
+      </sc-for>
+      <p style="margin: 0; font-size: 17px; line-height: 1.4">{{ switching }}</p>
+    </section>
+    <footer style="display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-end; justify-content: space-between">
+      <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+        <sc-for list="{{ labels }}" as="l" hint-placeholder-count="2">
+          <div style="display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 15px"><span style="flex: 0 0 92px; font-weight: 500">{{ l.kind }}</span><span style="flex: 1 1 280px; color: var(--muted)">{{ l.what }}</span></div>
+        </sc-for>
+      </div>
+      <button style="min-height: 46px; padding: 0 18px; border-radius: 6px; border: 0; background: var(--ink); color: #ffffff; font: 500 16px var(--face); cursor: pointer">Print this brief</button>
+    </footer>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1040}}'>
+class Component extends DCLogic {
+// One data object stands for results/<scenario>.json from the engine (interface concept, section 5).
+// The page computes nothing: totals, ranks and labels come from the data; the page formats numbers and scales the bars.
+// The numbers are the team's worked example (technical proposal, section 6): illustrative and all assumed.
+data() {
+return {
+scenario: { name: 'Worked example', banner: 'Worked example, illustrative numbers', source: 'Technical proposal, section 6' },
+costTypes: [
+{ id: 'cannot', name: 'Trips that cannot be made' },
+{ id: 'time', name: 'Lost time' },
+{ id: 'km', name: 'Extra kilometres' }
+],
+now: { state: 'X1 and X2 are cut', risePct: 452, perDay: { cannot: 18000, time: 0, km: 0, total: 18000 }, range: null,
+finding: 'With X1 and X2 both cut, 500 trips a day cannot be made' },
+sections: { x1: { status: 'closed', importance: 'high' }, x2: { status: 'closed', importance: 'high' } },
+options: [
+{ id: 'O3', name: 'Temporary bypass on X1, then repair X2, then X1', days: 10, cost: { cannot: 18000, time: 11100, km: 1260, total: 30360 }, range: null, best: true },
+{ id: 'O1', name: 'Repair X2 first, then X1', days: 9, cost: { cannot: 54000, time: 7200, km: 7020, total: 68220 }, range: null, best: false },
+{ id: 'O2', name: 'Repair X1 first, then X2', days: 9, cost: { cannot: 108000, time: 1200, km: 1260, total: 110460 }, range: null, best: false }
+],
+checkFirst: [ { crossing: 'X2', why: 'If X2 is in fact undamaged, repairing it first makes no sense' } ],
+switching: 'Repairing X2 first beats repairing X1 first only while the repair of X1 takes more than 3.3 days',
+labels: [
+{ kind: 'Assumed', what: 'Trips, value of time, cost per km, repair days' },
+{ kind: 'Illustrative', what: 'A toy network for checking the screen, not a real flood' }
+]
+};
+}
+num(n) { return n.toLocaleString('en-US'); }
+look(s) {
+const w = s.importance === 'high' ? 10 : s.importance === 'medium' ? 7 : 4;
+if (s.status === 'open') return { stroke: '#ffffff', dash: 'none', width: 5 };
+if (s.status === 'slow') return { stroke: '#ffd500', dash: '22 6', width: w };
+if (s.status === 'unclear') return { stroke: '#ffd500', dash: '2 12', width: w };
+return { stroke: '#ffd500', dash: '12 10', width: w };
+}
+renderVals() {
+const data = this.data();
+const picked = (this.state && this.state.option) || data.options[0].id;
+const max = data.options.reduce((m, o) => Math.max(m, o.cost.total), 1);
+const w = (n) => (n === 0 ? '0%' : Math.max(0.8, Math.round(1000 * n / max) / 10) + '%');
+const sel = data.options.find((o) => o.id === picked);
+const best = data.options.find((o) => o.best);
+const cell = (id) => data.options.map((o) => this.num(o.cost[id]));
+const rows = data.costTypes.map((t) => { const c = cell(t.id); return { name: t.name, now: this.num(data.now.perDay[t.id]), a: c[0], b: c[1], c: c[2], weight: 400 }; });
+const tot = cell('total');
+rows.push({ name: 'Total', now: this.num(data.now.perDay.total), a: tot[0], b: tot[1], c: tot[2], weight: 600 });
+return {
+scenario: data.scenario, labels: data.labels, checkFirst: data.checkFirst, switching: data.switching,
+legend: data.costTypes.map((t) => ({ name: t.name, bg: 'var(--c-' + t.id + ')' })),
+map: { x1: this.look(data.sections.x1), x2: this.look(data.sections.x2) },
+head: { a: data.options[0].id, b: data.options[1].id, c: data.options[2].id },
+rows: rows,
+options: data.options.map((o) => ({ id: o.id, name: o.name, total: this.num(o.cost.total) + ' EUR', days: o.days + ' days',
+note: o.best ? 'Lowest indirect cost' : '', weight: o.id === picked ? 600 : 400, line: o.id === picked ? '#10264d' : 'transparent',
+wCannot: w(o.cost.cannot), wTime: w(o.cost.time), wKm: w(o.cost.km),
+tCannot: 'Trips that cannot be made: ' + this.num(o.cost.cannot) + ' EUR', tTime: 'Lost time: ' + this.num(o.cost.time) + ' EUR', tKm: 'Extra kilometres: ' + this.num(o.cost.km) + ' EUR',
+pick: () => this.setState({ option: o.id }) })),
+v: {
+perDay: this.num(data.now.perDay.total) + ' EUR a day',
+perDayNote: 'Indirect cost while ' + data.now.state + '. ' + (data.now.range ? 'Between ' + this.num(data.now.range.p10) + ' and ' + this.num(data.now.range.p90) + ' EUR' : 'Range not computed'),
+rise: '+' + data.now.risePct + '%', finding: data.now.finding,
+bestLine: best.id + ' costs least: ' + this.num(best.cost.total) + ' EUR',
+selLine: sel.id + ' runs for ' + sel.days + ' days and costs ' + this.num(sel.cost.total) + ' EUR'
+}
+};
+}
+}
+</script>
+</body>
+</html>

@@ -148,3 +148,33 @@ input" was withdrawn; area figures counted in a rectangle were replaced by figur
 4. Sources for the value of time and the cost per km.
 5. Do the local agenda times differ from the 15:00 in the Rules?
 6. Has the team reviewed the detailed text of plan revision 3?
+
+## Stage 5. 28 Nov, 01:30 - 03:00: the screen and its design system
+
+**Meanwhile in the repository:** the team recorded decisions 008 and 009, the refined technical proposal, the
+interface concept and an A/B experiment. Decision 009 takes hospital access out of the demo and fixes the
+screen: the map for the picture, charts and tables for the numbers, by cost type.
+
+**Files:** `docs/design/DESIGN.md`, `docs/design/canvas/`, `docs/decisions/010-interface-design-system.md`
+(proposed), `docs/stack.md` (started).
+
+| № | What happened | Why | Result |
+|---|---|---|---|
+| 1 | Three layouts of one screen were sketched on a design canvas | To choose a look before any UI code | Map first, a brief, decision cards |
+| 2 | The sketches were redrawn as templates over one data object | The page should hold no logic and only show a results file | Numbers left the markup; missing values show as "not computed" |
+| 3 | The team member judged the sketches generic and machine-made | Default typeface, identical rounded cards, capital labels, equal big numbers | Rules against that look were read from three open skills and two local ones |
+| 4 | A sketch built around a hospital road sign was made, then dropped | Decision 009 arrived: no hospital access in the demo | Its visual language was kept, its content was not |
+| 5 | The three screens were redrawn on the interface concept, with the worked example | The concept asks to test the design with those numbers | Screens A, B and C, and a specimen of the system |
+| 6 | The "Signpost" design system was written down | The team member asked for a system tied to the hackathon, the theme and the idea | `docs/design/DESIGN.md`; decision 010 proposed |
+
+**Checks:** the three chart colours passed a palette check; a static design linter found no issues.
+**Not checked:** nobody has yet looked at how the screens render.
+
+**Log line (28 Nov, about 03:00).** Step: interface sketches and design system. Done: three screens and a
+specimen as sketches, the design system document, a proposed decision, the stack register started. Remaining:
+a person looks at the sketches; the team accepts or changes decision 010; the real page is built from screen A
+once `results/<scenario>.json` exists.
+
+**A working note.** Until this stage the review session followed the project's agent guide but not the team
+guide in `howto/` step by step: no decision records for its own choices, no stack register, no log lines.
+From this stage on it does.
