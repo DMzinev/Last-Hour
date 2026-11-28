@@ -437,6 +437,9 @@
       + "Output exposed is an upper bound: what a day of full standstill would be worth.",
     legendHeading: "Legend",
     datesName: "Date",
+    pickShow: "Show on the map",
+    pickHide: "Shown on the map",
+    mapInfoEmpty: "Press a marked road on the map, or \"Show on the map\" in the list, to read what we know about it.",
     panelsName: "Show",
     panelNames: {
       now: "Now",
@@ -815,6 +818,7 @@
     var option = read(choices, "option");
     var fit = read(choices, "map_fit");
     var panel = read(choices, "panel");
+    var picked = read(choices, "picked");
     var copy = {
       scenario: scenario === undefined ? null : scenario,
       date: date === undefined ? null : date,
@@ -831,6 +835,11 @@
     if (V.panels.indexOf(panel) !== -1) {
       copy.panel = panel;
     }
+    // The section that the user picked, in a list or on the map: it is marked
+    // on the map and in the list, and the map says what we know about it.
+    if (isText(picked)) {
+      copy.picked = picked;
+    }
     return copy;
   }
 
@@ -842,6 +851,7 @@
   //   { type: "clear_check_first", section }      (section may be left out)
   //   { type: "choose_map_fit", fit: "whole" | "affected" }
   //   { type: "choose_panel", id: one of V.panels }
+  //   { type: "pick_section", id }        (the same id again takes the pick back)
   // One answer is kept at a time: the results file prepares one result per
   // crossing, not one per combination of crossings.
   function reduce(choices, action) {
@@ -855,6 +865,13 @@
         next.check_first = null;
         delete next.map_fit;
         delete next.panel;
+        delete next.picked;
+      }
+    } else if (type === "pick_section") {
+      if (isText(action.id) && next.picked !== action.id) {
+        next.picked = action.id;
+      } else {
+        delete next.picked;
       }
     } else if (type === "choose_panel") {
       if (V.panels.indexOf(action.id) !== -1) {
@@ -868,6 +885,7 @@
       if (next.date !== action.id) {
         next.date = action.id;
         next.check_first = null;
+        delete next.picked;
       }
     } else if (type === "choose_option") {
       next.option = action.id;
@@ -2277,6 +2295,23 @@
   //   calculated   true when a results file stands behind the map
   //   fitChoice    "whole", "affected" or undefined (the user's choice)
   //   shown        what is on show (for an answer to "check first")
+  // The picked section of the map, for its mark and for the line under the
+  // map: its id, what we know about it (the words of its hover text) and the
+  // place of the mark (the middle point of its line as the map file gives it).
+  function pickedOf(sections) {
+    var found = null;
+    sections.forEach(function (section) {
+      if (section.picked && found === null) {
+        found = {
+          id: section.id,
+          text: section.hover,
+          position: section.line[Math.floor(section.line.length / 2)]
+        };
+      }
+    });
+    return found;
+  }
+
   function buildMap(map, dateId, dateLabel, about) {
     var empty = {
       available: false,
@@ -2292,6 +2327,8 @@
       affected: { available: false, bounds: null },
       area_outline: null,
       sections: [],
+      picked: null,
+      info_empty_text: "",
       markers: [],
       markers_legend: { show: false, text: "", css_class: "record-mark record-mark-sample" },
       legend_heading: TEXT.legendHeading,
@@ -2390,7 +2427,11 @@
         answered: answered,
         line: line,
         style: style,
-        hover: hover
+        hover: hover,
+        // A section that the results or a record name can be picked: a press
+        // on it marks it and writes what we know about it under the map.
+        picked: marked && about.picked === id,
+        pick_action: marked ? { type: "pick_section", id: id } : null
       });
     });
     var missing = entries.filter(function (entry) {
@@ -2536,6 +2577,8 @@
       affected: { available: affected !== null, bounds: affected },
       area_outline: Array.isArray(outline) && outline.length > 0 ? outline : null,
       sections: sections,
+      picked: pickedOf(sections),
+      info_empty_text: TEXT.mapInfoEmpty,
       markers: markers,
       // The ring of the legend is drawn as the rings on the map are: where
       // all records say the same, in the class of that status; where they
@@ -2927,8 +2970,29 @@
       placeOrder: placed.order,
       calculated: !folderOnly,
       fitChoice: asked.map_fit,
+      picked: asked.picked,
       shown: shown
     });
+
+    // A row of "check first" can show its section on the map where the map
+    // file draws that section; the row of the picked section is marked, and a
+    // picked row of the folded part keeps the fold open.
+    var canPick = {};
+    mapScreen.sections.forEach(function (section) {
+      if (section.pick_action !== null) { canPick[section.id] = true; }
+    });
+    var pickedId = mapScreen.picked !== null ? mapScreen.picked.id : null;
+    checkFirst.items.concat(checkFirst.more).forEach(function (item) {
+      item.picked = item.section === pickedId;
+      item.pick = {
+        show: hasOwn(canPick, item.section),
+        text: item.picked ? TEXT.pickHide : TEXT.pickShow,
+        action: { type: "pick_section", id: item.section }
+      };
+    });
+    if (checkFirst.more.some(function (item) { return item.picked; })) {
+      checkFirst.more_open = true;
+    }
 
     // The tabs: the parts that this scenario has, and the one on show. A part
     // with nothing in it gets no tab; a choice of a part that the scenario
@@ -2961,7 +3025,7 @@
       },
       chosen: {
         scenario: scenarioId, date: dateId, option: options.chosen, check_first: answer,
-        map_fit: mapScreen.fit.choice, panel: panelId
+        map_fit: mapScreen.fit.choice, panel: panelId, picked: pickedId
       },
       panels: panels,
       banner: banner,

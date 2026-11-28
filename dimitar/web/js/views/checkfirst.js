@@ -86,6 +86,9 @@
     details.appendChild(dom.el("p", "note", entry.shown_as_text));
     details.appendChild(loss(entry.loss));
 
+    if (entry.picked) {
+      box.classList.add("is-picked");
+    }
     var buttons = dom.el("div", "check-buttons");
     entry.buttons.forEach(function (button) {
       var key = ["check", entry.section, button.id].join(":");
@@ -109,7 +112,16 @@
     if (entry.answer) {
       facts.appendChild(dom.el("p", "answer-text", entry.answer_text));
     }
-    box.appendChild(dom.folded("check-details", detailsHeading, details));
+    // The foot of the row: "Details" on the left; on the right the button that
+    // shows the section on the map and what we know about it (a second press
+    // takes the mark away).
+    var foot = dom.el("div", "check-foot");
+    foot.appendChild(dom.folded("check-details", detailsHeading, details));
+    if (entry.pick && entry.pick.show) {
+      var pickKey = ["check", entry.section, "pick"].join(":");
+      foot.appendChild(dom.button(entry.pick.text, "text-button pick-button", entry.pick.action, send, pickKey, entry.picked === true));
+    }
+    box.appendChild(foot);
     return box;
   }
 

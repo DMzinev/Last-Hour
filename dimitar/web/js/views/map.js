@@ -3,8 +3,9 @@
 //   file as plain lines, the sections of the results file (or, without one, the
 //   sections that a record names) by their line style and width, a ring at the
 //   place of each record, the places as dots with their names, and the legend.
-//   The words of a section appear when the pointer is over it. No number is
-//   put on the map.
+//   The words of a section appear when the pointer is over it. A press on a
+//   marked road picks it: a dashed ring marks it, and the line under the map
+//   says what we know about it. No number is put on the map.
 //   The map opens on the area that the screen object gives: the affected part
 //   or the whole area. One button switches between the two.
 //   Where two names of places would be written over each other, or a name
@@ -58,6 +59,7 @@
   var PLACE_DOT_RADIUS = 4;
   var RECORD_RING_RADIUS = 11;
   var RECORD_RING_WIDTH = 3;
+  var PICK_RING_RADIUS = 18;
   var HOVER_LINE_WIDTH = 16;
   // The name of a place: its box starts left of the dot, so that the box
   // covers the dot too; the stylesheet keeps the text right of the dot.
@@ -101,6 +103,10 @@
     var field = dom.el("div", "map-field");
     var canvas = dom.el("div", "map-canvas");
     var empty = dom.el("p", "map-empty");
+    // The line under the map: what we know about the picked road and how we
+    // know it. A screen reader hears it when it changes.
+    var info = dom.el("p", "map-info");
+    info.setAttribute("aria-live", "polite");
     var legend = dom.el("div", "map-legend");
     // The legend sits behind one line, so that the map with it is never
     // taller than the window: open on a tall window, closed on a low one.
@@ -142,7 +148,9 @@
       bounds: null,     // the area of the screen object that was drawn last
       fitted: null,     // the area and the size of the field at the last fit
       send: null,       // where the fit button sends its action
-      fitAction: null   // the action of the fit button, as the screen object gave it
+      fitAction: null,  // the action of the fit button, as the screen object gave it
+      info: info,
+      pickedId: null    // the section that the map was last moved to
     };
 
     // The one button of the map: it switches between the two fits. It is made
@@ -153,7 +161,7 @@
         k.send(k.fitAction);
       }
     });
-    dom.add(field, [canvas, k.fitButton, empty, legendFold, defs]);
+    dom.add(field, [canvas, k.fitButton, empty, info, legendFold, defs]);
     mount.appendChild(field);
 
     // After a zoom the names sit elsewhere: decide again which ones have room.
@@ -344,6 +352,14 @@
         interactive: true
       });
       hit.bindTooltip(hoverText(section.hover), { sticky: true, className: "map-hover", opacity: 1 });
+      // A press on the road picks it: the screen object gave the action.
+      if (section.pick_action) {
+        hit.on("click", function () {
+          if (k.send) {
+            k.send(section.pick_action);
+          }
+        });
+      }
       hit.addTo(k.group);
     });
   }
@@ -366,6 +382,31 @@
       ring.bindTooltip(hoverText(marker.hover), { sticky: true, className: "map-hover", opacity: 1 });
       ring.addTo(k.group);
     });
+  }
+
+  // The picked section: a dashed ring at the middle of its line. When another
+  // section is picked, the map moves so that the ring is in its middle; the
+  // zoom stays the user's.
+  function drawPicked(k, picked) {
+    if (!picked) {
+      k.pickedId = null;
+      return;
+    }
+    var at = swap(picked.position);
+    k.L.circleMarker(at, {
+      pane: "nh-marks",
+      renderer: k.renderers.marks,
+      radius: PICK_RING_RADIUS,
+      weight: RECORD_RING_WIDTH,
+      opacity: 1,
+      fill: false,
+      className: "pick-ring",
+      interactive: false
+    }).addTo(k.group);
+    if (k.pickedId !== picked.id) {
+      k.pickedId = picked.id;
+      k.map.panTo(at, { animate: false });
+    }
   }
 
   function drawPlaces(k, places) {
@@ -504,6 +545,9 @@
     k.empty.hidden = view.available;
     k.canvas.hidden = !view.available;
     k.legendFold.hidden = !view.available;
+    k.info.hidden = !view.available;
+    k.info.textContent = view.picked ? view.picked.text : view.info_empty_text;
+    k.info.classList.toggle("has-pick", !!view.picked);
     k.legendFold.firstChild.textContent = view.legend_heading;
 
     // The fit button: its words and its action come from the screen object.
@@ -524,6 +568,7 @@
     drawWater(k, view.water);
     drawSections(k, view.sections);
     drawMarkers(k, view.markers);
+    drawPicked(k, view.picked);
     drawPlaces(k, view.places);
     drawLegend(k, view);
   };

@@ -2297,3 +2297,43 @@ test("\"check first\": a section without a name says so, and a long list of road
     assert.equal(step.sets_folded, step.sets_text.length > 120, "only a long list is folded");
   });
 });
+test("a picked section: the list and the map answer each other, and a second press takes the pick back", () => {
+  const model = freshModel();
+  const start = vs.initial(model);
+  const first = vs.prepare(model, start);
+  assert.equal(first.map.picked, null);
+  assert.equal(first.chosen.picked, null);
+  assert.match(first.map.info_empty_text, /Show on the map/);
+  const row = first.check_first.items[0];
+  assert.equal(row.section, "X2");
+  assert.equal(row.picked, false);
+  assert.deepEqual(row.pick, { show: true, text: "Show on the map", action: { type: "pick_section", id: "X2" } });
+  // The section of the map carries the same action: a press on the road does what the button of the row does.
+  const onMap = first.map.sections.find((section) => section.id === "X2");
+  assert.deepEqual(onMap.pick_action, row.pick.action);
+  assert.equal(onMap.picked, false);
+  // A plain road of the map file, which no result and no record names, cannot be picked.
+  first.map.sections.filter((section) => !section.in_results && !section.from_record)
+    .forEach((section) => assert.equal(section.pick_action, null, section.id));
+
+  const picked = vs.prepare(model, vs.reduce(start, row.pick.action));
+  assert.equal(picked.chosen.picked, "X2");
+  assert.equal(picked.check_first.items[0].picked, true);
+  assert.equal(picked.check_first.items[0].pick.text, "Shown on the map");
+  assert.equal(picked.map.picked.id, "X2");
+  assert.equal(picked.map.picked.text, onMap.hover, "the line under the map says what the hover text of the road says");
+  const line = picked.map.sections.find((section) => section.id === "X2").line;
+  assert.ok(line.includes(picked.map.picked.position), "the mark stands on a point of the section's own line");
+  // The same press again takes the pick back; another date and another scenario forget it.
+  const once = vs.reduce(start, row.pick.action);
+  assert.equal(vs.reduce(once, row.pick.action).picked, undefined);
+  assert.equal(vs.reduce(once, { type: "choose_date", id: "another" }).picked, undefined);
+  assert.equal(vs.reduce(once, { type: "choose_scenario", id: "another" }).picked, undefined);
+  // An answer and a change of tab keep it.
+  assert.equal(vs.reduce(once, { type: "answer_check_first", section: "X2", answer: "open" }).picked, "X2");
+  assert.equal(vs.reduce(once, { type: "choose_panel", id: "options" }).picked, "X2");
+  // A pick that the map does not draw marks nothing.
+  const unknown = vs.prepare(model, vs.reduce(start, { type: "pick_section", id: "no-such-section" }));
+  assert.equal(unknown.map.picked, null);
+  assert.equal(unknown.chosen.picked, null);
+});
