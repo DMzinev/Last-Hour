@@ -20,8 +20,8 @@
 - **Tell Dimitar that `build` is pushed** (28 Nov): the specification from version 4 on, decisions 018-023, the
   engine, the example results file and the business section. The remote also has a branch `build-dimitar` that
   nobody on this machine has read.
-- **The bridge screenshots** for the one measured Galileo report (requirement X7, task T6d). Nine images arrived in
-  `Documents/Images` (outside this repository) on 28 Nov; nobody has read them yet.
+- **The Galileo report (T6d)** is read: `docs/experiments/2026-11-28-galileo-report-yantra-bridge.md` (a Yantra
+  bridge in Gabrovo, 3.6 m, 5 Galileo satellites). Its `status` in the hypothetical scenario is for the team to decide.
 - **A yes on the dashboard sketch** (decision 022): `docs/design/canvas-v2/Dashboard.dc.html`, also on the design
   canvas at https://claude.ai/code/artifact/aff0f40a-9ef9-44f9-8c1e-c520f747f294 (private to Ivan).
 - **A read of decisions 019 to 022.** Their wording is the assistant's.

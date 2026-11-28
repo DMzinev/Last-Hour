@@ -37,7 +37,7 @@ Time boxes are from plan revision 4; the box of T1c is the manager's (Assumed).
 | # | Task | Serves | Minutes | Done when | Status |
 |---|---|---|---|---|---|
 | T6a | Tsarevo 2023: place the five closure records that were read on the map; open the Dnevnik article in a browser | D4 | 30 | At least 3 closures with a source and a section | to do |
-| T6d | Gabrovo: one position measured by phone on a Yantra bridge | O5, H3, X7 | 20 | One report, marked "measured", handed to Dimitar for the scenario folder | to do |
+| T6d | Gabrovo: one position measured by phone on a Yantra bridge | O5, H3, X7 | 20 | One report, marked "measured", handed to Dimitar for the scenario folder | **done** 28 Nov: `docs/experiments/2026-11-28-galileo-report-yantra-bridge.md`; section id and status still open |
 | N2 | The pitch: Evros first, Gabrovo last; "detour cost, one part of the indirect loss" every time | X5, H2 | - | Rehearsed three times | to do |
 | N4 | Ask the organisers: pitch language; code written before the event (Q11) | - | 5 | Both answers are in a decision record | to do |
 | N5 | Optional: read today's state of the Tsarevo roads on the road agency's traffic page | D4 | 30 | Written down with the time, or skipped | to do |
