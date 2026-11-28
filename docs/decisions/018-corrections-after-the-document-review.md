@@ -67,7 +67,7 @@
     (`http://observatory.egnatia.gr/presentations/2016/EOAE_new_traffic_counts_2016.01-08_v01.pdf`), stations
     32 and 33. AECOM, Gabrovo - Shipka cost-benefit report, 2012, table 5.1 (1,788 to 9,205 vehicles per day
     on road I-5 in 2008) and table 7.4 (0.129 and 0.155 EUR per car-km for 2015 and 2020). The II-99 report
-    was not re-opened. The operator's legend of the vehicle classes was not found: its observatory publishes
+    (news.bg, 28 Aug 2014) was re-opened: 10,000 to 15,000 vehicles per day, from test counts, no period stated. The operator's legend of the vehicle classes was not found: its observatory publishes
     only "light" and "heavy" (search summary).
   - Point 6: the population grid of the Joint Research Centre, labelled Modelled in `docs/stack.md`.
   - Point 10: Eurostat, "Passenger mobility statistics"

@@ -47,7 +47,7 @@ decision 018, points 10-12, for Ivan to read. The sources of each point are list
   S2, H2, H3 are "read by a person", which suits them.
 - **The worked example** adds up to 30,360 / 68,220 / 110,460 and matches the refined proposal line by line.
 - **The stack fits both constraints:** plain scripts, data packed as script files, Leaflet without tiles, the
-  typeface in the repository. The libraries are expected to be MIT or BSD; confirm from each licence file.
+  typeface in the repository. Libraries: MIT or BSD expected; confirm from each licence file.
 - **Honesty rules** hold: no Galileo over-claim, GFM is not an input, the price is called a hypothesis.
 
 ## Sources re-opened
@@ -57,6 +57,7 @@ decision 018, points 10-12, for Ivan to read. The sources of each point are list
 | EU handbook, table 87 (inter-urban, 2016 euros per person-hour) | Confirmed: Greece 4.1 and 11.4; Bulgaria 3.0 and 8.5 |
 | EU handbook, table 94 | Confirmed: 1.7 people per car, EU28 |
 | Road 51 counts | Confirmed: 2,137 in Feb at station 32; 4,954 to 5,889 at station 33. Rows 7, 8 |
+| Road II-99 report (news.bg, 28 Aug 2014) | Confirmed: 10,000 to 15,000 vehicles per day, from test counts; no period stated |
 | Direct-award limit | Confirmed on the law site: EUR 25,564.59 for services. The law's text is still to check |
 | Eurostat, 5.6 km | The figure is right; its use was not. Row 9 |
 | Gabrovo - Shipka report (AECOM, 2012) | Confirmed: table 5.1, 1,788 to 9,205 vehicles per day on I-5 in 2008, 2,215 to 11,914 for 2020; table 7.4, 0.129 and 0.155 EUR per car-km; value of time 4.4 and 11.9 EUR per hour |
@@ -80,7 +81,7 @@ Geofabrik, Sofia Sans, the AI tools. The phone app. The rows of finding 15 and t
 
 ## Acceptance
 
-No commands: no code and no tests. Eleven sources opened (table above); the worked-example split and the four
+No commands: no code and no tests. Twelve sources opened (table above); the worked-example split and the four
 station ratios recomputed; decisions 001-017 each read against the later ones.
 
 ## Not checked (and why)
@@ -88,4 +89,4 @@ station ratios recomputed; decisions 001-017 each read against the later ones.
 - The operator's legend of the vehicle classes: not published where three searches looked; its observatory
   prints only "light" and "heavy". The fit does not depend on it (row 8). A person can ask the operator.
 - The Tsarevo articles and the business sources of FI 6: not inputs of the calculation.
-- `docs/design/`, time boxes, the repository's visibility. "Reference Branch" and local-work: excluded.
+- `docs/design/`, time boxes, repository visibility. "Reference Branch" and local-work: excluded.
