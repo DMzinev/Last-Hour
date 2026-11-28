@@ -13,6 +13,10 @@ Rules:
 The data sources, libraries and organisational platforms of the plan are **not yet listed**: their owners add
 them (see section 4).
 
+**Update (28 Nov 2026, `/hk-stack-add`, approved by a team member):** five rows added: the JRC flood hazard map,
+Sentinel-1 through CDSE, CDSE Jupyter, Galileo through a phone app, and Geofabrik extracts. Their owners and the
+unconfirmed licences stay "to verify".
+
 ## 1. Technical platforms, data and services
 
 | Category | Name and link | What we use it for | Owner | Access | License and terms | Status | Measured or modelled | Fallback |
@@ -25,6 +29,11 @@ them (see section 4).
 | Data | Copernicus Global Flood Monitoring (GFM), `https://stac.eodc.eu/api/v1`, collection `GFM` | Candidate supplementary layer: early signal and where the satellite cannot judge | to verify | Open, no key (checked 28 Nov 2026) | to verify | planned | Observed (Sentinel-1), incomplete | CEMS Rapid Mapping products |
 | Data | GHS-POP, JRC, release R2023A (`https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/`) | Candidate population source, 100 m grid | to verify | Open download (checked 28 Nov 2026) | to verify | planned | **Modelled** | OSM population tags (incomplete) |
 | Data | Eurostat, tables `nama_10r_3gva` and `nama_10r_3empers` | Candidate anchor for money values at NUTS 3 | to verify | Open API (checked 28 Nov 2026) | to verify | planned | Observed (statistics) | Assumed values, labelled |
+| Data | JRC European river flood hazard map, 100-year (`https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/FLOODS/EuropeanMaps/`) | Flood extent and depth for Gabrovo (hypothetical) | to verify | Open download (163.5 MB, checked 28 Nov 2026) | CC BY 4.0 (its `copyright.txt`) | planned | **Modelled** | None; Gabrovo stays labelled hypothetical |
+| Data | Sentinel-1 GRD through CDSE (`https://dataspace.copernicus.eu`) | Own flood maps. **Not used:** cancelled by decision 011 (`docs/SPEC.md`, section 5) | to verify | Free CDSE account and OAuth client, created by a person; not stored here | to verify | not used | Measured (imagery); a water map from it is Derived | CEMS products |
+| Cloud | CDSE Jupyter and compute (hackathon tools) | Processing in the cloud | to verify | Registration | to verify | planned | – | Local processing |
+| Data | Galileo, through a phone app (GPSTest or GnssLogger, to verify) | Positioning metadata in a field report | to verify | Phone app | to verify | planned | Self-declared by the device; OSNMA not verified | A clearly labelled simulated report |
+| Data | Geofabrik extracts (`https://download.geofabrik.de`) | Road network if Overpass is slow | to verify | Open download (Greece 328 MB, Bulgaria 170 MB) | to verify (OSM data, ODbL expected) | planned (fallback) | Observed (map) | Overpass |
 
 Reference only, not used in the product: the design rules were read from the open skills `heydamir/unslop`
 (CC BY 4.0), `Nutlope/hallmark` (MIT) and `felipebasurto/unslop-ui` (MIT). Nothing was installed or copied.
@@ -43,5 +52,7 @@ Reference only, not used in the product: the design rules were read from the ope
 - The licence of Sofia Sans and whether it is loaded from Google Fonts or self-hosted.
 - The licences and terms of GFM, GHS-POP and Eurostat data.
 - The licence and terms of Copernicus EMS products, and the attribution text to use.
-- Rows still missing from this register: the JRC flood hazard map,
-  the Python libraries of the plan, CDSE, Galileo field reports, and the organisational platforms.
+- The terms of Sentinel-1 data and of the CDSE services (account, Jupyter, compute).
+- Which phone app shows the Galileo satellites used in a fix: GPSTest or GnssLogger.
+- The licence of the Geofabrik extracts (OSM data, ODbL expected).
+- Rows still missing from this register: the Python libraries of the plan and the organisational platforms.
