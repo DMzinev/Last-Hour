@@ -86,6 +86,16 @@
     draw();
   }
 
+  // An address typed or pasted into the same window (only the part after "#"
+  // changes, so the browser does not load the page again): open that view.
+  // The page's own writing of the address does not come back here.
+  if (typeof root.addEventListener === "function") {
+    root.addEventListener("hashchange", function () {
+      choices = openingChoices();
+      draw();
+    });
+  }
+
   if (doc.readyState === "loading") {
     doc.addEventListener("DOMContentLoaded", draw);
   } else {

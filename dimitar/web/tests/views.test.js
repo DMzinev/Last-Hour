@@ -297,7 +297,7 @@ test("pressing the buttons redraws the page: an answer to \"check first\", takin
   let texts = page.texts();
   assert.match(texts["view-lead"], /^Detour cost per day2,370EUR per day/);
   assert.match(texts["view-lead"], /Low to high: 2,370 to 2,370 EUR per day/);
-  assert.match(texts["view-lead"], /20 minutesextra on the main corridor/);
+  assert.match(texts["view-lead"], /20 minutesextra on the corridor the calculation calls main/);
   assert.match(texts["view-lead"], /your answer, 'Road A - C \(crossing X2\)' confirmed open/);
   assert.ok(texts["view-options"].includes("Detour cost: 10,470 EUR"));
   assert.ok(texts["view-checkfirst"].includes("Your answer: confirmed open."));

@@ -83,7 +83,17 @@ what the demo needs:
    until I have opened it from disk. **New for both of us: the places of the Gabrovo folder hold 131,826 people,
    the population grid 78,446 in the same area; Evros has the same fault, smaller. I propose the grid for every
    place (requirement D6).** `docs/reviews/2026-11-28-outside-assessment-of-2038-checked.md`.
-8. The decisions 025, 026 and 028 are mine; you have not seen them. The measured Galileo report stands on a
+8. The decisions 025, 026 and 028 are mine; you have not seen them.
+9. **Added 22:34: the Evros numbers were audited; please read `docs/reviews/2026-11-28-evros-numbers-audit.md`.**
+   Your arithmetic is right: four recomputations with code written anew give your figures to the cent. But each
+   figure is a worst case that we did not say in sight: (a) every "unclear" section is counted as closed, and on
+   24 and 26 Feb the satellite saw no water on any section that blocks the route (with them open: 1,547 / 0 / 0 /
+   18,054 EUR a day, computed by the audit, not by the engine); (b) the 4,954 vehicles are station 33's count of
+   the next stretch, and the only February count at this stretch is 2,137; (c) the range beside "at most" has its
+   middle above the "at most" figure, because the traffic is drawn from 4,954 upward. Section 6 of the file has
+   seven things that only the engine can change; the first is to write, for each date, the result with every
+   unclear section open, so that the page can show both ends. **And one thing for a person: the operator's table
+   (stations 32 and 33) is not in the project; someone must open it and confirm 4,954, 5,889 and 2,137.** The measured Galileo report stands on a
    footbridge (028): a yes or no from you is asked in the table.
 
 ## Rules that keep us moving

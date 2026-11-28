@@ -191,6 +191,19 @@
       mount.appendChild(range);
     }
 
+    // What the lead number rests on: said in sight, right under the number.
+    var rests = screen.rests_on;
+    if (rests && rests.show) {
+      var restsBox = dom.el("div", "rests");
+      restsBox.appendChild(dom.el("h3", "item-heading", rests.heading));
+      var restsList = dom.el("ul", "rests-list");
+      rests.notes.forEach(function (note) {
+        restsList.appendChild(dom.el("li", "rests-note", note));
+      });
+      restsBox.appendChild(restsList);
+      mount.appendChild(restsBox);
+    }
+
     // The second numbers stand beside the lead number, each on its own line;
     // none of them is added to another.
     var second = dom.el("ul", "second");
@@ -215,6 +228,36 @@
       second.appendChild(row);
     });
     mount.appendChild(second);
+
+    // The corridors of the state on show: where the cost comes from.
+    var corridors = screen.corridors;
+    if (corridors && corridors.show) {
+      var corridorBox = dom.el("div", "corridors");
+      corridorBox.appendChild(dom.el("h3", "item-heading", corridors.heading));
+      var corridorList = dom.el("ul", "corridor-list");
+      corridors.rows.forEach(function (row) {
+        var entry = dom.el("li", "corridor");
+        var head = dom.el("p", "corridor-head");
+        head.appendChild(dom.el("span", "corridor-name", row.name));
+        head.appendChild(dom.figure(row.vehicles, "corridor-vehicles", "full"));
+        entry.appendChild(head);
+        if (!row.has_route) {
+          entry.appendChild(dom.el("p", "corridor-line", row.no_route_text));
+        } else {
+          var detour = dom.el("p", "corridor-line");
+          detour.appendChild(dom.figure(row.minutes, "", "full"));
+          detour.appendChild(dom.el("span", "line-name", ", "));
+          detour.appendChild(dom.figure(row.km, "", "full"));
+          entry.appendChild(detour);
+          entry.appendChild(dom.line("corridor-line", row.lost_name, row.lost, "full"));
+          entry.appendChild(dom.line("corridor-line", row.km_cost_name, row.km_cost, "full"));
+        }
+        corridorList.appendChild(entry);
+      });
+      corridorBox.appendChild(corridorList);
+      corridorBox.appendChild(dom.el("p", "note", corridors.note));
+      mount.appendChild(corridorBox);
+    }
 
     // The detour cost of every date, side by side; a press chooses the date.
     var strip = screen.strip;

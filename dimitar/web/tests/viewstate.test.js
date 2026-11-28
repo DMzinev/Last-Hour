@@ -2450,3 +2450,81 @@ test("the address of the page keeps the scenario, the date and the tab, and noth
   assert.equal(page.calculator.href, "../../ivan/calc/business.html");
   assert.ok(fs.existsSync(path.join(WEB, page.calculator.href)), "the calculator is where the link points");
 });
+// ---- After the audit of the Evros numbers (28 Nov 2026, 22:40): the first screen says what its number rests on ----
+
+test("what the lead number rests on: the unclear sections counted as closed, by their evidence, and the places with a longer route", () => {
+  const model = freshModel();
+  const results = model.results[WORKED];
+  const state = results.states.find((one) => one.id === results.scenario.dates[0].state);
+  const unclear = state.sections.filter((entry) => entry.status === "unclear");
+  const screen = vs.prepare(model, vs.initial(model));
+  assert.equal(screen.rests_on.heading, "What this number rests on");
+  assert.ok(unclear.length > 0, "the worked example has an unclear section, so the test tests something");
+  const note = screen.rests_on.notes.find((text) => /unclear/.test(text));
+  assert.match(note, unclear.length === 1 ? /^1 section is unclear and is counted as closed/ : new RegExp("^" + unclear.length + " sections are unclear"));
+  assert.match(note, /"Check first" shows it for one section at a time\.$/);
+  // The evidence is the file's: where the satellite saw no water on any unclear section, the note says so.
+  const modelled = screenWith((changed) => {
+    changed.states.forEach((one) => (one.sections || []).forEach((entry) => { if (entry.status === "unclear") { entry.evidence = "modelled"; } }));
+  }).rests_on.notes.find((text) => /unclear/.test(text));
+  assert.match(modelled, /On none of them did the satellite see water/);
+  const seen = screenWith((changed) => {
+    changed.states.forEach((one) => (one.sections || []).forEach((entry) => { if (entry.status === "unclear") { entry.evidence = "observed"; } }));
+  }).rests_on.notes.find((text) => /unclear/.test(text));
+  assert.doesNotMatch(seen, /satellite/);
+  // "At most" is said in sight only when the engine marks the totals so.
+  assert.ok(!screen.rests_on.notes.some((text) => /^"At most"/.test(text)));
+  const marked = screenWith((changed) => { changed.states.forEach((one) => { one.totals.at_most = true; }); });
+  assert.match(marked.rests_on.notes[0], /^"At most": no count exists on the stretch that carries this cost/);
+  // A place that keeps a longer route is named with the longest delay; nothing is said under an answer.
+  const delayed = (changed) => {
+    const places = changed.states.find((one) => one.id === changed.scenario.dates[0].state).places;
+    places[0].route = true; places[0].extra_minutes_to_main_town = 12.34;
+    places[1].route = true; places[1].extra_minutes_to_main_town = 48.96;
+  };
+  const longer = screenWith(delayed).rests_on.notes.find((text) => /longer than usual/.test(text));
+  assert.equal(longer, "2 places keep a route to the main town that is longer than usual; the longest is +49 minutes (Village C). Their people are not counted as cut off.");
+  const answered = screenWith(delayed, [{ type: "answer_check_first", section: "X2", answer: "open" }]);
+  assert.ok(!answered.rests_on.notes.some((text) => /longer than usual/.test(text)), "the places of an answer's state are not on show");
+});
+
+test("the corridors behind the cost: one row per corridor of the state on show, each figure the file's, nothing added up", () => {
+  const model = freshModel();
+  const results = model.results[WORKED];
+  const check = (screen, stateId) => {
+    const state = results.states.find((one) => one.id === stateId);
+    assert.equal(screen.corridors.show, true);
+    assert.equal(screen.corridors.rows.length, state.corridors.length);
+    screen.corridors.rows.forEach((row, index) => {
+      const held = state.corridors[index];
+      assert.equal(row.id, held.corridor);
+      assert.equal(row.has_route, held.route !== false);
+      assert.equal(row.vehicles.full, vs.format.plain(held.vehicles_per_day) + " vehicles per day");
+      if (held.route === false) {
+        assert.match(row.no_route_text, /counted, not priced/);
+        assert.equal(row.minutes.text, NOT_COMPUTED);
+      } else {
+        assert.equal(row.minutes.full, "+" + vs.format.plain(Math.round(held.extra_minutes * 10) / 10) + " minutes");
+        assert.equal(row.km.full, "+" + vs.format.plain(Math.round(held.extra_km * 10) / 10) + " km");
+        assert.equal(row.lost.text, vs.format.integer(held.lost_time_eur.likely));
+        assert.equal(row.km_cost.text, vs.format.integer(held.extra_km_eur.likely));
+        assert.equal(row.lost.label, "Assumed");
+      }
+    });
+  };
+  const start = vs.initial(model);
+  check(vs.prepare(model, start), results.scenario.dates[0].state);
+  // Under an answer the rows are those of the answer's state.
+  const open = results.check_first[0].if_open.state;
+  check(vs.prepare(model, vs.reduce(start, { type: "answer_check_first", section: "X2", answer: "open" })), open);
+  // A corridor priced from an upper limit says "at most" on its vehicles and on both euro parts.
+  const marked = screenWith((changed) => {
+    const row = changed.states.find((one) => one.id === open).corridors.find((one) => one.route !== false);
+    row.at_most = true;
+  }, [{ type: "answer_check_first", section: "X2", answer: "open" }]).corridors.rows.find((row) => row.has_route);
+  assert.match(marked.vehicles.text, /^at most /);
+  assert.match(marked.lost.text, /^at most /);
+  assert.match(marked.km_cost.text, /^at most /);
+  // The second number no longer calls its corridor "the main corridor" as a fact.
+  assert.equal(secondById(vs.prepare(model, start), "minutes").label, "extra on the corridor the calculation calls main");
+});
