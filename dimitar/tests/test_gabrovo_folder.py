@@ -195,7 +195,8 @@ def test_no_made_up_number_and_the_region_recomputes(data):
     names = {p["id"]: p["name"] for p in data["places"]}
     assert (names[corridor["from"]], names[corridor["to"]]) == ("Gabrovo", "Shipka")
     assert (corridor["kind"], corridor["label"], corridor["ends_label"]) == ("transport_study", "Modelled", "Observed")
-    assert corridor["vehicles_per_day"] == {"value": 1788, "low": 1788, "high": 2215} and corridor["year"] == 2008
+    # Corrected by Ivan's side on 28 Nov 2026 (decision 032): the pass links of table 5.1, not the approach from the north.
+    assert corridor["vehicles_per_day"] == {"value": 4379, "low": 4379, "high": 4723} and corridor["year"] == 2008
     region = data["scenario"]["region"]
     by_hand = region["gross_value_added_million_eur"] * 1e6 / (region["population_thousand"] * 1e3) / 365
     assert (region["code"], region["output_per_person_per_day_eur"]) == ("BG322", round(by_hand, 2)) == ("BG322", 29.84)

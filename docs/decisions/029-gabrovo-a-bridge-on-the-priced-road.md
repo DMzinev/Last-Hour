@@ -19,5 +19,8 @@
 - Consequences: the Gabrovo results rank Hemus last (detour cost 109 euros a day, Assumed: one day as unit).
   Dimitar's test is not run on this machine (no pytest, shapely). The notes of the folder still say "six
   bridges": Dimitar's to change.
+- **Corrected by decision 032 (28 Nov 2026, 22:25):** 1,788 vehicles a day is the study's approach to Gabrovo
+  from the north; the corridor Gabrovo - Shipka crosses the pass, 4,379 (4,379-4,723). The euro figures above
+  were computed with 1,788; the current ones are in the results file.
 - Related files: `dimitar/scenarios/gabrovo-hypothetical/options.json`, `ivan/results/gabrovo-hypothetical.json`,
   `docs/decisions/028-gabrovo-the-report-on-the-footbridge-one-bridge-at-a-time.md`.

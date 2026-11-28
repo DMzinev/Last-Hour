@@ -9,7 +9,7 @@
   "dates": [
     {
       "id": "what-if",
-      "label": "A day with one bridge of the centre closed (what-if)",
+      "label": "What-if: every bridge open; each option closes one bridge",
       "what": "Not a day that happened. The roads are those of OpenStreetMap on 28 Nov 2026 with nothing closed; each option then closes one road bridge of the centre.",
       "records_that_hold": ["galileo-report-kadraviyat-most"],
       "closed_but_not_placed": []
