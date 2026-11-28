@@ -162,6 +162,13 @@
     if (row.chosen) {
       box.classList.add("option-chosen");
     }
+    // The pointer over an option shows on the map the roads it would change,
+    // before any press; the wiring asks the view state which they are.
+    var wiring = root.NextHour && root.NextHour.player;
+    if (wiring && typeof wiring.preview === "function" && row.selectable !== false) {
+      box.addEventListener("mouseenter", function () { wiring.preview(row.id); });
+      box.addEventListener("mouseleave", function () { wiring.preview(null); });
+    }
 
     var head = dom.el("div", "option-head");
     var title = dom.el("div", "option-title");

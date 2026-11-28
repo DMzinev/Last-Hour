@@ -118,10 +118,25 @@
     choices = state.reduce(choices, action);
     // Another tab or scenario: where the browser can, the old view glides
     // into the new one (the map column is kept out of it by the stylesheet).
-    if (!REDUCED_MOTION && typeof doc.startViewTransition === "function"
+    if (!REDUCED_MOTION && doc.hidden !== true && typeof doc.startViewTransition === "function"
         && (type === "choose_panel" || type === "choose_scenario")) {
       doc.documentElement.classList.add("has-view-transitions");
-      doc.startViewTransition(draw);
+      // The browser may give the glide up (a hidden window, a second press
+      // before the first ended): the drawing is done either way, and the
+      // refusal is not an error of the page. Should the call itself fail,
+      // the page is drawn at once.
+      var drawn = false;
+      var drawOnce = function () { if (!drawn) { drawn = true; draw(); } };
+      try {
+        var glide = doc.startViewTransition(drawOnce);
+        ["ready", "finished", "updateCallbackDone"].forEach(function (name) {
+          if (glide && glide[name] && typeof glide[name].catch === "function") {
+            glide[name].catch(function () {});
+          }
+        });
+      } catch (error) {
+        drawOnce();
+      }
     } else {
       draw();
     }
@@ -196,6 +211,36 @@
     }
     playerTimer = root.setTimeout(playerTick, PLAYER_STEP_MS);
   }
+
+  // ---- The preview of an option ----
+  // The roads that an option would change are a result of the view state:
+  // the wiring asks it (the same pure function, with that option chosen) and
+  // hands the ids to the map view. Asked once per option and state, after a
+  // short wait, so that a pointer that only passes costs nothing.
+  var previewKnown = {};
+  var previewTimer = null;
+  player.preview = function (optionId) {
+    if (previewTimer !== null) {
+      root.clearTimeout(previewTimer);
+      previewTimer = null;
+    }
+    if (!views.map || typeof views.map.preview !== "function") {
+      return;
+    }
+    if (optionId === null || optionId === undefined || !lastScreen) {
+      views.map.preview([]);
+      return;
+    }
+    previewTimer = root.setTimeout(function () {
+      previewTimer = null;
+      var key = JSON.stringify([choices.scenario, lastScreen.chosen.date, choices.check_first, optionId]);
+      if (!Object.prototype.hasOwnProperty.call(previewKnown, key)) {
+        var asIf = state.prepare(model, state.reduce(choices, { type: "choose_option", id: optionId }));
+        previewKnown[key] = asIf.map.option_marks.map(function (mark) { return mark.id; });
+      }
+      views.map.preview(previewKnown[key]);
+    }, 140);
+  };
 
   // ---- Keys for a live demo ----
   // Space: play or pause the dates. Left and right: the date before and

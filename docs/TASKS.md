@@ -124,6 +124,11 @@ what the demo needs:
    `--urban` (a built-up area). Flood water is blue colour under its hatch. Built-up areas are outlines made from
    the population grid (a model, said in the legend). On a far map only cities and towns are named. Your design
    files in `docs/design/` are not touched. `docs/decisions/029-the-map-as-a-road-map-offline-with-colour.md`.
+14. **Added 29 Nov, 01:08: motion on the page, in the views only (side branch `build-dimitar-design`, not yet in `build`).**
+   A button plays the four dates of Evros one after another; the lead number rolls to its new value and always
+   ends on the exact text of the results; beacons mark the unclear roads whose answer changes the numbers;
+   moving dashes mark the roads of the chosen option. Keys for the demo: Space, the arrows, 1 to 6.
+   `js/model.js`, `js/viewstate.js` and everything of yours are untouched.
 
 ## Rules that keep us moving
 

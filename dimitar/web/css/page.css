@@ -860,6 +860,77 @@ a:focus-visible,
 .has-view-transitions .panel-enter .column-side > [data-in] {
   animation: none;
 }
+/* ---- Beacons and moving dashes on the map (29 Nov 2026) ----
+   A beacon is a ring that grows and fades: only transform and opacity move,
+   so the browser draws it without laying the page out again. */
+@keyframes beacon-wave {
+  0% { transform: scale(0.6); opacity: 0.95; }
+  80% { transform: scale(3.4); opacity: 0; }
+  100% { transform: scale(3.4); opacity: 0; }
+}
+
+@keyframes dashes-march {
+  to { stroke-dashoffset: -14; }
+}
+
+.leaflet-marker-icon.beacon {
+  width: 0;
+  height: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.beacon-wave {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--yellow);
+  border-radius: 50%;
+  animation: beacon-wave 2s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.beacon-sample {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 2;
+  stroke-opacity: 0.8;
+}
+
+/* The roads that an option changes: short dashes that march along the road. */
+.option-flow {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-linecap: round;
+  stroke-dasharray: 2 12;
+  animation: dashes-march 700ms linear infinite;
+}
+
+.option-flow.option-preview {
+  stroke: var(--text);
+}
+
+@media screen {
+  .main:not([data-panel="options"]) .option-flow:not(.option-preview) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beacon-wave {
+    animation: none;
+    transform: scale(1.8);
+    opacity: 0.7;
+  }
+
+  .option-flow {
+    animation: none;
+  }
+}
 /* ---- Motion: little, short, and only as an answer to what the user did ----
    The part of a tab rises in; the bars of the dates grow once; the ring of the
    picked road breathes; a road answers the pointer. Nothing moves by itself
@@ -2523,6 +2594,8 @@ thead th.col-chosen {
   .tab-notes,
   .map-chips,
   .player,
+  .beacon,
+  .option-flow,
   .map-info:not(.has-pick) {
     display: none;
   }

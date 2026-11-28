@@ -168,6 +168,8 @@
       legendFold: legendFold,
       renderers: renderers,
       group: L.layerGroup().addTo(map),
+      previewGroup: L.layerGroup().addTo(map),   // the roads of an option under the pointer
+      lastSections: [],                           // the sections of the last drawing, for that preview
       named: [],        // the dots of the places whose names are drawn, in the order of the screen object
       bounds: null,     // the area of the screen object that was drawn last
       fitted: null,     // the area and the size of the field at the last fit
@@ -372,6 +374,57 @@
         pane: "nh-labels", interactive: false, keyboard: false,
         icon: k.L.divIcon({ className: "river-label", html: label, iconSize: null })
       }).addTo(k.group);
+    });
+  }
+
+  // The middle of a line, for a mark: display work, as in the view state.
+  function middle(line) {
+    if (line.length === 2) {
+      return [(line[0][0] + line[1][0]) / 2, (line[0][1] + line[1][1]) / 2];
+    }
+    return line[Math.floor(line.length / 2)];
+  }
+
+  // Beacons: a slow pulse on the unclear roads whose answer changes the
+  // numbers of the date (the rows that "check first" puts first), and on the
+  // place of each record of a scenario shown from its folder. They mark what
+  // the screen object already says; they add no claim of their own.
+  var BEACON_TEXT = "Pulsing ring: an unclear road whose answer changes the numbers of this date";
+  function drawBeacons(k, screen, view) {
+    var points = [];
+    var check = screen.check_first;
+    var fromCheck = 0;
+    if (check && check.show && check.regrouped) {
+      var byId = {};
+      view.sections.forEach(function (section) { byId[section.id] = section; });
+      check.items.forEach(function (item) {
+        if (item.changes && byId[item.section]) {
+          points.push(middle(byId[item.section].line));
+          fromCheck += 1;
+        }
+      });
+    }
+    view.markers.forEach(function (marker) { points.push(marker.position); });
+    points.forEach(function (point) {
+      k.L.marker(swap(point), {
+        pane: "nh-marks", interactive: false, keyboard: false,
+        icon: k.L.divIcon({ className: "beacon", html: dom.el("span", "beacon-wave"), iconSize: null })
+      }).addTo(k.group);
+    });
+    return fromCheck;
+  }
+
+  // Moving dashes along the roads that an option changes: for the chosen
+  // option (on its tab), and as a preview for the option under the pointer.
+  function drawFlow(k, sections, ids, group, extraClass) {
+    sections.forEach(function (section) {
+      if (ids.indexOf(section.id) === -1) {
+        return;
+      }
+      k.L.polyline(swap(section.line), {
+        pane: "nh-sections", renderer: k.renderers.sections, weight: 4, opacity: 1,
+        className: "option-flow" + (extraClass ? " " + extraClass : ""), interactive: false
+      }).addTo(group);
     });
   }
 
@@ -699,6 +752,9 @@
     if (view.picked) {
       states.appendChild(legendEntry(ringSample("pick-ring pick-ring-sample"), view.picked_text));
     }
+    if (k.beaconsFromCheck > 0) {
+      states.appendChild(legendEntry(ringSample("beacon-sample"), BEACON_TEXT));
+    }
     k.legend.appendChild(states);
 
     // The kinds of road, the rivers and the border: what is drawn under the statuses.
@@ -808,9 +864,25 @@
     drawSections(k, view.sections);
     drawMarkers(k, view.markers);
     drawOptionMarks(k, view.option_marks);
+    drawFlow(k, view.sections, view.option_marks.map(function (mark) { return mark.id; }), k.group, "");
+    k.previewGroup.clearLayers();
+    k.lastSections = view.sections;
+    k.beaconsFromCheck = drawBeacons(k, screen, view);
     drawPicked(k, view.picked);
     drawPlaces(k, view.places);
     drawRoadLabels(k, view.road_labels);
     drawLegend(k, view);
+  };
+  // The roads that an option would change, shown while the pointer is over
+  // its row; an empty list takes the preview away. The ids come from the
+  // wiring (js/app.js), which asks the view state for them.
+  views.map.preview = function (ids) {
+    if (!kept) {
+      return;
+    }
+    kept.previewGroup.clearLayers();
+    if (ids && ids.length) {
+      drawFlow(kept, kept.lastSections, ids, kept.previewGroup, "option-preview");
+    }
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
