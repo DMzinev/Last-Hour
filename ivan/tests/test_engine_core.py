@@ -164,6 +164,19 @@ class CostOfAState(unittest.TestCase):
         result = state_cost(NETWORK, {"X1": "closed", "X2": "closed", "BC": "open"}, traffic, PLACES, "A", SETTINGS)
         self.assertIsNone(result["totals"]["vehicles_per_day_with_no_route"])
 
+    def test_a_modelled_corridor_has_its_own_line_and_never_enters_the_counted_one(self):
+        """Requirement C4, decision 023: the gravity line stands apart."""
+        statuses = {"X1": "open", "X2": "closed", "BC": "open"}
+        counted = state_cost(NETWORK, statuses, TRAFFIC, PLACES, "A", SETTINGS)["totals"]
+        modelled_row = {"corridor": "AC-model", "from": "A", "to": "C", "vehicles_per_day": 1000, "modelled": True}
+        both = state_cost(NETWORK, statuses, TRAFFIC + [modelled_row], PLACES, "A", SETTINGS)["totals"]
+        self.assertEqual(both["detour_cost_eur"], counted["detour_cost_eur"])
+        self.assertIsNone(counted["modelled"])
+        # A - C via B: +10 min, +7 km for 1,000 vehicles: 2,000 EUR lost time, 2,100 EUR extra km.
+        self.assertAlmostEqual(both["modelled"]["lost_time_eur"], 2000)
+        self.assertAlmostEqual(both["modelled"]["extra_km_eur"], 2100)
+        self.assertEqual(both["modelled"]["vehicles_per_day_with_no_route"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

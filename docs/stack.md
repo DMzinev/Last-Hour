@@ -45,6 +45,8 @@ unconfirmed licences stay "to verify".
 | Code | networkx (`https://networkx.org`) | The road network as a graph: in the tests of the data work, and inside OSMnx (it comes with it) | Dimitar | Open, no key | BSD-3-Clause (to verify) | in use | – | None; OSMnx needs it |
 | Code | Leaflet 1.9.4, the single-file build (`https://leafletjs.com`; files from `https://unpkg.com/leaflet@1.9.4/dist/`) | Draws the map of the page from our own map file. No background map from the internet. Stored in `dimitar/web/vendor/` | Dimitar | Open, no key; two files downloaded once on 28 Nov 2026 with Dimitar's yes; nothing is loaded from the internet when the page runs | BSD-2-Clause (its licence file is stored next to it) | in use | – | The map is left out and the page shows the numbers only |
 | Code | Node.js 24 (`https://nodejs.org`) | Runs the tests of the page's middle layer (`node --test`), nothing else. Not needed to open the page | Dimitar | Open, no key; installed on the developer's computer | MIT (to verify) | in use | – | The tests are read by a person |
+| Data | "Gabrovo - Shipka Highway Project, Cost Benefit Analysis", AECOM, May 2012 (`https://forthenature.org/files/modules/8665/Gabrovo_-_Shipka_CBA_Report_120510.pdf`) | Traffic on road I-5 (table 5.1; Gabrovo, C4); car running cost per km (table 7.4); for the gravity estimate (task T12): the car trips of Bulgaria's national model in 2008 and the mean trip length by purpose (table 4.1), and the 12-hour to 24-hour factor 480 (p. 120) | Ivan | Open download, no key (opened again on 28 Nov 2026; kept outside the repository) | to verify: a report written for an EU funding application; we quote figures with the source | in use | **Modelled** (the outputs of a traffic model fitted to counts) | Corridors with no count stay "unknown, no euros" |
+| Data | Eurostat, table `demo_pjan` (population on 1 January) | Bulgaria's population on 1 Jan 2025, 6,437,360, for the trip rate per resident of the gravity estimate (task T12) | Ivan | Open API, no key (one request on 28 Nov 2026) | to verify (Eurostat reuse policy) | in use | Observed (statistics) | The value is written in the settings with its source |
 
 Reference only, not used in the product: the design rules were read from the open skills `heydamir/unslop`
 (CC BY 4.0), `Nutlope/hallmark` (MIT) and `felipebasurto/unslop-ui` (MIT). Nothing was installed or copied.
@@ -83,7 +85,7 @@ The data work and the page will add their own rows (a reader for the flood and p
 - The licence of the Geofabrik extracts (OSM data, ODbL expected).
 - Rows still missing from this register: the Python libraries of the plan and the organisational platforms.
 - Rows to add before first use (decision 014): the EU handbook on the external costs of transport (money values);
-  the Gabrovo - Shipka cost-benefit report (traffic on road I-5); `traffic.api.bg` of the Road Infrastructure
+  `traffic.api.bg` of the Road Infrastructure
   Agency; Leaflet (licence to verify). Their links are in `docs/spec/2026-11-28-final-idea.md`, section 9.
 - Not yet in the Galileo row of section 1: the report fields `gnss_constellations`, `galileo_used`,
   `osnma_status`, `position_accuracy_m` (self-declared); the GPX detour export (own code; P3 in plan

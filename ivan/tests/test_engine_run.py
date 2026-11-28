@@ -162,6 +162,48 @@ class WorkedExampleRun(unittest.TestCase):
         self.assertAlmostEqual(option["detour_cost_eur"]["likely"], 12360, places=6)
         self.assertGreater(option["detour_cost_eur"]["p50"], 12360)
 
+    def test_c4_the_gravity_line_stands_apart_and_moves_no_counted_figure(self):
+        """Task T12: with the two gravity settings the file holds a Modelled line beside the counted one.
+        Toy values for the test only: Town A gets 1,000 people in a copy of the folder, so that its pairs
+        drive over X1 and X2. B - C drives over its own section BC, which nothing touches, so it is not written."""
+        folder = folder_in_todays_form(self.target / "gravity")
+        places = read(folder / "places.json")
+        places[0]["people"] = 1000
+        write(folder / "places.json", places)
+        settings = json.loads(json.dumps(self.settings))
+        settings["car_trips_per_resident_per_day"] = {"low": 0.2, "likely": 0.25, "high": 0.3,
+                                                      "label": "Assumed", "source": "test"}
+        settings["mean_trip_km"] = {"low": 11.5, "likely": 12, "high": 12.5, "label": "Assumed", "source": "test"}
+        result = run(folder, settings)
+        self.assertEqual(result["gravity"]["places_left_out"], [])
+        self.assertEqual([row["corridor"] for row in result["traffic"] if row["kind"] == "gravity"],
+                         ["gravity-A-B", "gravity-A-C"])
+        # The counted figures and the ranking are those of the example (requirement C7).
+        for with_gravity, without in zip(result["options"], self.result["options"]):
+            self.assertEqual(with_gravity["detour_cost_eur"], without["detour_cost_eur"])
+            self.assertEqual(with_gravity["vehicle_days_with_no_route"], without["vehicle_days_with_no_route"])
+            self.assertEqual(with_gravity["rank"], without["rank"])
+            self.assertEqual(with_gravity["modelled"]["traffic_label"], "Modelled")
+        states = {state["id"]: state["totals"] for state in result["states"]}
+        shown = {date["state"] for date in result["scenario"]["dates"]}
+        shown |= {step["state"] for option in result["options"] for step in option["steps"]}
+        self.assertTrue(all(states[state]["modelled"]["traffic_label"] == "Modelled" for state in shown))
+        self.assertTrue(any(states[state]["modelled"]["detour_cost_eur_per_day"]["likely"] > 0 for state in shown))
+        # The gravity corridors are not in a state's `corridors` (counted only); its line lists the costliest.
+        self.assertFalse(any(row["corridor"].startswith("gravity") for state in result["states"]
+                             for row in state["corridors"]))
+        tops = [states[state]["modelled"]["top_corridors"] for state in shown]
+        self.assertTrue(any(tops))
+        for line in (line for top in tops for line in top):
+            self.assertEqual(sorted(line), ["corridor", "detour_cost_eur", "extra_km", "extra_minutes", "route",
+                                            "vehicles_per_day"])
+        # The states of "check first" get no gravity line: it is never used there (requirement C4).
+        answers = {entry[side]["state"] for entry in result["check_first"] for side in ("if_closed", "if_open")}
+        self.assertTrue(answers - shown)
+        self.assertTrue(all(states[state]["modelled"] is None for state in answers - shown))
+        # The check against the counted corridors: one entry per corridor with a figure.
+        self.assertEqual([check["corridor"] for check in result["gravity"]["checks"]], ["AB", "AC", "BC"])
+
     def test_o1_each_date_gets_its_own_ranked_options(self):
         folder = folder_in_todays_form(self.target / "two-dates")
         scenario = read(folder / "scenario.json")

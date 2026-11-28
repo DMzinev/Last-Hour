@@ -35,6 +35,20 @@
   "label": "Assumed",
   "source": "docs/SPEC.md, requirement P3; the limit of Pregnolato et al. 2017 (found through a search summary, not opened)"
  },
+ "car_trips_per_resident_per_day": {
+  "low": 0.2715,
+  "likely": 0.2715,
+  "high": 0.2715,
+  "label": "Modelled",
+  "source": "Car trips between zones of Bulgaria's national transport model, 2008: 1,329,144 vehicles in a 12-hour weekday (Gabrovo - Shipka report, AECOM 2012, table 4.1), x 480/365 for a 24-hour average day (its annualisation factor, p. 120, from CRLB counts of June 2005), / 6,437,360 people of Bulgaria on 1 Jan 2025 (Eurostat demo_pjan, read 28 Nov 2026; the latest year, Ivan's choice in chat). Trips inside one model zone are not in the table, so the rate leaves out short trips between neighbouring villages."
+ },
+ "mean_trip_km": {
+  "low": 10.2,
+  "likely": 18.9,
+  "high": 27.8,
+  "label": "Modelled",
+  "source": "Average person trip length by car in Bulgaria, 2008: commuting 10.2, all purposes 18.9, leisure 27.8 km (Gabrovo - Shipka report, AECOM 2012, table 4.1). Low and high are the shortest and longest purpose, our convention for the range. The gravity model's distance parameter is fitted so that its mean trip equals this value."
+ },
  "repeats": 1000,
  "seed": 20261128
 }

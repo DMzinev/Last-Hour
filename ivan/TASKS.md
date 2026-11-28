@@ -6,19 +6,17 @@
 
 ## Now
 
-- **Next task:** T12 (gravity for roads with no count). T6e is done (see its row); Tsarevo still has no euros
-  because no road of it has a traffic figure, and T12 is what gives it one.
-  Before T12, open the AECOM report, table 5.1 (`docs/spec/2026-11-28-final-idea.md`, sources): it gives I-5 by
-  section, 1,788 to 9,205 vehicles a day in 2008. If a section runs through the city, it prices the city bridges as
-  a transport study (C4) with no gravity model (decision 030).
-- **First prompt:** `Read docs/SPEC.md and ivan/TASKS.md and continue with task T12.`
+- **Next task:** T5c (the stylesheet and specimen page), after Ivan's yes on T5d. T12 is done (see its row).
+- **First prompt:** `Read docs/SPEC.md and ivan/TASKS.md and continue with task T5c.`
 - **Done on 28 Nov:** T1b (the example results file), T10 (the business calculator), T3, T11 (the business
   section, a page of its own: open `ivan/calc/business.html` and choose `contracts/worked-example.results.json`).
   T5d is drawn and waits for Ivan's yes.
 
 ## Waiting on Ivan
 
-- **Tell Dimitar about three files of his** (28 Nov, decision 029): the Hemus option in `dimitar/data/recipes/gabrovo-hypothetical.json` and `options.json`, and his test `test_gabrovo_folder.py` extended to it (not run here: no pytest). The notes of his `scenario.json` still say "six bridges".
+- **Tell Dimitar the results file changed** (28 Nov, T12, `contract_version` 2): each state's and option's `modelled`
+  line (null in "check first"), the block `gravity`; a state's `corridors` stay counted only. His page does not show
+  the modelled line yet. Also **three files of his** (decision 029): the Hemus option in `dimitar/data/recipes/gabrovo-hypothetical.json` and `options.json`, and his test `test_gabrovo_folder.py` extended to it (not run here: no pytest). The notes of his `scenario.json` still say "six bridges".
 - **Tell Dimitar that `build` is pushed** (28 Nov): the specification from version 4 on, decisions 018-023, the
   engine, the example results file and the business section. The remote also has a branch `build-dimitar` that
   nobody on this machine has read.
@@ -62,7 +60,7 @@ Status: `to do`, `in progress`, `blocked`, `done`. Time boxes are from plan revi
 | I1 | T5c | The look of decision 022 (dark dashboard; white print view) as one stylesheet and a specimen page, lifted from the sketches in `docs/design/canvas/` | S12 | 30 | T5d | `ivan/design/specimen.html` shows every element of `docs/design/DESIGN.md`, section 7, with its class name, with the network off | polish | to do |
 | I2 | T3 | Engine, part 1: status of sections, cost of one state in three parts | P1-P3, C1-C3, C7-C10 | 150 | T1c | The worked example and the automatic tests pass | judgement | done 28 Nov: `ivan/engine/status.py`, `cost.py` and `run.py`; 30 tests pass (`python3 -m unittest ivan/tests/test_engine_core.py ivan/tests/test_engine_run.py`). The command: `python3 -m ivan.engine.run <scenario folder> --settings <settings file>`. Not tried by a person yet |
 | I2 | T4 | Engine, part 2: traffic per corridor (decision 019), ranges, options, "check first", the results file | C4-C6, C11, O1, O3-O6, H4 | 150 | T3; the Evros folder (T2a) | `ivan/results/evros-2026.json` exists. A person recomputes one corridor by hand from the results file (C10); the difference to the two earlier trials is written down (C11) | judgement | **done** 28 Nov (C11 in `docs/log/2026-11-28-session-log.md`) |
-| I2 | T12 | Traffic on a road with no count from a gravity model, scaled to the counted road; its distance parameter with a range from a published source (decision 023) | C4 | 90 | T4; a real scenario folder; the source of the parameter; `docs/SPEC.md` changed first | The results file holds a modelled line apart from the counted one, labelled Modelled | judgement | to do |
+| I2 | T12 | Traffic on a road with no count from a gravity model, scaled to the counted road; its distance parameter with a range from a published source (decision 023) | C4 | 90 | T4; a real scenario folder; the source of the parameter; `docs/SPEC.md` changed first | The results file holds a modelled line apart from the counted one, labelled Modelled | judgement | done 28 Nov: `ivan/engine/gravity.py`; the three results files hold `gravity` and a `modelled` line per state and option (`traffic_label` Modelled); the ranking stays on the counted line. Checks: Evros count 4,954, model 4,087; Gabrovo I-5 study 1,788, model 993. Tsarevo now has modelled euros. 54 tests pass. Not tried by a person. Open: `docs/backlog.md`, four T12 lines |
 | I3 | T6e | Engine runs for Tsarevo and Gabrovo: one comparison each; our traffic on road I-5 against the report's range | O1, O2, C4 | 30 | T4; the two folders (T6b, T6c) | Two results files; the Gabrovo file says "Hypothetical scenario" | routine | done 28 Nov: `ivan/results/tsarevo-2023.json` and `gabrovo-hypothetical.json` with `ivan/settings/bulgaria.settings.json`. Gabrovo: banner in the file; I-5 uses the report's 1,788 (1,788-2,215) vehicles a day; the Galileo report is accepted (X7). The six centre bridges cost 0 (off the route of I-5); the added option "Hemus boulevard (road I-5) closed" costs 109 euros a day (96-130), decision 029. Tsarevo: the engine now reads `records_on_some_dates` and `steps_start_from` (two bugs): 5 Sep has 480 people cut off (Sinemorets, Rezovo), as the folder's own check says; the options cut nobody off and have no euros (no traffic figure) |
 
 - Slice I2 is size M, with one review after T4. The plan file `docs/plan/2026-11-28-ivan-engine.md` was never

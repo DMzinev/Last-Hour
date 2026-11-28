@@ -26,9 +26,10 @@ from pathlib import Path
 from typing import Any
 
 from ivan.engine.cost import corridor_euros, state_cost
+from ivan.engine.gravity import gravity_corridors
 from ivan.engine.status import section_status
 
-CONTRACT_VERSION = 1
+CONTRACT_VERSION = 2  # 2: the gravity estimate (`gravity`, `modelled` lines; requirement C4)
 
 # From the strongest to the weakest way of knowing a number (docs/SPEC.md, section 2).
 LABELS = ["Observed", "Derived", "Modelled", "Declared", "Assumed"]
@@ -212,13 +213,15 @@ class _Run:
 
         self.traffic = [
             {"corridor": row["id"], "from": row["from"], "to": row["to"],
-             "vehicles_per_day": row["vehicles_per_day"]["value"]}
+             "vehicles_per_day": row["vehicles_per_day"]["value"], "modelled": row.get("kind") == "gravity"}
             for row in data["traffic"]
         ]
         self.traffic_rows = {row["id"]: row for row in data["traffic"]}
+        self.counted_traffic = [row for row in self.traffic if not row["modelled"]]
+        self.has_gravity = len(self.counted_traffic) < len(self.traffic)
         # Convention, not a requirement: "the main corridor" of requirement C6 is the one with the most
-        # traffic; of two equal ones, the first in traffic.json.
-        counted = [row for row in self.traffic if row["vehicles_per_day"] is not None]
+        # counted traffic; of two equal ones, the first in traffic.json. A gravity corridor is never it.
+        counted = [row for row in self.traffic if row["vehicles_per_day"] is not None and not row["modelled"]]
         self.main_corridor = max(counted, key=lambda row: row["vehicles_per_day"])["corridor"] if counted else None
 
         unit_values = VARIED + ("people_per_car", "slow_speed_kmh")
@@ -258,6 +261,7 @@ class _Run:
             report["section"]: report for report in self.field_reports if report["verdict"] == "accepted"
         }
 
+        self.modelled_runs = {}  # state id -> (lost time, extra km, no route) per repeat of the gravity line
         self.states = {}      # state id -> the state as it is written to the file
         self.state_ids = {}   # (date, statuses that are not "open") -> state id
         self.runs = {}        # state id -> per repeat: lost time, extra km, vehicles with no route
@@ -297,6 +301,58 @@ class _Run:
                 f"Position error {record['position_error_m']} m is below half the {round(nearest)} m to the "
                 "nearest other candidate crossing"}
 
+    def add_modelled(self, row, sums, changed):
+        """Add one gravity corridor of a state to the modelled sums, per repeat, if its route changes.
+
+        A corridor whose route does not change costs nothing and is left out. `changed` gets one short row
+        per corridor that does change, with the factors of its most likely euros (requirement C10).
+        """
+        if row["route"] and not row["extra_minutes"] and not row["extra_km"]:
+            return
+        lost_time, extra_km, no_route = sums
+        corridor = row["corridor"]
+        line = {"corridor": corridor, "vehicles_per_day": row["vehicles_per_day"], "route": row["route"],
+                "extra_minutes": row["extra_minutes"], "extra_km": row["extra_km"], "detour_cost_eur": None}
+        changed.append(line)
+        if not row["route"]:
+            for repeat, (_, vehicles) in enumerate(self.draws):
+                no_route[repeat] += vehicles[corridor]
+            return
+        for repeat, (values, vehicles) in enumerate(self.draws):
+            time, km = corridor_euros(vehicles[corridor], row["extra_minutes"], row["extra_km"], values)
+            lost_time[repeat] += time
+            extra_km[repeat] += km
+            if repeat == 0:
+                line["detour_cost_eur"] = time + km
+
+    def modelled_totals(self, state_id, sums, cost_totals, changed):
+        """The gravity line of a state (requirement C4): its own detour cost and vehicles with no route, and
+        the corridors that cost most. None when the run has no gravity corridors. Never added to the counted
+        totals."""
+        if not self.has_gravity:
+            return self.no_modelled_line(state_id)
+        lost_time, extra_km, no_route = sums
+        self.modelled_runs[state_id] = (lost_time, extra_km, no_route)
+        return {
+            "lost_time_eur": _range(lost_time),
+            "extra_km_eur": _range(extra_km),
+            "detour_cost_eur_per_day": _range([a + b for a, b in zip(lost_time, extra_km)]),
+            "vehicles_per_day_with_no_route": cost_totals["vehicles_per_day_with_no_route"],
+            "corridors_changed": len(changed),
+            # Ten corridors, by the ranking of O1: those with no route first, then the largest most likely
+            # detour cost. The vehicles of every pair are in the block `traffic`.
+            "top_corridors": sorted(changed, key=lambda line: (line["route"], -(line["detour_cost_eur"] or 0)))[:10],
+            # The weakest label of its inputs, as everywhere; traffic_label says where the traffic comes from.
+            "label": weakest(["Modelled", self.unit_label]),
+            "traffic_label": "Modelled",
+            "source": "Engine: the sum of the gravity corridors of this state (block `gravity`); an estimate, "
+                      "never added to the counted figures and not used for the ranking",
+        }
+
+    def no_modelled_line(self, state_id):
+        self.modelled_runs[state_id] = None
+        return None
+
     def deciding_on(self, date, section):
         """The accepted report that decides a section on a date, or None."""
         record = self.deciding.get(section)
@@ -322,7 +378,7 @@ class _Run:
             )
         return statuses
 
-    def state(self, date, statuses, planned=(), name=None):
+    def state(self, date, statuses, planned=(), name=None, modelled=True):
         """Return the id of the state with these statuses on this date. A new state is costed once.
 
         In:
@@ -330,6 +386,9 @@ class _Run:
           planned   the sections whose status is a plan or a "what if", not something seen: set by an option
                     step, or the answer tried for "check first". They get no evidence.
           name      a name for the state; without one it is named by its statuses
+          modelled  False for the states of "check first": they get no gravity line (null), because routing
+                    every place for each of Evros's ~1,300 such states takes hours, and the line is never
+                    used for the ranking or for "check first" (requirement C4)
         The routes are searched once, with the most likely values. The repeats only redo the arithmetic
         (docs/SPEC.md, section 4.4).
         """
@@ -340,13 +399,22 @@ class _Run:
         state_id = f"S{len(self.states)}"
         self.state_ids[key] = state_id
 
-        cost = state_cost(self.network, statuses, self.traffic, self.places, self.scenario["main_town"], self.likely)
+        traffic = self.traffic if modelled else self.counted_traffic
+        cost = state_cost(self.network, statuses, traffic, self.places, self.scenario["main_town"], self.likely)
         draws = len(self.draws)  # the most likely values, then the repeats
+        # One set of sums per repeat for the counted corridors, one for the gravity corridors (requirement C4).
         lost_time, extra_km, no_route = [0.0] * draws, [0.0] * draws, [0.0] * draws
+        modelled_sums = ([0.0] * draws, [0.0] * draws, [0.0] * draws)
         corridors = []
+        # The gravity corridors whose route changes in this state. They are summed in the modelled line and
+        # not written in `corridors`: with them the Evros file was 32 MB (requirement X6: under 20 MB).
+        changed = []
         for row in cost["corridors"]:
             corridor = row["corridor"]
             traffic_row = self.traffic_rows[corridor]
+            if traffic_row.get("kind") == "gravity":
+                self.add_modelled(row, modelled_sums, changed)
+                continue
             out = dict(row)
             out["label"] = weakest([traffic_row["label"], traffic_row.get("ends_label", traffic_row["label"]),
                                     self.unit_label])
@@ -395,8 +463,10 @@ class _Run:
             "at_most": any(row["at_most"] and row["vehicles_per_day"] is not None for row in corridors),
             "extra_minutes_main_corridor": main["extra_minutes"] if main else None,
             "label": weakest(labels),
-            "source": "Engine: the sum of the corridors of this state; the people of places.json; "
+            "source": "Engine: the sum of the counted corridors of this state; the people of places.json; "
                       "the output per person of the region",
+            "modelled": self.modelled_totals(state_id, modelled_sums, cost["totals"]["modelled"], changed)
+            if modelled else self.no_modelled_line(state_id),
         }
 
         sections = []
@@ -467,7 +537,7 @@ class _Run:
             entry = {"date": date, "section": section}
             for side, answer in (("if_closed", "confirmed_closed"), ("if_open", "confirmed_open")):
                 answered = {**statuses, section: answer}
-                state_id = self.state(date, answered, planned={section})
+                state_id = self.state(date, answered, planned={section}, modelled=False)
                 entry[side] = {"state": state_id, "totals": self.states[state_id]["totals"],
                                "options": self.options(date, answered, checked=section)}
             entry["loss_if_wrong"] = {
@@ -502,7 +572,7 @@ class _Run:
                 planned.update(step["set"])
                 if checked is not None and statuses[checked] == "confirmed_open":
                     current[checked] = "confirmed_open"
-                state_id = self.state(date, current, planned)
+                state_id = self.state(date, current, planned, modelled=checked is None)
                 steps.append({"name": step["name"], "state": state_id, "days": step["days"]})
                 # A step's label is that of its days; a step of unknown length has no number to label.
                 labels += [step["label"]] if step["days"] is not None else []
@@ -513,6 +583,7 @@ class _Run:
             )
             detour = None if lost_time is None else [time + km for time, km in zip(lost_time, extra_km)]
             runs[option["id"]] = None if no_route is None or detour is None else list(zip(no_route, detour))
+            modelled = _modelled_option(self, steps, days)
 
             def over_the_days(field):
                 values = [self.states[step["state"]]["totals"][field] for step in steps]
@@ -537,10 +608,29 @@ class _Run:
                 "at_most": any(self.states[step["state"]]["totals"]["at_most"] for step in steps),
                 "label": weakest(labels),
                 "source": "Engine: the totals of the states of its steps x the days of each step",
+                "modelled": modelled,
             })
 
         _rank(rows, runs)
         return rows
+
+
+def _modelled_option(engine, steps, days):
+    """The gravity line of an option over its steps (requirement C4); not used for the ranking."""
+    if any(engine.modelled_runs[step["state"]] is None for step in steps):
+        return None  # no gravity in this run, or a state of "check first"
+    lost_time, extra_km, no_route = (
+        _weighted([engine.modelled_runs[step["state"]][part] for step in steps], days) for part in range(3)
+    )
+    if lost_time is None:
+        return None  # a step of unknown length
+    return {
+        "detour_cost_eur": _range([time + km for time, km in zip(lost_time, extra_km)]),
+        "vehicle_days_with_no_route": no_route[0],  # the most likely figure, as in the states
+        "label": weakest(["Modelled", engine.unit_label]),
+        "traffic_label": "Modelled",
+        "source": "Engine: the gravity line of the states of its steps x the days of each step",
+    }
 
 
 def _range_or_none(values):
@@ -657,6 +747,14 @@ def run(folder, settings):
     Out:  the results file as a dict (agreement B). The same inputs give the same dict.
     """
     data = read_folder(folder)
+    # The gravity estimate runs only when the settings name its two published values (requirement C4); the
+    # worked example's settings do not, so its results stay those of requirement C7.
+    gravity = None
+    if "car_trips_per_resident_per_day" in settings and "mean_trip_km" in settings:
+        touched = {row["section"] for row in data["flood"]["rows"]} | {row["section"] for row in data["records"]}
+        touched |= {section for option in data["options"] for step in option["steps"] for section in step["set"]}
+        rows, gravity = gravity_corridors(data["network"], data["places"], settings, touched, data["traffic"])
+        data["traffic"] = data["traffic"] + rows
     engine = _Run(data, settings)
     scenario = data["scenario"]
 
@@ -723,8 +821,14 @@ def run(folder, settings):
                 "label": row["label"],
                 "source": row["source"],
             }
-            for row in data["traffic"]
+            for row in data["traffic"] if row.get("kind") != "gravity"
+        ] + [
+            # A gravity row carries only what differs per pair; its source is that of the block `gravity`.
+            # With every field the Evros file passed 20 MB (requirement X6).
+            {key: row[key] for key in ("from", "to", "vehicles_per_day", "kind", "label")} | {"corridor": row["id"]}
+            for row in data["traffic"] if row.get("kind") == "gravity"
         ],
+        "gravity": gravity,
         "sections": sections,
         "places": place_rows,
         "states": states,

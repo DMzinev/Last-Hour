@@ -1,5 +1,5 @@
 {
- "contract_version": 1,
+ "contract_version": 2,
  "scenario": {
   "id": "worked-example",
   "name": "Worked example",
@@ -132,6 +132,7 @@
    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
   }
  ],
+ "gravity": null,
  "sections": [
   {
    "date": "day-0",
@@ -252,7 +253,8 @@
     "at_most": false,
     "extra_minutes_main_corridor": null,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": [
     {
@@ -382,7 +384,8 @@
     "at_most": false,
     "extra_minutes_main_corridor": null,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": [
     {
@@ -508,7 +511,8 @@
     "at_most": false,
     "extra_minutes_main_corridor": 20.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": [
     {
@@ -634,7 +638,8 @@
     "at_most": false,
     "extra_minutes_main_corridor": 0.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": [
     {
@@ -760,7 +765,8 @@
     "at_most": false,
     "extra_minutes_main_corridor": 15.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": [
     {
@@ -886,7 +892,8 @@
     "at_most": false,
     "extra_minutes_main_corridor": 15.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": [
     {
@@ -992,7 +999,8 @@
     "at_most": false,
     "extra_minutes_main_corridor": null,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": [
     {
@@ -1118,7 +1126,8 @@
     "at_most": false,
     "extra_minutes_main_corridor": 20.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": [
     {
@@ -1244,7 +1253,8 @@
     "at_most": false,
     "extra_minutes_main_corridor": 20.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": null,
    "places": null
@@ -1348,7 +1358,8 @@
     "at_most": false,
     "extra_minutes_main_corridor": 0.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": null,
    "places": null
@@ -1452,7 +1463,8 @@
     "at_most": false,
     "extra_minutes_main_corridor": 15.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": null,
    "places": null
@@ -1507,6 +1519,7 @@
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
+   "modelled": null,
    "rank": 1,
    "ranked_by": [
     "vehicle-days with no route",
@@ -1560,6 +1573,7 @@
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
+   "modelled": null,
    "rank": 2,
    "ranked_by": [
     "vehicle-days with no route",
@@ -1613,6 +1627,7 @@
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
+   "modelled": null,
    "rank": 3,
    "ranked_by": [
     "vehicle-days with no route",
@@ -1657,7 +1672,8 @@
      "at_most": false,
      "extra_minutes_main_corridor": null,
      "label": "Assumed",
-     "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+     "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+     "modelled": null
     },
     "options": [
      {
@@ -1708,6 +1724,7 @@
       "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
+      "modelled": null,
       "rank": 1,
       "ranked_by": [
        "vehicle-days with no route",
@@ -1761,6 +1778,7 @@
       "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
+      "modelled": null,
       "rank": 2,
       "ranked_by": [
        "vehicle-days with no route",
@@ -1814,6 +1832,7 @@
       "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
+      "modelled": null,
       "rank": 3,
       "ranked_by": [
        "vehicle-days with no route",
@@ -1855,7 +1874,8 @@
      "at_most": false,
      "extra_minutes_main_corridor": 20.0,
      "label": "Assumed",
-     "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+     "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+     "modelled": null
     },
     "options": [
      {
@@ -1906,6 +1926,7 @@
       "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
+      "modelled": null,
       "rank": 1,
       "ranked_by": [
        "vehicle-days with no route",
@@ -1959,6 +1980,7 @@
       "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
+      "modelled": null,
       "rank": 2,
       "ranked_by": [
        "vehicle-days with no route",
@@ -2012,6 +2034,7 @@
       "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
+      "modelled": null,
       "rank": 3,
       "ranked_by": [
        "vehicle-days with no route",
