@@ -420,24 +420,24 @@ a:focus-visible,
   gap: var(--space-2) var(--space-4);
 }
 
-/* The dates stand on one line; where it has no room it scrolls sideways,
-   and no label of a date is broken. */
+/* Every date is in sight, always: the dates share the line in equal parts.
+   The date itself never breaks; where the line is short, the words under it
+   (the satellite and the hour) may run on to a second line. A date hidden
+   behind a sideways scroll was seen on 28 Nov 2026 and is not wanted. */
 .timeline-dates {
   display: flex;
   flex: 1 1 auto;
   gap: var(--space-2);
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: thin;
 }
 
 .date-button {
   display: flex;
-  flex: 1 0 auto;
+  flex: 1 1 0;
   flex-direction: column;
   justify-content: center;
+  min-width: 0;
   min-height: 44px;
-  white-space: nowrap;
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--muted);
   border-radius: var(--radius-control);
@@ -463,6 +463,7 @@ a:focus-visible,
 
 .date-sub {
   font-size: var(--size-legend);
+  line-height: 1.25;
   color: var(--muted);
 }
 
@@ -1729,6 +1730,15 @@ thead th.col-chosen {
 
   .second {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The dates two to a line, so that each keeps room for its words. */
+  .timeline-dates {
+    flex-wrap: wrap;
+  }
+
+  .date-button {
+    flex: 1 1 40%;
   }
 
   .strip-row {
