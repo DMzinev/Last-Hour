@@ -51,8 +51,17 @@ Reference only, not used in the product: the design rules were read from the ope
 - Owners for every row above.
 - The licence of Sofia Sans and whether it is loaded from Google Fonts or self-hosted.
 - The licences and terms of GFM, GHS-POP and Eurostat data.
-- The licence and terms of Copernicus EMS products, and the attribution text to use.
-- The terms of Sentinel-1 data and of the CDSE services (account, Jupyter, compute).
+- The licence and terms of Copernicus EMS products, and the attribution text to use. The submission needs it
+  (team guide: "© Copernicus EMS").
+- The terms of Sentinel-1 data and of the CDSE services (account, Jupyter, compute). The 28 Nov summary
+  (section 4.2) also names Copernicus Browser.
 - Which phone app shows the Galileo satellites used in a fix: GPSTest or GnssLogger.
 - The licence of the Geofabrik extracts (OSM data, ODbL expected).
 - Rows still missing from this register: the Python libraries of the plan and the organisational platforms.
+- Rows to add before first use (decision 014): the EU handbook on the external costs of transport (money values);
+  the Gabrovo - Shipka cost-benefit report (traffic on road I-5); `traffic.api.bg` of the Road Infrastructure
+  Agency; Leaflet (licence to verify). Their links are in `docs/spec/2026-11-28-final-idea.md`, section 9.
+- Not yet in the Galileo row of section 1: the report fields `gnss_constellations`, `galileo_used`,
+  `osnma_status`, `position_accuracy_m` (self-declared); the GPX detour export (own code; P3 in plan
+  revision 4). Status: one measured report planned on a Yantra bridge in Gabrovo; all other reports are
+  replays, labelled. No OSNMA claim.

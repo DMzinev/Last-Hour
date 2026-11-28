@@ -18,6 +18,11 @@
 | 5 | Take the plan from the `prototype` branch; follow it; compare with our proposal; refine; look for extensions that do not add complexity | The teammate's review read in full and copied to the local folder unchanged. Comparison written: `docs/reviews/2026-11-28-refinement-of-plan-review.md`. A/B test finished for Evros | No decision at this step |
 | 6 | Follow the colleague's plan without bloating it; floods and indirect costs, with depth and precision; simple for professional organisations (state institutions and private companies); interface: qualitative on the map, quantitative in charts and tables for breakdown | Three questions. The message said "direct costs" (преките разходи); the question clarified it | **Decision 009**: indirect costs only, with water depth; no hospital access; NACH only if time; breakdown by cost type. A proposal for the screen: `docs/spec/2026-11-28-interface-concept.md` |
 | 7 | Push the decision notes of the whole session and the latest refined plan to GitHub, without conflicts with the teammate's files, objectively and without filling gaps | This log; wording of earlier records corrected (section 5); one commit on `prototype` | The teammate's files are not changed |
+| 8 | Where does the data for the gravity model and the Monte Carlo come from? Save the answer locally | Existing documents searched; summary written: `docs/spec/2026-11-28-model-input-sources.md` | No decision. Only the road network is real data; the population source, trip rate, decay, value of time, cost per km and durations are assumed. Gaps listed in the note |
+| 9 | How do we use Galileo and Copernicus, and which parts? Save the gaps locally | Existing documents searched (stack, decisions, plan, refined spec, 28 Nov summary). Gaps added to `docs/stack.md` section 4 and section 6 below | No decision. Copernicus gives the flood extent and depth; Galileo only the crew position in the field report |
+| 10 | Combine all the information into one final version of the idea: data, the two models, the business model, what Copernicus and Galileo offer; take the open decisions | Documents, journal and trial data read; public sources checked on 28 Nov 2026. Written: `docs/spec/2026-11-28-final-idea.md` | **Decision 014** (a team member's instruction: "take the best decisions"): thirteen points, in its section 0. Point 7, the early cut, waits for the other developer. Sources opened and read are marked Checked in the file |
+| 11 | A mentor's feedback: the users and the use case are too narrow, a "five in one" competitor could push us aside, a subscription is not effective. Widen to institutions and ordinary people without adding functions; keep it easy to use; a summary document for the team | Further sources searched. Section 6 of `docs/spec/2026-11-28-final-idea.md` rewritten (version 5). A Bulgarian summary written outside the repository | **Decision 015**: three audiences on one map; two ways to pay (per job, or a yearly plan for continuous use); two small additions (a view for residents, a closures file for navigation apps) |
+| 12 | Four gaps remained (two assumed inputs, trial figures, old counts, no price amounts): find a way to close them with our own methods; save all the decisions | Section 8b added to `docs/spec/2026-11-28-final-idea.md`; the Bulgarian summary updated | **Decision 016**: five rules (fit to the two counts; limits for a trip that cannot be made; the product code repeats the trial; the age of the counts as an uncertain input; the price rule). Nothing is computed yet |
 
 ## 2. Decisions
 
@@ -93,7 +98,13 @@ Full tables and limits: `docs/experiments/2026-11-28-ab-robustness-results.md`. 
   - whether to cancel the Tsarevo Sentinel-1 time box;
   - the population source (GHS-POP or OSM);
   - the upload time before the 15:00 deadline;
-  - who owns each track and the Tsarevo closure list.
+  - who owns each track and the Tsarevo closure list;
+  - the 28 Nov summary (`obobshtenie-28-noemvri.docx`, section 8) drops our own Sentinel-1 maps and the
+    separate app (notebook with a map instead), and adds one measured Galileo report on a Yantra bridge.
+    Settled since (section 7 below): plan revision 4 and decision 011 cancel the own Sentinel-1 maps and keep
+    the measured Galileo report (task T6d in `docs/TASKS.md`). The summary's "notebook with a map" does not
+    match them: revision 4 and `docs/SPEC.md` (S1) build one static page;
+  - who records the measured Galileo report, with which phone app, and when (`docs/SPEC.md`, question Q5).
 - **To verify:**
   - the 0.3 m threshold and the low speed below it (Pregnolato et al. 2017);
   - the NACH formula (Hillier, Yang and Turner 2012);
