@@ -135,6 +135,11 @@ headline (rise of total travel cost in the area) needs all trips, so it goes or 
 road 51, road I-5 and road II-99 have a value? (3) Do our counts fall inside its range? Three yeses: use it.
 Otherwise: counts only, and roads without a count say "traffic unknown".
 
+**The check was run on 28 Nov 2026: no-go for euros.** The forest holds our roads and is CC BY 4.0, but its
+range for a single road spans a factor of 10 to 50 and its middle value was 2 to 7 times off on five of six
+roads (`docs/experiments/2026-11-28-forest-against-counts.md`). So: counts, the Gabrovo study, and otherwise
+"traffic unknown". Step 2 of the table above is not used.
+
 **Not for this weekend:** training our own forest. It needs features for thousands of count points.
 
 ## 7. Not checked

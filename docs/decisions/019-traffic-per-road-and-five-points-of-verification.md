@@ -6,6 +6,9 @@
   reviewer's (an AI assistant); **Ivan has not yet read each point, and Dimitar has not seen it.** It replaces
   decision 004; point 8 of decision 014; points 17, 18 and 20 of decision 016; points 5, 10 and 11 of decision
   018 and the label "Fitted" of its point 12.
+- Later the same day: the second choice of point 2, the published forest, was checked against our counts and
+  is **not used for euros** (`docs/experiments/2026-11-28-forest-against-counts.md`; requirement D9). The order
+  is now: a count on the road; a transport study of that road; otherwise "unknown".
 - Context:
   - A mentor told the team twice on 28 Nov 2026: the general loss is very hard to estimate; the trip estimate
     between places (gravity model) has too few inputs here and becomes made up; the 1,000 repeats over assumed

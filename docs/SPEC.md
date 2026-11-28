@@ -35,7 +35,7 @@
 | State | Which sections are closed or slow on one day |
 | Option | A set of actions that is compared with other sets, for example "keep the bypass street passable" |
 | Corridor | A road between two named places, with its daily traffic. The cost is computed corridor by corridor (decision 019). A car carries 1.7 people |
-| Traffic of a corridor | Vehicles per day on it. First choice: a count on that road (Observed). Second: the value and the range of a published model for that road (Modelled): a transport study of that road, or the published random forest if it passed the check against our counts. Otherwise "unknown", and the corridor gets no euros |
+| Traffic of a corridor | Vehicles per day on it. First choice: a count on that road (Observed). Second: the value of a transport study of that road (Modelled). Otherwise "unknown", and the corridor gets no euros |
 | Value of time | How many euros one hour of one person's travel is worth |
 | Range: low / most likely / high | The calculation is repeated 1,000 times with different values of the uncertain inputs. "Low" is the result that 1 in 10 repeats falls below; "high" is the one that 1 in 10 exceeds. In the files: `p10`, `p50`, `p90` |
 | Labels | Every number says how we know it. **Observed:** seen or measured. **Derived:** computed from observed data. **Modelled:** produced by someone's computer model. **Assumed:** our own assumption. A number computed from several inputs carries the label of its weakest input, in that order (decisions 018 and 019) |
@@ -63,7 +63,7 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | D6 | Take the number of people from the European population grid. If that fails, from OpenStreetMap | The total is compared with a known figure for the area | Must | Dec. 011 |
 | D7 | Keep the traffic of each corridor in the scenario folder: vehicles per day with low and high, year, month, vehicle classes where given, label, provider and source | Evros: road 51 (two stations) and road 52. Tsarevo: road II-99. Gabrovo: road I-5 | Must for Evros; Should for the others | Dec. 019 |
 | D8 | Write a missing value as "unknown", never as zero | A search of the scenario folder by a person | Must | Working rules |
-| D9 | Use the published random forest for traffic (ETH Zürich, global series for extra-urban roads, 2015, CC BY 4.0) only for a corridor without a count, and only after it passed the check of V2 | The scenario folder holds our counts next to the forest's range for the same roads | Should | Dec. 019 |
+| D9 | Do not price a road from the published random forest (ETH Zürich, 2015, CC BY 4.0). It was checked against our counts on 28 Nov 2026: its 5 %-95 % range spans a factor of 10 to 50 for a single road, and its middle value was 2 to 7 times off on five of six roads. It may appear only as background, labelled Modelled | The comparison is in `docs/experiments/2026-11-28-forest-against-counts.md` | Must | Dec. 019; the check |
 
 ### 3.2 Which roads are passable
 
@@ -80,7 +80,7 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | C1 | Keep the two parts of the cost apart: lost time and extra kilometres. Vehicles with no route and people cut off are counts, not euros | The two parts add up to the total (automatic test) | Must | Dec. 009, 019 |
 | C2 | Report, for every state, the vehicles a day that have no route and the people of the places cut off. A corridor with no route is never given an endless cost, and no hours are assumed for it | Both numbers are in the results file | Must | Dec. 019 |
 | C3 | Measure the extra time and the extra distance of a corridor on the same route: the fastest one between its two ends, with the closures applied | A test on a small network | Must | Plan 2 |
-| C4 | Take the traffic of a corridor in this order: a count on that road; else the value and range of a published model for that road, which is either a transport study of that road (Gabrovo: the Gabrovo - Shipka report) or the forest of D9; else "unknown", and then the corridor gets no euros. Each counted vehicle is taken as a car with the people-per-car setting (Assumed, said on the page) | The results file names, for every corridor, which of the three was used, with provider and year | Must | Dec. 019 |
+| C4 | Take the traffic of a corridor in this order: a count on that road; else the value of a transport study of that road, labelled Modelled (Gabrovo: the Gabrovo - Shipka report); else "unknown". A count on a neighbouring section of the same road gives only an upper limit, shown as "at most" (Tsarevo: road II-99), and then the corridor gets no euros. Each counted vehicle is taken as a car with the people-per-car setting (Assumed, said on the page) | The results file names, for every corridor, which of the three was used, with provider and year | Must | Dec. 019 |
 | C5 | Give every money figure as a range from 1,000 repeats, the same for all options. Only inputs whose range has a source are varied: the traffic, the value of time, the cost per km | Two runs give the same numbers | Must | Dec. 019 |
 | C6 | Show three headline numbers: detour cost per day in euros; vehicles a day with no route, with the people cut off; extra minutes on the main corridor | All three are in the results file | Must | Dec. 019 |
 | C7 | Pass the worked example with its own toy values: O3 costs 12,360 euros with 500 trip-days with no route; O1 14,220 with 1,500; O2 2,460 with 3,000; the order is O3, O1, O2 | An automatic test | Must | Dec. 019 |
@@ -274,13 +274,14 @@ Raised by the document review of 28 Nov 2026 and answered by decision 018, point
 
 Q10 (yes to seven points of decisions 011-018): Ivan answered yes on Dimitar's behalf in chat on 28 Nov 2026 ("take my word as Dimitar's"). Dimitar has not confirmed it himself; if he objects, the point returns to this list.
 
+Q16 (does the published forest pass the check against our counts?): answered by the check of 28 Nov 2026. It holds our roads and its licence is open, but it is not used for euros (requirement D9).
+
 | # | Question, in plain words | Suggestion | Who answers | It blocks |
 |---|---|---|---|---|
 | Q5 | Who measures a position on a Yantra bridge in Gabrovo, and with which phone app? | Anyone with an Android phone; GPSTest or GnssLogger. The person stands on a bridge that carries a road of the Gabrovo network; a footbridge is not a section. About 20 minutes | The team | T6d |
 | Q9 | How many hours can each developer work today and on Sunday morning? | - | Both developers | The risk estimate only |
 | Q11 | What do the organisers say about the pitch language, and about code written before the event? | Ask at the next mentor slot | The coordinator | The pitch |
 | Q12 | Who opens the Dnevnik article in a browser and places the five Tsarevo records on the map? | A person who does not write code | The team | T6a |
-| Q16 | Does the published forest hold roads 51, I-5 and II-99, and do our counts fall inside its range (D9, V2)? | The check is running; if it fails, counts only | Ivan | D9 |
 
 ## 7. Change log
 
@@ -291,6 +292,7 @@ Q10 (yes to seven points of decisions 011-018): Ivan answered yes on Dimitar's b
 | 28 Nov 2026, 13:15 | Version 3. Section 4.2: the branch `build` and the two work folders; all paths of section 4 follow. The task board is split in three. New section 8: slices, plans, the one review, working in parallel, the first prompts. Q10 widened | Ivan's instruction in chat; decision 017 |
 | 28 Nov 2026, after the review | Version 4. Agreement A gains `options.json` and `trips.json`, a bridge field in `flood.json`, the position in `records.json`, vehicle classes in `counts.json`; a settings file per run. Agreement B: `options` and `check_first` per date. Changed: D3 (accepted before T4), P1 (kind `real`, not "Evros"), C4 (written for any scenario; labelled by what was done; the 5.6 km limit withdrawn), C8 (lost hours, not total cost), C11 (names the trial's inputs). Section 4.5: Leaflet as one plain script; the stylesheet and typeface in the disk check. The labels: "Fitted" is a fifth label, and a computed number takes the label of its weakest input (section 2, H1). New: X7 (Copernicus and Galileo are used, with a check). Q10 answered by Ivan for Dimitar. The design follows in task T5d (`docs/design/DESIGN.md`, section 7). Q10 widened; Q13-Q15 raised and answered | The document review of 28 Nov 2026; decision 018 |
 | 28 Nov 2026, afternoon | Version 5. The method: traffic per road times its detour, no trip estimate between places. Changed: section 2 (corridor, traffic of a corridor, four labels), D7, C1-C11, O1 (ranking), S4, H1; `counts.json` and `trips.json` become `traffic.json`; new `sources.json`; blocks `traffic` and `sources`. New: D9, section 3.8 (V1-V5), Q16. Gone: the fit, the hours for a trip that cannot be made, the headline "rise of total travel cost" | A mentor's feedback; decision 019 |
+| 28 Nov 2026, later | D9 and C4 after the forest was checked against our counts: it is not used for euros. A count on a neighbouring section gives an upper limit. Q16 closed | `docs/experiments/2026-11-28-forest-against-counts.md` |
 
 ## 8. How a part gets built: slices, plans, one review
 
