@@ -81,6 +81,7 @@ Neither column has spare time before the 23:00 checkpoint, and Dimitar's is the 
 | Count only passenger cars on a corridor (vehicle class 2 of the road 51 counts) | Decision 018, point 11 | The table has no legend of the classes; a person confirms it first |
 | A random forest or XGBoost model of traffic trained by us on European counts (Great Britain, Czechia, Poland, the UNECE census) | Decision 019; `docs/spec/2026-11-28-method-basis-and-data.md`, section 8 | It needs features for thousands of count points; not by Sunday |
 | The general indirect loss with an input-output model of the regional economy | The same brief, section 1 | It needs regional supply-and-use tables |
+| Replace or correct the trip estimate with a model trained on data (a mentor named random forest and XGBoost) | A mentor, 28 Nov 2026; recorded at Dimitar's request | A trained model learns from many roads with counted traffic; we have counts at three places. It would predict the traffic on a road, not who travels where, so it can check or correct the trip estimate but not replace the routes. Realistic after the weekend, with the road agency's automatic counters (about 120 in Bulgaria). Training it on our own estimate would only repeat that estimate |
 
 ## Done
 
