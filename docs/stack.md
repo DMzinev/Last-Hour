@@ -45,7 +45,13 @@ section 11.
 
 ## 2. Code dependencies
 
-(Empty until the first dependency file exists. Filled in from `requirements.txt` or equivalent.)
+| Part | Depends on | Version on the build machine | Licence | Note |
+|---|---|---|---|---|
+| Engine core (`ivan/engine/status.py`, `cost.py`) | The Python standard library only (routes by Dijkstra's algorithm with `heapq`) | Python 3.14.4 | Python Software Foundation licence | No road-network library is needed for the cost of a state |
+| Engine tests | `unittest`, standard library | Python 3.14.4 | The same | - |
+| Business calculator (`ivan/calc/business.js`) and its tests | Plain JavaScript; `node:test` for the tests | Node.js 24.20.0 | Node.js: MIT (to confirm from its licence file) | The page loads the calculator as one plain script |
+
+The data work and the page will add their own rows (a reader for the flood and population grids; Leaflet).
 
 ## 3. Organisational platforms
 

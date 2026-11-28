@@ -217,3 +217,7 @@ by a person); owners and licences in `docs/stack.md`; plan revision 4 with the 1
 - Decision 021 and `docs/SPEC.md` version 7: a business enters its own figures. Task T10 done: the calculator
   `ivan/calc/business.js`, nine tests pass. The original idea of 11 Aug was compared with the day's evidence in
   `docs/spec/2026-11-28-verifiable-indirect-cost-system.md`, with four diagrams; requirements B5-B7 follow from it.
+- `docs/SPEC.md` version 8 and the idea document version 9: a proof of concept. The canvas and `DESIGN.md` redrawn
+  for three readers and the business calculator. Engine started (task T3): the status rule and the cost of one
+  state, with Python's standard library only; 19 tests pass. Left in T3: reading a scenario folder, options,
+  the results file.

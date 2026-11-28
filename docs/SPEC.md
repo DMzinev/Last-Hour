@@ -283,8 +283,8 @@ The folders carry names of people, not of jobs, because each person has two jobs
 
 | Part | Tested through | With what |
 |---|---|---|
-| Data | The scenario folder it writes: D3 (flooded km against the service's figures), D6 (people against a known total) | A Python test tool, to record in `docs/stack.md` at first use |
-| Engine | The cost of one state: C1, C3, C7, C8, C10. The whole run: `contracts/worked-example/` gives `contracts/worked-example.results.json` | The same test tool |
+| Data | The scenario folder it writes: D3 (flooded km against the service's figures), D6 (people against a known total) | Python's own `unittest`; nothing to install |
+| Engine | The status of a section (P1) and the cost of one state: C1-C4, C8, C12, in `ivan/tests/test_engine_core.py`. The whole run: `contracts/worked-example/` gives `contracts/worked-example.results.json`. The business calculator: B2, in `ivan/tests/business.test.js` | Python's own `unittest`; the test runner built into Node.js |
 | View state | The example results file goes in; the prepared screen comes out. No browser needed | The test runner built into Node.js; nothing to install |
 | Views | A person, in a browser with the network off: S1, S3, S7, S8 | - |
 
