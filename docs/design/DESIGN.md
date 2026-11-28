@@ -7,7 +7,7 @@
   **Decision 019 (28 Nov 2026) changes two things that this file and the sketches still show the old way: the
   cost has two parts in euros (lost time, extra kilometres) with the vehicles that have no route as a count,
   and there are four labels again. Decision 020 adds a line for places cut off: the people, and the output
-  exposed as an upper bound, never added to the cost.**
+  exposed as an upper bound, never added to the cost. Decision 021 adds the business calculator: a small form and its result lines.**
 - Follows: decision 009 and `docs/spec/2026-11-28-interface-concept.md` (the map for the picture, charts and
   tables for the numbers, by cost type; no hospital access in the demo).
 - Sketches: `docs/design/canvas-v2/` holds the source of the two current artboards; `docs/design/canvas/` holds

@@ -1,8 +1,8 @@
 # Specification: what the app must do, how it is built, and who builds what
 
-- Version 6, 28 Nov 2026, late afternoon: the whole file brought in step with decisions 019 and 020. **Living document.**
+- Version 7, 28 Nov 2026, evening: the final model, and a business that enters its own figures (decision 021). **Living document.**
 - Managed by the AI assistant of the team's working folder (decision 012). Versions 2 to 6 were written at Ivan's request in chat on 28 Nov 2026. **Dimitar has not read them; Ivan answered yes for him (section 6, Q10).**
-- **Source of truth for the scope, the method and the architecture: decisions 019 and 020, and sections 3 and 4 of this file.** For the cases and the business model: `docs/spec/2026-11-28-final-idea.md` (version 8); its sections 2, 4 and 8b on the trip estimate are replaced by decision 019. The published basis of each step and the data found: `docs/spec/2026-11-28-method-basis-and-data.md`. Roles and folders: decision 017.
+- **Source of truth for the scope, the method and the architecture: decisions 019, 020 and 021, and sections 3 and 4 of this file.** For the cases and the business model: `docs/spec/2026-11-28-final-idea.md` (version 8); its sections 2, 4 and 8b on the trip estimate are replaced by decision 019. The published basis of each step and the data found: `docs/spec/2026-11-28-method-basis-and-data.md`. Roles and folders: decision 017.
 - Written in plain words. Short technical names are explained in section 2.
 
 ## 0. How we work with this file
@@ -23,8 +23,8 @@
 - **Satellite flood maps** from the European Union's Copernicus programme say where the water is. A position from **Galileo**, the European Union's satellite navigation system, shows where the person who checked the crossing was standing. Galileo gives no road or damage data.
 - **One map, three questions** (decision 015). A resident asks: can I get there, and how much longer does it take? An institution asks: what does this cost per day, and what do we check or reopen first? A company asks: what does this closure cost my routes? All three answers come from the same calculation.
 - **Three cases:** Evros 2026 (a real flood in Greece, with satellite maps) is built in full and leads the demo. Tsarevo 2023 (a real flood in Bulgaria) and Gabrovo (a flood that has not happened) are light: the map and one comparison each (decision 014, point 7).
-- **Three computed parts and two named gaps** (decision 020). Computed: the detour cost; the output exposed in places cut off (an upper bound); and, if time, the repair cost of flooded roads. Not computed, and said so: business interruption at flooded sites, and supply-chain effects in other regions.
-- **What is new.** (1) The cost that flood maps leave out: what cut roads cost per day where it stays dry. (2) "Check first": the one crossing whose check in the field changes the decision most, with a Galileo position to show where the check was made. (3) Every euro can be recomputed with a calculator; there is no hidden model. (4) We tested a ready-made trained traffic model against counts and show why we do not use it.
+- **Three computed parts, one part from the business itself, and two named gaps** (decisions 020 and 021). Computed: the detour cost; the output exposed in places cut off (an upper bound); and, if time, the repair cost of flooded roads. From the business itself: a company types in its own figures and gets its own detour cost and days at risk. Not computed, and said so: businesses that enter nothing, and supply-chain effects in other regions.
+- **What is new.** (1) The cost that flood maps leave out: what cut roads cost per day where it stays dry. (2) "Check first": the one crossing whose check in the field changes the decision most, with a Galileo position to show where the check was made. (3) Every euro can be recomputed with a calculator; there is no hidden model. (4) A business brings its own figures and gets its own cost, and nothing it types leaves its computer. (5) We tested a ready-made trained traffic model against counts and show why we do not use it. **The model is final: no machine learning and no trip estimate between places** (decision 021).
 
 ## 2. Words we use
 
@@ -40,9 +40,10 @@
 | Traffic of a corridor | Vehicles per day on it. First choice: a count on that road (Observed). Second: the value of a transport study of that road (Modelled). Otherwise "unknown", and the corridor gets no euros |
 | People cut off | The people of the places that have no route to the main town in a state |
 | Output exposed | People cut off × the region's output per person per day, from Eurostat's regional accounts. An upper bound: what a day of full standstill would be worth. Never called a loss, and never added to the detour cost (decision 020) |
+| Business calculator | The one place where the page does arithmetic: a business types its own figures and sees its own detour cost and its days at risk (section 3.9) |
 | Value of time | How many euros one hour of one person's travel is worth |
 | Range: low / most likely / high | The calculation is repeated 1,000 times with different values of the uncertain inputs. "Low" is the result that 1 in 10 repeats falls below; "high" is the one that 1 in 10 exceeds. In the files: `p10`, `p50`, `p90` |
-| Labels | Every number says how we know it. **Observed:** seen or measured. **Derived:** computed from observed data. **Modelled:** produced by someone's computer model. **Assumed:** our own assumption. A number computed from several inputs carries the label of its weakest input, in that order (decisions 018 and 019) |
+| Labels | Every number says how we know it. **Observed:** seen or measured. **Derived:** computed from observed data. **Modelled:** produced by someone's computer model. **Declared:** typed in by the user from their own records (the business calculator only). **Assumed:** our own assumption. A number computed from several inputs carries the label of its weakest input, in that order (decisions 018, 019 and 021) |
 | Engine | The calculation: it reads a scenario folder and writes a results file. Ivan's part |
 | Scenario folder | The prepared data of one scenario, `dimitar/scenarios/<scenario>/`. Written by the data work, read by the engine |
 | Results file | `ivan/results/<scenario>.json`. Written by the engine, read by the page |
@@ -112,7 +113,7 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 
 | # | The app must | Check | Priority | Source |
 |---|---|---|---|---|
-| S1 | Be one page that opens without internet and without a server. It only shows the results file; it computes nothing | Opened from disk with the network off | Must | Plan 1 |
+| S1 | Be one page that opens without internet and without a server. It only shows the results file; it computes nothing, except the business calculator (section 3.9) | Opened from disk with the network off | Must | Plan 1 |
 | S2 | Use English on the screen | Read by a person | Must | Dec. 013 |
 | S3 | Show the picture on the map: water in two depth classes; sections by status, with a line pattern and a colour; the more important closures drawn wider. No numbers on the map. No background map from the internet: the roads are drawn from our own map file | Readable when printed in black and white; drawn with the network off | Must | Dec. 009; FI 2 |
 | S4 | Show the numbers in one chart and one table, split into lost time and extra kilometres, for each option. The vehicles with no route, the people cut off and the output exposed stand next to them as their own lines and are never added in | The table matches the results file | Must | Dec. 009, 019, 020 |
@@ -129,12 +130,12 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 
 | # | The app must | Check | Priority | Source |
 |---|---|---|---|---|
-| H1 | Carry one of the four labels of section 2 on every number; a computed number carries the label of its weakest input | A search of the results file finds no number without a label | Must | Working rules |
+| H1 | Carry one of the five labels of section 2 on every number; a computed number carries the label of its weakest input | A search of the results file finds no number without a label | Must | Working rules |
 | H2 | Say on every screen and in the pitch: "detour cost, one part of the indirect loss" | Read by a person | Must | FI 13 |
 | H3 | Leave the Galileo fields empty for reports replayed from records. Claim nothing about checking that a satellite signal is genuine, and nothing about the high-accuracy service | Read by a person | Must | Final idea 5 |
 | H4 | Show a figure from the earlier trials only until the engine has produced its own (C11). After that, only the engine's numbers | Read by a person before the pitch | Must | FI 19 |
 | H5 | Call the output exposed "an upper bound: what a day of full standstill would be worth". Never call it a loss | Read by a person | Must | Dec. 020 |
-| H6 | Name in the pitch and in the README the two parts we do not compute (business interruption at flooded sites; supply-chain effects) and the data that would close each | Read by a person | Must | Dec. 020 |
+| H6 | Name in the pitch and in the README the two parts we do not compute (businesses that enter no figures of their own; supply-chain effects) and the data that would close each | Read by a person | Must | Dec. 020, 021 |
 
 ### 3.7 Delivery
 
@@ -159,6 +160,17 @@ Decisions 019 and 020. Each point has a check that can fail; a failed check is s
 | V3 | **The method.** Every step has a published source, and the ones cited in the pitch were opened by a person | The table of `docs/spec/2026-11-28-method-basis-and-data.md`, sections 2, 8 and 9, marks each source as opened or not | Must |
 | V4 | **The processing.** One command per scenario; the same input gives the same output; the arithmetic is checked on the worked example by hand | C5, C7, C8 | Must |
 | V5 | **The output.** Every number has its label, its source and the factors it was computed from | C10, H1 | Must |
+
+### 3.9 The business's own figures
+
+Decision 021. The calculator is the one place where the page does arithmetic.
+
+| # | The app must | Check | Priority | Source |
+|---|---|---|---|---|
+| B1 | Let a business enter: its place; its own vehicle trips per day and the corridor they use; its own figure per day (revenue or value added); optionally its days of stock and its own cost per vehicle-hour and per km. Each field says where the number comes from, for example "yearly revenue from your statement, divided by the days you work" | The form has these fields and hints | Should | Dec. 021 |
+| B2 | Compute for the chosen option: the detour cost of the business's own trips on the days with a route; the days its place has no road; the days at risk (those days minus the days of stock, never below zero); the amount at risk (days at risk × its figure per day). On a day with no road its trips are not priced | An automatic test on the worked example: a business in Village C with 20 trips a day to Town A, 1,000 euros a day and 2 days of stock gets, under O3, 426 euros and 0 days at risk; under O1, 0 euros and 1 day (1,000 euros); under O2, 246 euros and 4 days (4,000 euros) | Should | Dec. 021 |
+| B3 | Show every result line with its two factors and their labels: "your figure" (Declared) and "our detour" | A person recomputes one line with a calculator | Should | Dec. 021 |
+| B4 | Send nothing the business types anywhere, and keep nothing after the page is closed. A missing figure gives "not entered", never zero | It works with the network off; after a reload the form is empty | Should | Dec. 021 |
 
 ## 4. How it is built, and who owns what
 
@@ -186,6 +198,7 @@ Decisions 019 and 020. Each point has a check that can fail; a failed check is s
 | `ivan/engine/`, `ivan/tests/` | The calculation, its settings file, its tests | Ivan |
 | `ivan/results/` | The results files that the engine writes | Ivan |
 | `ivan/design/` | The look: the "Signpost" stylesheet, the typeface, and a specimen page that shows each element with its class name | Ivan |
+| `ivan/calc/` | The business calculator: one function in a plain script that the page loads, and its tests in `ivan/tests/` | Ivan |
 | `ivan/TASKS.md` | Ivan's tasks and their status | Ivan |
 | `dimitar/data/`, `dimitar/tests/` | The code that prepares the data, its tests | Dimitar |
 | `dimitar/scenarios/` | The scenario folders | Dimitar |
@@ -240,7 +253,7 @@ The folders carry names of people, not of jobs, because each person has two jobs
 | Layer | File | What it does | What it must not do |
 |---|---|---|---|
 | Model | `dimitar/web/js/model.js` | Holds the results file and the map file exactly as loaded | Change them |
-| View state | `dimitar/web/js/viewstate.js` | Remembers the choices: scenario, date, option, audience (`decision` or `residents`), the answer to "check first", the chosen place. From the model and the choices it prepares what the screen shows: banner, lead number and its sentence, option rows, table rows, the line style of each section, the label and source of each number | Touch the screen or the map tool. Add up money |
+| View state | `dimitar/web/js/viewstate.js` | Remembers the choices: scenario, date, option, audience (`decision` or `residents`), the answer to "check first", the chosen place. From the model and the choices it prepares what the screen shows: banner, lead number and its sentence, option rows, table rows, the line style of each section, the label and source of each number | Touch the screen or the map tool. Add up money: the one exception is the business calculator, which it calls from `ivan/calc/business.js` and does not rewrite |
 | Views | `dimitar/web/js/views/` (map, headline, chart, table, check first, residents, export) | Draw what the view state prepared, with the class names of `ivan/design/`. Pass every click back to the view state | Arithmetic; reading the results file directly |
 
 - After each choice the view state prepares the screen again and every view redraws. No part of the page keeps its own copy of a choice.
@@ -277,7 +290,7 @@ Decision 020, part C. Each line is a choice that the code must keep.
 | The engine is a chain of steps from files to files: one command, the same output for the same input | The processing can be repeated and checked (V4) |
 | No trained model and no trip estimate inside the calculation | The ready-made one failed our check (D9); nothing in the chain is a black box |
 | The origin of every raw file travels with the data, from `sources.json` into the results file | The input can be fetched again and compared (V1) |
-| The page computes nothing; both results of "check first" are prepared by the engine | One place for every sum (S1, S5) |
+| The page computes nothing, with one exception: the business calculator, a single function that the owner of the engine writes and tests. Both results of "check first" are prepared by the engine | One owner for every sum (S1, S5, section 3.9) |
 | Plain script files in three layers, no framework, no build step; data as script files; no background map; the typeface in the repository | The page must open from disk with the network off (S1) |
 | The look and the behaviour meet at class names | Two people never edit the same file |
 | A cost and an exposure are never added | They are different quantities (H5) |
@@ -285,7 +298,7 @@ Decision 020, part C. Each line is a choice that the code must keep.
 ## 5. What we do not build
 
 - Access to hospitals. A score for the importance of a road from the shape of the network. Direct damage to buildings and to bridges. Other hazards. Data from mobile phone networks.
-- Business interruption at flooded sites, and supply-chain effects in other regions. They are the two named gaps (requirement H6): the first needs company statements by address, the second regional input-output tables.
+- An estimate for businesses that enter no figures of their own, and supply-chain effects in other regions. They are the two named gaps (requirement H6): the first needs company statements by address, the second regional input-output tables. A business that types in its own figures gets its own answer (section 3.9).
 - A trip estimate between all places (gravity model): decision 019. A trained model inside the calculation: the ready-made traffic forest was tested and is not used (D9); a model trained by us is on the "Later" list.
 - Our own flood maps from satellite images. The Copernicus global flood monitoring maps as an input: one sentence in the pitch (FI 11). Flood forecasts.
 - A server that computes while the user waits. Text written by a language model.
@@ -324,6 +337,7 @@ Q16 (does the published forest pass the check against our counts?): answered by 
 | 28 Nov 2026, later | D9 and C4 after the forest was checked against our counts: it is not used for euros. A count on a neighbouring section gives an upper limit. Q16 closed | `docs/experiments/2026-11-28-forest-against-counts.md` |
 | 28 Nov 2026, late afternoon | Version 6. The whole file read again and brought in step. New: the two section 1 bullets (three computed parts and two named gaps; what is new); "people cut off" and "output exposed" in section 2; D10, C12, C13, H5, H6; block `road_repair`; section 4.8 (architecture choices); Q17. Changed: C2, C4, C6, C7, S4, H4, V2, V3; `scenario.json`, `traffic.json`, `traffic`, `sections`, `states`, `options`; sections 4.6 and 5; the header | Ivan: the mentor meant the whole indirect cost, and the architecture choices must be marked. Decision 020 |
 | 28 Nov 2026, evening | While writing the example of agreement B (task T1b): D11 (the forest as background, if time); O3 and `options` say "ranks ahead", because options are ranked first by vehicle-days with no route; `sections` importance counts those vehicles too; an object's label and source cover its numbers | Task T1b |
+| 28 Nov 2026, evening | Version 7. New: section 3.9 (B1-B4), the label "Declared", the folder `ivan/calc/`. Changed: section 1, S1, H1, H6, sections 4.5, 4.8 and 5 (one exception to "the page computes nothing"). The model is final: no machine learning, no trip estimate | Ivan: let the business put in its own data. Decision 021 |
 
 ## 8. How a part gets built: slices, plans, one review
 

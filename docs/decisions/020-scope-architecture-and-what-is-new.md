@@ -6,6 +6,8 @@
   "it needs to be innovative, for the CASSINI hackathon". The wording is the reviewer's (an AI assistant);
   **Ivan has not yet read each point and Dimitar has not seen it.** It widens point 2 of decision 008 and point
   2 of decision 009, and completes point 4 of decision 019.
+- Later: decision 021 narrows gap 4 (a business that enters its own figures gets its own answer) and makes one
+  exception to choice 18 (the business calculator).
 - Context:
   - A mentor said on 28 Nov 2026 that the indirect cost of a flood as a whole is very hard to compute,
     especially for businesses and for damage to infrastructure, and that a method must not be a black box.
