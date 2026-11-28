@@ -208,6 +208,11 @@ def options_file(options, pieces, wet_ids, placed=None):
     - {"status": ..., "record": id}: the section that a closure record stands
       on. A record that could not be placed stops the run: an option cannot
       be compared on a place that is not on the network.
+    - {"status": ..., "sections": [ids], "expect": {...}}: sections named by
+      their id, for a stated what-if of a hypothetical scenario (no water map
+      names them). Each id must be a piece of the network and must match the
+      description under "expect" (pieces_where()), or the run stops: an id
+      typed wrongly must not close another road in silence.
     """
     out = []
     for option in options:
@@ -220,6 +225,15 @@ def options_file(options, pieces, wet_ids, placed=None):
                         raise ValueError(f"Option '{option['id']}' sets the record '{rule['record']}', "
                                          "which is not placed on the network")
                     chosen[placed[rule["record"]]] = rule["status"]
+                    continue
+                if "sections" in rule:
+                    fitting = set(pieces_where(pieces, rule.get("expect", {})))
+                    for piece_id in rule["sections"]:
+                        if piece_id not in fitting:
+                            raise ValueError(f"Option '{option['id']}' names the section '{piece_id}', which is not "
+                                             f"a piece of the network {where_text(rule.get('expect', {}))}"
+                                             + (" on a bridge" if rule.get("expect", {}).get("bridge") else ""))
+                        chosen[piece_id] = rule["status"]
                     continue
                 for piece_id in pieces_where(pieces, rule["where"]):
                     if piece_id in wet_ids:
@@ -1048,6 +1062,13 @@ def build(recipe_path, out=None, say=print):
             places, grid_summary = people.fill_from_grid(places, share, grid)
         else:
             say(f"The population grid {archive.name} is not on this computer: places without a tag stay unknown")
+    # A way for people on foot that a field report stands on: one section of its own, joined to no road.
+    # Added after the places are tied to junctions, so that no place is tied to it.
+    on_foot = []
+    for extra in recipe["roads"].get("sections_on_foot", []):
+        line, tags = roads.way_from_saved_answer(base / extra["answer"], extra["way"])
+        junctions, pieces, said = roads.add_section_on_foot(junctions, pieces, extra, line, tags, crs)
+        on_foot.append(dict(said, why=extra["why"]))
 
     # A recipe without a "water" block has no flood map: flood.json then takes its head from the
     # "flood" block of the recipe and has no rows, and the map file has empty water for each date.
@@ -1109,6 +1130,11 @@ def build(recipe_path, out=None, say=print):
         options = options_from_listed(options, side)
     # The dates of a scenario without a flood map come from its records.
     record_dates = dates_of_records(recipe["dates"], placed) if spec is None else None
+    if record_dates is not None and isinstance(recipe["records"], list):
+        # Records that the recipe gives ready (a field report, for example) say themselves on which
+        # dates they hold: the list of each date is taken from them, so that the two cannot disagree.
+        for entry in record_dates:
+            entry["records_that_hold"] = [r["id"] for r in records if entry["id"] in r.get("holds_on", [])]
 
     checks = []
     if "flooded_km" in recipe.get("checks", {}):
@@ -1152,6 +1178,12 @@ def build(recipe_path, out=None, say=print):
     scenario["notes"] += [n for n in (routes_note(route_entries), date_states_note(state_entries)) if n]
     scenario["notes"] += [f"Not placed, and so not in records.json: the record '{r['id']}' ({r['what']}). {r['reason']}"
                           for r in not_placed]
+    scenario["notes"] += [
+        f"SECTION ON FOOT, to read before the report that stands on it: the section '{s['id']}' is way {s['way']} of "
+        f"OpenStreetMap, of type '{s['road_type']}' ({s['length_m']} m, a bridge: {'yes' if s['bridge'] else 'no'}). "
+        f"It carries no road for cars. It is in network.json as one piece with two junctions of its own, joined to no "
+        f"road: no car is routed over it and it changes no route and no cost. {s['why']}"
+        for s in on_foot]
     scenario["checks"] = checks
     # What agreement A gained with specification version 5: the region here, traffic.json and
     # sources.json below. They come from a side file that the recipe names with "agreement".
@@ -1168,12 +1200,16 @@ def build(recipe_path, out=None, say=print):
         if unknown:
             raise ValueError(f"The folder would name fact ids that {records_spec['facts_file']} does not hold: {unknown}")
 
+    options_out = options_file(options, pieces, wet_ids, placed)
     map_spec = recipe["map"]
     if spec is None:
         water_for_map = {d["id"]: {"deep": [], "shallow": []} for d in recipe["dates"]}
     map_file = {
         "label": map_spec["label"], "source": map_spec["source"],
-        "sections": lines_for_map(pieces, wet_ids | set(placed.values()), map_spec, crs),
+        "sections": lines_for_map(pieces, wet_ids | set(placed.values()) | {s["id"] for s in on_foot}
+                                  | {r["section"] for r in records if r.get("section")}
+                                  | {s for o in options_out for step in o["steps"] for s in step["set"]},
+                                  map_spec, crs),
         "water": water_for_map,
         "places": {p.id: [round(p.lon, map_spec["decimals"]), round(p.lat, map_spec["decimals"])]
                    for p in places.itertuples()},
@@ -1187,7 +1223,7 @@ def build(recipe_path, out=None, say=print):
         "places.json": write(folder, "places.json", places_file(places), 1),
         "flood.json": write(folder, "flood.json",
                             flood_file(rows_by_date, spec if spec is not None else recipe["flood"]), 2),
-        "options.json": write(folder, "options.json", options_file(options, pieces, wet_ids, placed), 5),
+        "options.json": write(folder, "options.json", options_out, 5),
         "records.json": write(folder, "records.json", records, 3),
         "counts.json": write(folder, "counts.json", counts, 2),
         "map.json": write(folder, "map.json", map_file, 2, per_key={"water": 3}),

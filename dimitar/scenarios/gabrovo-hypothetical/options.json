@@ -1,0 +1,106 @@
+[
+  {
+    "id": "every-bridge-open",
+    "name": "Every bridge open",
+    "steps": [
+      {
+        "name": "No bridge is closed: the network as it is",
+        "set": {},
+        "days": 1,
+        "label": "Assumed",
+        "source": "The state to compare the others with. It sets nothing. The step is costed for one day of the date: the unit of the comparison, not a duration"
+      }
+    ]
+  },
+  {
+    "id": "closed-otets-paisiy",
+    "name": "Bridge of Otets Paisiy street closed",
+    "steps": [
+      {
+        "name": "The road bridge of Otets Paisiy street in the centre of Gabrovo is closed for cars",
+        "set": {
+          "1700134811-1700134827-0": "closed"
+        },
+        "days": 1,
+        "label": "Assumed",
+        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast: no flood map puts water on this bridge. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
+      }
+    ]
+  },
+  {
+    "id": "closed-dr-nikola-vasiliadi",
+    "name": "Bridge of Dr Nikola Vasiliadi street closed",
+    "steps": [
+      {
+        "name": "The road bridge of Dr Nikola Vasiliadi street in the centre of Gabrovo is closed for cars",
+        "set": {
+          "3814151252-9650167759-0": "closed",
+          "1700135698-9650167760-0": "closed"
+        },
+        "days": 1,
+        "label": "Assumed",
+        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast: no flood map puts water on this bridge. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
+      }
+    ]
+  },
+  {
+    "id": "closed-yuriy-venelin",
+    "name": "Bridge of Yuriy Venelin (road I-5) street closed",
+    "steps": [
+      {
+        "name": "The road bridge of Yuriy Venelin (road I-5) street in the centre of Gabrovo is closed for cars",
+        "set": {
+          "1700134555-2684952038-0": "closed"
+        },
+        "days": 1,
+        "label": "Assumed",
+        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast: no flood map puts water on this bridge. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
+      }
+    ]
+  },
+  {
+    "id": "closed-skobelevska",
+    "name": "Bridge of Skobelevska street closed",
+    "steps": [
+      {
+        "name": "The road bridge of Skobelevska street in the centre of Gabrovo is closed for cars",
+        "set": {
+          "2440319408-12569613954-0": "closed"
+        },
+        "days": 1,
+        "label": "Assumed",
+        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast: no flood map puts water on this bridge. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
+      }
+    ]
+  },
+  {
+    "id": "closed-aprilovska",
+    "name": "Bridge of Aprilovska street closed",
+    "steps": [
+      {
+        "name": "The road bridge of Aprilovska street in the centre of Gabrovo is closed for cars",
+        "set": {
+          "12190279284-12190279283-0": "closed"
+        },
+        "days": 1,
+        "label": "Assumed",
+        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast: no flood map puts water on this bridge. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
+      }
+    ]
+  },
+  {
+    "id": "closed-sazaklyatie",
+    "name": "Bridge of Sazaklyatie street closed",
+    "steps": [
+      {
+        "name": "The road bridge of Sazaklyatie street in the centre of Gabrovo is closed for cars",
+        "set": {
+          "1700134309-1700134342-0": "closed"
+        },
+        "days": 1,
+        "label": "Assumed",
+        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast: no flood map puts water on this bridge. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
+      }
+    ]
+  }
+]

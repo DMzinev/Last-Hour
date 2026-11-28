@@ -1,0 +1,26 @@
+[
+  {
+    "id": "galileo-report-kadraviyat-most",
+    "section": "footbridge-kadraviyat-most",
+    "lat": 42.8766856,
+    "lon": 25.3185663,
+    "status": "open",
+    "kind": "measured",
+    "what": "A field report from 'Къдравият мост', a bridge for people on foot over the Yantra in Gabrovo: the person stood on the bridge, and it was passable",
+    "label": "Observed",
+    "source": "Phone fix of 28 Nov 2026, 14:07:01 (the phone's clock): the one of five fixes with the smallest reported error. The numbers of the nine screenshots are in dimitar/data/recipes/gabrovo-measurement.json (read by three readers who agreed in every field) and in docs/experiments/2026-11-28-galileo-report-yantra-bridge.md; the screenshots stay with the team. The status 'open' is what the person saw on that day (Dimitar, in chat, 28 Nov 2026). The position error is the phone's own estimate. Galileo gave 5 of the 26 satellites used; nothing here says that a signal was checked as genuine",
+    "time": "2026-11-28 14:07:01",
+    "holds_on": [
+      "what-if"
+    ],
+    "position_error_m": 3.6,
+    "interference": null,
+    "satellite_systems": [
+      "GPS",
+      "GLONASS",
+      "Galileo",
+      "BeiDou"
+    ],
+    "galileo_satellites": 5
+  }
+]

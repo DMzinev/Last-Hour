@@ -1,0 +1,9 @@
+{
+  "depth_limit_m": 0.3,
+  "label": "Assumed",
+  "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city",
+  "fields": {
+    "depth_limit_m": {"label": "Assumed", "what": "The depth from which a metre counts as deep (docs/SPEC.md, requirement P3). Kept so that the file has the agreed keys; this file has no rows"}
+  },
+  "rows": []
+}

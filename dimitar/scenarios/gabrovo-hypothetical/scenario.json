@@ -1,0 +1,93 @@
+{
+  "contract_version": 4,
+  "id": "gabrovo-hypothetical",
+  "name": "Gabrovo (hypothetical)",
+  "kind": "hypothetical",
+  "banner": "Hypothetical scenario: no flood has happened here; each option closes one bridge as a what-if",
+  "country": "BG",
+  "main_town": "node-31058174",
+  "dates": [
+    {
+      "id": "what-if",
+      "label": "A day with one bridge of the centre closed (what-if)",
+      "what": "Not a day that happened. The roads are those of OpenStreetMap on 28 Nov 2026 with nothing closed; each option then closes one road bridge of the centre.",
+      "records_that_hold": ["galileo-report-kadraviyat-most"],
+      "closed_but_not_placed": []
+    }
+  ],
+  "sources": [
+    {
+      "what": "Roads, bridges, place names and positions",
+      "label": "Observed",
+      "source": "OpenStreetMap contributors (ODbL), downloaded on 28 Nov 2026"
+    },
+    {
+      "what": "Speed of a road piece",
+      "label": "Assumed",
+      "source": "The speed limit tag of OpenStreetMap where there is one (Observed, speed_label of the piece); otherwise the default of the road library OSMnx for the road type, or for a type without any tagged speed the value of a similar type (Assumed; see the source text of network.json)"
+    },
+    {
+      "what": "Number of people of a place",
+      "label": "Modelled",
+      "source": "The OpenStreetMap population tag where there is one (Observed, label of the place); otherwise the people of the cells of the population grid GHS-POP R2023A (estimate for 2025) that lie nearest to the place (Modelled, label of the place); empty where the grid has no people there. No default is filled in (decision 024)"
+    },
+    {
+      "what": "The field report with a measured position",
+      "label": "Observed",
+      "source": "A phone fix of 28 Nov 2026 on 'Къдравият мост'; dimitar/data/recipes/gabrovo-measurement.json"
+    },
+    {
+      "what": "Which bridges close",
+      "label": "Assumed",
+      "source": "A stated what-if: Dimitar's list of six road bridges of the centre, in chat on 28 Nov 2026. No flood map and no record closes them"
+    },
+    {
+      "what": "Flood map: none laid over the roads",
+      "label": "Assumed",
+      "source": "See the source text of flood.json"
+    }
+  ],
+  "notes": [
+    "The data only measure and report. Whether a section is open, slow, closed or unclear is decided by the engine (docs/SPEC.md, rule P1).",
+    "HYPOTHETICAL: nothing in this folder says that a flood happened or will happen in Gabrovo. The question it serves is: which road bridge of the centre is worth most to keep passable. Say 'the bridge worth most to keep passable', never 'the most fragile bridge': nothing here is known about the strength of any bridge.",
+    "The six bridges are the road bridges that Dimitar named on 28 Nov 2026 (Otets Paisiy, Dr Nikola Vasiliadi, Yuriy Venelin, Skobelevska, Aprilovska, Sazaklyatie). In the network they are the bridge pieces with that street name nearest to the measured point; Dr Nikola Vasiliadi has two bridge pieces (the two sides of the street), closed together. Whether each of them crosses the Yantra or another stream was not checked.",
+    "The field report is real: a person stood on 'Къдравият мост' on 28 Nov 2026 with a phone that used Galileo satellites among others. It says that this bridge was passable on that day. It is not part of the what-if and changes no cost.",
+    "contract_version is 4, the form of docs/SPEC.md version 5 and later (traffic.json, sources.json, the block region), as in the Evros and Tsarevo folders. A record names the dates it holds on (holds_on).",
+    "Each step of an option has days 1: the unit of a per-day comparison, because the engine multiplies by it. It is not a duration.",
+    "The main town (Gabrovo) is named in the recipe of the scenario.",
+    "Address a piece by its id, never by its two junctions: 53 pairs of junctions are joined by more than one piece (106 pieces; their ids end in -0, -1, -2 ...), and 10 pieces start and end at the same junction. A road graph keyed by the two junctions would lose one of two parallel roads. Counted by the build from network.json.",
+    "SECTION ON FOOT, to read before the report that stands on it: the section 'footbridge-kadraviyat-most' is way 438820741 of OpenStreetMap, of type 'pedestrian' (32.5 m, a bridge: yes). It carries no road for cars. It is in network.json as one piece with two junctions of its own, joined to no road: no car is routed over it and it changes no route and no cost. The bridge is 'Къдравият мост', a bridge for people on foot over the Yantra (the name is the measuring person's; OpenStreetMap gives the way no name). The one measured Galileo report of the team was taken on it. Dimitar, in chat on 28 Nov 2026: use the footbridge as if it were a road bridge, so that the report has a section. The specification says a footbridge is not a section (docs/SPEC.md, question Q5): Ivan has not agreed to this yet. The speed of 5 km/h is a walking pace, written only because every piece needs a speed; it prices nothing"
+  ],
+  "checks": [
+    {
+      "what": "People of the study area by the population grid (The population grid GHS-POP R2023A of the Global Human Settlement Layer, its estimate for 2025, cells of 100 m), next to the population tags",
+      "grid_people_in_study_area": 78446,
+      "places_filled_from_the_grid": 189,
+      "people_filled_from_the_grid": 38606,
+      "places_still_without_a_number": 1,
+      "places_with_a_population_tag": 21,
+      "their_people_by_tag": 93220,
+      "their_people_by_grid": 39847,
+      "label": "Modelled",
+      "source": "Counted by the build. Each cell of the grid inside the study area goes to the place nearest to its middle. A place with a population tag keeps the tag (Observed) and its grid figure is shown here only for comparison; a place without a tag takes its grid figure. The two kinds of number are of different years and makers, so the total of places.json is not the grid's total. Schiavina M., Freire S., Carioli A., MacManus K. (2023): GHS-POP R2023A - GHS population grid multitemporal (1975-2030). European Commission, Joint Research Centre (JRC). doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE. Tile R4_C21, downloaded on 28 Nov 2026. A model, not a count: its documentation (GHSL Data Package 2023, section 2.5) calls it residential population estimates at 5 years interval, derived from census data"
+    },
+    {
+      "what": "Places that the recipe expects inside the study area",
+      "expected": ["Gabrovo", "Shipka", "Sevlievo", "Tryavna"],
+      "missing": [],
+      "label": "Observed",
+      "source": "The place names of places.json (OpenStreetMap). A missing place is reported, never invented"
+    }
+  ],
+  "region": {
+    "code": "BG322",
+    "name": "Gabrovo",
+    "output_per_person_per_day_eur": 29.84,
+    "year": 2023,
+    "gross_value_added_million_eur": 1039.27,
+    "population_thousand": 95.41,
+    "days_per_year": 365,
+    "label": "Derived",
+    "source": "Eurostat regional accounts, NUTS 3 region BG322 (Gabrovo), 2023: gross value added at basic prices, current prices, 1,039.27 million euros (table nama_10r_3gva) divided by the average annual population, 95.41 thousand persons (table nama_10r_3popgdp), divided by 365 (one year). Both tables were downloaded by the teammate on 28 Nov 2026 and are kept in docs/experiments/data/; the two figures were read from those files by us on 28 Nov 2026 and carry no flag there. docs/SPEC.md, requirement D10, states 29.8 euros for the same year"
+  }
+}

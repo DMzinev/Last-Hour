@@ -1,0 +1,50 @@
+{
+  "what": "A position measured by phone on a bridge over the Yantra in Gabrovo: the numbers of nine screenshots of the phone's satellite status screen. Only the numbers are kept in the repository; the screenshots stay with the team.",
+  "date": "2026-11-28",
+  "time_zone": "local time in Gabrovo (EET); the phone's clock, to confirm",
+  "place": {
+    "name": "Къдравият мост (a footbridge over the Yantra, the bridge nearest to the Technical University of Gabrovo)",
+    "label": "Observed",
+    "source": "The person who measured says so. OpenStreetMap has a bridge for people on foot with this name whose line passes 0.9 m from the measured position (looked up on 28 Nov 2026, way 438820741 and outline 1317171091).",
+    "carries_a_road_for_cars": false,
+    "nearest_road_bridges_m": {
+      "Отец Паисий": 277,
+      "Д-р Никола Василиади": 283,
+      "Юрий Венелин (road I-5)": 419,
+      "Скобелевска": 451
+    },
+    "nearest_road_bridges_label": "Derived from OpenStreetMap; to recompute from the scenario's own network file"
+  },
+  "app": "A satellite status app on an Android phone (the screen looks like GPSTest; the app and the phone model are to confirm)",
+  "transcription": "Each screenshot was read by three independent readers on 28 Nov 2026; their readings agreed in every field.",
+  "label": "Observed",
+  "label_note": "The position error is the phone's own estimate. It was not checked against a surveyed point.",
+  "fixes": [
+    {"time": "14:04:08", "lat": 42.8767066, "lon": 25.3185334, "error_horizontal_m": 7.1, "error_vertical_m": 4.0,
+     "satellites_used": 36, "satellites_in_view": 37, "galileo_seen": 8, "galileo_used": 8},
+    {"time": "14:05:52", "lat": 42.8766820, "lon": 25.3185644, "error_horizontal_m": 5.6, "error_vertical_m": 5.0,
+     "satellites_used": 34, "satellites_in_view": 36, "galileo_seen": 7, "galileo_used": 7},
+    {"time": "14:06:05", "lat": 42.8766820, "lon": 25.3185644, "error_horizontal_m": 4.1, "error_vertical_m": 3.0,
+     "satellites_used": 27, "satellites_in_view": 34, "galileo_seen": 8, "galileo_used": 6},
+    {"time": "14:07:01", "lat": 42.8766856, "lon": 25.3185663, "error_horizontal_m": 3.6, "error_vertical_m": 2.0,
+     "satellites_used": 26, "satellites_in_view": 33, "galileo_seen": 7, "galileo_used": 5},
+    {"time": "14:08:02", "lat": 42.8766694, "lon": 25.3185401, "error_horizontal_m": 4.1, "error_vertical_m": 3.0,
+     "satellites_used": 25, "satellites_in_view": 34, "galileo_seen": 8, "galileo_used": 6}
+  ],
+  "screens_without_a_position": [
+    {"phone_clock": "14:04", "galileo_seen": 7, "galileo_used": 6},
+    {"phone_clock": "14:06", "galileo_seen": 6, "galileo_used": 5},
+    {"phone_clock": "14:07", "galileo_seen": 7, "galileo_used": 6},
+    {"phone_clock": "14:08", "galileo_seen": 8, "galileo_used": 7}
+  ],
+  "satellite_systems_used": ["GPS", "GLONASS", "Galileo", "BeiDou"],
+  "interference": null,
+  "interference_note": "The screen shows nothing about interference: not reported, which is not the same as none.",
+  "notes": [
+    "A satellite counts as used when the app marks it with the letter U in its Flags column.",
+    "The position comes from four satellite systems together; Galileo gave 5 to 8 of the 25 to 36 satellites used. Nothing here says that the position comes from Galileo alone, and nothing was checked about the signal being genuine.",
+    "The five fixes lie within 4.2 m of each other (Derived). This shows that they agree; it is not a measure of how right they are.",
+    "Two fixes 13 seconds apart show identical coordinates.",
+    "This bridge carries no road for cars, so by question Q5 of the specification it is not a section of the road network. A second measurement on a road bridge is recommended."
+  ]
+}

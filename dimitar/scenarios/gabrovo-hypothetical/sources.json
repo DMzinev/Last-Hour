@@ -1,0 +1,68 @@
+[
+  {
+    "what": "Roads, bridges, places and their population tags of the study area; and the bridge for people on foot that the field report stands on (way 438820741)",
+    "provider": "OpenStreetMap contributors",
+    "address": "The Overpass service of OpenStreetMap, asked through the road library OSMnx; the address of the server that answered is to verify",
+    "licence": "Open Database License (ODbL) 1.0; the source must be named: © OpenStreetMap contributors",
+    "downloaded": "2026-11-28",
+    "checksum": "2e55a3d22a998e1be98a5572fc24081fc9080bae682998ada495fb413d6aa2fd",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "26 downloaded answers: the SHA-256 of the list of their checksums and names, sorted by name",
+    "note": "The team's downloads of 28 Nov 2026 (01:06 and 13:06 for the roads and places, 15:37 for the bridges near the measured point). The folder also holds answers of that day for other areas. The map changes every day, so the checksum identifies our copy, not the map."
+  },
+  {
+    "what": "People of the places that have no population tag: the population grid GHS-POP R2023A, estimate for 2025, 100 m cells, tile R4_C21",
+    "provider": "European Commission, Joint Research Centre (Global Human Settlement Layer)",
+    "address": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_POP_GLOBE_R2023A/GHS_POP_E2025_GLOBE_R2023A_54009_100/V1-0/tiles/GHS_POP_E2025_GLOBE_R2023A_54009_100_V1_0_R4_C21.zip",
+    "licence": "Free of charge, © European Union, 2023; reuse is authorised, provided the source is acknowledged (Commission Decision 2011/833/EU), as the data package document inside the archive says. To be cited as: Schiavina M., Freire S., Carioli A., MacManus K. (2023): GHS-POP R2023A - GHS population grid multitemporal (1975-2030). European Commission, Joint Research Centre (JRC). doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE",
+    "downloaded": "2026-11-28",
+    "checksum": "53fe4177fc2b4433d1bb3c3c1205141038327c5bdb34d1e700a0135d27cb0318",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "GHS_POP_E2025_GLOBE_R2023A_54009_100_V1_0_R4_C21.zip",
+    "note": "Downloaded by us on 28 Nov 2026 at 19:16, with Dimitar's yes. The checksum was computed right after the download and is checked again at every build."
+  },
+  {
+    "what": "The field report: the numbers of nine screenshots of a phone's satellite status screen",
+    "provider": "A member of the team, with an Android phone, on 'Къдравият мост' in Gabrovo",
+    "address": "dimitar/data/recipes/gabrovo-measurement.json (the numbers); the screenshots stay with the team",
+    "licence": "The team's own measurement; MIT (this repository) for the numbers",
+    "downloaded": null,
+    "checksum": "be0097520d06da0a44fcdda73b69338ed328470ebe1c39adfe382ee6dc5784f6",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "gabrovo-measurement.json",
+    "note": "Not a download. The checksum is of our file of numbers, as read from the screenshots by three readers who agreed in every field."
+  },
+  {
+    "what": "Traffic on road I-5: 'Gabrovo - Shipka Highway Project, Cost Benefit Analysis' (AECOM, May 2012), tables 5.1 and 7.4",
+    "provider": "AECOM, for an application for European Union funding; published by forthenature.org",
+    "address": "https://forthenature.org/files/modules/8665/Gabrovo_-_Shipka_CBA_Report_120510.pdf",
+    "licence": "to verify",
+    "downloaded": null,
+    "checksum": null,
+    "checksum_kind": null,
+    "checksum_of": null,
+    "note": "The address is as written in docs/spec/2026-11-28-final-idea.md, section 9. Opened and read by the teammate on 28 Nov 2026; not downloaded by the data work, so it has no checksum. The raw file is not in our hands: no checksum"
+  },
+  {
+    "what": "Gross value added by NUTS 3 region, Eurostat table nama_10r_3gva",
+    "provider": "Eurostat",
+    "address": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3gva?format=JSON&lang=EN&geo=EL511&geo=BG341&geo=BG322&nace_r2=TOTAL&sinceTimePeriod=2020",
+    "licence": "to verify (Eurostat's reuse terms were not opened)",
+    "downloaded": "2026-11-28",
+    "checksum": "21d2f24e1f89e944e9e9e70a91d76dea3b45b30f69bb1c41fc97909ff910b418",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "eurostat-nama_10r_3gva.json",
+    "note": "Downloaded by the teammate; address, date and checksum as in docs/experiments/data/sources.json."
+  },
+  {
+    "what": "Average annual population by NUTS 3 region, Eurostat table nama_10r_3popgdp",
+    "provider": "Eurostat",
+    "address": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3popgdp?format=JSON&lang=EN&geo=EL511&geo=BG341&geo=BG322&unit=THS&lastTimePeriod=3",
+    "licence": "to verify (Eurostat's reuse terms were not opened)",
+    "downloaded": "2026-11-28",
+    "checksum": "5b329e4781f618064c93ca34fbf999164a716d223a8aacaa5d46064e0e1744f6",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "eurostat-nama_10r_3popgdp.json",
+    "note": "Downloaded by the teammate; address, date and checksum as in docs/experiments/data/sources.json."
+  }
+]
