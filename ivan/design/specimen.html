@@ -1,0 +1,407 @@
+<!doctype html>
+<!--
+  specimen.html: every component of docs/design/DESIGN.md section 7, drawn with signpost.css, each with
+  its class name printed beside it. Task T5c.
+  Purpose: let a person match a look to a class name, and let the views and the stylesheet agree.
+  Data in:  none. Every figure is a fixed sample from the worked example (docs/design/DESIGN.md
+            section 9, contracts/worked-example.results.json): illustrative numbers, all assumed.
+  Data out: none.
+  No script and no network: it links only signpost.css (and the font next to it), so it opens from
+  disk with the network off. The few rules in the style block below frame the specimen itself and are
+  not part of the look.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signpost specimen</title>
+<link rel="stylesheet" href="signpost.css">
+<style>
+  /* Frame of the specimen only. */
+  .spec-page { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; display: flex; flex-direction: column; gap: 32px; }
+  .spec { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .spec__classes { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+  .spec__note, .spec__sub { color: var(--muted); font-size: var(--size-legend); max-width: 70ch; }
+  .spec__demo { display: flex; flex-direction: column; gap: 16px; padding-top: 8px; }
+  .spec code { padding: 1px 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; font: 400 14px ui-monospace, Consolas, monospace; color: var(--yellow); }
+  .spec__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .spec__row .spec__line { width: 160px; height: 14px; overflow: visible; }
+  .spec__sample { width: min(330px, 100%); height: auto; overflow: visible; }
+  .spec__scroll { overflow-x: auto; }
+  .spec__list { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; max-width: 640px; }
+  .spec__key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: var(--size-legend); color: var(--muted); }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .swatch--cannot { background: var(--c-cannot); } .swatch--time { background: var(--c-time); } .swatch--km { background: var(--c-km); }
+  .stack { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .spec__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .spec__banner { display: inline-block; align-self: flex-start; padding: 5px 10px; border: 1px solid var(--yellow); border-radius: 4px; color: var(--yellow); font-weight: 500; }
+  .spec__print-h { padding-top: 16px; border-top: 1px solid var(--line); }
+  .spec-page--end { padding-top: 0; padding-bottom: 40px; }
+  @media print { .spec-page--end { display: none; } }
+</style>
+</head>
+<body>
+<!-- Hatch patterns that the .water classes point at: sparse and dense, in blue for the screen and
+     in ink for the print view. Kept here because a pattern can only be found by id in the same page. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="hatch-shallow" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="14" style="stroke:var(--river);stroke-width:1.5"/></pattern>
+    <pattern id="hatch-deep" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--river);stroke-width:1.5"/></pattern>
+    <pattern id="hatch-shallow-ink" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="14" style="stroke:var(--ink-muted);stroke-width:1.5"/></pattern>
+    <pattern id="hatch-deep-ink" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--ink-muted);stroke-width:1.5"/></pattern>
+  </defs>
+</svg>
+<main class="spec-page">
+  <header>
+    <h1>Signpost specimen</h1>
+    <p class="spec__note">Every component of DESIGN.md section 7, drawn with <code>signpost.css</code>, with its class name beside it. The look is decision 022: a dark dashboard, and a white print view at the end.</p>
+  </header>
+  <p class="spec__banner">Illustrative numbers, all assumed. The worked example is made up; none of these figures is real.</p>
+
+  <section class="spec" aria-labelledby="s1">
+    <h2 id="s1">1. Map field</h2>
+    <p class="spec__classes"><code>.sign</code> <code>.sign__credit</code></p><p class="spec__note">The map is an inline SVG inside <code>.sign</code>. The plate sits on its top left corner.</p>
+    <div class="spec__demo">
+      <div class="sign">
+      <svg viewBox="0 0 520 400" role="img" aria-label="Schematic map of the worked example: X1 is closed, X2 is unclear, the water crosses both">
+        <path class="water--shallow" d="M0 148 C110 130 200 160 300 144 S450 136 520 150 L520 242 C440 232 380 250 300 240 S110 232 0 246 Z"/>
+        <path class="water--deep" d="M0 176 C110 160 200 186 300 172 S450 166 520 178 L520 218 C440 210 380 224 300 216 S110 210 0 222 Z"/>
+        <path class="road--open road--high" d="M260 60 L206 160 M169 230 L110 340 M260 60 L314 160 M351 230 L410 340 M110 340 L410 340"/>
+        <path class="road--closed road--high" d="M206 160 L169 230"/>
+        <path class="road--unclear road--high" d="M314 160 L351 230"/>
+        <circle cx="260" cy="60" r="9" style="fill:var(--text)"/><text x="278" y="52" font-size="24" font-weight="500">Town A</text>
+        <circle cx="110" cy="340" r="9" style="fill:var(--text)"/><text x="110" y="382" text-anchor="middle" font-size="24" font-weight="500">Village B</text>
+        <circle cx="410" cy="340" r="9" style="fill:var(--text)"/><text x="410" y="382" text-anchor="middle" font-size="24" font-weight="500">Village C</text>
+        <text x="150" y="204" text-anchor="end" font-size="24" font-weight="600">X1</text>
+        <text x="372" y="204" font-size="24" font-weight="600">X2</text>
+      </svg>
+        <span class="plate">Hypothetical scenario: worked example, all numbers are illustrative</span>
+        <p class="sign__credit">Schematic of the worked example, not a real map. A real scenario names its sources here: &copy; OpenStreetMap contributors; Copernicus Emergency Management Service, activation number.</p>
+      </div>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s2">
+    <h2 id="s2">2. Scenario plate</h2>
+    <p class="spec__classes"><code>.plate</code></p><p class="spec__note">Always visible. The third text is the worked example's own line.</p>
+    <div class="spec__demo">
+      <p class="stack"><span class="plate">Real event</span> <span class="plate">Hypothetical scenario</span> <span class="plate">Hypothetical scenario: worked example, all numbers are illustrative</span></p>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s3">
+    <h2 id="s3">3. Road states</h2>
+    <p class="spec__classes"><code>.road--open</code> <code>.road--slow</code> <code>.road--closed</code> <code>.road--unclear</code> <code>.road--low</code> <code>.road--medium</code> <code>.road--high</code></p><p class="spec__note">The state is the dash pattern; the width classes say how important the road is. Put the classes on SVG lines or paths. Confirmed open and confirmed closed look like open and closed, plus the report ring.</p>
+    <div class="spec__demo">
+        <div class="spec__row"><svg viewBox="0 0 160 14" class="spec__line" aria-hidden="true"><line class="road--open road--high" x1="2" y1="7" x2="158" y2="7"/></svg><span>Open, main road</span> <code>.road--open</code> <code>.road--high</code></div>
+        <div class="spec__row"><svg viewBox="0 0 160 14" class="spec__line" aria-hidden="true"><line class="road--open road--medium" x1="2" y1="7" x2="158" y2="7"/></svg><span>Open, medium road</span> <code>.road--open</code> <code>.road--medium</code></div>
+        <div class="spec__row"><svg viewBox="0 0 160 14" class="spec__line" aria-hidden="true"><line class="road--open road--low" x1="2" y1="7" x2="158" y2="7"/></svg><span>Open, minor road</span> <code>.road--open</code> <code>.road--low</code></div>
+        <div class="spec__row"><svg viewBox="0 0 160 14" class="spec__line" aria-hidden="true"><line class="road--slow road--high" x1="2" y1="7" x2="158" y2="7"/></svg><span>Slow</span> <code>.road--slow</code> <code>.road--high</code></div>
+        <div class="spec__row"><svg viewBox="0 0 160 14" class="spec__line" aria-hidden="true"><line class="road--closed road--high" x1="2" y1="7" x2="158" y2="7"/></svg><span>Closed</span> <code>.road--closed</code> <code>.road--high</code></div>
+        <div class="spec__row"><svg viewBox="0 0 160 14" class="spec__line" aria-hidden="true"><line class="road--unclear road--high" x1="2" y1="7" x2="158" y2="7"/></svg><span>Unclear</span> <code>.road--unclear</code> <code>.road--high</code></div>
+        <div class="spec__row"><svg viewBox="0 0 160 14" class="spec__line" aria-hidden="true"><line class="road--closed road--low" x1="2" y1="7" x2="158" y2="7"/></svg><span>Closed, narrow line (width does not change the state)</span> <code>.road--closed</code> <code>.road--low</code></div>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s4">
+    <h2 id="s4">4. Report ring</h2>
+    <p class="spec__classes"><code>.report-ring</code></p><p class="spec__note">The ring is also drawn on the road an option reopens.</p>
+    <div class="spec__demo">
+      <svg viewBox="0 0 160 56" class="spec__sample" role="img" aria-label="An open road with a ring on it">
+        <line class="road--open road--high" x1="4" y1="28" x2="156" y2="28"/>
+        <circle class="report-ring" cx="80" cy="28" r="15"/>
+      </svg>
+      <p>A section confirmed open, with the ring of the field report.</p>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s5">
+    <h2 id="s5">5. Water</h2>
+    <p class="spec__classes"><code>.water--shallow</code> <code>.water--deep</code></p><p class="spec__note">A pattern, so it also reads in black and white. The page's SVG defines the patterns (see the top of this file).</p>
+    <div class="spec__demo">
+      <svg viewBox="0 0 330 80" class="spec__sample" role="img" aria-label="Two hatches: sparse for shallow water, dense for deep water">
+        <rect class="water--shallow" x="0" y="0" width="150" height="80"/>
+        <rect class="water--deep" x="180" y="0" width="150" height="80"/>
+      </svg>
+      <p>Left <code>.water--shallow</code>: sparse hatch, water under 0.3 m. Right <code>.water--deep</code>: dense hatch, 0.3 m or deeper.</p>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s6">
+    <h2 id="s6">6. Map legend</h2>
+    <p class="spec__classes"><code>.legend</code></p><p class="spec__note">One line sample and plain words per state.</p>
+    <div class="spec__demo">
+      <ul class="legend"><li><svg viewBox="0 0 36 14" aria-hidden="true"><line class="road--open road--high" x1="2" y1="7" x2="34" y2="7"/></svg>Solid: open</li><li><svg viewBox="0 0 36 14" aria-hidden="true"><line class="road--slow road--high" x1="2" y1="7" x2="34" y2="7"/></svg>Long dashes: slow</li><li><svg viewBox="0 0 36 14" aria-hidden="true"><line class="road--closed road--high" x1="2" y1="7" x2="34" y2="7"/></svg>Short dashes: closed</li><li><svg viewBox="0 0 36 14" aria-hidden="true"><line class="road--unclear road--high" x1="2" y1="7" x2="34" y2="7"/></svg>Dots: unclear, not yet checked</li><li><svg viewBox="0 0 36 14" aria-hidden="true"><rect width="36" height="14" class="water--shallow"/></svg>Sparse hatch: water under 0.3 m</li><li><svg viewBox="0 0 36 14" aria-hidden="true"><rect width="36" height="14" class="water--deep"/></svg>Dense hatch: water 0.3 m or deeper</li><li><svg viewBox="0 0 36 14" aria-hidden="true"><circle class="report-ring" cx="18" cy="7" r="6"/></svg>Ring: a field report</li></ul>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s7">
+    <h2 id="s7">7. Check first panel</h2>
+    <p class="spec__classes"><code>.check</code> <code>.check__btn</code> <code>.facts</code></p><p class="spec__note">Before a report the facts say "None yet" (the worked example has none; the real values come from task T6d). The chosen button (<code>aria-pressed="true"</code>) is the filled one.</p>
+    <div class="spec__demo">
+      <div class="check">
+        <h3>Check first: crossing X2</h3>
+        <p>Unclear, with no report yet. Counted as closed until one arrives. If X2 is in fact undamaged, repairing it first makes no sense.</p>
+        <p>If we guess wrong: confirmed open, 2,370 EUR a day and nobody cut off; confirmed closed, 700 people cut off and 500 vehicles a day with no route.</p>
+        <div role="group" aria-label="Report for crossing X2">
+          <button type="button" class="check__btn" aria-pressed="false">Confirmed open</button>
+          <button type="button" class="check__btn" aria-pressed="false">Confirmed closed</button>
+          <button type="button" class="check__btn" aria-pressed="true">No report</button>
+        </div>
+        <dl class="facts">
+          <dt>Kind</dt><dd>None yet</dd>
+          <dt>Position and accuracy</dt><dd>None yet</dd>
+          <dt>Satellite systems, Galileo satellites</dt><dd>None yet</dd>
+          <dt>Verdict</dt><dd>None yet</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s8">
+    <h2 id="s8">8. Switch</h2>
+    <p class="spec__classes"><code>.switch</code></p><p class="spec__note">The current button has a 3 px underline. A disabled one is muted.</p>
+    <div class="spec__demo">
+      <div class="switch" role="group" aria-label="Who is reading">
+        <button type="button" aria-pressed="true">For decisions</button>
+        <button type="button" aria-pressed="false">For residents</button>
+        <button type="button" aria-pressed="false">For a business</button>
+      </div>
+      <div class="switch" role="group" aria-label="Scenario">
+        <button type="button" aria-pressed="true">Worked example</button>
+        <button type="button" aria-pressed="false" disabled>A scenario not ready</button>
+      </div>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s9">
+    <h2 id="s9">9. Date slider</h2>
+    <p class="spec__classes"><code>.date</code></p><p class="spec__note">The browser's own slider; its ends and handle follow the colour scheme.</p>
+    <div class="spec__demo">
+      <div class="date">
+        <label for="d1">Date: the day after the flood</label>
+        <input id="d1" type="range" min="0" max="0" value="0" disabled>
+        <p>This scenario has one date, so the slider is off.</p>
+      </div>
+      <div class="date">
+        <label for="d2">Date: a scenario with several dates (layout sample, no real dates)</label>
+        <input id="d2" type="range" min="0" max="2" value="1">
+      </div>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s10">
+    <h2 id="s10">10. Lead line</h2>
+    <p class="spec__classes"><code>.lead</code> <code>.lead__note</code> <code>.headline-line</code></p><p class="spec__note"><code>.lead</code> is the container; its first child is the one big line.</p>
+    <div class="spec__demo">
+      <div class="lead">
+        <p>700 people cut off</p>
+        <p class="lead__note">500 vehicles a day have no route. The output of these people is about 21,000 EUR a day: an upper bound, what a day of full standstill would be worth.</p>
+        <p class="headline-line">Detour cost: 0 EUR a day, because no detour exists.</p>
+        <p class="headline-line">Detour cost is one part of the indirect loss.</p>
+      </div>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s11">
+    <h2 id="s11">11. Option row</h2>
+    <p class="spec__classes"><code>.option</code> <code>.bar</code> <code>.bar--no-route</code> <code>.bar__seg--time</code> <code>.bar__seg--km</code> <code>.range</code></p><p class="spec__note">Each bar has its own scale; the options stand in rank order. The range mark is drawn only when a range exists; the worked example has none, so this sample carries no number. Bar colours on the dark ground are not checked yet (DESIGN.md section 0).</p>
+    <div class="spec__demo">
+      <p class="spec__key"><span class="swatch swatch--cannot"></span> vehicle-days with no route <span class="swatch swatch--time"></span> lost time <span class="swatch swatch--km"></span> extra kilometres</p>
+      <ol class="spec__list">
+        <li class="option" aria-current="true">
+          <button type="button" aria-pressed="true">O3: Temporary X1, then X2, then repair X1</button>
+          <div class="bar bar--no-route" role="img" aria-label="Vehicle-days with no route: 500"><span style="width:16.7%"></span></div><span class="num" tabindex="0">500</span>
+          <div class="bar" role="img" aria-label="Detour cost: 12,360 EUR"><span class="bar__seg--time" style="width:78.1%"></span><span class="bar__seg--km" style="width:8.9%"></span></div><span class="num" tabindex="0">12,360 EUR</span>
+        </li>
+        <li class="option">
+          <button type="button" aria-pressed="false">O1: X2 first</button>
+          <div class="bar bar--no-route" role="img" aria-label="Vehicle-days with no route: 1,500"><span style="width:50%"></span></div><span class="num" tabindex="0">1,500</span>
+          <div class="bar" role="img" aria-label="Detour cost: 14,220 EUR"><span class="bar__seg--time" style="width:50.6%"></span><span class="bar__seg--km" style="width:49.4%"></span></div><span class="num" tabindex="0">14,220 EUR</span>
+        </li>
+        <li class="option">
+          <button type="button" aria-pressed="false">O2: X1 first</button>
+          <div class="bar bar--no-route" role="img" aria-label="Vehicle-days with no route: 3,000"><span style="width:100%"></span></div><span class="num" tabindex="0">3,000</span>
+          <div class="bar" role="img" aria-label="Detour cost: 2,460 EUR"><span class="bar__seg--time" style="width:8.4%"></span><span class="bar__seg--km" style="width:8.9%"></span></div><span class="num" tabindex="0">2,460 EUR</span>
+        </li>
+      </ol>
+      <p class="spec__sub">The range mark, drawn on an empty bar (shape only, no data):</p>
+      <div class="bar" style="--low:25%;--high:70%;--at:40%;max-width:320px" role="img" aria-label="Shape of the range mark, no data"><span class="range"></span></div>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s12">
+    <h2 id="s12">12. Option sentences</h2>
+    <p class="spec__classes"><code>.sentence</code></p><p class="spec__note">The engine gives no value for the worked example, so both read "Not computed".</p>
+    <div class="spec__demo">
+      <p class="sentence">Option O3 is cheaper than option O1 in: Not computed.</p>
+      <p class="sentence">Pays for itself in: Not computed.</p>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s13">
+    <h2 id="s13">13. The numbers</h2>
+    <p class="spec__classes"><code>.cost-table</code> <code>.num</code></p><p class="spec__note">Counts and euros are separate groups and never added. Each number has <code>tabindex="0"</code>: point at it or tab to it and the source line below it answers.</p>
+    <div class="spec__demo">
+      <div class="spec__scroll">
+      <table class="cost-table">
+        <caption class="spec__sr">The options, best first (illustrative numbers, all assumed)</caption>
+        <thead><tr><th scope="col">For the whole option</th><th scope="col">Per day now</th><th scope="col">O3</th><th scope="col">O1</th><th scope="col">O2</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Vehicles with no route</th><td class="num" tabindex="0">500</td><td class="num" tabindex="0">500</td><td class="num" tabindex="0">1,500</td><td class="num" tabindex="0">3,000</td></tr>
+          <tr><th scope="row">People cut off</th><td class="num" tabindex="0">700</td><td class="num" tabindex="0">700</td><td class="num" tabindex="0">2,100</td><td class="num" tabindex="0">4,200</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th scope="row">Output exposed, EUR (upper bound)</th><td class="num" tabindex="0">21,000</td><td class="num" tabindex="0">21,000</td><td class="num" tabindex="0">63,000</td><td class="num" tabindex="0">126,000</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th scope="row">Lost time, EUR</th><td class="num" tabindex="0">0</td><td class="num" tabindex="0">11,100</td><td class="num" tabindex="0">7,200</td><td class="num" tabindex="0">1,200</td></tr>
+          <tr><th scope="row">Extra kilometres, EUR</th><td class="num" tabindex="0">0</td><td class="num" tabindex="0">1,260</td><td class="num" tabindex="0">7,020</td><td class="num" tabindex="0">1,260</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><th scope="row">Detour cost, EUR</th><td class="num" tabindex="0">0</td><td class="num" tabindex="0">12,360</td><td class="num" tabindex="0">14,220</td><td class="num" tabindex="0">2,460</td></tr>
+        </tfoot>
+      </table>
+      </div>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s14">
+    <h2 id="s14">14. Source line</h2>
+    <p class="spec__classes"><code>.source-line</code></p><p class="spec__note">Taken from the results file for the number under the pointer or the focus.</p>
+    <div class="spec__demo">
+      <p class="source-line" aria-live="polite">Detour cost, 12,360 EUR a day under O3. Label: Assumed. Source: the engine, the totals of the states of its steps times the days of each step.</p>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s15">
+    <h2 id="s15">15. Source list</h2>
+    <p class="spec__classes"><code>.labels</code></p><p class="spec__note">The five labels of docs/SPEC.md section 2 (requirement H1). A number computed from several inputs carries the label of its weakest input.</p>
+    <div class="spec__demo">
+      <dl class="labels">
+        <dt>Observed</dt><dd>Seen or measured.</dd>
+        <dt>Derived</dt><dd>Computed from observed data.</dd>
+        <dt>Modelled</dt><dd>Produced by someone's computer model.</dd>
+        <dt>Declared</dt><dd>Typed in by the user from their own records (the business calculator only).</dd>
+        <dt>Assumed</dt><dd>Our own assumption.</dd>
+      </dl>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s16">
+    <h2 id="s16">16. Buttons</h2>
+    <p class="spec__classes"><code>.btn</code> <code>.btn--line</code></p><p class="spec__note">Main: filled. Second: outline. Each names its action.</p>
+    <div class="spec__demo">
+      <p class="stack"><button type="button" class="btn">Export the table (CSV)</button> <button type="button" class="btn btn--line">Print this brief</button> <button type="button" class="btn btn--line">Export the closed roads</button></p>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s17">
+    <h2 id="s17">17. Residents view</h2>
+    <p class="spec__classes"><code>.residents</code> <code>.place-answer</code> <code>.place-row</code></p><p class="spec__note">No euros. Both crossings are closed in the worked example; a row reads "No route", "+20 minutes" or "No delay" in the same drawing.</p>
+    <div class="spec__demo">
+      <div class="residents">
+        <p class="place-answer">Village B to Town A: no route</p>
+        <div>
+          <p class="place-row"><span>Village B</span><span>No route</span></p>
+          <p class="place-row"><span>Village C</span><span>No route</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s18">
+    <h2 id="s18">18. Business calculator</h2>
+    <p class="spec__classes"><code>.calc</code> <code>.calc__field</code> <code>.calc__hint</code> <code>.level</code> <code>.calc__total</code> <code>.calc__line</code></p><p class="spec__note">The starting figures of requirement B2 (Village C, 20 trips, 1,000 EUR a day, 2 days of stock) and the tested result under O2. The calculator shows days at risk, not a euro figure, because the worked example gives none.</p>
+    <div class="spec__demo">
+      <div class="calc">
+        <h3>What this costs your business</h3>
+        <p>You bring your figures. We bring the days your road was cut and the detour. Nothing you type leaves this page.</p>
+        <div class="calc__field"><label for="c-place">Where you are</label>
+          <select id="c-place"><option>Village C</option><option>Village B</option></select></div>
+        <div class="calc__field"><label for="c-trips">Your trips a day</label>
+          <input id="c-trips" type="number" min="0" value="20"></div>
+        <div class="calc__field"><label for="c-profit">Your gross profit a day, EUR</label>
+          <input id="c-profit" type="number" min="0" value="1000">
+          <span class="calc__hint">From your income statement.</span></div>
+        <div class="calc__field"><span id="c-level">How far that figure is checked</span>
+          <div class="level" role="group" aria-labelledby="c-level">
+            <button type="button" aria-pressed="true">Declared</button>
+            <button type="button" aria-pressed="false">Documented</button>
+            <button type="button" aria-pressed="false">Confirmed</button>
+          </div></div>
+        <div class="calc__field"><label for="c-stock">Days of stock</label>
+          <input id="c-stock" type="number" min="0" value="2"></div>
+        <div class="calc__field"><label for="c-opt">The option</label>
+          <select id="c-opt"><option>O2: X1 first</option><option>O3: Temporary X1, then X2, then repair X1</option></select></div>
+        <p class="calc__total"><span>Extra cost of working</span><span class="num">246 EUR</span></p>
+        <p class="calc__line"><span>Under O2</span><span>Village C, 20 trips a day</span><span class="num">246 EUR</span></p>
+        <p class="calc__total"><span>Gross profit at risk</span><span class="num">4 days</span></p>
+        <p class="calc__line"><span>Days with no route beyond 2 days of stock, under O2</span><span class="num">4 days</span></p>
+        <div><button type="button" class="btn">Save the evidence file</button></div>
+      </div>
+    </div>
+  </section>
+  <section class="spec" aria-labelledby="s19">
+    <h2 id="s19">19. Finding</h2>
+    <p class="spec__classes"><code>.finding</code></p><p class="spec__note">The result in one sentence, under both columns.</p>
+    <div class="spec__demo">
+      <p class="finding">With X1 and X2 both closed, 700 people are cut off and 500 vehicles a day have no route.</p>
+    </div>
+  </section>
+</main>
+<main class="spec-page spec-page--end">
+  <div class="spec__print-h"><h2>20. Print view</h2>
+  <p class="spec__classes"><code>.print</code></p>
+  <p class="spec__note">One A4 page, white, ink lines. It reuses the other components with their colours turned to ink. The map has the sign's outline; the table has no chart. Printing this file prints only the page below.</p></div>
+</main>
+
+<article class="print" aria-label="Print view, one A4 page">
+  <header><span>The Next Hour</span><span class="plate">Proof of concept. Worked example: all numbers assumed</span></header>
+  <h1>With X1 and X2 both closed, 700 people are cut off and 500 vehicles a day have no route.</h1>
+  <section>
+    <div>
+      <div class="sign">
+      <svg viewBox="0 0 520 400" role="img" aria-label="Schematic map of the worked example in ink lines">
+        <path class="water--shallow" d="M0 148 C110 130 200 160 300 144 S450 136 520 150 L520 242 C440 232 380 250 300 240 S110 232 0 246 Z"/>
+        <path class="water--deep" d="M0 176 C110 160 200 186 300 172 S450 166 520 178 L520 218 C440 210 380 224 300 216 S110 210 0 222 Z"/>
+        <path class="road--open road--high" d="M260 60 L206 160 M169 230 L110 340 M260 60 L314 160 M351 230 L410 340 M110 340 L410 340"/>
+        <path class="road--closed road--high" d="M206 160 L169 230"/>
+        <path class="road--unclear road--high" d="M314 160 L351 230"/>
+        <circle cx="260" cy="60" r="9" style="fill:var(--text)"/><text x="278" y="52" font-size="24" font-weight="500">Town A</text>
+        <circle cx="110" cy="340" r="9" style="fill:var(--text)"/><text x="110" y="382" text-anchor="middle" font-size="24" font-weight="500">Village B</text>
+        <circle cx="410" cy="340" r="9" style="fill:var(--text)"/><text x="410" y="382" text-anchor="middle" font-size="24" font-weight="500">Village C</text>
+        <text x="150" y="204" text-anchor="end" font-size="24" font-weight="600">X1</text>
+        <text x="372" y="204" font-size="24" font-weight="600">X2</text>
+      </svg>
+        <p class="sign__credit">Schematic of the worked example, not a real map.</p>
+      </div>
+      <ul class="legend"><li><svg viewBox="0 0 36 14" aria-hidden="true"><line class="road--closed road--high" x1="2" y1="7" x2="34" y2="7"/></svg>Dashes: closed</li><li><svg viewBox="0 0 36 14" aria-hidden="true"><line class="road--unclear road--high" x1="2" y1="7" x2="34" y2="7"/></svg>Dots: unclear, not yet checked</li><li><svg viewBox="0 0 36 14" aria-hidden="true"><rect width="36" height="14" class="water--deep"/></svg>Dense hatch: water 0.3 m or deeper</li><li><svg viewBox="0 0 36 14" aria-hidden="true"><rect width="36" height="14" class="water--shallow"/></svg>Sparse hatch: shallower water</li></ul>
+    </div>
+    <div class="lead">
+      <p>700 people cut off</p>
+      <p class="lead__note">500 vehicles a day have no route. The output of these people is about 21,000 EUR a day: an upper bound, what a day of full standstill would be worth.</p>
+      <p class="headline-line">Detour cost: 0 EUR a day, because no detour exists. Detour cost is one part of the indirect loss.</p>
+      <div class="check">
+        <h2>Check first: crossing X2</h2>
+        <p>Unclear, with no report yet. Counted as closed until one arrives. If X2 is in fact undamaged, repairing it first makes no sense.</p>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>The options, best first</h2>
+    <table class="cost-table">
+      <thead><tr><th scope="col">For the whole option</th><th scope="col">Per day now</th><th scope="col">O3</th><th scope="col">O1</th><th scope="col">O2</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Vehicles with no route</th><td class="num">500</td><td class="num">500</td><td class="num">1,500</td><td class="num">3,000</td></tr>
+        <tr><th scope="row">People cut off</th><td class="num">700</td><td class="num">700</td><td class="num">2,100</td><td class="num">4,200</td></tr>
+      </tbody>
+      <tbody>
+        <tr><th scope="row">Output exposed, EUR (upper bound)</th><td class="num">21,000</td><td class="num">21,000</td><td class="num">63,000</td><td class="num">126,000</td></tr>
+      </tbody>
+      <tbody>
+        <tr><th scope="row">Lost time, EUR</th><td class="num">0</td><td class="num">11,100</td><td class="num">7,200</td><td class="num">1,200</td></tr>
+        <tr><th scope="row">Extra kilometres, EUR</th><td class="num">0</td><td class="num">1,260</td><td class="num">7,020</td><td class="num">1,260</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><th scope="row">Detour cost, EUR</th><td class="num">0</td><td class="num">12,360</td><td class="num">14,220</td><td class="num">2,460</td></tr>
+      </tfoot>
+    </table>
+    <p class="source-line">Ranked first by fewer vehicle-days with no route, then by lower detour cost. The exposed output is never added to the detour cost.</p>
+  </section>
+  <section>
+    <h2>How we know each number</h2>
+    <dl class="labels">
+      <dt>Assumed</dt><dd>Every number on this page: our own assumption.</dd>
+    </dl>
+  </section>
+  <footer>
+    <span>Schematic of the worked example, not a real map. A real scenario names its sources here: &copy; OpenStreetMap contributors; Copernicus Emergency Management Service, activation number.</span>
+    <span>The Next Hour supports a decision. It is not an official damage assessment.</span>
+  </footer>
+</article>
+</body>
+</html>
