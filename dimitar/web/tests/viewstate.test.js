@@ -2749,6 +2749,7 @@ test("names in Latin letters: Greek and Bulgarian names can be read, a Latin nam
   const latin = vs.format.latin;
   assert.equal(latin("Διδυμοτείχου - Πυθίου"), "Didymoteichou - Pythiou");
   assert.equal(latin("Κισσάριο"), "Kissario");
+  assert.equal(latin("Αγίας Παρασκευής"), "Agias Paraskevis", "as the engine's own option text spells the street");
   assert.equal(latin("Ορεστιάδα"), "Orestiada");
   assert.equal(latin("Къдравият мост"), "Kadraviyat most");
   assert.equal(latin("София"), "Sofia");

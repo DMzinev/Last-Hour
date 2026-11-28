@@ -2568,7 +2568,9 @@
   // table come from the outside review on branch "review-comments".)
   // Greek: a simple letter table, not the official standard ELOT 743.
   // Bulgarian: the official streamlined system of 2009.
-  var GREEK_PAIRS = { "ου": "ou", "αι": "ai", "ει": "ei", "οι": "oi", "μπ": "b", "ντ": "d", "γγ": "ng", "γκ": "gk" };
+  // "αυ" and "ευ" are read "av" and "ev" (as in "Paraskevis"); the engine's own
+  // option text spells the street that way.
+  var GREEK_PAIRS = { "ου": "ou", "αι": "ai", "ει": "ei", "οι": "oi", "αυ": "av", "ευ": "ev", "μπ": "b", "ντ": "d", "γγ": "ng", "γκ": "gk" };
   var GREEK_LETTERS = {
     "α": "a", "β": "v", "γ": "g", "δ": "d", "ε": "e", "ζ": "z", "η": "i", "θ": "th",
     "ι": "i", "κ": "k", "λ": "l", "μ": "m", "ν": "n", "ξ": "x", "ο": "o", "π": "p",
