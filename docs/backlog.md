@@ -8,7 +8,7 @@ One line each, with the date and the place. An item here never gets a task of it
 - 2026-11-28, `docs/SPEC.md` S3 and `README.md`: the map must show "© OpenStreetMap contributors" and the Copernicus credit; files derived from OpenStreetMap stay under ODbL, and the README says so.
 - 2026-11-28, `docs/SPEC.md` D6: the "known figure" for the population check and the year of the grid layer are not named.
 - 2026-11-28, `docs/SPEC.md` C10: the low limit has no value when no pair with a route has a detour.
-- 2026-11-28, `docs/SPEC.md` 4.4: `importance` (high, medium, low) and "the same two roads lead" (C11) have no stated measure.
+- 2026-11-28, `docs/SPEC.md` 4.4: "the same two roads lead" (C11) has no stated measure. (The importance has one since decision 034.)
 - 2026-11-28, `docs/SPEC.md` 4.6: `viewstate.js` must load as a plain script in the browser and in the Node.js test runner.
 - 2026-11-28, `docs/spec/2026-11-28-final-idea.md`, section 0: "decision 17" to "decision 21" can be read as decision records 017-021; row 13 stands after row 16.
 - 2026-11-28, final idea, section 3: "about 2,090 person-trips, about 1,200 cars" has no run recorded in the repository. Not for the pitch; the `fit` block of T4 replaces it.
@@ -16,7 +16,6 @@ One line each, with the date and the place. An item here never gets a task of it
 - 2026-11-28, final idea, section 2: value of time is in 2016 prices, cost per km from a 2012 report; the results file does not carry the price year. The handbook row is "trips over 32 km" and most trips here are shorter.
 - 2026-11-28, `docs/decisions/001`: "notebook first, then an app" predates the page of decision 017.
 - 2026-11-28, `docs/decisions/011`: its "not decided here" list is answered by decisions 013, 014 and 017.
-- 2026-11-28, O6 ("pays for itself"): no baseline is defined. Against the state after the flood the detour cost is 0 (cut-off trips are counted, not priced), so every option would "avoid" a negative amount. Needs Ivan: a baseline option in `options.json`, or a sentence in vehicle-days.
 - 2026-11-28, `ivan/calc/business-page.js`: with several dates `options` holds one row per option per date; the option list then repeats and the first date is taken. Filter by date when Evros arrives.
 - 2026-11-28, T12, Gabrovo: closing Skobelevska gives a modelled detour of -10 EUR a day. Drivers take the fastest route (C3); the new one is slightly slower but shorter, and the km saved outweigh the minutes at our unit values (C8 allows fewer km). A route by generalised cost, or a floor at 0 with a note, would fix how it reads; needs Ivan.
 - 2026-11-28, T12, Tsarevo: the modelled "likely" (107 EUR a day on 5 Sep) is above p90 (92). The likely and high mean trip lengths both give beta 0 (the area is too small), so the likely value is the top of its range. The page should say so, or the range convention changes.
@@ -38,3 +37,5 @@ One line each, with the date and the place. An item here never gets a task of it
 - 2026-11-28, review, `ivan/engine/cost.py:_fastest_from`: on Evros 19 Feb "Reopen the main road" costs more than "Wait", because the cost is measured on the fastest route (requirement C3, a Must) and that route is longer in kilometres. Routing by total cost would end it but changes C3 and C8: needs Ivan. Until then the option's sentence says why (decision 033).
 - 2026-11-28, review, `ivan/engine/run.py:options`: an option that starts from `all_open` loses a "check first" answer after its first step; no scenario has such an entry today.
 - 2026-11-28, check of the fixes, `ivan/engine/run.py:_Run.state`: the state cache keys on the statuses only, so a section's evidence follows whichever context made the state first (one display field on Evros).
+- 2026-11-28, check of O6, `dimitar/web/js/viewstate.js`: the page shows a negative "Avoided per day" range ("-2,224 to -1,852") beside a sentence that says "adds"; label a negative range as added cost, or show only the sentence. Owner: dimitar.
+- 2026-11-28, check of O6, `ivan/engine/run.py:_pays_for_itself_sentence`: three forms no file reaches: a range that crosses zero reads "adds -30-200"; a vehicle difference under 0.5 reads "+0 a day"; vehicles that differ with an unknown detour give no sentence at all.

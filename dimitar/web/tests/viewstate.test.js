@@ -550,8 +550,12 @@ test("a value that the file leaves empty is shown as \"not computed\", never as 
   assert.equal(row.period.text, NOT_COMPUTED);
   assert.equal(row.plan[0].days.text, NOT_COMPUTED);
   assert.equal(row.plan[1].days.full, "6 days");
-  // What the contract file itself leaves empty.
-  const plain = screenWith(null);
+  // What a file leaves empty. Changed by Ivan's side on 28 Nov 2026 (decision 034): the contract file now
+  // holds the sentence of requirement O6, so it is taken out of the copy here; the amount stays empty in the
+  // example, where an option also changes the vehicles with no route.
+  const plain = screenWith((results) => {
+    results.options.forEach((option) => { option.pays_for_itself_sentence = null; });
+  });
   plain.options.rows.forEach((option) => {
     assert.equal(option.avoided.text, NOT_COMPUTED, option.id);
     assert.equal(option.pays_for_itself.text, NOT_COMPUTED, option.id);
@@ -1004,8 +1008,28 @@ test("numbers are written as 12,360 and \"255 to 657\"", () => {
   assert.equal(vs.format.plain(27.23), "27.23");
 });
 
-test("the line style of a section comes from its status; its width from its importance, which the file leaves empty", () => {
+// Added by Ivan's side on 28 Nov 2026 (decision 034): the engine now writes an importance by rank.
+test("with an importance in the file the widths differ and the legend names them", () => {
   const model = freshModel();
+  const screen = vs.prepare(model, vs.initial(model));
+  const byId = {};
+  screen.map.sections.forEach((section) => { byId[section.id] = section; });
+  assert.equal(byId.X1.importance, "high");
+  assert.equal(byId.X2.importance, "medium");
+  assert.ok(byId.X1.style.weight > byId.X2.style.weight, "a high section is drawn wider than a medium one");
+  assert.deepEqual(screen.map.widths.map((width) => width.importance), ["low", "medium", "high"]);
+  assert.equal(screen.map.widths_text, "");
+  assert.match(byId.X1.hover, /Importance: high\./);
+});
+
+test("the line style of a section comes from its status; its width from its importance, which the file leaves empty", () => {
+  // Changed by Ivan's side on 28 Nov 2026 (decision 034): the contract file now holds an importance, so this
+  // test, which is about a file that leaves it empty, takes it out of a copy first.
+  const data = freshData();
+  const withoutImportance = (section) => { section.importance = null; };
+  data.results[WORKED].sections.forEach(withoutImportance);
+  data.results[WORKED].states.forEach((state) => (state.sections || []).forEach(withoutImportance));
+  const model = modelApi.create(data);
   const start = vs.initial(model);
   const screen = vs.prepare(model, start);
   assert.equal(screen.map.available, true);

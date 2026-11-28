@@ -1,5 +1,5 @@
 {
- "contract_version": 3,
+ "contract_version": 4,
  "scenario": {
   "id": "gabrovo-hypothetical",
   "name": "Gabrovo (hypothetical)",
@@ -43697,6 +43697,7 @@
    "flooded_m": null,
    "bridge": true,
    "importance": null,
+   "returns_if_reopened": null,
    "label": "Assumed",
    "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city"
   },
@@ -43708,6 +43709,7 @@
    "flooded_m": null,
    "bridge": true,
    "importance": null,
+   "returns_if_reopened": null,
    "label": "Assumed",
    "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city"
   },
@@ -43719,6 +43721,7 @@
    "flooded_m": null,
    "bridge": true,
    "importance": null,
+   "returns_if_reopened": null,
    "label": "Assumed",
    "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city"
   },
@@ -43730,6 +43733,7 @@
    "flooded_m": null,
    "bridge": true,
    "importance": null,
+   "returns_if_reopened": null,
    "label": "Assumed",
    "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city"
   },
@@ -43741,6 +43745,7 @@
    "flooded_m": null,
    "bridge": true,
    "importance": null,
+   "returns_if_reopened": null,
    "label": "Assumed",
    "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city"
   },
@@ -43752,6 +43757,7 @@
    "flooded_m": null,
    "bridge": true,
    "importance": null,
+   "returns_if_reopened": null,
    "label": "Assumed",
    "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city"
   },
@@ -43763,6 +43769,7 @@
    "flooded_m": null,
    "bridge": true,
    "importance": null,
+   "returns_if_reopened": null,
    "label": "Assumed",
    "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city"
   },
@@ -43774,6 +43781,7 @@
    "flooded_m": null,
    "bridge": true,
    "importance": null,
+   "returns_if_reopened": null,
    "label": "Assumed",
    "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city"
   },
@@ -43785,6 +43793,7 @@
    "flooded_m": null,
    "bridge": true,
    "importance": null,
+   "returns_if_reopened": null,
    "label": "Assumed",
    "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city"
   }
@@ -45355,6 +45364,7 @@
      "flooded_m": null,
      "bridge": true,
      "importance": null,
+     "returns_if_reopened": null,
      "label": "Assumed",
      "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city",
      "status": "open",
@@ -45368,6 +45378,7 @@
      "flooded_m": null,
      "bridge": true,
      "importance": null,
+     "returns_if_reopened": null,
      "label": "Assumed",
      "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city",
      "status": "open",
@@ -45381,6 +45392,7 @@
      "flooded_m": null,
      "bridge": true,
      "importance": null,
+     "returns_if_reopened": null,
      "label": "Assumed",
      "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city",
      "status": "open",
@@ -45394,6 +45406,7 @@
      "flooded_m": null,
      "bridge": true,
      "importance": null,
+     "returns_if_reopened": null,
      "label": "Assumed",
      "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city",
      "status": "open",
@@ -45407,6 +45420,7 @@
      "flooded_m": null,
      "bridge": true,
      "importance": null,
+     "returns_if_reopened": null,
      "label": "Assumed",
      "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city",
      "status": "open",
@@ -45420,6 +45434,7 @@
      "flooded_m": null,
      "bridge": true,
      "importance": null,
+     "returns_if_reopened": null,
      "label": "Assumed",
      "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city",
      "status": "open",
@@ -45433,6 +45448,7 @@
      "flooded_m": null,
      "bridge": true,
      "importance": null,
+     "returns_if_reopened": null,
      "label": "Assumed",
      "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city",
      "status": "open",
@@ -45446,6 +45462,7 @@
      "flooded_m": null,
      "bridge": true,
      "importance": null,
+     "returns_if_reopened": null,
      "label": "Assumed",
      "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city",
      "status": "open",
@@ -45459,6 +45476,7 @@
      "flooded_m": null,
      "bridge": true,
      "importance": null,
+     "returns_if_reopened": null,
      "label": "Assumed",
      "source": "This folder has no flood rows: the scenario is a stated what-if, and the closures are set by the options, one bridge at a time. No flood map was laid over the roads by this build. dimitar/TASKS.md records an earlier finding of the team (28 Nov 2026, not repeated here: to verify) that the European 100-year flood hazard map has no water on any road of the city",
      "status": "confirmed_open",
@@ -56086,8 +56104,13 @@
    "vehicle_days_with_no_route": 0,
    "person_days_cut_off": 0,
    "output_exposed_eur": 0.0,
-   "avoided_eur_per_day": null,
-   "pays_for_itself_sentence": null,
+   "avoided_eur_per_day": {
+    "likely": 0.0,
+    "p10": 0.0,
+    "p50": 0.0,
+    "p90": 0.0
+   },
+   "pays_for_itself_sentence": "This action changes no detour cost against leaving the roads as they are on this date.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
@@ -56151,8 +56174,13 @@
    "vehicle_days_with_no_route": 0,
    "person_days_cut_off": 0,
    "output_exposed_eur": 0.0,
-   "avoided_eur_per_day": null,
-   "pays_for_itself_sentence": null,
+   "avoided_eur_per_day": {
+    "likely": 0.0,
+    "p10": 0.0,
+    "p50": 0.0,
+    "p90": 0.0
+   },
+   "pays_for_itself_sentence": "This action changes no detour cost against leaving the roads as they are on this date.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
@@ -56216,8 +56244,13 @@
    "vehicle_days_with_no_route": 0,
    "person_days_cut_off": 0,
    "output_exposed_eur": 0.0,
-   "avoided_eur_per_day": null,
-   "pays_for_itself_sentence": null,
+   "avoided_eur_per_day": {
+    "likely": 0.0,
+    "p10": 0.0,
+    "p50": 0.0,
+    "p90": 0.0
+   },
+   "pays_for_itself_sentence": "This action changes no detour cost against leaving the roads as they are on this date.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
@@ -56281,8 +56314,13 @@
    "vehicle_days_with_no_route": 0,
    "person_days_cut_off": 0,
    "output_exposed_eur": 0.0,
-   "avoided_eur_per_day": null,
-   "pays_for_itself_sentence": null,
+   "avoided_eur_per_day": {
+    "likely": 0.0,
+    "p10": 0.0,
+    "p50": 0.0,
+    "p90": 0.0
+   },
+   "pays_for_itself_sentence": "This action changes no detour cost against leaving the roads as they are on this date.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
@@ -56346,8 +56384,13 @@
    "vehicle_days_with_no_route": 0,
    "person_days_cut_off": 0,
    "output_exposed_eur": 0.0,
-   "avoided_eur_per_day": null,
-   "pays_for_itself_sentence": null,
+   "avoided_eur_per_day": {
+    "likely": 0.0,
+    "p10": 0.0,
+    "p50": 0.0,
+    "p90": 0.0
+   },
+   "pays_for_itself_sentence": "This action changes no detour cost against leaving the roads as they are on this date.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
@@ -56411,8 +56454,13 @@
    "vehicle_days_with_no_route": 0,
    "person_days_cut_off": 0,
    "output_exposed_eur": 0.0,
-   "avoided_eur_per_day": null,
-   "pays_for_itself_sentence": null,
+   "avoided_eur_per_day": {
+    "likely": 0.0,
+    "p10": 0.0,
+    "p50": 0.0,
+    "p90": 0.0
+   },
+   "pays_for_itself_sentence": "This action changes no detour cost against leaving the roads as they are on this date.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
@@ -56476,8 +56524,13 @@
    "vehicle_days_with_no_route": 0,
    "person_days_cut_off": 0,
    "output_exposed_eur": 0.0,
-   "avoided_eur_per_day": null,
-   "pays_for_itself_sentence": null,
+   "avoided_eur_per_day": {
+    "likely": 0.0,
+    "p10": 0.0,
+    "p50": 0.0,
+    "p90": 0.0
+   },
+   "pays_for_itself_sentence": "This action changes no detour cost against leaving the roads as they are on this date.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
@@ -56541,8 +56594,13 @@
    "vehicle_days_with_no_route": 0,
    "person_days_cut_off": 0,
    "output_exposed_eur": 0.0,
-   "avoided_eur_per_day": null,
-   "pays_for_itself_sentence": null,
+   "avoided_eur_per_day": {
+    "likely": -266.446107,
+    "p10": -303.523772,
+    "p50": -262.606873,
+    "p90": -225.903353
+   },
+   "pays_for_itself_sentence": "This action avoids no detour cost: against leaving the roads as they are on this date it adds 226-304 euros per day (most likely 266).",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",

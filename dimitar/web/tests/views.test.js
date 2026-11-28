@@ -236,7 +236,10 @@ test("the worked example is drawn by every view: the people cut off lead, the op
     "Output exposed (an upper bound): 21,000 EUR", "Detour cost: 12,360 EUR", "over 10 days",
     "Detour cost: 14,220 EUR", "Detour cost: 2,460 EUR", "Vehicle-days with no route: 3,000 vehicle-days",
     "Ranks ahead of 'X2 first' in 100 % of the repeats.", "Avoided per day: not computed",
-    "Pays for itself: not computed", "Build a temporary bypass at X1", "Days counted: 1 day"]
+    // Changed by Ivan's side on 28 Nov 2026 (decision 034): the engine now writes the sentence of requirement O6.
+    // In the example an option also changes the vehicles with no route, so it gives no euros and says why.
+    "Not computed in euros: this action also changes the vehicles with no route",
+    "Build a temporary bypass at X1", "Days counted: 1 day"]
     .forEach((piece) => assert.ok(options.includes(piece), "the options show: " + piece));
   // The two bars of the first option: one piece for the count, two for the cost.
   const bars = page.mounts["view-options"].all().filter((node) => node.classList.contains("bar-part"));

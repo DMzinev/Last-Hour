@@ -1,5 +1,5 @@
 {
- "contract_version": 3,
+ "contract_version": 4,
  "scenario": {
   "id": "tsarevo-2023",
   "name": "Tsarevo 2023",
@@ -1204,7 +1204,14 @@
    "depth_class": null,
    "flooded_m": null,
    "bridge": true,
-   "importance": null,
+   "importance": "high",
+   "returns_if_reopened": {
+    "vehicles_per_day_with_no_route": null,
+    "detour_cost_eur_per_day": null,
+    "people_cut_off": 480,
+    "label": "Assumed",
+    "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+   },
    "label": "Assumed",
    "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json); its product was not downloaded for this folder. The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it"
   },
@@ -1215,7 +1222,14 @@
    "depth_class": null,
    "flooded_m": null,
    "bridge": true,
-   "importance": null,
+   "importance": "low",
+   "returns_if_reopened": {
+    "vehicles_per_day_with_no_route": null,
+    "detour_cost_eur_per_day": null,
+    "people_cut_off": 0,
+    "label": "Assumed",
+    "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+   },
    "label": "Assumed",
    "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json); its product was not downloaded for this folder. The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it"
   },
@@ -1226,7 +1240,14 @@
    "depth_class": null,
    "flooded_m": null,
    "bridge": true,
-   "importance": null,
+   "importance": "low",
+   "returns_if_reopened": {
+    "vehicles_per_day_with_no_route": 0,
+    "detour_cost_eur_per_day": null,
+    "people_cut_off": 0,
+    "label": "Assumed",
+    "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+   },
    "label": "Assumed",
    "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json); its product was not downloaded for this folder. The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it"
   }
@@ -1515,7 +1536,14 @@
      "depth_class": null,
      "flooded_m": null,
      "bridge": true,
-     "importance": null,
+     "importance": "high",
+     "returns_if_reopened": {
+      "vehicles_per_day_with_no_route": null,
+      "detour_cost_eur_per_day": null,
+      "people_cut_off": 480,
+      "label": "Assumed",
+      "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+     },
      "label": "Assumed",
      "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json); its product was not downloaded for this folder. The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
      "status": "confirmed_closed",
@@ -1528,7 +1556,14 @@
      "depth_class": null,
      "flooded_m": null,
      "bridge": true,
-     "importance": null,
+     "importance": "low",
+     "returns_if_reopened": {
+      "vehicles_per_day_with_no_route": null,
+      "detour_cost_eur_per_day": null,
+      "people_cut_off": 0,
+      "label": "Assumed",
+      "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+     },
      "label": "Assumed",
      "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json); its product was not downloaded for this folder. The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
      "status": "confirmed_closed",
@@ -2357,7 +2392,14 @@
      "depth_class": null,
      "flooded_m": null,
      "bridge": true,
-     "importance": null,
+     "importance": "low",
+     "returns_if_reopened": {
+      "vehicles_per_day_with_no_route": 0,
+      "detour_cost_eur_per_day": null,
+      "people_cut_off": 0,
+      "label": "Assumed",
+      "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+     },
      "label": "Assumed",
      "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json); its product was not downloaded for this folder. The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
      "status": "confirmed_closed",

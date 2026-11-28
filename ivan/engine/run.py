@@ -14,8 +14,9 @@ Run:      python3 -m ivan.engine.run <scenario folder> --settings <settings file
 it by hand (C10); p10, p50 and p90 come from the 1,000 repeats (Ivan, in chat on 28 Nov 2026). Options are
 ranked by it.
 
-Written as "not computed" (null): the "pays for itself" sentence (O6: its baseline is not defined, see
-docs/backlog.md), the importance and the depth class of a section, the repair cost of roads (C13).
+What an option avoids per day (O6) is measured against "no action": the roads as they are on the option's date,
+or under the "check first" answer that its options start from. Written as "not computed" (null): the depth
+class of a section, the repair cost of roads (C13).
 """
 import argparse
 import json
@@ -29,8 +30,10 @@ from ivan.engine.cost import corridor_euros, state_cost
 from ivan.engine.gravity import gravity_corridors
 from ivan.engine.status import section_status
 
-CONTRACT_VERSION = 3  # 2: the gravity estimate (`gravity`, `modelled` lines; requirement C4)
+CONTRACT_VERSION = 4  # 2: the gravity estimate (`gravity`, `modelled` lines; requirement C4)
                       # 3: the main corridor of a state, what a check-first answer changes (decision 031)
+                      # 4: what an option avoids per day (O6), what returns when a section alone is reopened and
+                      #    its importance (decision 034)
 
 # From the strongest to the weakest way of knowing a number (docs/SPEC.md, section 2).
 LABELS = ["Observed", "Derived", "Modelled", "Declared", "Assumed"]
@@ -53,6 +56,17 @@ STATE_NAME_LONGEST = 120
 NAME_ORDER = ("closed", "confirmed_closed", "slow", "unclear", "confirmed_open")
 
 GRAVITY_ROW_SOURCE = "Engine: gravity estimate, see the block gravity"
+
+# The figures that return when one section alone is reopened, in the order that ranks them (decision 034): the
+# order of O1, vehicles with no route before euros, then the people cut off.
+RETURN_FIGURES = ("vehicles_per_day_with_no_route", "detour_cost_eur_per_day", "people_cut_off")
+
+# The statuses of a section that reopening can change; "open" and "confirmed_open" have nothing to return.
+REOPENABLE = ("closed", "confirmed_closed", "slow", "unclear")
+
+RETURNS_SOURCE = "Engine: the state of the date minus the same state with this section alone open; most likely values"
+
+AGAINST = "against leaving the roads as they are on this date"
 
 EXPOSED_NOTE = (
     "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost."
@@ -527,8 +541,48 @@ class _Run:
         }
         return state_id
 
-    def date_sections(self, date):
-        """What each section listed on a date is: one row per section, for the block `sections` (agreement B)."""
+    def counted_figures(self, statuses):
+        """The figures of RETURN_FIGURES for these statuses, most likely values, counted corridors only.
+
+        A direct call of state_cost, as for the states of "check first" (no gravity line), and nothing is
+        registered: one such call per section and date would add hundreds of states to the Evros file (X6).
+        """
+        totals = state_cost(self.network, statuses, self.counted_traffic, self.places, self.scenario["main_town"],
+                            self.likely)["totals"]
+        return {"vehicles_per_day_with_no_route": totals["vehicles_per_day_with_no_route"],
+                "detour_cost_eur_per_day": totals["detour_cost_eur"],
+                "people_cut_off": totals["people_cut_off"]}
+
+    def returns_if_reopened(self, date, statuses, state_id):
+        """What returns when each section of a date alone is reopened (docs/SPEC.md, section 4.4; requirement S3).
+
+        In:  statuses  the statuses of the date; state_id  the state of the date, whose label the figures take
+        Out: {section: {figure: the date's figure minus the same figure with only this section set to "open",
+              None where either side is None; "label"; "source"}, or None for a section that is open}
+        Both sides come from counted_figures, so that they are made the same way. A section in a row of several
+        closed pieces returns nothing alone: the others still cut the road. That is what "this section alone"
+        means, and such a section is "low".
+        """
+        own = self.counted_figures(statuses)
+        label = self.states[state_id]["totals"]["label"]
+        returns = {}
+        for section in self.touched(date):
+            if statuses.get(section, "open") not in REOPENABLE:
+                returns[section] = None
+                continue
+            reopened = self.counted_figures({**statuses, section: "open"})
+            returns[section] = {
+                field: None if own[field] is None or reopened[field] is None else own[field] - reopened[field]
+                for field in RETURN_FIGURES
+            }
+            returns[section].update(label=label, source=RETURNS_SOURCE)
+        return returns
+
+    def date_sections(self, date, statuses, state_id):
+        """What each section listed on a date is: one row per section, for the block `sections` (agreement B).
+        Its importance is _importance's, from returns_if_reopened."""
+        returns = self.returns_if_reopened(date, statuses, state_id)
+        importance = _importance(returns)
         rows = []
         for section in self.touched(date):
             flood_row = self.flood_rows.get((date, section))
@@ -539,7 +593,8 @@ class _Run:
                 "depth_class": None,
                 "flooded_m": flood_row["under_water_m"] if flood_row else None,
                 "bridge": section in self.bridges,
-                "importance": None,
+                "importance": importance[section],
+                "returns_if_reopened": returns[section],
                 "label": self.data["flood"]["label"],
                 "source": self.data["flood"]["source"],
             })
@@ -595,10 +650,16 @@ class _Run:
         opened, or made slow, before any time has passed. From the second step on a step may set it, because
         the days of the earlier steps are the time for the work. This mirrors the rule for "confirmed_open" and
         is decision 033. A step of unknown length, or a state with an unknown part, makes the option's sum of
-        that part unknown. The ranking is _rank's.
+        that part unknown. The ranking is _rank's. What an option avoids per day (O6) is _avoided's, against the
+        state of `statuses` itself, and its sentence is _pays_for_itself_sentence's.
         """
         rows = []
         runs = {}
+        # "No action" for O6: the roads as these statuses leave them. That state exists already: the state of the
+        # date, or the answer state of "check first", made before its options.
+        baseline = self.state(date, statuses)
+        base_lost, base_km, _ = self.runs[baseline]
+        base_totals = self.states[baseline]["totals"]
         for option in self.data["options"]:
             # "all_open" (dimitar/data/build_scenario.py): a section that no step sets is open, not as on the date.
             start = {} if option.get("steps_start_from") == "all_open" else statuses
@@ -629,21 +690,40 @@ class _Run:
                     return None
                 return sum(value * step_days for value, step_days in zip(values, days))
 
+            total_days = None if None in days else sum(days)
+            vehicle_days = over_the_days("vehicles_per_day_with_no_route")
+            avoided, vehicles_differ_by = _avoided(base_lost, base_km, base_totals["vehicles_per_day_with_no_route"],
+                                                   detour, total_days, vehicle_days)
+            avoided = _range_or_none(avoided)
+            # Requirement C3 measures the cost on the fastest route; the sentence says so where the option's route
+            # loses no more time than leaving the roads as they are, but costs more in kilometres.
+            faster_but_longer = avoided is not None and (
+                round(lost_time[0] / total_days, 6) <= round(base_lost[0], 6)
+                and round(extra_km[0] / total_days, 6) > round(base_km[0], 6)
+            )
+            at_most = any(self.states[step["state"]]["totals"]["at_most"] for step in steps)
+
             rows.append({
                 "id": option["id"],
                 "name": option["name"],
                 "date": date,
                 "steps": steps,
-                "days": None if None in days else sum(days),
+                "days": total_days,
                 "lost_time_eur": _range_or_none(lost_time),
                 "extra_km_eur": _range_or_none(extra_km),
                 "detour_cost_eur": _range_or_none(detour),
-                "vehicle_days_with_no_route": over_the_days("vehicles_per_day_with_no_route"),
+                "vehicle_days_with_no_route": vehicle_days,
                 "person_days_cut_off": over_the_days("people_cut_off"),
                 "output_exposed_eur": over_the_days("output_exposed_eur_per_day"),
-                "avoided_eur_per_day": None,
-                "pays_for_itself_sentence": None,
-                "at_most": any(self.states[step["state"]]["totals"]["at_most"] for step in steps),
+                "avoided_eur_per_day": avoided,
+                # A shortcut: "at most" is inherited from at_most. A difference of two upper limits is itself an
+                # upper limit only while every priced corridor on both sides is an upper-limit corridor or does
+                # not move; that holds in the three scenarios of today (Evros: one upper-limit corridor carries
+                # all the euros). Revisit when a scenario mixes a counted and an upper-limit corridor that move
+                # in opposite directions.
+                "pays_for_itself_sentence": _pays_for_itself_sentence(
+                    avoided, total_days, at_most or base_totals["at_most"], vehicles_differ_by, faster_but_longer),
+                "at_most": at_most,
                 "label": weakest(labels),
                 "source": "Engine: the totals of the states of its steps x the days of each step",
                 "modelled": modelled,
@@ -673,6 +753,105 @@ def _modelled_option(engine, steps, days):
 
 def _range_or_none(values):
     return None if values is None else _range(values)
+
+
+def _avoided(base_lost, base_km, base_vehicles, detour, days, vehicle_days):
+    """What an option avoids per day against "no action" (requirement O6), per repeat.
+
+    In:  base_lost, base_km  the lost time and extra km of the baseline state per repeat, or None
+         base_vehicles       the baseline's vehicles a day with no route (most likely), or None
+         detour              the option's detour cost over all its days per repeat, or None
+         days                the sum of the days of its steps, or None
+         vehicle_days        the option's vehicle-days with no route (most likely), or None
+    Out: (avoided per repeat, None) when the euros are comparable: baseline lost time + extra km - detour / days;
+         (None, the option's vehicles a day with no route minus the baseline's) when those differ, because
+         vehicles with no route are counted, not priced, so the euros of the two sides cover different trips;
+         (None, None) when a part is unknown or days is 0.
+    """
+    if days is None or days <= 0 or vehicle_days is None or base_vehicles is None:
+        return None, None
+    if detour is None or base_lost is None or base_km is None:
+        return None, None
+    # Rounded as in the file (_tidy), so that float noise in a mean does not count as a difference.
+    difference = vehicle_days / days - base_vehicles
+    if round(difference, 6) != 0:
+        return None, difference
+    return [lost + km - cost / days for lost, km, cost in zip(base_lost, base_km, detour)], None
+
+
+def _pays_for_itself_sentence(avoided, days, at_most, vehicles_differ_by=None, faster_but_longer=False):
+    """The sentence of requirement O6, from the range of what an option avoids per day.
+
+    In:  avoided             {"likely", "p10", "p50", "p90"} from _avoided, or None
+         days                the days of the option's steps together
+         at_most             True when the option's or the baseline's figures use an upper limit
+         vehicles_differ_by  the difference per day when the vehicles with no route differ (avoided is None)
+         faster_but_longer   the option's route loses no more time but costs more in kilometres (requirement C3)
+    Out: the sentence, or None when a part is unknown. Euros as whole numbers. A pay-back figure is given only
+         when the euros are avoided in nine repeats of ten (p10 of at least 1 euro); "K x p10" is then a cost
+         that pays for itself in at least nine repeats of ten.
+    """
+    if avoided is None:
+        if vehicles_differ_by is None:
+            return None
+        return (f"Not computed in euros: this action also changes the vehicles with no route "
+                f"({vehicles_differ_by:+,.0f} a day on average {AGAINST}), and those are counted, not priced.")
+    up_to = "at most " if at_most else ""
+    likely, p10, p90 = avoided["likely"], avoided["p10"], avoided["p90"]
+    if likely >= 1 and p10 >= 1:
+        avoids = f"This action avoids {up_to}{p10:,.0f}-{p90:,.0f} euros per day (most likely {likely:,.0f}) {AGAINST}"
+        if days == 1:
+            return (f"{avoids}, so a measure that costs less than K x {p10:,.0f} euros pays for itself in K days, "
+                    "for as long as the roads stay as on this date.")
+        # The product of the figures as the sentence writes them, so that a reader's own product agrees.
+        return (f"{avoids}, so a measure that costs less than {days:g} x {p10:,.0f} = {days * round(p10):,.0f} "
+                f"euros pays for itself within the {days:g} days of this option.")
+    if likely >= 1:
+        return (f"This action avoids about {up_to}{likely:,.0f} euros per day in the most likely case {AGAINST}, "
+                f"but not in every repeat ({p10:,.0f} to {p90:,.0f}); no pay-back figure is given.")
+    if likely > -1:
+        return f"This action changes no detour cost {AGAINST}."
+    sentence = (f"This action avoids no detour cost: {AGAINST} it adds {up_to}{-p90:,.0f}-{-p10:,.0f} euros per day "
+                f"(most likely {-likely:,.0f}).")
+    if faster_but_longer:
+        sentence += (" The cost is measured on the fastest route (requirement C3); here that route saves time and "
+                     "is longer in kilometres.")
+    return sentence
+
+
+def _importance(returns):
+    """The importance of each section of one date (docs/SPEC.md, section 4.4; requirement S3).
+
+    In:  returns  {section: the figures of RETURN_FIGURES that return when it alone is reopened, or None}
+    Out: {section: "high" | "medium" | "low" | None}
+    The classes are by rank and hold no threshold (decision 034, which replaces "the class limits are a
+    setting"; no source gives such limits):
+      - "high": the section or sections with the largest return of those that return something, ordered by
+        RETURN_FIGURES in turn (an unknown figure counts as 0 for the ordering only);
+      - "medium": every other section that returns something: at least one figure above 0;
+      - "low": a section whose reopening alone returns nothing (a detour cost that rises returns nothing). A
+        section in a row of several closed pieces is one: the others still cut the road;
+      - None: an open section (returns None), or one whose three figures are all unknown.
+    Figures are compared rounded to six places, as in the file (_tidy).
+    """
+    def order(figures):
+        return tuple(round(figures[field] or 0, 6) for field in RETURN_FIGURES)
+
+    def returns_something(figures):
+        return any(figures[field] is not None and round(figures[field], 6) > 0 for field in RETURN_FIGURES)
+
+    known = {section: figures for section, figures in returns.items()
+             if figures is not None and any(figures[field] is not None for field in RETURN_FIGURES)}
+    largest = max((order(figures) for figures in known.values() if returns_something(figures)), default=None)
+    classes = {}
+    for section, figures in returns.items():
+        if section not in known:
+            classes[section] = None
+        elif not returns_something(figures):
+            classes[section] = "low"
+        else:
+            classes[section] = "high" if order(figures) == largest else "medium"
+    return classes
 
 
 def _rank(rows, runs):
@@ -804,9 +983,10 @@ def _sort_check_first(entries):
 
     First by the larger regret, with the ranking of O1 (_loss_order); an entry with no regret goes after those
     with one. Among equal regrets (a regret is 0 wherever the best plan is the same under both answers): the
-    larger change the answer makes to the vehicles a day with no route, then to the most likely detour cost per day, then to the people cut off. The tie-break is decision 031 and is not a regret: it
-    orders the checks by how much the answer moves the day's figures when it does not move the choice. Entries
-    still equal keep the order of network.json (the sort is stable, also in reverse).
+    larger change the answer makes to the vehicles a day with no route, then to the most likely detour cost per
+    day, then to the people cut off. The tie-break is decision 031 and is not a regret: it orders the checks by
+    how much the answer moves the day's figures when it does not move the choice. Entries still equal keep the
+    order of network.json (the sort is stable, also in reverse).
     """
     entries.sort(key=_check_order, reverse=True)
 
@@ -863,13 +1043,14 @@ def _check_first_sentence(name, entry):
         same_days = _whole(vehicle_days[0]) == _whole(vehicle_days[1])
         days = f"({vehicle_days[0]:,.0f} if closed, {vehicle_days[1]:,.0f} if open)"
         cost = f"({_euros_of(best_closed)} if closed, {_euros_of(best_open)} if open)"
+        # With the same cost either way, "at most" if either side is an upper limit.
+        either = best_closed if best_closed["at_most"] else best_open
         if same_cost and same_days:
-            either = best_closed if best_closed["at_most"] else best_open
             return (f"Checking {name} changes neither the choice nor its cost: {option} is best either way "
                     f"({_euros_of(either)}).")
         if same_cost:
             return (f"Checking {name} changes the vehicle-days with no route of the best plan {days} but not "
-                    f"the choice or its cost: {option} is best either way ({_euros_of(best_closed)}).")
+                    f"the choice or its cost: {option} is best either way ({_euros_of(either)}).")
         also = "" if same_days else f" and its vehicle-days with no route {days}"
         return (f"Checking {name} changes the cost of the best plan {cost}{also} but not the choice: "
                 f"{option} is best either way.")
@@ -892,8 +1073,9 @@ def _check_first_sentence(name, entry):
         change = f"a change of the detour cost by {worst['detour_cost_eur']:+,.0f} euros"
         # A difference of two upper limits is not itself an upper limit, so it cannot be written "at most".
         change += ", from figures that are only upper limits" if upper_limit else ""
+    other = "; acting on the other wrong answer is not computed" if len(losses) == 1 else ""
     return (f"{first} Acting on the wrong answer ({names[worst['plan']]} instead of {names[worst['best_plan']]}) "
-            f"adds {worst['vehicle_days_with_no_route']:,.0f} vehicle-days with no route and {change}.")
+            f"adds {worst['vehicle_days_with_no_route']:,.0f} vehicle-days with no route and {change}{other}.")
 
 
 def run(folder, settings):
@@ -923,7 +1105,7 @@ def run(folder, settings):
         dates.append({**date, "state": engine.state(date["id"], statuses, name=date["label"])})
         options += engine.options(date["id"], statuses)
         check_first += engine.check_first(date["id"], statuses)
-        sections += engine.date_sections(date["id"])
+        sections += engine.date_sections(date["id"], statuses, dates[-1]["state"])
 
     # The map draws the states of the dates, of the options and of the two "check first" answers. The states
     # that only cost an option under a "check first" answer keep their corridors and totals (requirement C10)
