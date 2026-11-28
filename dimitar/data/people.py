@@ -18,6 +18,7 @@ such a place takes the people of the grid cells that lie nearest to it
 model, and "nearest" is our rule for sharing it among places.
 """
 
+import math
 import re
 
 import numpy as np
@@ -156,6 +157,21 @@ def tie_to_junctions(places, junctions):
 
 # ---------------------------------------------------------------- the population grid
 
+def covering_window(window):
+    """The whole cells that a window in decimal cells touches.
+
+    The start is rounded down and the END is rounded up, each on its own, so
+    that no column on the east and no row on the south is left out. Rounding
+    the start and the length separately can stop one cell short (found on
+    29 Nov 2026: the map tool's own rounding lost one column of the Gabrovo
+    area; its twelve cells held no people, so no stored number changed).
+    """
+    col_start = math.floor(window.col_off)
+    row_start = math.floor(window.row_off)
+    col_end = math.ceil(window.col_off + window.width)
+    row_end = math.ceil(window.row_off + window.height)
+    return rasterio.windows.Window(col_start, row_start, col_end - col_start, row_end - row_start)
+
 def grid_people_by_place(places, grid_path, area, metric_crs):
     """Share the people of a population grid among the places: each cell goes to its nearest place.
 
@@ -176,8 +192,7 @@ def grid_people_by_place(places, grid_path, area, metric_crs):
         to_grid = Transformer.from_crs(WGS84, grid.crs.to_wkt(), always_xy=True)
         outline = shapely.transform(area, lambda c: np.column_stack(to_grid.transform(c[:, 0], c[:, 1])))
         left, bottom, right, top = outline.bounds
-        window = rasterio.windows.from_bounds(left, bottom, right, top, transform=grid.transform)
-        window = window.round_offsets(op="floor").round_lengths(op="ceil")
+        window = covering_window(rasterio.windows.from_bounds(left, bottom, right, top, transform=grid.transform))
         window = window.intersection(rasterio.windows.Window(0, 0, grid.width, grid.height))
         values = grid.read(1, window=window).astype("float64")
         if grid.nodata is not None:

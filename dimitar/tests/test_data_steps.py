@@ -510,3 +510,24 @@ def test_an_unknown_value_is_written_as_empty():
         {"a": None, "b": 1.5, "c": [2, None]}
     text = build_scenario.pretty({"rows": [{"deep_m": None}]}, 2)
     assert '"deep_m": null' in text
+
+# ---- The window of the population grid (29 Nov 2026) ----
+
+def test_the_window_of_the_grid_covers_the_last_column_and_row():
+    """A window in decimal cells is widened to whole cells on every side: the
+    start goes down and the END goes up. Rounding the start and the length
+    separately lost one column of the Gabrovo area (its cells held no people)."""
+    from rasterio.windows import Window
+
+    covered = people.covering_window(Window(10.7, 20.3, 5.4, 7.6))
+    assert (covered.col_off, covered.row_off) == (10, 20)
+    # The window ends at column 16.1 and row 27.9: the cells 16 and 27 are touched.
+    assert covered.col_off + covered.width == 17
+    assert covered.row_off + covered.height == 28
+    # A window that already lies on whole cells stays as it is.
+    whole = people.covering_window(Window(3, 4, 5, 6))
+    assert (whole.col_off, whole.row_off, whole.width, whole.height) == (3, 4, 5, 6)
+    # The case that was lost: the start rounds down, the length alone would round to the nearest.
+    lost = people.covering_window(Window(1088.8426, 8732.6526, 409.0955, 390.8136))
+    assert lost.col_off + lost.width - 1 == 1497
+    assert lost.row_off + lost.height - 1 == 9123
