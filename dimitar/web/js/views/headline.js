@@ -50,6 +50,10 @@
     return nav;
   }
 
+  // The words of the button that hides the panel of layout A.
+  var PANEL_HIDE = "Hide the panel";
+  var PANEL_SHOW = "Show the panel";
+
   function drawTop(screen, send) {
     var mount = dom.mount("view-top");
     if (!mount) {
@@ -70,6 +74,27 @@
       link.setAttribute("href", calculator.href);
       link.title = calculator.hint;
       bar.appendChild(link);
+    }
+    // On a wide window the map fills the window and the tabs sit in a panel
+    // on the right. This button hides the panel and shows it again. Whether
+    // it is hidden is how the page is drawn, not a choice: it is kept as a
+    // class on the root element, so that it survives every redraw, and the
+    // map is told, so that it can use the room.
+    var rootNode = root.document && root.document.documentElement;
+    if (rootNode && rootNode.classList) {
+      var panelHidden = rootNode.classList.contains("panel-hidden");
+      var toggle = dom.button(panelHidden ? PANEL_SHOW : PANEL_HIDE, "panel-toggle", null, function () {
+        rootNode.classList.toggle("panel-hidden");
+        var nowHidden = rootNode.classList.contains("panel-hidden");
+        toggle.textContent = nowHidden ? PANEL_SHOW : PANEL_HIDE;
+        toggle.setAttribute("aria-expanded", String(!nowHidden));
+        if (typeof root.dispatchEvent === "function" && typeof root.Event === "function") {
+          root.dispatchEvent(new root.Event("nexthour:layout"));
+        }
+      }, "panel:toggle");
+      toggle.setAttribute("aria-expanded", String(!panelHidden));
+      toggle.setAttribute("aria-controls", "view-side");
+      bar.appendChild(toggle);
     }
     mount.appendChild(bar);
 

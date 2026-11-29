@@ -102,7 +102,21 @@
     });
     focusKey(key);
     writeAddress();
+    // Whoever asked to hear of a drawing (the link to the server) is told.
+    drawListeners.forEach(function (listener) {
+      try {
+        listener(screen);
+      } catch (error) {
+        root.console.error("A listener of the drawing failed:", error);
+      }
+    });
   }
+
+  // The listeners of the page's own events: after a drawing, and after an
+  // action that a person or the player sent (not one that came in from the
+  // server, so that an answer is never echoed back to where it came from).
+  var drawListeners = [];
+  var sendListeners = [];
 
   // A person who asked the system for less motion gets none of the page's own.
   var REDUCED_MOTION = typeof root.matchMedia === "function"
@@ -110,12 +124,21 @@
 
   // "byPlayer" is true when the player sent the action: any other choice of
   // a date or a scenario stops the player, so that it never fights the hand.
-  function send(action, byPlayer) {
+  function send(action, byPlayer, fromServer) {
     var type = action ? action.type : "";
     if (byPlayer !== true && (type === "choose_date" || type === "choose_scenario")) {
       stopPlayer();
     }
     choices = state.reduce(choices, action);
+    if (fromServer !== true) {
+      sendListeners.forEach(function (listener) {
+        try {
+          listener(action);
+        } catch (error) {
+          root.console.error("A listener of the actions failed:", error);
+        }
+      });
+    }
     // Another tab or scenario: where the browser can, the old view glides
     // into the new one (the map column is kept out of it by the stylesheet).
     if (!REDUCED_MOTION && doc.hidden !== true && typeof doc.startViewTransition === "function"
@@ -304,9 +327,45 @@
     });
   }
 
-  if (doc.readyState === "loading") {
-    doc.addEventListener("DOMContentLoaded", draw);
-  } else {
+  // ---- What the link to the server may use (js/live.js) ----
+  // The page works without it: opened from disk there is no server, and the
+  // link then does nothing. With a server, the link may hear of drawings and
+  // actions, send an action that came from the server, and ask the page to
+  // read the packed data again after the server packed it anew. It never
+  // reaches the choices or the model directly.
+  NextHour.app = {
+    // An action of a person on this page.
+    send: function (action) { send(action); },
+    // An action that came in from the server: applied, and not sent back.
+    apply: function (action) { send(action, false, true); },
+    // The screen object on show, for reading (scenario, date, tabs).
+    screen: function () { return lastScreen; },
+    onDraw: function (listener) { drawListeners.push(listener); },
+    onSend: function (listener) { sendListeners.push(listener); },
+    // The global NEXT_HOUR_DATA was replaced by a fresh pack: build the model
+    // again and redraw. The choices stay; one that the new data do not hold
+    // falls back as on any other drawing.
+    reloadData: function () {
+      model = NextHour.model.fromGlobal();
+      previewKnown = {};
+      draw();
+    }
+  };
+
+  function start() {
     draw();
+    if (NextHour.live && typeof NextHour.live.start === "function") {
+      try {
+        NextHour.live.start(NextHour.app);
+      } catch (error) {
+        root.console.error("The link to the server did not start:", error);
+      }
+    }
+  }
+
+  if (doc.readyState === "loading") {
+    doc.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
   }
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -129,6 +129,11 @@ what the demo needs:
    ends on the exact text of the results; beacons mark the unclear roads whose answer changes the numbers;
    moving dashes mark the roads of the chosen option. Keys for the demo: Space, the arrows, 1 to 6.
    `js/model.js`, `js/viewstate.js` and everything of yours are untouched.
+15. **Added 29 Nov, 02:05: the page has a new layout on a wide window (decision 030, mine; say no if you disagree).**
+   From 1,200 by 700 px the map fills the window and the top bar, the tabs (in a panel on the right that can be
+   hidden) and the dates float over it. Smaller windows and paper are as before. No word, number or label changed;
+   your stylesheet tokens and `docs/design/` are not touched. A link between the page and a local server was
+   planned and put off: the page still asks no server and opens from disk.
 
 ## Rules that keep us moving
 

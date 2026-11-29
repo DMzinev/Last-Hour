@@ -90,6 +90,56 @@
   // window's height less 468, at most 720).
   var LEGEND_OPEN_FROM_HEIGHT = 1180;
 
+  // Layout A: on a window at least this wide and high the map fills the
+  // window, and the top bar, the panel and the dock float over it. The same
+  // words stand in the stylesheet (css/page.css, "Layout A").
+  var COMMAND_QUERY = "screen and (min-width: 1200px) and (min-height: 700px)";
+  function commandLayout() {
+    return typeof root.matchMedia === "function" && root.matchMedia(COMMAND_QUERY).matches;
+  }
+
+  // The room that the floating parts of layout A take from the map, in px,
+  // measured from their real boxes, so that the fit keeps the affected area
+  // in what is left: right of the zoom buttons, under the top bar, left of
+  // the panel, above the dock. It also tells the stylesheet how high the dock
+  // is ("--dock-h"), so that the scale bar and the credit stand just above
+  // it. In the stacked layout it gives null and the fixed room is used.
+  function floatingRoom(k) {
+    var doc = root.document;
+    if (!commandLayout() || !doc || !doc.documentElement || typeof doc.getElementById !== "function") {
+      return null;
+    }
+    function box(node) {
+      return node && !node.hidden && typeof node.getBoundingClientRect === "function" ? node.getBoundingClientRect() : null;
+    }
+    var size = k.map.getSize();
+    var top = box(doc.getElementById("view-top"));
+    var first = box(k.chips) || box(k.info) || box(doc.getElementById("view-dates"));
+    var side = doc.getElementById("view-side");
+    var hidden = doc.documentElement.classList.contains("panel-hidden");
+    var dock = first ? Math.max(0, size.y - first.top) : 0;
+    doc.documentElement.style.setProperty("--dock-h", Math.round(dock) + "px");
+    doc.documentElement.style.setProperty("--top-h", Math.round(top ? top.bottom : 0) + "px");
+    // The dock's height is taken in steps, so that one more line of text in
+    // it does not move the map.
+    var room = {
+      // The zoom buttons and the fit button stand at the left edge, right
+      // under the top bar: the area starts right of the first and under the second.
+      topLeft: [64, Math.round((top ? top.bottom : 0) + 60)],
+      bottomRight: [(!hidden && side ? side.offsetWidth + 24 : 0) + 24, Math.ceil(dock / 48) * 48 + 12]
+    };
+    // A window in which the floating parts leave almost nothing: the map
+    // takes the lower two thirds as they are, rather than a strip.
+    if (size.x - room.topLeft[0] - room.bottomRight[0] < 220) {
+      room.bottomRight[0] = 24;
+    }
+    if (size.y - room.topLeft[1] - room.bottomRight[1] < 160) {
+      room.topLeft[1] = 20;
+      room.bottomRight[1] = Math.round(size.y / 3);
+    }
+    return room;
+  }
+
   var kept = null;
   // A person who asked the system for less motion gets no gliding map.
   var REDUCED_MOTION = typeof root.matchMedia === "function"
@@ -128,7 +178,16 @@
     // taller than the window: open on a tall window, closed on a low one.
     // It is decided once, here; after that the fold is the user's.
     var legendFold = dom.folded("map-legend-fold", "", legend);
-    legendFold.open = !(root.innerHeight < LEGEND_OPEN_FROM_HEIGHT);
+    // In layout A the legend is part of the dock over the map: it starts closed.
+    legendFold.open = !(root.innerHeight < LEGEND_OPEN_FROM_HEIGHT) && !commandLayout();
+    // An opened or closed legend changes the height of the dock.
+    if (typeof legendFold.addEventListener === "function") {
+      legendFold.addEventListener("toggle", function () {
+        if (kept) {
+          floatingRoom(kept);
+        }
+      });
+    }
     var defs = dom.el("div", "map-defs-holder");
     defs.innerHTML = DEFS_MARKUP;
 
@@ -231,6 +290,14 @@
           declutter(k);
         }
       });
+      // The panel of layout A was hidden or shown: the free area changed.
+      // The map is fitted to it again, unless the view is the user's own.
+      root.addEventListener("nexthour:layout", function () {
+        if (!k.canvas.hidden) {
+          fit(k, k.bounds);
+          declutter(k);
+        }
+      });
     }
     return k;
   }
@@ -294,6 +361,7 @@
 
   function fit(k, bounds, fitKey) {
     var size = k.map.getSize();
+    var room = floatingRoom(k);
     // Another scenario, or the fit button: the view starts anew.
     if (fitKey !== undefined && fitKey !== k.fitKey) {
       k.fitKey = fitKey;
@@ -314,7 +382,7 @@
       k.map._sizeChanged = true;
       return;
     }
-    var wanted = JSON.stringify([bounds, size.x, size.y]);
+    var wanted = JSON.stringify([bounds, size.x, size.y, room]);
     if (k.fitted === wanted) {
       return;
     }
@@ -323,8 +391,8 @@
       // button) glides there, so that the eye can follow where the map goes.
       pageMoves(k);
       k.map.fitBounds(swap(bounds), {
-        paddingTopLeft: FIT_ROOM_TOP_LEFT,
-        paddingBottomRight: FIT_ROOM_BOTTOM_RIGHT,
+        paddingTopLeft: room ? room.topLeft : FIT_ROOM_TOP_LEFT,
+        paddingBottomRight: room ? room.bottomRight : FIT_ROOM_BOTTOM_RIGHT,
         maxZoom: FIT_CLOSEST_ZOOM,
         animate: k.fitted !== null && !REDUCED_MOTION,
         duration: 0.45

@@ -2600,3 +2600,401 @@ thead th.col-chosen {
     display: none;
   }
 }
+
+/* ==== Layout A: the map fills the window (29 Nov 2026, decision 030) ====
+   On a screen at least 1200 px wide and 700 px high the map is the page (in a smaller window the floating parts would leave the map too little room): it
+   fills the window, and three things float over it: the top bar (the app,
+   the scenarios, the name of the scenario), a panel on the right (the tabs
+   and all their parts) and a dock at the lower left (the chips, the picked
+   road, the legend, the dates, the credits). A smaller window and paper keep
+   the stacked layout above. js/views/map.js holds the same two numbers
+   (COMMAND_QUERY) and fits the map into the free area. */
+.panel-toggle {
+  display: none;
+}
+
+@keyframes float-in-right {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes float-in-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes float-in-down {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media screen and (min-width: 1200px) and (min-height: 700px) {
+  :root {
+    /* The width of the panel, and the room it takes from the map (none
+       while it is hidden). "--float" is the ground colour, let through a
+       little: not a new colour. */
+    --panel-size: clamp(400px, 34vw, 520px);
+    --panel-w: var(--panel-size);
+    --float: rgba(21, 23, 28, 0.86);
+    --size-lead: 46px;
+    --size-page: 30px;
+  }
+
+  html.panel-hidden {
+    --panel-w: 0px;
+  }
+
+  /* Nothing scrolls but the panel: every part is fixed to the window. */
+  html {
+    overflow: hidden;
+    scrollbar-gutter: auto;
+  }
+
+  .page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .main {
+    display: block;
+    margin: 0;
+  }
+
+  /* ---- The top bar ---- */
+  #view-top {
+    position: fixed;
+    top: 16px;
+    left: 24px;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    max-width: calc(100vw - var(--panel-w) - 96px);
+    pointer-events: none;
+    animation: float-in-down 240ms ease-out backwards;
+  }
+
+  /* The pills take the first line; the name of the scenario and its banner
+     share the second. */
+  #view-top > .topbar,
+  #view-top > .notice {
+    flex: 1 1 100%;
+  }
+
+  #view-top > *,
+  #view-top > .topbar > * {
+    pointer-events: auto;
+  }
+
+  #view-top > .topbar {
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    border: 0;
+    pointer-events: none;
+  }
+
+  .topbar .brand,
+  .topbar .top-link,
+  .topbar .switch-button,
+  .panel-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--float);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    font-size: var(--size-legend);
+    white-space: nowrap;
+  }
+
+  .topbar .switch {
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .topbar .switch-label {
+    display: none;
+  }
+
+  .topbar .switch-button.is-current,
+  .topbar .switch-button.is-current:hover {
+    border-color: var(--yellow);
+  }
+
+  .topbar .top-link {
+    margin-left: 0;
+  }
+
+  .panel-toggle {
+    border-color: var(--muted);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .panel-toggle:hover {
+    border-color: var(--text);
+  }
+
+  /* The name of the scenario stands on the map itself: a dark glow keeps it
+     readable over water and over roads. */
+  #view-top > .page-heading {
+    text-shadow: 0 1px 14px rgba(21, 23, 28, 0.95), 0 0 3px rgba(21, 23, 28, 0.9);
+  }
+
+  #view-top > .banner,
+  #view-top > .notice {
+    background: var(--float);
+  }
+
+  #view-top > .notice {
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-control);
+  }
+
+  /* ---- The map, and the dock over its lower left ---- */
+  .column-map {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    max-height: none;
+    overflow: visible;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: 0 24px 16px;
+    pointer-events: none;
+  }
+
+  /* The box of the map field is given up: its parts (the map, the chips, the
+     line of the picked road, the legend) become parts of the layer itself,
+     beside the dates and the credits. */
+  #view-map,
+  .map-field {
+    display: contents;
+  }
+
+  .map-canvas,
+  .map-canvas.leaflet-container {
+    position: absolute !important;
+    inset: 0;
+    z-index: 0;
+    height: auto;
+    pointer-events: auto;
+  }
+
+  .column-map .map-chips,
+  .column-map .map-info,
+  .column-map .map-legend-fold,
+  .column-map .timeline,
+  .column-map .map-credits,
+  .column-map .map-empty {
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    max-width: min(760px, calc(100vw - var(--panel-w) - 96px));
+    pointer-events: auto;
+    animation: float-in-up 260ms ease-out backwards;
+  }
+
+  .column-map .map-chips {
+    padding: 0;
+    border: 0;
+  }
+
+  .column-map .map-chip {
+    background: var(--float);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .column-map .map-chip.is-on {
+    background: var(--yellow);
+  }
+
+  .column-map .map-info,
+  .column-map .map-legend-fold {
+    max-width: min(760px, calc(100vw - var(--panel-w) - 96px));
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--float);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    font-size: var(--size-legend);
+  }
+
+  .column-map .map-info {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  /* The legend opens upward into the map and scrolls inside itself. */
+  .column-map .map-legend-fold {
+    max-height: 44vh;
+    overflow-y: auto;
+    background: rgba(21, 23, 28, 0.95);
+  }
+
+  .column-map .timeline {
+    width: min(760px, calc(100vw - var(--panel-w) - 96px));
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--float);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .column-map .map-credits {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-0) var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    border-radius: 10px;
+    background: rgba(21, 23, 28, 0.8);
+  }
+
+  /* In the dock the credit names the flood map of the date; the other
+     providers are one press away ("All sources") and on their own tab. */
+  .column-map .map-credit-other {
+    display: none;
+  }
+
+  /* The player and the dates share one line; the slider, which is the same
+     choice as the date buttons, is left to the stacked layout. */
+  .column-map .timeline {
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .column-map .player {
+    flex: none;
+    width: auto;
+    margin: 0;
+  }
+
+  .column-map .player-slider {
+    display: none;
+  }
+
+  .column-map .timeline-dates {
+    flex: 1 1 auto;
+  }
+
+  /* The map tool's own buttons stand at the left edge, right under the top
+     bar ("--top-h" is its measured lower edge, set by js/views/map.js); the
+     scale bar and the credit of the map data stand just above the dock
+     ("--dock-h"), the credit left of the panel. */
+  .column-map .map-fit-button {
+    top: calc(var(--top-h, 120px) + 12px);
+    right: auto;
+    left: 62px;
+    z-index: 2;
+    pointer-events: auto;
+  }
+
+  .leaflet-container .leaflet-top.leaflet-left {
+    top: var(--top-h, 120px);
+  }
+
+  .leaflet-container .leaflet-bottom {
+    bottom: calc(var(--dock-h, 240px) + 4px);
+  }
+
+  .leaflet-container .leaflet-bottom.leaflet-right {
+    right: calc(var(--panel-w) + 40px);
+  }
+
+  /* ---- The panel on the right ---- */
+  .column-side {
+    position: fixed;
+    top: 16px;
+    right: 24px;
+    bottom: 16px;
+    z-index: 3;
+    box-sizing: border-box;
+    width: var(--panel-size);
+    padding: 0 var(--space-5) var(--space-5);
+    gap: var(--space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--float);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+    transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 240ms;
+    animation: float-in-right 260ms ease-out backwards;
+  }
+
+  html.panel-hidden .column-side {
+    transform: translateX(calc(100% + 48px));
+    visibility: hidden;
+  }
+
+  /* The tabs stay in sight while the panel scrolls. */
+  .column-side > .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex: none;
+    margin: 0 calc(-1 * var(--space-5));
+    padding: var(--space-3) var(--space-5) 0;
+    background: rgba(21, 23, 28, 0.97);
+  }
+
+  /* Every tab is in sight in the panel: a little less room between them. */
+  .column-side > .tabs {
+    gap: 0 10px;
+  }
+
+  .column-side .tab-button {
+    font-size: var(--size-note);
+  }
+
+  /* The parts were drawn for a wide column: in the panel they take one
+     column, and a row of the dates puts its figure under its bar. */
+  .column-side .second {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .column-side .strip-row {
+    grid-template-columns: 6em minmax(0, 1fr);
+  }
+
+  .column-side .strip-value {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .column-side .lead-meaning,
+  .column-side .case-line {
+    max-width: none;
+  }
+}
+
+@media screen and (min-width: 1200px) and (min-height: 700px) and (prefers-reduced-motion: reduce) {
+  #view-top,
+  .column-side,
+  .column-map .map-chips,
+  .column-map .map-info,
+  .column-map .map-legend-fold,
+  .column-map .timeline,
+  .column-map .map-credits,
+  .column-map .map-empty {
+    animation: none;
+  }
+
+  .column-side {
+    transition: none;
+  }
+}
