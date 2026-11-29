@@ -34,9 +34,12 @@ from typing import Any
 
 from ivan.engine.cost import corridor_euros, state_cost
 from ivan.engine.elevation import file_problems, flood_rows, is_number
-from ivan.engine.field_report import galileo_fields
+from ivan.engine.field_report import galileo_fields, report_fields
 from ivan.engine.gravity import gravity_corridors
+from ivan.engine import in_doubt
 from ivan.engine import products
+from ivan.engine.page_fields import (FLOOD_MAP, RIVER_RISE, WHAT_IF_KINDS, mark_same_as, over_channel,
+                                     what_if_kind)
 from ivan.engine.repair import road_repair
 from ivan.engine.status import section_status
 
@@ -184,8 +187,9 @@ def read_folder(folder, data_folder=None):
         raise ValueError("The scenario folder does not fit together: " + "; ".join(problems))
     # Requirement P4: the water of a what-if date is computed from elevation.json and the date's river rise, and
     # joins flood.json's rows, so that rule P1, the costs, the options and the repair block treat it like any water.
+    # A what-if of kind "flood-map" has its rows in flood.json already.
     for date in data["scenario"]["dates"]:
-        if "what_if" in date:
+        if "what_if" in date and what_if_kind(date["what_if"]) == RIVER_RISE:
             data["flood"]["rows"] = data["flood"]["rows"] + flood_rows(
                 data["elevation"], date["id"], date["what_if"]["river_rise_m"], data["flood"]["depth_limit_m"],
                 data["network"])
@@ -218,10 +222,20 @@ def _what_if_problems(data):
             problems.append(f"{where} is {what_if!r}; it must be an object with river_rise_m, label and source")
             continue
         rise = what_if.get("river_rise_m")
+        kind = what_if_kind(what_if)
+        if kind not in WHAT_IF_KINDS:
+            problems.append(f"{where} has kind {kind!r}; it must be one of {list(WHAT_IF_KINDS)}")
+            continue
         if what_if.get("label") not in LABELS:
             problems.append(f"{where} has the label {what_if.get('label')!r}; it must be one of {LABELS}")
         if not isinstance(what_if.get("source"), str) or not what_if["source"].strip():
             problems.append(f"{where} has no source: the premise of the what-if must be stated")
+        if kind == FLOOD_MAP:
+            # A published flood map: its water is flood.json's rows for the date; a rise would be a second water.
+            if "river_rise_m" in what_if:
+                problems.append(f"{where} is of kind 'flood-map' and has river_rise_m {rise!r}: its water is the "
+                                "rows of flood.json, so it states no river rise")
+            continue
         if elevation is None:
             problems.append(f"{where} states a river rise and the folder has no elevation.json")
         elif not is_number(rise) or rise <= 0:
@@ -393,15 +407,26 @@ class _Run:
         self.flood_rows = {(row["date"], row["section"]): row for row in data["flood"]["rows"]}
         # Requirement P4: the water of a what-if date rests on its premise (the rise) and on elevation.json. Both
         # labels join the label of every figure of the date (H1), and the source says what the water is.
+        # A what-if of kind "flood-map" rests on its premise (a published map of a flood with a return period) and
+        # on flood.json, whose rows are its water: both labels join in the same way.
         self.what_if = {}
         for date in self.scenario["dates"]:
-            if "what_if" in date:
+            if "what_if" in date and what_if_kind(date["what_if"]) == FLOOD_MAP:
+                premise, flood = date["what_if"], data["flood"]
+                # Both are sentences in the folders of today; their own full stop is dropped before the "; ".
+                stated = "; ".join(text.strip().rstrip(".") for text in (premise.get("premise"), premise["source"])
+                                   if text)
+                water = (f"the water of this date is that of flood.json ({flood['label']}); the flood is a premise "
+                         f"({premise['label']}): {stated}")
+                self.what_if[date["id"]] = {"label": weakest([premise["label"], flood["label"]]),
+                                            "water": water, "rows_source": f"flood.json: {flood['source']}"}
+            elif "what_if" in date:
                 premise, elevation = date["what_if"], data["elevation"]
                 water = (f"the water of this date is a river rise of {premise['river_rise_m']} m computed from "
                          f"elevation.json ({elevation['label']}); the rise is a premise ({premise['label']}): "
                          f"{premise['source']}")
                 self.what_if[date["id"]] = {"label": weakest([premise["label"], elevation["label"]]),
-                                            "water": water, "elevation_source": elevation["source"]}
+                                            "water": water, "rows_source": f"elevation.json: {elevation['source']}"}
         # Requirement P5: the water of a date read from its products carries, where flood.json's label is used (the
         # sections of the date, the repair block), the weakest of the products' labels and flood.json's own: the rows
         # still use its depth_limit_m, so a date read from products is never labelled stronger than flood.json.
@@ -419,16 +444,21 @@ class _Run:
         self.evidence_seen = {date: products.seen_sections(evidence) for date, evidence in self.evidence.items()}
         self.records ={record["section"]: record for record in data["records"]}
         self.section_names = {}
+        # The length of a section: rule P1 needs it to tell a bridge the water covers from one it only touches.
+        self.section_lengths = {}
         self.bridges = set()
         for piece in self.network["pieces"]:
             self.section_names.setdefault(piece["section"], piece["name"])
+            self.section_lengths[piece["section"]] = self.section_lengths.get(piece["section"], 0) + piece["length_m"]
             if piece["bridge"]:
                 self.bridges.add(piece["section"])
         self.set_by_an_option = {
             section for option in data["options"] for step in option["steps"] for section in step["set"]
         }
-        # The Galileo sentences describe the fix and change no verdict (ivan/engine/field_report.py).
-        self.field_reports = [{**record, **self.verdict(record), **galileo_fields(record)}
+        # The Galileo sentences and the card's figures describe the fix and change no verdict
+        # (ivan/engine/field_report.py).
+        self.field_reports = [{**record, **self.verdict(record), **galileo_fields(record),
+                               **report_fields(record, self.section_names.get(record["section"]))}
                               for record in data["records"]]
         # Rule P1, step 1: only an accepted report decides the status of its section.
         self.deciding = {
@@ -572,7 +602,8 @@ class _Run:
         for section in self.touched(date):
             record = self.deciding_on(date, section)
             statuses[section] = section_status(
-                self.flood_rows.get((date, section)), self.scenario["kind"], record["status"] if record else None
+                self.flood_rows.get((date, section)), self.scenario["kind"], record["status"] if record else None,
+                length_m=self.section_lengths.get(section)
             )
         return statuses
 
@@ -750,11 +781,16 @@ class _Run:
         label, source = self.data["flood"]["label"], self.data["flood"]["source"]
         if date in self.what_if:
             label = self.what_if[date]["label"]
-            source = f"Engine: {self.what_if[date]['water']}. elevation.json: {self.what_if[date]['elevation_source']}"
+            source = f"Engine: {self.what_if[date]['water']}. {self.what_if[date]['rows_source']}"
         if date in self.products:
             label, source = self.products[date]["label"], f"Engine: {self.products[date]['water']}"
         # Only a date with an evidence pass has the field, so that every other results file stays as it was.
         notes = products.evidence_notes(self.evidence[date], self.touched(date)) if date in self.evidence else None
+        # A bridge whose only water is the river channel (page_fields.over_channel); None keeps the field absent.
+        channel = over_channel({section: row for (day, section), row in self.flood_rows.items() if day == date},
+                               self.touched(date))
+        # Where to find a section with no name, so that rows headed "Unnamed road" can be told apart (in_doubt.py).
+        locators = in_doubt.locators(self.network, self.places, self.touched(date))
         rows = []
         for section in self.touched(date):
             flood_row = self.flood_rows.get((date, section))
@@ -762,6 +798,7 @@ class _Run:
                 "date": date,
                 "id": section,
                 "name": self.section_names[section],
+                "locator": locators[section],
                 "depth_class": None,
                 "flooded_m": flood_row["under_water_m"] if flood_row else None,
                 "bridge": section in self.bridges,
@@ -772,6 +809,8 @@ class _Run:
             })
             if notes is not None:
                 rows[-1]["evidence_note"] = notes[section]
+            if channel is not None:
+                rows[-1]["over_channel"] = channel[section]
         return rows
 
     def check_first(self, date, statuses):
@@ -926,6 +965,8 @@ class _Run:
             })
 
         _rank(rows, runs, shares)
+        # After the ranking, so that "the first of its kind" is the first in the order the file writes.
+        mark_same_as(rows)
         return rows
 
     def repair_order(self, date, statuses, listed_rows):
@@ -1172,7 +1213,8 @@ def _regret(planned_rows, true_rows):
          with no route under the true answer (a difference with an unknown side is unknown). Of several equal
          best plans, the first in options.json is taken (a convention).
     """
-    if planned_rows[0]["rank"] is None or true_rows[0]["rank"] is None:
+    # No option listed: there is no plan to be wrong about (outside review of 29 Nov 2026: was an IndexError).
+    if not planned_rows or not true_rows or planned_rows[0]["rank"] is None or true_rows[0]["rank"] is None:
         return None
     plan = planned_rows[0]["id"]
     chosen = next(row for row in true_rows if row["id"] == plan)
@@ -1301,6 +1343,8 @@ def _check_first_sentence(name, entry):
     change, compared at the precision of the sentence: whole euros and whole vehicle-days.
     """
     closed_rows, open_rows = entry["if_closed"]["options"], entry["if_open"]["options"]
+    if not closed_rows or not open_rows:
+        return f"Checking {name}: not computed; this scenario lists no option to compare."
     best_closed, best_open = closed_rows[0], open_rows[0]
     if best_closed["rank"] is None or best_open["rank"] is None:
         return f"Checking {name}: not computed; the options cannot be ranked with the data of this scenario."
@@ -1452,19 +1496,34 @@ def run(folder, settings, data_folder=None):
     for date in scenario["dates"]:
         statuses = engine.statuses_of(date["id"])
         dates.append({**date, "state": engine.state(date["id"], statuses, name=date["label"])})
+        # Who is cut off only while unclear sections count as closed: on the date's own state alone (in_doubt.py).
+        in_doubt.attach(engine, date["id"], statuses, engine.states[dates[-1]["state"]]["totals"])
         # Decisions 1 and 3 of 29 Nov 2026: what a product showed without being used as water, and the road no
         # product could judge, in plain words where the date's figures are read. Absent when there is none.
         block = products.evidence_block(engine.evidence.get(date["id"]), engine.product_about.get(date["id"]),
                                         statuses, engine.section_names)
         if block:
             dates[-1]["water_evidence"] = {"sentences": block["sentences"], "label": weakest(block["labels"]),
-                                           "source": block["source"]}
+                                           "source": block["source"],
+                                           **products.evidence_figures(engine.evidence.get(date["id"]))}
         listed = engine.options(date["id"], statuses, data["options"])
         options += listed
         check_first += engine.check_first(date["id"], statuses)
         sections += engine.date_sections(date["id"], statuses, dates[-1]["state"])
         if repair_order is not None:
             repair_order.append(engine.repair_order(date["id"], statuses, listed))
+
+    # The other end of every date's figures: the same date with every unclear section found open (the date itself
+    # counts them as closed). Made after everything else, so that no other state changes its id; it is not drawn,
+    # so it keeps its totals and corridors only. A date with no unclear section has no such state: its own figure
+    # is already that end. First written by gpenchev on the branch finish-plan (code audit of 29 Nov 2026).
+    for date in dates:
+        statuses = engine.statuses_of(date["id"])
+        unclear = {section for section, status in statuses.items() if status == "unclear"}
+        if unclear:
+            date["state_all_unclear_open"] = engine.state(
+                date["id"], {**statuses, **{section: "confirmed_open" for section in unclear}}, planned=unclear,
+                name=f"{date['label']}, every unclear section open", modelled=False)
 
     # The map draws the states of the dates, of the options and of the two "check first" answers. The states
     # that only cost an option under a "check first" answer keep their corridors and totals (requirement C10)
@@ -1516,6 +1575,8 @@ def run(folder, settings, data_folder=None):
             "kind": scenario["kind"],
             "banner": scenario["banner"],
             "dates": dates,
+            # How the page groups the dates, copied as the folder gives it; absent without, so other files stay.
+            **({"date_groups": scenario["date_groups"]} if "date_groups" in scenario else {}),
             "main_town": scenario["main_town"],
             "region": engine.region,
         },
@@ -1533,6 +1594,9 @@ def run(folder, settings, data_folder=None):
                 "kind": row.get("kind"),
                 "provider": row.get("provider"),
                 "background_model": None,
+                # The names of the two ends and the road's number, where the folder gives them: the ends of a
+                # counted road are junctions, and a reader cannot tell a junction by its id.
+                **{key: row[key] for key in ("from_name", "to_name", "road") if row.get(key)},
                 # What the folder says about this count, e.g. why it gives no euros (Tsarevo); null without one.
                 "range_note": row.get("range_note"),
                 "label": row["label"],

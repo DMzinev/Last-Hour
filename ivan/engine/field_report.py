@@ -7,7 +7,8 @@ Purpose:  a jury asks "what did Galileo do here?". This module answers from the 
 Data in:  one record of records.json (docs/SPEC.md section 4.3). Only a record with a "sky" is described:
           {"time": text, "complete": bool, "satellites": [{"system", "id", "used", "elevation_deg",
           "azimuth_deg", "frequency"}], "receiver_hdop": number or None, "label", "source"}.
-Data out: {"galileo_sentence": text or None, "galileo_limits": text or None}, always both or neither.
+Data out: galileo_fields: {"galileo_sentence": text or None, "galileo_limits": text or None}, always both or
+          neither; report_fields: the figures and the heading of the page's card (docs/SPEC.md section 4.4).
 
 The figures are Derived from an Observed table: computed here from angles the phone shows in whole degrees, in
 the single-clock form of ivan/sources/galileo_fix.hdop (one clock unknown for all systems; read its header).
@@ -66,9 +67,56 @@ def galileo_fields(record):
         else:
             change = f"would be about {_two_figures(100 * (without_galileo / with_galileo - 1))} % weaker"
         verb = "was" if len(galileo) == 1 else "were"
-        sentence = (f"{len(galileo)} of the {len(used)} satellites the phone used at {sky['time']} {verb} Galileo. "
+        sentence = (f"{len(galileo)} of the {len(used)} satellites the phone used at {sky['time']} {verb} Galileo"
+                    f"{_other_count(record, sky, len(galileo))}. "
                     f"Without them the spread of the satellites across the sky {change} ({figures}).")
     return {"galileo_sentence": sentence, "galileo_limits": _limits(record, sky, galileo)}
+
+
+def _other_count(record, sky, galileo_used):
+    """The clause that says why the record's own number of Galileo satellites differs from this table's, or "".
+
+    The record's number was read off the screen of the fix; the sky is the complete table nearest in time when the
+    two moments differ (the same convention as _limits). Only that case gets the reason; any other difference
+    is stated without one, because the folder says nothing more."""
+    stated = record.get("galileo_satellites")
+    if stated is None or stated == galileo_used:
+        return ""
+    fix_clock = (record.get("time") or "").rpartition(" ")[2]
+    if sky["complete"] and fix_clock and fix_clock != sky["time"]:
+        return (f" (the complete table of {sky['time']}; the record's {stated} Galileo satellites were counted on "
+                f"the screen of the fix at {fix_clock}, whose table is cut off)")
+    return f" (the record says {stated} Galileo satellites; this count is from the table of {sky['time']})"
+
+
+def report_fields(record, section_name):
+    """What the page's card of one report shows beside the two sentences, so that the page counts nothing.
+
+    In:  one record (see the header); section_name: the network's name of its section, or None
+    Out: {"place": the heading, "hdop_used", "hdop_without_galileo": two decimals or None,
+          "counts": {"used", "galileo_used", "in_view", "galileo_in_view"} or None without a sky}
+    The place is the section's name; without one, the record's own "what" up to its first ": " (the part that
+    says where; the rest says what was seen), so that a footbridge with no road section is not headed "An unnamed
+    road section". No name is made up: without either it is None.
+    """
+    what = record.get("what")
+    place = section_name or (what.partition(": ")[0] if what else None)
+    sky = record.get("sky")
+    if not sky:
+        return {"place": place, "hdop_used": None, "hdop_without_galileo": None, "counts": None}
+    satellites = sky["satellites"]
+    with_galileo, without_galileo = hdop_pair(satellites)
+    return {
+        "place": place,
+        "hdop_used": None if with_galileo is None else round(with_galileo, 2),
+        "hdop_without_galileo": None if without_galileo is None else round(without_galileo, 2),
+        "counts": {
+            "used": sum(1 for s in satellites if s["used"]),
+            "galileo_used": sum(1 for s in satellites if s["used"] and s["system"] == GALILEO),
+            "in_view": len(satellites),
+            "galileo_in_view": sum(1 for s in satellites if s["system"] == GALILEO),
+        },
+    }
 
 
 def _limits(record, sky, galileo):

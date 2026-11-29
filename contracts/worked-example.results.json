@@ -9,7 +9,8 @@
    {
     "id": "day-0",
     "label": "The day after the flood",
-    "state": "S0"
+    "state": "S0",
+    "state_all_unclear_open": "S7"
    }
   ],
   "main_town": "A",
@@ -141,6 +142,7 @@
    "date": "day-0",
    "id": "X1",
    "name": "Road A - B (crossing X1)",
+   "locator": null,
    "depth_class": null,
    "flooded_m": 200,
    "bridge": false,
@@ -159,6 +161,7 @@
    "date": "day-0",
    "id": "X2",
    "name": "Road A - C (crossing X2)",
+   "locator": null,
    "depth_class": null,
    "flooded_m": 120,
    "bridge": true,
@@ -272,13 +275,33 @@
     "extra_minutes_main_corridor": null,
     "label": "Assumed",
     "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
-    "modelled": null
+    "modelled": null,
+    "lead_in_doubt": {
+     "people_firm": 0,
+     "people_in_doubt": 700,
+     "places": [
+      {
+       "name": "Village B",
+       "people": 400
+      },
+      {
+       "name": "Village C",
+       "people": 300
+      }
+     ],
+     "more_places": 0,
+     "unclear_sections": 1,
+     "reason": "700 of these people are cut off only while 1 bridge stays unchecked.",
+     "label": "Assumed",
+     "source": "Engine: the people cut off of this date's state (unclear road sections count as closed until a report arrives), counted again with every unclear section open and all else as it is; most likely values"
+    }
    },
    "sections": [
     {
      "date": "day-0",
      "id": "X1",
      "name": "Road A - B (crossing X1)",
+     "locator": null,
      "depth_class": null,
      "flooded_m": 200,
      "bridge": false,
@@ -299,6 +322,7 @@
      "date": "day-0",
      "id": "X2",
      "name": "Road A - C (crossing X2)",
+     "locator": null,
      "depth_class": null,
      "flooded_m": 120,
      "bridge": true,
@@ -1657,7 +1681,8 @@
    "ranks_ahead_of_share_pct": {
     "O1": 100.0,
     "O2": 100.0
-   }
+   },
+   "same_as": null
   },
   {
    "id": "O1",
@@ -1712,7 +1737,8 @@
    "ranks_ahead_of_share_pct": {
     "O3": 0.0,
     "O2": 100.0
-   }
+   },
+   "same_as": null
   },
   {
    "id": "O2",
@@ -1767,7 +1793,8 @@
    "ranks_ahead_of_share_pct": {
     "O3": 0.0,
     "O1": 0.0
-   }
+   },
+   "same_as": null
   }
  ],
  "check_first": [
@@ -1866,7 +1893,8 @@
       "ranks_ahead_of_share_pct": {
        "O1": 100.0,
        "O2": 100.0
-      }
+      },
+      "same_as": null
      },
      {
       "id": "O1",
@@ -1921,7 +1949,8 @@
       "ranks_ahead_of_share_pct": {
        "O3": 0.0,
        "O2": 100.0
-      }
+      },
+      "same_as": null
      },
      {
       "id": "O2",
@@ -1976,7 +2005,8 @@
       "ranks_ahead_of_share_pct": {
        "O3": 0.0,
        "O1": 0.0
-      }
+      },
+      "same_as": null
      }
     ]
    },
@@ -2077,7 +2107,8 @@
       "ranks_ahead_of_share_pct": {
        "O2": 100.0,
        "O1": 100.0
-      }
+      },
+      "same_as": null
      },
      {
       "id": "O2",
@@ -2137,7 +2168,8 @@
       "ranks_ahead_of_share_pct": {
        "O3": 0.0,
        "O1": 100.0
-      }
+      },
+      "same_as": null
      },
      {
       "id": "O1",
@@ -2197,7 +2229,8 @@
       "ranks_ahead_of_share_pct": {
        "O3": 0.0,
        "O2": 0.0
-      }
+      },
+      "same_as": null
      }
     ]
    },
@@ -2245,7 +2278,11 @@
    "verdict": "accepted",
    "verdict_reason": "Position error 8 m is below half the 8053 m to the nearest other candidate crossing",
    "galileo_sentence": null,
-   "galileo_limits": null
+   "galileo_limits": null,
+   "place": "Road A - B (crossing X1)",
+   "hdop_used": null,
+   "hdop_without_galileo": null,
+   "counts": null
   }
  ],
  "repair_order": null,

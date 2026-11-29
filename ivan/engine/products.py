@@ -430,9 +430,17 @@ def evidence_block(evidence, about, statuses, names):
     sentences, labels, sources = [], [], []
     for one in (evidence or {}).get("passes", []):
         name, noun = _pass_name(one), one["reader"].plain.split()[-1]
+        totals = one["totals"]
+        # "cannot" (the product says so) and "nothing" (no value, or a 0 that no exclusion layer vouches for) are
+        # one thing to a reader: road the pass gives no verdict on. Neither is dry.
+        no_verdict = totals["cannot"] + totals["nothing"]
         open_seen = [section for section, sums in one["sections"].items()
                      if sums["water"] >= combine.OBSERVED_MIN_M and statuses.get(section, "open") in _OPEN]
-        if open_seen:
+        if totals["water"] < 1 and totals["dry"] < 1:
+            # A pass that judged no road must not read as "it saw no water": that would be taken for dry roads.
+            sentences.append(f"{name} shows water on no road of the map and judges none of it dry, so it says "
+                             f"nothing about the roads. It is shown as evidence only: it changes no figure.")
+        elif open_seen:
             many = len(open_seen) > 1
             sentences.append(
                 f"{name}{',' if one['entry'].get('pass') else ''} saw water on {len(open_seen)} road "
@@ -442,10 +450,9 @@ def evidence_block(evidence, about, statuses, names):
         else:
             sentences.append(f"{name}{',' if one['entry'].get('pass') else ''} saw water on no road section that the "
                              f"calculation counts as open. This {noun} is shown as evidence only: it changes no figure.")
-        totals = one["totals"]
-        not_covered = f" and did not cover {_km(totals['nothing'])}" if totals["nothing"] >= 500 else ""
-        sentences.append(f"It could not judge {_km(totals['cannot'])}{not_covered} of the {_km(evidence['lined_m'])} "
-                         "of road with a line on the map.")
+        if no_verdict >= 1 and (totals["water"] >= 1 or totals["dry"] >= 1):
+            sentences.append(f"It gives no verdict on {_km(no_verdict)} of the {_km(evidence['lined_m'])} of road "
+                             "with a line on the map.")
         if one["entry"].get("same_image_as"):
             sentences.append(f"It is the same satellite image that {one['entry']['same_image_as'].strip()} was made "
                              "from: a second reading of one image, not a second observation.")
@@ -473,6 +480,32 @@ def evidence_block(evidence, about, statuses, names):
     return {"sentences": sentences, "labels": labels,
             "source": "Engine: what the products of this date showed, measured along the road lines of map.json: "
                       + "; ".join(sources)}
+
+
+def _road_km(one, lined_m):
+    """The kilometres one evidence pass speaks of, one decimal: the page shows them and may not compute them."""
+    totals = one["totals"]
+    return {"total": round(lined_m / 1000, 1), "seen_dry": round(totals["dry"] / 1000, 1),
+            "seen_wet": round(totals["water"] / 1000, 1),
+            "not_judged": round((totals["cannot"] + totals["nothing"]) / 1000, 1)}
+
+
+def evidence_figures(evidence):
+    """The figures beside the sentences of one date's "water_evidence" (docs/SPEC.md 4.4), as numbers.
+
+    In:  evidence  the date's entry of date_evidence(), or None
+    Out: {} when no pass was read; else {"road_km": of the first pass}, and with several passes also "passes":
+         [{"name": as the sentences write it, "road_km"}]. "not_judged" is "could not judge" plus "not covered":
+         neither is dry. The block's label covers them.
+    """
+    passes = (evidence or {}).get("passes", [])
+    if not passes:
+        return {}
+    listed = [{"name": _pass_name(one), "road_km": _road_km(one, evidence["lined_m"])} for one in passes]
+    figures = {"road_km": listed[0]["road_km"]}
+    if len(listed) > 1:
+        figures["passes"] = listed
+    return figures
 
 
 def evidence_notes(evidence, sections):

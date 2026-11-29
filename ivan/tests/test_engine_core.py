@@ -68,6 +68,33 @@ class SectionStatus(unittest.TestCase):
     def test_a_bridge_over_the_water_is_unclear(self):
         self.assertEqual(section_status(self.water(under_water_m=500, deep_m=500, bridge_over_water=True), "real"), "unclear")
 
+    # The bridge rule by length (code audit of 29 Nov 2026, finding 5, written first by gpenchev on the branch
+    # finish-plan; taken by Ivan's word on 29 Nov). A bridge is unclear when 20 m or more of water are at it, or
+    # when the water covers all of it; a bridge that only touches the water at one end follows the 20 m rule.
+    def test_a_bridge_that_touches_the_water_at_one_end_follows_the_twenty_metre_rule(self):
+        touching = self.water(under_water_m=6.8, deep_m=6.8, bridge_over_water=True)
+        self.assertEqual(section_status(touching, "real", length_m=167.6), "open")
+
+    def test_a_bridge_that_lies_wholly_in_the_water_is_unclear_even_when_it_is_short(self):
+        wholly = self.water(under_water_m=12.1, deep_m=12.1, bridge_over_water=True)
+        self.assertEqual(section_status(wholly, "real", length_m=12.2), "unclear")
+
+    def test_a_bridge_with_twenty_metres_in_the_water_is_unclear(self):
+        row = self.water(under_water_m=20, deep_m=20, bridge_over_water=True)
+        self.assertEqual(section_status(row, "real", length_m=167.6), "unclear")
+
+    def test_a_bridge_of_unknown_length_stays_unclear(self):
+        touching = self.water(under_water_m=6.8, deep_m=6.8, bridge_over_water=True)
+        self.assertEqual(section_status(touching, "real"), "unclear")
+
+    def test_the_river_of_a_modelled_flood_under_a_bridge_counts_as_water_at_the_bridge(self):
+        # A flood map gives the river in its channel apart from water on the road (river_cell_m). 73.4 m of an
+        # 83.4 m bridge stand over that river: the map does not say whether the deck is clear.
+        over_the_river = self.water(under_water_m=0.0, deep_m=0.0, river_cell_m=73.4, bridge_over_water=True, evidence="modelled")
+        self.assertEqual(section_status(over_the_river, "hypothetical", length_m=83.4), "unclear")
+        beside_it = self.water(under_water_m=0.0, deep_m=0.0, river_cell_m=5.0, bridge_over_water=True, evidence="modelled")
+        self.assertEqual(section_status(beside_it, "hypothetical", length_m=83.4), "open")
+
     def test_water_that_only_the_model_shows_is_unclear_in_a_real_event(self):
         row = self.water(under_water_m=200, deep_m=200, evidence="modelled")
         self.assertEqual(section_status(row, "real"), "unclear")

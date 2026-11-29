@@ -890,6 +890,51 @@ class SectionImportance(unittest.TestCase):
         self.assertEqual(_importance({"a": returned(0, 0.0, 0), "b": returned(0, -1.0, 0)}), {"a": "low", "b": "low"})
 
 
+class TheOtherEndAndTheNamesOfARoad(unittest.TestCase):
+    """Two fields the page reads as written: the state of a date with every unclear section open, and the names
+    of the two ends of a counted road."""
+
+    @classmethod
+    def setUpClass(cls):
+        temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temporary.cleanup)
+        cls.folder = folder_in_todays_form(temporary.name)
+        cls.settings = read(CONTRACTS / "worked-example.settings.json")
+
+    def test_a_date_with_an_unclear_section_names_the_state_with_all_of_them_open(self):
+        """Change that fails it: leaving the state out, or making it the date's own state."""
+        result = run(self.folder, self.settings)
+        (date,) = result["scenario"]["dates"]
+        states = {state["id"]: state for state in result["states"]}
+        other_end = states[date["state_all_unclear_open"]]
+        self.assertNotEqual(date["state_all_unclear_open"], date["state"])
+        # X2 is the unclear bridge of the example: found open, nobody is cut off; counted closed, 700 people are.
+        self.assertEqual(states[date["state"]]["totals"]["people_cut_off"], 700)
+        self.assertEqual(other_end["totals"]["people_cut_off"], 0)
+        # With one unclear section it is the very state "check first" prepared for "X2 found open".
+        self.assertIn({"id": "X2", "status": "confirmed_open", "evidence": None}, other_end["sections"])
+
+    def test_a_date_with_no_unclear_section_has_no_such_state(self):
+        folder = Path(shutil.copytree(self.folder, Path(self.folder).parent / "all-known"))
+        flood = read(folder / "flood.json")
+        for row in flood["rows"]:
+            row["bridge_over_water"] = False
+        write(folder / "flood.json", flood)
+        (date,) = run(folder, self.settings)["scenario"]["dates"]
+        self.assertNotIn("state_all_unclear_open", date)
+
+    def test_the_names_of_the_ends_of_a_counted_road_are_carried_as_the_folder_gives_them(self):
+        folder = Path(shutil.copytree(self.folder, Path(self.folder).parent / "named-ends"))
+        traffic = read(folder / "traffic.json")
+        traffic[0].update({"from_name": "Town A", "to_name": "Village B", "road": "51"})
+        write(folder / "traffic.json", traffic)
+        rows = {row["corridor"]: row for row in run(folder, self.settings)["traffic"]}
+        first = rows[traffic[0]["id"]]
+        self.assertEqual((first["from_name"], first["to_name"], first["road"]), ("Town A", "Village B", "51"))
+        # A row the folder gives no names for carries no such key: a missing name is not an empty one.
+        self.assertNotIn("from_name", rows[traffic[1]["id"]])
+
+
 if __name__ == "__main__":
     unittest.main()
 

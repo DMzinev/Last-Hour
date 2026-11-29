@@ -2,9 +2,9 @@
 
 - Date and time: 29 Nov 2026, morning (EET); the exact time of Ivan's words is (to be completed). The common
   form was committed at 10:14 (d930930); the libraries were installed before 09:54 (e5416c3).
-- Status: **in progress.** Taken by Ivan; the work is partly committed (the common form, steps, combine) and
-  partly not (the two readers, `ivan/engine/products.py`, `ivan/engine/run.py` changes, their tests: untracked
-  or modified in the working tree at the time of writing). Dimitar has not seen it.
+- Status: **done on the engine side.** Taken by Ivan; the readers (`ivan/sources/`), `ivan/engine/products.py` and
+  their tests are committed, and the engine uses the products as evidence only (decision 044). Dimitar has not
+  seen it.
   Quoted: "It's about utilising CEMS and GFM for indirect costs after all - as a whole"; "Use the Copernicus GFM
   and EMS for the other scenarios as well. As a native part of the engine. For libraries - install them."
 - Context: until now the Copernicus products reached the engine only as finished rows in `flood.json`, made by

@@ -166,10 +166,30 @@ class Evidence(unittest.TestCase):
 
     def test_cannot_judge_is_counted_in_kilometres_and_never_called_dry(self):
         with_pass, _ = self.both()
-        sentence = next(s for s in self.block(with_pass)["sentences"] if "could not judge" in s)
+        sentence = next(s for s in self.block(with_pass)["sentences"] if "no verdict" in s)
         # 2,000 m not judged of X1-road (12,000 m) and BC-road (10,000 m); X2 has no line.
-        self.assertEqual(sentence, "It could not judge 2 km of the 22 km of road with a line on the map.")
+        self.assertEqual(sentence, "It gives no verdict on 2 km of the 22 km of road with a line on the map.")
         self.assertNotIn("dry", sentence)
+
+    def test_a_pass_with_no_verdict_on_any_road_says_so_and_not_that_it_saw_no_water(self):
+        """Change that fails it: evidence_block writing "saw water on no road section" for a pass that judged
+        nothing (the real passes of Tsarevo, 29 Nov 2026: a reader would take it for "the roads were dry")."""
+        from types import SimpleNamespace
+        reader = SimpleNamespace(plain="fake satellite pass", label="Observed", describe=lambda entry: "a fake pass")
+        one = {"entry": {"pass": PASS}, "reader": reader, "sections": {},
+               "totals": {"dry": 0.0, "water": 0.0, "cannot": 0.0, "nothing": 714000.0}}
+        block = products.evidence_block({"passes": [one], "lined_m": 714000.0}, None, {}, {})
+        self.assertEqual(block["sentences"], [
+            f"The fake satellite pass of {PASS} shows water on no road of the map and judges none of it dry, so it "
+            "says nothing about the roads. It is shown as evidence only: it changes no figure."])
+
+    def test_a_pass_that_judged_every_road_has_no_sentence_about_road_without_a_verdict(self):
+        from types import SimpleNamespace
+        reader = SimpleNamespace(plain="fake satellite pass", label="Observed", describe=lambda entry: "a fake pass")
+        one = {"entry": {"pass": PASS}, "reader": reader, "sections": {},
+               "totals": {"dry": 22000.0, "water": 0.0, "cannot": 0.0, "nothing": 0.0}}
+        block = products.evidence_block({"passes": [one], "lined_m": 22000.0}, None, {}, {})
+        self.assertFalse(any("no verdict" in sentence or "could not judge" in sentence for sentence in block["sentences"]))
 
     def test_the_note_of_a_section_row_says_what_the_pass_showed(self):
         with_pass, _ = self.both()

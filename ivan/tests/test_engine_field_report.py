@@ -21,7 +21,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from ivan.engine.field_report import galileo_fields, hdop_pair
+from ivan.engine.field_report import galileo_fields, hdop_pair, report_fields
 from ivan.engine.run import _Run
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -111,6 +111,56 @@ class HandMadeSky(unittest.TestCase):
                          "1.15 against 1.15, computed here from whole-degree angles; the phone itself showed 0.8).")
 
 
+class ReportFields(unittest.TestCase):
+    """The figures and the heading that the page's card shows beside the two sentences."""
+
+    def test_counts_and_both_figures_at_two_decimals(self):
+        fields = report_fields(report(BASE_FOUR + THREE_GALILEO + [satellite("GPS", 9, 45, 45, used=False),
+                                                                    satellite("Galileo", 19, 45, 90, used=False)]),
+                               None)
+        self.assertEqual(fields["counts"], {"used": 7, "galileo_used": 3, "in_view": 9, "galileo_in_view": 4})
+        self.assertEqual((fields["hdop_used"], fields["hdop_without_galileo"]), (0.82, 1.15))
+
+    def test_no_sky_gives_no_figures(self):
+        fields = report_fields({"kind": "measured", "time": "x", "what": "A bridge: passable"}, None)
+        self.assertEqual((fields["counts"], fields["hdop_used"], fields["hdop_without_galileo"]), (None, None, None))
+
+    def test_a_figure_that_cannot_be_computed_is_none_and_the_counts_stay(self):
+        fields = report_fields(report(BASE_FOUR[:3] + THREE_GALILEO), None)
+        self.assertIsNone(fields["hdop_without_galileo"])
+        self.assertEqual(fields["counts"]["galileo_used"], 3)
+
+    def test_the_place_is_the_section_name_when_the_network_has_one(self):
+        self.assertEqual(report_fields({"what": "The bridge: closed"}, "Main street")["place"], "Main street")
+
+    def test_without_a_name_the_place_is_what_the_record_says_before_its_colon(self):
+        self.assertEqual(report_fields({"what": "The footbridge over the river: it was passable"}, None)["place"],
+                         "The footbridge over the river")
+        self.assertEqual(report_fields({"what": "The bridge at km 1+653"}, None)["place"], "The bridge at km 1+653")
+
+    def test_without_name_or_what_there_is_no_place(self):
+        self.assertIsNone(report_fields({"kind": "measured"}, None)["place"])
+
+    def test_a_record_count_equal_to_the_table_gets_no_extra_clause(self):
+        record = report(BASE_FOUR + THREE_GALILEO)
+        record["galileo_satellites"] = 3
+        self.assertTrue(galileo_fields(record)["galileo_sentence"].startswith(
+            "3 of the 7 satellites the phone used at 12:00 were Galileo. Without"))
+
+    def test_a_record_count_from_another_screen_is_explained(self):
+        record = report(BASE_FOUR + THREE_GALILEO, time="14:07", record_time="2026-11-28 14:07:01")
+        record["galileo_satellites"] = 2
+        self.assertIn("were Galileo (the complete table of 14:07; the record's 2 Galileo satellites were counted on "
+                      "the screen of the fix at 14:07:01, whose table is cut off). Without",
+                      galileo_fields(record)["galileo_sentence"])
+
+    def test_a_differing_count_without_a_complete_table_of_another_moment_claims_no_reason(self):
+        record = report(BASE_FOUR + THREE_GALILEO, complete=False)
+        record["galileo_satellites"] = 2
+        self.assertIn("were Galileo (the record says 2 Galileo satellites; this count is from the table of 12:00). "
+                      "Without", galileo_fields(record)["galileo_sentence"])
+
+
 class NullCases(unittest.TestCase):
 
     def assert_both_null(self, fields):
@@ -150,11 +200,22 @@ class RealRecord(unittest.TestCase):
     def test_the_real_record_gives_the_figures_of_the_transcription(self):
         with_galileo, without_galileo = hdop_pair(self.record["sky"]["satellites"])
         self.assertEqual((round(with_galileo, 2), round(without_galileo, 2)), (0.49, 0.56))
+        # The record says 5 Galileo satellites (the screen of the fix, 14:07:01); the sentence counts the complete
+        # table of 14:07 and says why the two differ, so that the card does not show 5 beside an unexplained 6.
         self.assertEqual(self.fields["galileo_sentence"],
-                         "6 of the 29 satellites the phone used at 14:07 were Galileo. Without them the spread of "
-                         "the satellites across the sky would be about 14 % weaker (horizontal dilution of "
-                         "precision 0.56 against 0.49, computed here from whole-degree angles; the phone itself "
-                         "showed 0.4).")
+                         "6 of the 29 satellites the phone used at 14:07 were Galileo (the complete table of 14:07; "
+                         "the record's 5 Galileo satellites were counted on the screen of the fix at 14:07:01, whose "
+                         "table is cut off). Without them the spread of the satellites across the sky would be "
+                         "about 14 % weaker (horizontal dilution of precision 0.56 against 0.49, computed here from "
+                         "whole-degree angles; the phone itself showed 0.4).")
+
+    def test_the_real_record_gets_its_counts_figures_and_place(self):
+        fields = report_fields(self.record, None)
+        self.assertEqual(fields["counts"], {"used": 29, "galileo_used": 6, "in_view": 32, "galileo_in_view": 7})
+        self.assertEqual((fields["hdop_used"], fields["hdop_without_galileo"]), (0.49, 0.56))
+        # The footbridge is no road section of the network: the heading is the record's own words.
+        self.assertEqual(fields["place"], "A field report from 'Къдравият мост', a bridge for people on foot over "
+                                          "the Yantra in Gabrovo")
         self.assertIn("not the instant of the fix (14:07:01)", self.fields["galileo_limits"])
 
     def test_the_record_sky_is_copied_from_the_measurement_file(self):
