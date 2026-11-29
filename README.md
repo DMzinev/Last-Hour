@@ -25,17 +25,25 @@ the page).
 tests) needs **only Python's standard library**: there is nothing to install for it.
 
 ```sh
-# 1. Compute the results of the Evros 2026 flood (73 s and 88 s measured on 28 Nov 2026; 161 s on 29 Nov on a busy computer)
+# 1. Compute the results of the Evros 2026 flood (73 s and 88 s measured on 28 Nov 2026; 161 s on 29 Nov on a busy computer;
+# 80 s on 29 Nov at 12:05 on the developer's laptop, from the run's own log)
 python3 -m ivan.engine.run dimitar/scenarios/evros-2026 --settings ivan/settings/greece.settings.json
 
 # 2. Pack the results for the page (rewrites dimitar/web/data/data.js), then open dimitar/web/index.html
-python3 -X utf8 dimitar/publish.py
+python3 -X utf8 dimitar/publish.py --first evros-2026
 ```
 
-The first command writes `ivan/results/evros-2026.json` (a 17 MB file). Its options: `--out <file>` writes
-elsewhere; `--data <folder>` names the folder that holds Copernicus products, and is needed only when a date of
-`scenario.json` names its water products (requirement P5 in [`docs/SPEC.md`](docs/SPEC.md): the engine then reads
-them itself). The same inputs always give the same file. The results of the other two scenarios are in
+The second command's `--first` names the scenario the page opens with. The first command writes
+`ivan/results/evros-2026.json` (17.7 MB; Gabrovo 26.8 MB, Tsarevo 0.1 MB). The Gabrovo file and the packed
+`dimitar/web/data/data.js` (43.7 MB) are over the 20 MB that requirement X6 of [`docs/SPEC.md`](docs/SPEC.md) asks
+for, by the owner's decision of 29 Nov: seven Gabrovo dates were chosen over the limit, and the backlog names a
+lossless way to shrink it. Options of the first command: `--out <file>` writes elsewhere; `--data <folder>` names
+the folder that holds Copernicus products (requirement P5: the engine then reads them itself). Since 29 Nov the
+dates of Evros and Tsarevo name Global Flood Monitoring passes as evidence (decision 044); evidence changes no
+figure. Run without `--data`, the engine still computes every number, and the results say in one sentence that the
+evidence was not read. The committed results files were made with `--data` and with the libraries of
+`requirements.txt` installed (rasterio, pyproj and others), which the calculation core itself does not need. The
+same inputs always give the same file. The results of the other two scenarios are in
 `ivan/results/`; their commands are the same with `dimitar/scenarios/tsarevo-2023` or
 `dimitar/scenarios/gabrovo-hypothetical` and `ivan/settings/bulgaria.settings.json`.
 
@@ -200,7 +208,8 @@ Team coordinator and further members: (to complete).
 
 ## Licence and credits
 
-Code: MIT, see [`LICENSE`](LICENSE). The lines the data licences ask for; each wording marked "to verify" is
+Code: MIT, see [`LICENSE`](LICENSE). The scenario folders and `data.js` hold roads and places taken from
+OpenStreetMap, which stay under OpenStreetMap's own licence (ODbL); the MIT licence covers the code. The lines the data licences ask for; each wording marked "to verify" is
 **not** confirmed in this repository, and the full list with its terms is [`docs/stack.md`](docs/stack.md):
 
 - Roads and places: © OpenStreetMap contributors, ODbL (the wording is in `docs/stack.md`).
