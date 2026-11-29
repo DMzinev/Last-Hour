@@ -19,8 +19,8 @@
 | Branch | Head at 11:24 | What it holds | What to take from it |
 |---|---|---|---|
 | `build` | `ce488af` (29 Nov, 02:05) | Your engine and calculator as you pushed them, and Dimitar's work up to the night: the three scenario folders, the page (dark look, tabs, "check first", the road map, motion, the wide layout) | It is the base. Your version goes here |
-| `build-dimitar` (= `build-dimitar-design`) | `a69def6` and later | `build` plus this morning: three small fixes of the page, the pitch documents and deck, a tidy-up of the data code, the register brought up to date, two switches in the page (a light look; relief, rivers and woods), the plan to finish, this file. **0 files changed in `ivan/`, `README.md`, `docs/SPEC.md`, `docs/design/`, `contracts/`, the scenario folders, `ivan/results/`, `dimitar/web/data/data.js`, `requirements.txt`, `.gitignore`** | Everything, after your push, laid on by us (section 3) |
-| `finish-plan` (gpenchev) | `1e40146` (11:22) | `build-dimitar` as of 10:54 plus four commits: `4f32082` (your calculator: the action is chosen by row with its date; a step of unknown length is not priced as 0 days; 3 new tests), `8260771` (the page says "a worst case, not a proven ceiling" about "at most"; a note that routes are chosen by time), `5a2f833` ("check first": an unnamed section says how many metres are flooded and whether it is a bridge), `1e40146` (three lines of `README.md`). Also his folders `comments/` and `web-suggested/` (a second copy of the page with his suggestions) | The three code commits (section 3). Not the two folders: they are review material |
+| `build-dimitar` (= `build-dimitar-design`) | `a69def6` and later | `build` plus this morning: three small fixes of the page, the pitch documents and deck, a tidy-up of the data code, the register brought up to date, two switches in the page (a light look; relief, rivers and woods), the plan to finish, this file, and, since 11:33, gpenchev's two commits on the words of the page (`8260771` and `5a2f833`, picked with his name as `6ee5d8e` and `f63c63f`). **0 files changed in `ivan/`, `README.md`, `docs/SPEC.md`, `docs/design/`, `contracts/`, the scenario folders, `ivan/results/`, `dimitar/web/data/data.js`, `requirements.txt`, `.gitignore`** | Everything, after your push, laid on by us (section 3) |
+| `finish-plan` (gpenchev) | `1e40146` (11:22) | `build-dimitar` as of 10:54 plus four commits: `4f32082` (your calculator: the action is chosen by row with its date; a step of unknown length is not priced as 0 days; 3 new tests), `8260771` (the page says "a worst case, not a proven ceiling" about "at most"; a note that routes are chosen by time), `5a2f833` ("check first": an unnamed section says how many metres are flooded and whether it is a bridge), `1e40146` (three lines of `README.md`). Also his folders `comments/` and `web-suggested/` (a second copy of the page with his suggestions) | `4f32082`, your calculator (section 3). His other two code commits are in `build-dimitar` since 11:33. Not the two folders: they are review material |
 | `review-comments` (gpenchev) | `d432cab` | An older base with `comments/` and `web-suggested/` | Nothing: all of it is inside `finish-plan` |
 | `prototype` | `939f7bd` | `docs/` and `howto/` of 28 Nov, 12:50 (your "final idea") | Nothing: history |
 | `main` | `3cace84` | The licence file only | It gets the final version at the end, by a plain move forward |
@@ -50,8 +50,8 @@ git diff --stat ce488af HEAD -- dimitar docs/TASKS.md docs/stack.md README.md
 
 ```sh
 git fetch origin
-git merge origin/build-dimitar           # 11 commits; nothing of yours is touched unless you changed the files below
-git cherry-pick 4f32082 8260771 5a2f833  # tried on build-dimitar: no conflict, 97 page tests and 12 calculator tests pass
+git merge origin/build-dimitar           # our commits of this morning; nothing of yours is touched unless you changed the files below
+git cherry-pick 4f32082                  # the calculator; tried on build-dimitar: no conflict, 97 page tests and 12 calculator tests pass
 ```
 
 **Where a line of yours can meet one of ours** (only if your version changed these files; all else is new files):
@@ -64,6 +64,7 @@ git cherry-pick 4f32082 8260771 5a2f833  # tried on build-dimitar: no conflict, 
 | `dimitar/web/js/app.js` | 3 lines: `stopPlayer()` in the `hashchange` listener | Keep yours |
 | `dimitar/web/css/page.css` | One property in `.column-map` of the wide layout; one block at the very end ("Two switches of the top bar"), which stands alone and needs only the token names | Keep yours; the last block can be pasted under any version that keeps the tokens |
 | `dimitar/web/tests/views.test.js` | `openPage(data, prepare)`; one new test (the player and the keys) | Keep yours |
+| `dimitar/web/js/viewstate.js`, `tests/viewstate.test.js` | gpenchev's two commits: three texts about "at most" and the fastest route; `factsOfSection` for an unnamed section of "check first" (about 30 lines) | Keep yours; we put them back |
 | `docs/TASKS.md` | Points 16 and 17 of the message to you, at the end of that message | Take both |
 | `docs/stack.md` | Statuses, three new rows, the licences of the libraries | Take ours, then add your rows |
 | `dimitar/data/agreement_files.py`, `people.py`, `dimitar/publish.py`, two test files | A second writer of `traffic.json` deleted; a tag "15.000"; a size check | Not yours: take ours |
@@ -123,9 +124,9 @@ Also yours to read, with no answer needed today: decisions 025 (one calculation;
 | A total that leaves out a corridor without traffic does not say so | `ivan/engine/cost.py`, lines 177 to 186 | Open; no real folder has that mix | Skip |
 | Twelve pieces are "slow" with 20 m or more of water of unknown depth | `ivan/engine/status.py`, lines 54 to 57 | Open; with them closed no euro changes | Skip |
 | Half the run time builds the open network again for each of 1,347 states | `ivan/engine/cost.py`, lines 100 to 109 | Open | Skip |
-| "At most 46,634" beside "low to high 39,730 to 57,900": the traffic is drawn from 4,954 upward, so the range lies above the figure called "at most" | `ivan/engine/run.py` (the draw of an `upper_limit` corridor) | Open in the engine. The words on the page are softened in `8260771` | Take `8260771`; the engine after the pitch |
+| "At most 46,634" beside "low to high 39,730 to 57,900": the traffic is drawn from 4,954 upward, so the range lies above the figure called "at most" | `ivan/engine/run.py` (the draw of an `upper_limit` corridor) | Open in the engine. The words on the page are softened on `build-dimitar` ("a worst case, not a proven ceiling"; gpenchev's `8260771`) | Comes with `build-dimitar`; the engine after the pitch |
 | `extra_minutes_main_corridor` is 0 beside the cost: of two corridors with equal traffic the first wins | `ivan/engine/run.py`, line 211 (your note calls it a convention) | Open. The page lists every corridor instead | Skip |
-| On 19 Feb "Reopen the main road" costs more (at most 4,717) than "Wait" (2,665): routes are chosen by time, and the faster route is 3 km longer | `ivan/engine/cost.py` | Open. `8260771` adds a note on the tab | Take `8260771` |
+| On 19 Feb "Reopen the main road" costs more (at most 4,717) than "Wait" (2,665): routes are chosen by time, and the faster route is 3 km longer | `ivan/engine/cost.py` | Open. A note on the tab "Options" says so on `build-dimitar` (gpenchev's `8260771`) | Comes with `build-dimitar` |
 | The order of `check_first` ranks nothing: every `loss_if_wrong` is 0 | `ivan/engine/run.py`, line 580 (a convention, by your note) | Open. The page puts the 13 sections that change a number first | Skip |
 | No result "with every unclear section open" per date. The audit computed 1,547 / 0 / 0 / 18,054 EUR with code of its own, not the engine's | The audit of the numbers, section 6, point 1 | Open: the most useful engine change for an honest range | After the pitch; the figures are in the speaker notes of slide 4 |
 | 881 of 1,347 states hold an empty list of sections | The results file | Open: the page cannot mark an option's roads while an answer is on show, and says so | Skip |

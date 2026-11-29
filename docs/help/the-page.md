@@ -27,7 +27,7 @@ A name that the map data give only in Greek or Cyrillic letters is also shown in
 
 ## Now
 
-The number that leads is the people cut off when there are any, otherwise the detour cost per day. "At most" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. "Low to high" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below "low" and 1 in 10 exceeds "high".
+The number that leads is the people cut off when there are any, otherwise the detour cost per day. "At most" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road: read the number as a worst case, not as a proven ceiling. "Low to high" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below "low" and 1 in 10 exceeds "high".
 
 ## What the number rests on
 
