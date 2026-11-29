@@ -141,6 +141,7 @@
     sectionEvidence: "evidence",
     sectionDepthClass: "depth_class",
     sectionBridge: "bridge",
+    sectionFlooded: "flooded_m",
     sectionImportance: "importance",
 
     // the places of a state
@@ -2327,6 +2328,19 @@
   // "names" are the names of the sections of the date, by id; "optionNames"
   // those of the options of the date. The entries stay in the order of the
   // file: the engine sorts them, and its first one is the one to check first.
+  // What the file holds about a section that has no name, said in words so
+  // that its card tells more than an id: the length of road under water and
+  // a bridge. Nothing is added that the file does not hold.
+  function factsOfSection(sections, id) {
+    var entry = sections.filter(function (candidate) { return read(candidate, F.sectionId) === id; })[0];
+    if (!isObject(entry)) { return ""; }
+    var pieces = [];
+    var flooded = read(entry, F.sectionFlooded);
+    if (isNumber(flooded)) { pieces.push(formatPlain(Math.round(flooded)) + " m of road flooded"); }
+    if (read(entry, F.sectionBridge) === true) { pieces.push("a bridge"); }
+    return pieces.join(", ");
+  }
+
   function buildCheckFirst(shown, answer, results, about) {
     // How many of the sections to check carry each name: two sections of one
     // road have the same name, and their cards could not be told apart.
@@ -2345,7 +2359,8 @@
       var clear = { type: "clear_check_first", section: section };
       var named = about.names[section];
       // A section without a name: the words say so, and its id tells it apart.
-      var heading = TEXT.checkUnnamed + " (section " + String(section) + ")";
+      var facts = isText(named) ? "" : factsOfSection(shown.sections, section);
+      var heading = TEXT.checkUnnamed + " (section " + String(section) + (facts ? ", " + facts : "") + ")";
       if (isText(named)) {
         // A name that several sections share is followed by the id of the section.
         heading = timesNamed[named] > 1 ? withLatin(named) + " (section " + String(section) + ")" : withLatin(named);
@@ -2361,7 +2376,8 @@
         title: isText(named) ? latinOf(named) : TEXT.checkUnnamed,
         id_text: [
           hasOtherLetters(named) ? named : "",
-          (!isText(named) || timesNamed[named] > 1) ? "section " + String(section) : ""
+          (!isText(named) || timesNamed[named] > 1) ? "section " + String(section) : "",
+          facts
         ].filter(isText).join(", "),
         // The engine's own sentence, as written.
         sentence: sentenceFigure(sentence, by, "the results file holds no sentence for this section"),

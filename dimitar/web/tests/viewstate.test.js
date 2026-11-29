@@ -2294,7 +2294,8 @@ test("\"check first\": a section without a name says so, and a long list of road
   const screen = screenWith((results) => {
     results.states.find((one) => one.id === "S0").sections.forEach((entry) => { entry.name = null; });
   });
-  assert.equal(screen.check_first.items[0].name, "Unnamed road (section X2)");
+  // The card says what the file holds about the section: the flooded length and a bridge.
+  assert.equal(screen.check_first.items[0].name, "Unnamed road (section X2, 120 m of road flooded, a bridge)");
   assert.equal(screen.check_first.details_heading, "Details");
   assert.equal(screen.map.legend_heading, "Legend");
   const steps = screenWith(null).options.rows.filter((row) => row.expanded).flatMap((row) => row.plan);
@@ -2681,7 +2682,7 @@ test("the line under the map is a short key of the map; a row of \"check first\"
   });
   const unnamed = screenWith((results, data) => { delete data.maps[WORKED].section_names; results.states.forEach((state) => (state.sections || []).forEach((entry) => { delete entry.name; })); });
   unnamed.check_first.items.forEach((item) => {
-    if (item.title === "Unnamed road") { assert.equal(item.id_text, "section " + item.section); }
+    if (item.title === "Unnamed road") { assert.match(item.id_text, new RegExp("^section " + item.section + "(, |$)")); }
   });
 });
 
