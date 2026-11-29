@@ -1,10 +1,10 @@
 [
   {
     "id": "every-bridge-open",
-    "name": "No bridge closed by an option",
+    "name": "No bridge closed",
     "steps": [
       {
-        "name": "No bridge is closed by an option: the roads as the date leaves them",
+        "name": "No bridge is closed: the roads stay as this date leaves them",
         "set": {},
         "days": 1,
         "label": "Assumed",

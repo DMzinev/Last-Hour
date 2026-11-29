@@ -25,7 +25,7 @@
    "vehicle_classes": null,
    "year": 2008,
    "month": null,
-   "range_note": "The value is the study's flow of 2008 for this stretch. Low and high: that figure and the study's own forecast for 2020 without the project (4,723). Which of the two years stands for the what-if is our own choice: to confirm. Both come from a traffic model fitted to counts, not from a count on this stretch",
+   "range_note": "The value is the study's flow of 2008 for this stretch. Low and high: that figure and the study's own forecast for 2020 without the project (4,723). The calculation uses the 2008 figure, which is the team's choice between the two. Both come from a traffic model fitted to counts, not from a count on this stretch",
    "kind": "transport_study",
    "provider": "AECOM, 'Gabrovo - Shipka Highway Project, Cost Benefit Analysis', May 2012, table 5.1",
    "label": "Modelled",
