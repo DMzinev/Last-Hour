@@ -240,8 +240,9 @@ what the demo needs:
 19. **Added 29 Nov, 12:50: your push `d77873b` is taken as the final version, and `build-dimitar` now stands on
     it.**
     - **Checked on it (Dimitar's computer, Windows):** the engine and its readers 368 pass, 2 skipped; the
-      calculator 41 pass; the data work 239 pass, 3 skipped; the page opens from disk in about two seconds
-      (`data.js` is 43.7 MB). The figures of the pitch equal your results file: 27 Feb is at most 46,634; the range
+      calculator 41 pass; the data work 239 pass and 3 are skipped in a copy without the raw downloads (with
+      them 241 pass and 1 fails: point 4 below); the page opens from disk in about two seconds (`data.js` is
+      43.7 MB). The figures of the pitch equal your results file: 27 Feb is at most 46,634; the range
       of 24 Feb is now 39,460 to 57,170.
     - **For you, in this order:**
       1. **8 of the 193 page tests fail** (`node --test dimitar/web/tests/`): 6 in `water-evidence.test.js`, 1 in
@@ -253,7 +254,14 @@ what the demo needs:
          which `requirements.txt` does not name yet (your README says so).
       3. In a window of 1600 by 900 px the dock, now taller, lies over the south of the Evros map: Soufli and the
          cut road are behind it. Seen in pictures taken without a window: to verify on the projector.
-    - **On top of your version on `build-dimitar` (four commits; of your files one declaration changed):**
+      4. On a computer that has the raw downloads, `dimitar/tests/test_map_extras.py` fails for Evros: the note
+         of the map file in the folder ("Only the state border is drawn ...") is not what
+         `dimitar/data/map_extras.py` writes ("Background: only the state border is drawn ..."), so a rebuild
+         of the folder brings the old words back. Words only: no number is touched.
+      5. The demonstration holds on your page: 26 Feb, "Check first", the first row ('Ardaniou - Orestiadas'),
+         "Confirmed open" takes the lead number from at most 36,265 to at most 5,675 (read with motion reduced;
+         the roll of the number needs frames, so a hidden window shows a half-way figure until it is in sight).
+    - **On top of your version on `build-dimitar` (five commits; of your files one declaration changed):**
       `docs/presentation/` (the deck built again from your results, its PDF, the plan, the summary and the half
       page on space data, all brought in line with your Gabrovo and your figures); one declaration in
       `dimitar/web/css/page.css` (finding 3 of the code review: in the wide layout the map column took part in a
@@ -261,8 +269,9 @@ what the demo needs:
     - **Left out:** the two switches of point 17 (your page has none). Their record is now decision 046 (it was
       031 on our side; your 031 keeps its number); the code is at commit `5326e10`. The test of the player and the
       keys is not carried over either.
-    - **Yours and Dimitar's to decide:** whether `build-dimitar` is brought into `build`: it is `build` plus those
-      four commits.
+    - **Yours and Dimitar's to decide:** whether `build-dimitar` is brought into `build`. Its files are those of `build`
+      plus what those five commits change; its history also holds our sixteen commits of this morning, so for
+      `build` it is a plain move forward.
 
 ## Rules that keep us moving
 
