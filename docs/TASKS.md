@@ -167,6 +167,15 @@ what the demo needs:
    - 18: about half the run time builds the network with every road open again for each of the 1,347 states.
    - 19: twelve pieces are "slow" with 20 m or more of water of unknown depth (`ivan/engine/status.py`, lines 54
      to 57; the engine does not read `depth_known_m`). With them closed no euro of any date changes.
+17. **Added 29 Nov, 10:36: two switches in the top bar, as a suggestion to you (decision 031, mine; the look is
+   yours, so say no and they go).** Both are off when the page opens, so the page is as it was. "Light look"
+   gives the tokens light values through a class on the root element (`look-light`; yellow becomes a dark
+   gold); none of your tokens is changed and paper keeps its values. "Show relief, rivers, woods" lays a
+   backdrop under the map of Evros: the relief of the Copernicus elevation model and rivers, lakes and woods of
+   OpenStreetMap, from three new files in `dimitar/web/data/` that the page asks for only when the switch is
+   pressed. A picture only: the engine does not read it and no number uses it. Try it: add `?look=light&land=on`
+   before the `#` of the address. On the side branch `build-dimitar-design` only, until you and Dimitar say yes.
+   Files touched: `dimitar/web/js/views/headline.js`, `js/views/map.js`, the last block of `css/page.css`.
 
 ## Rules that keep us moving
 

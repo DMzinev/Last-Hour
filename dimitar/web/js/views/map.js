@@ -217,6 +217,12 @@
       map.createPane(pane).classList.add("map-pane", pane);
       renderers[name] = L.svg({ pane: pane });
     });
+    // The optional backdrop (relief, rivers, lakes, woods) lies under all of
+    // these: a pane for the picture of the relief, one for the areas and lines.
+    map.createPane("nh-relief").classList.add("map-pane", "nh-relief");
+    map.createPane("nh-land").classList.add("map-pane", "nh-land");
+    var landNote = dom.el("p", "map-land-note");
+    landNote.hidden = true;
 
     var k = {
       L: L,
@@ -228,6 +234,11 @@
       renderers: renderers,
       group: L.layerGroup().addTo(map),
       previewGroup: L.layerGroup().addTo(map),   // the roads of an option under the pointer
+      backdrop: L.layerGroup().addTo(map),        // the optional backdrop, when it is switched on
+      backdropKey: null,                          // what the backdrop was last drawn for
+      landRenderer: L.canvas({ pane: "nh-land" }),
+      landNote: landNote,                         // whose data the backdrop is, under the map
+      scenario: null,                             // the scenario on show, for the backdrop
       lastSections: [],                           // the sections of the last drawing, for that preview
       named: [],        // the dots of the places whose names are drawn, in the order of the screen object
       bounds: null,     // the area of the screen object that was drawn last
@@ -252,7 +263,7 @@
         k.send(k.fitAction);
       }
     });
-    dom.add(field, [canvas, k.fitButton, empty, chips, info, legendFold, defs]);
+    dom.add(field, [canvas, k.fitButton, empty, chips, info, legendFold, landNote, defs]);
     mount.appendChild(field);
 
     // After a zoom the names sit elsewhere: decide again which ones have room.
@@ -298,8 +309,89 @@
           declutter(k);
         }
       });
+      // The backdrop was switched on or off, or the look changed.
+      root.addEventListener("nexthour:backdrop", function () {
+        drawLand(k);
+        floatingRoom(k);
+      });
     }
     return k;
+  }
+
+  // ---- The optional backdrop: relief, rivers, lakes and woods ----
+  // A suggestion of 29 Nov 2026, off when the page opens. Its data are not
+  // in the packed results: they sit in data/backdrop.js and two pictures per
+  // scenario (dimitar/data/backdrop.py writes them), and the file is asked
+  // for only when the backdrop is switched on. It is a picture under the
+  // map: no number of the page reads it.
+  var LAND_LOADING = "Loading relief, rivers and woods.";
+  var LAND_NONE = "No relief, rivers or woods are prepared for this scenario.";
+  var LAND_MISSING = "The backdrop file (data/backdrop.js) is not beside the page.";
+  var LAND_COLOURS = {
+    dark: { wood: "#21402C", woodOpacity: 0.6, water: "#2B5078" },
+    light: { wood: "#BFDDB0", woodOpacity: 0.55, water: "#9FD3EE" }
+  };
+  var backdropAsked = false;
+  var backdropFailed = false;
+
+  function askBackdrop(k) {
+    var doc = root.document;
+    if (backdropAsked || !doc || typeof doc.createElement !== "function") {
+      return;
+    }
+    backdropAsked = true;
+    var script = doc.createElement("script");
+    script.src = "data/backdrop.js";
+    script.onload = function () { drawLand(k); floatingRoom(k); };
+    script.onerror = function () { backdropFailed = true; drawLand(k); };
+    (doc.head || doc.documentElement).appendChild(script);
+  }
+
+  function drawLand(k) {
+    var rootNode = root.document && root.document.documentElement;
+    var has = function (name) { return !!(rootNode && rootNode.classList && rootNode.classList.contains(name)); };
+    var on = has("backdrop-on");
+    var look = has("look-light") ? "light" : "dark";
+    var all = root.NEXT_HOUR_BACKDROP;
+    if (on && !all && !backdropFailed) {
+      askBackdrop(k);
+    }
+    var key = [on, look, k.scenario, !!all, backdropFailed].join("|");
+    if (key === k.backdropKey) {
+      return;
+    }
+    k.backdropKey = key;
+    k.backdrop.clearLayers();
+    k.landNote.hidden = !on;
+    k.landNote.title = "";
+    if (!on) {
+      return;
+    }
+    if (!all) {
+      k.landNote.textContent = backdropFailed ? LAND_MISSING : LAND_LOADING;
+      return;
+    }
+    var data = k.scenario && Object.prototype.hasOwnProperty.call(all, k.scenario) ? all[k.scenario] : null;
+    if (!data) {
+      k.landNote.textContent = LAND_NONE;
+      return;
+    }
+    k.landNote.textContent = data.credit;
+    k.landNote.title = data.note;
+    var L = k.L;
+    var colours = LAND_COLOURS[look];
+    // The data hold [longitude, latitude]; the map tool wants the other order.
+    var turned = function (line) { return line.map(function (point) { return [point[1], point[0]]; }); };
+    L.imageOverlay(data.relief[look], data.relief.bounds, { pane: "nh-relief", interactive: false }).addTo(k.backdrop);
+    data.woods.forEach(function (ring) {
+      L.polygon(turned(ring), { pane: "nh-land", renderer: k.landRenderer, stroke: false, fillColor: colours.wood, fillOpacity: colours.woodOpacity, interactive: false }).addTo(k.backdrop);
+    });
+    data.water_areas.forEach(function (ring) {
+      L.polygon(turned(ring), { pane: "nh-land", renderer: k.landRenderer, stroke: false, fillColor: colours.water, fillOpacity: 1, interactive: false }).addTo(k.backdrop);
+    });
+    data.water_lines.forEach(function (line) {
+      L.polyline(turned(line), { pane: "nh-land", renderer: k.landRenderer, color: colours.water, weight: 3, opacity: 1, interactive: false }).addTo(k.backdrop);
+    });
   }
 
   // Writes on the map field whether the map is far, middle or near, so that
@@ -878,6 +970,8 @@
     }
     var view = screen.map;
     var k = kept || (kept = build(mount));
+    k.scenario = screen.chosen ? screen.chosen.scenario : null;
+    drawLand(k);
 
     k.group.clearLayers();
     dom.clear(k.legend);
