@@ -97,5 +97,16 @@
     "checksum_kind": "SHA-256",
     "checksum_of": "eurostat-nama_10r_3popgdp.json",
     "note": "Downloaded by the teammate; address, date and checksum as in docs/experiments/data/sources.json. The checksum was computed again here and is the same."
+  },
+  {
+    "what": "Water seen on single Sentinel-1 passes of 19, 24, 26 and 27 Feb 2026: Copernicus Global Flood Monitoring (GFM), ensemble flood extent and exclusion mask, 7 passes",
+    "provider": "Copernicus Global Flood Monitoring (GFM); catalogue and files served by EODC GmbH, Vienna, which the catalogue names as the processing facility (GFM v4.1.0)",
+    "address": "https://stac.eodc.eu/api/v1/collections/GFM (catalogue); the files from https://data.eodc.eu/collections/GFM_LAYERS/ (layers flood_extent and exlusion_mask, spelled so by the catalogue)",
+    "licence": "to verify (docs/stack.md: licence and terms of GFM data to verify)",
+    "downloaded": "2026-11-28",
+    "checksum": "23de1c07b81829e058310de94bfab89b9a0f76fdd398335c4a88e20c7d636c7f",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "22 downloaded files named in scenario.json: the SHA-256 of the list of their checksums and names, sorted by name",
+    "note": "Shown as evidence only: it changes no road status and no figure (decision 044). The road water of this folder comes from the Copernicus rapid-mapping products through flood.json. The date of download is read from the time stamp of the files. The value meanings are from the GFM Product User Manual, V20251201 (cited in ivan/sources/gfm.py). The 16:06 pass of 19 Feb and the 04:22 pass of 24 Feb are the same Sentinel-1 image that the rapid-mapping product of that date used: a second reading, not a second observation. On 26 and 27 Feb GFM has no value on any road: those rapid-mapping products used TerraSAR-X and ICEYE. Exclusion files exist only for some passes; where none is given, a 0 in the flood layer is unknown, never dry."
   }
 ]

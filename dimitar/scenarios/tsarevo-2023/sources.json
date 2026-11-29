@@ -53,5 +53,16 @@
     "checksum_kind": "SHA-256",
     "checksum_of": "eurostat-nama_10r_3popgdp.json",
     "note": "Downloaded by the teammate; address, date and checksum as in docs/experiments/data/sources.json. The checksum was computed again here and is the same."
+  },
+  {
+    "what": "Water seen on the first Sentinel-1 passes after the flood, 8 and 9 Sep 2023: Copernicus Global Flood Monitoring (GFM), ensemble flood extent and exclusion layer, 2 passes",
+    "provider": "Copernicus Global Flood Monitoring (GFM); catalogue and files served by EODC GmbH, Vienna, which the catalogue names as the processing facility (GFM v3.1.0)",
+    "address": "https://stac.eodc.eu/api/v1/collections/GFM (catalogue); the files from https://data.eodc.eu/collections/GFM_ARCHIVE/ (layers flood_extent and exclusion_layer)",
+    "licence": "to verify (docs/stack.md: licence and terms of GFM data to verify)",
+    "downloaded": "2026-11-28",
+    "checksum": "27dafa46ef12062c694e9de960a377103afd7bd47107e786d0079eec9c46b545",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "12 downloaded files named in scenario.json: the SHA-256 of the list of their checksums and names, sorted by name",
+    "note": "Shown as evidence only: it changes no road status and no figure (decision 044). The closures of this folder come from the records. No Sentinel-1 pass covers 5 to 7 Sep 2023; these are the first two after the flood, so they show the days after, not the dates themselves. The 8 Sep pass has no value on any road. The date of download is read from the time stamp of the files."
   }
 ]

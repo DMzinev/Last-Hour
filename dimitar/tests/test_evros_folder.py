@@ -364,4 +364,5 @@ def test_the_engine_finds_every_id_it_needs_in_the_folder():
     sys.path.insert(0, str(ROOT))
     from ivan.engine.run import read_folder
     folder = read_folder(FOLDER)
-    assert len(folder["traffic"]) == 2 and len(folder["sources"]) == 9
+    # 10: the nine raw inputs of the build and the Global Flood Monitoring row, which is evidence only.
+    assert len(folder["traffic"]) == 2 and len(folder["sources"]) == 10

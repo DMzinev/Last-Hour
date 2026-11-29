@@ -381,6 +381,8 @@ def test_every_source_names_a_fact_id_or_a_dataset(data):
         for key, value, parent in walk(data[name.split(".")[0]]):
             if key != "source" or not isinstance(value, str):
                 continue
+            if isinstance(parent, dict) and ("flood" in parent or "package" in parent):
+                continue        # an entry of a date's "water" list: its "source" names the reader (SPEC 4.3)
             seen += 1
             assert value.strip(), f"{name}: an empty source"
             for fact in re.findall(r"\bF(\d\d)\b", value):
