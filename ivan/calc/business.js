@@ -147,22 +147,86 @@
 
   /**
    * The dates of the file, { id, label }, in the file's order. Empty when the file names none.
-   * A date with a `what_if` block (a stated river rise, requirement P4) has "(What-if)" after its label, so that
-   * the list of days never shows a what-if as a flood that happened.
+   * A date with a `what_if` block (a stated river rise or a flood of a published map, requirement P4) has
+   * "(What-if)" after its label, so that the list of days never shows a what-if as a flood that happened.
    */
   function datesOf(results) {
     const dates = (results.scenario && results.scenario.dates) || [];
-    return dates.map((date) => ({
-      id: date.id,
-      label: `${date.label || date.id}${date.what_if ? ' (What-if)' : ''}`,
+    // A label that already opens with "What-if" (Gabrovo's) is not told so twice.
+    return dates.map((date) => {
+      const label = date.label || date.id;
+      const said = /^what-if\b/i.test(label);
+      return { id: date.id, label: `${label}${date.what_if && !said ? ' (What-if)' : ''}` };
+    });
+  }
+
+  /**
+   * The list of days as the "Which day" field shows it: loose entries first, then one group per date group.
+   *
+   * In:  a results file. A date may carry "short" (a short label) and "group" (an id); the scenario may carry
+   *      "date_groups": [{ id, name, tag? }] (Gabrovo: a baseline, three floods of a published map, three river
+   *      rises).
+   * Out: { loose: [{ id, label }], groups: [{ label, entries: [{ id, label }] }] }. A date whose group is one of
+   *      date_groups is an entry of that group, by its short label (its full label when it has none); a group's
+   *      label is its name, with its tag after a comma. Groups come in the order of date_groups, entries in the
+   *      file's order; a group with no date is left out. Every other date is loose, with its full label (datesOf).
+   * Why: seven full labels in one list are too long to tell apart; under a group's name the short label is enough.
+   */
+  function dayList(results) {
+    const dates = (results.scenario && results.scenario.dates) || [];
+    const full = datesOf(results);
+    const groups = ((results.scenario && results.scenario.date_groups) || []).map((group) => ({
+      id: group.id,
+      label: filled(group.tag) ? `${group.name}, ${group.tag}` : group.name,
+      entries: [],
     }));
+    const loose = [];
+    dates.forEach((date, index) => {
+      const group = groups.find((one) => one.id === date.group);
+      if (group) {
+        group.entries.push({ id: date.id, label: filled(date.short) ? date.short : full[index].label });
+      } else {
+        loose.push(full[index]);
+      }
+    });
+    return {
+      loose,
+      groups: groups.filter((group) => group.entries.length > 0)
+        .map((group) => ({ label: group.label, entries: group.entries })),
+    };
+  }
+
+  /**
+   * The day that opens chosen: a starting point only, which the person changes freely.
+   *
+   * In:  a results file. Out: a date id, or null when the file names no dates.
+   * A hypothetical scenario opens on its first what-if day (a what_if block, or a label that opens with
+   * "What-if", as datesOf reads it); any other file, or one with no such day, on its first date.
+   * Why: Gabrovo's first date is the baseline with every bridge open, so the table opened all zeros
+   * (walk through the page, 29 Nov 2026).
+   */
+  function startingDate(results) {
+    const dates = (results.scenario && results.scenario.dates) || [];
+    if (dates.length === 0) {
+      return null;
+    }
+    if (results.scenario.kind === 'hypothetical') {
+      const whatIf = dates.find((date) => date.what_if || /^what-if\b/i.test(date.label || ''));
+      if (whatIf) {
+        return whatIf.id;
+      }
+    }
+    return dates[0].id;
   }
 
   /**
    * The sentence shown under the inputs on a what-if day, or '' on a day of a real flood map.
    *
-   * In:  a results file and a date id. The date's `what_if` holds river_rise_m, label and source (SPEC 4.3).
-   * Out: one sentence that names the rise with its label and its source, as the file gives them.
+   * In:  a results file and a date id. The date's `what_if` is either { kind: "river-rise", river_rise_m, ... }
+   *      or { kind: "flood-map", return_period_years, ... }, with label, source and optionally "premise".
+   * Out: the premise as written, when the block has one: it is the folder's own statement of what the day is.
+   *      Otherwise one sentence with the block's label and source; a river rise is named with its height, and a
+   *      flood map names no rise it does not have.
    */
   function whatIfNote(results, dateId) {
     const date = ((results.scenario && results.scenario.dates) || []).find((one) => one.id === dateId);
@@ -170,8 +234,14 @@
     if (!whatIf) {
       return '';
     }
-    const rise = isAmount(whatIf.river_rise_m) ? `${whatIf.river_rise_m} m` : 'a height not in the calculation';
+    if (filled(whatIf.premise)) {
+      return whatIf.premise;
+    }
     const origin = [whatIf.label, whatIf.source].filter(filled).join('; ');
+    if (whatIf.kind === 'flood-map') {
+      return `The roads of this day are a what-if, not a flood that happened${origin ? ` (${origin})` : ''}.`;
+    }
+    const rise = isAmount(whatIf.river_rise_m) ? `${whatIf.river_rise_m} m` : 'a height not in the calculation';
     return 'The roads of this day are a what-if, not a flood that happened: '
       + `the river is taken to rise ${rise}${origin ? ` (${origin})` : ''}.`;
   }
@@ -195,9 +265,10 @@
    *
    * In:  a results file. Out: [{ id, name }] in the order of results.traffic.
    * Why: results.traffic also lists thousands of "gravity" corridors, an estimate with no row in any state, for
-   *      which no detour can be given (review C2). A corridor is named by its two places; the main town is
-   *      not in `places`, so it is named as such; a corridor with an end that has no name keeps its id, which
-   *      the engine writes as a readable road name.
+   *      which no detour can be given (review C2). A corridor is named by its two places. The main town is
+   *      not in `places`, and the scenario block gives it by an id only (Tsarevo: "node-273488674"; review of
+   *      29 Nov 2026), so it is named "the main town": the file holds no name for it, and none is made up. A
+   *      corridor with an end that has no name is "an unnamed road section", never its id.
    */
   function countedCorridors(results) {
     const counted = new Set();
@@ -212,9 +283,12 @@
     return (results.traffic || [])
       .filter((row) => counted.has(row.corridor))
       .map((row) => {
-        const from = nameOf(row.from);
-        const to = nameOf(row.to);
-        return { id: row.corridor, name: from && to ? `${from} to ${to}` : row.corridor };
+        // The file's own names of the two ends come first: the ends of a counted road are junctions, which
+        // are no places of the list, and the main town has no name in the file.
+        const from = row.from_name || nameOf(row.from);
+        const to = row.to_name || nameOf(row.to);
+        const road = row.road ? ` (road ${row.road})` : '';
+        return { id: row.corridor, name: from && to ? `${from} to ${to}${road}` : 'an unnamed road section' };
       });
   }
 
@@ -376,6 +450,13 @@
       }
     }
 
+    // An action with a step of unknown length has unknown figures, even where the place keeps its road on that
+    // step: "0 days with no road" and "0 EUR at risk" over an unknown span read as a known answer (review of
+    // 29 Nov 2026, Tsarevo's announced metal bridge). The reason comes before "not entered".
+    if (option.steps.some((step) => !isAmount(step.days))) {
+      daysWhy = daysWhy || NO_DAYS;
+      detourWhy = detourWhy || NO_DAYS;
+    }
     if (!detourWhy && !tripsEntered) {
       detourWhy = 'not entered';
     }
@@ -409,6 +490,17 @@
 
   function dayCount(count) {
     return count === null ? 'days not in the calculation' : `${count} ${count === 1 ? 'day' : 'days'}`;
+  }
+
+  /**
+   * An extra time or distance as a reader reads it: one decimal ("1.5", "25"), and a small one by its first
+   * figure ("0.04"), so that a detour with a cost never reads as 0. Display only: the sum uses the exact value.
+   */
+  function detourFigure(value) {
+    if (value > 0 && value < 0.05) {
+      return value.toLocaleString('en-GB', { maximumSignificantDigits: 1 });
+    }
+    return value.toLocaleString('en-GB', { maximumFractionDigits: 1 });
   }
 
   /**
@@ -478,11 +570,23 @@
 
     const { levels, notes } = fieldMarks(f, form.evidence);
     const yours = (name) => `your figure, ${levels[name]}`;
-    // A unit value the business left out comes from the results file and keeps the label it has there. The
-    // reader sees "the calculation's value": a shop owner has no use for the name of a file (review of 29 Nov).
-    const fromFile = (input) => `the calculation's value, ${results.inputs[input].label}`;
+    // A unit value the business left out comes from the results file and keeps the label it has there. An
+    // Assumed one reads "our estimate", which says the same in plain words; any other label is named
+    // (walk through the page, 29 Nov 2026: "the calculation's value, Assumed" read like a database).
+    const fromFile = (input) => {
+      const label = results.inputs[input].label;
+      return label === 'Assumed' ? 'our estimate' : `our value, ${label}`;
+    };
     const hourOrigin = f.hour.value === null ? fromFile('value_of_time_eur_per_person_hour') : yours('hour');
     const kmOrigin = f.km.value === null ? fromFile('cost_per_km_eur_per_car') : yours('km');
+    // businessCost sees only "no figure"; a figure typed but left out (a negative, letters) is said to be not
+    // valid, never "not entered" (review of 29 Nov 2026).
+    const tripsWhy = (why) => (why === 'not entered' && f.trips.status === 'invalid'
+      ? 'not used: the trips a day you typed are not a valid figure' : why);
+    const profitWhy = (why) => (why === 'not entered' && f.profit.status === 'invalid'
+      ? 'not used: the gross profit a day you typed is not a valid figure' : why);
+    const detourWhy = tripsWhy(result.detourWhy);
+    const atRiskWhy = profitWhy(result.atRiskWhy);
 
     let atRiskHow;
     if (result.daysWithNoRoad === null) {
@@ -494,9 +598,12 @@
       } else if (f.stock.value === null) {
         stock = 'no days of stock (none entered, so none counted)';
       }
-      const perDay = f.profit.value === null
-        ? 'your gross profit a day: not entered'
-        : `${euros(f.profit.value)} a day (${yours('profit')})`;
+      let perDay = 'your gross profit a day: not entered';
+      if (f.profit.status === 'invalid') {
+        perDay = 'your gross profit a day: not a valid figure (left out)';
+      } else if (f.profit.value !== null) {
+        perDay = `${euros(f.profit.value)} a day (${yours('profit')})`;
+      }
       atRiskHow = `${dayCount(result.daysWithNoRoad)} with no road, less ${stock}: `
         + `${dayCount(result.daysAtRisk)} at risk x ${perDay}.`;
     }
@@ -518,49 +625,55 @@
         return parts;
       }
       if (line.costEur === null) {
-        return [title, `Extra cost: ${line.why}.`];
+        return [title, `Extra cost: ${tripsWhy(line.why).replace(/^not used: /, 'not used, ')}.`];
       }
       const corridor = state.corridors.find((row) => row.corridor === form.corridor);
       return [
         title,
-        `${line.tripsPerDay} trips a day (${yours('trips')}) x (${line.extraMinutes} extra minutes / 60 x `
-          + `${euros(line.costPerVehicleHourEur)} per vehicle-hour (${hourOrigin}) + ${line.extraKm} extra km x `
-          + `${euros(line.costPerKmEur)} per km (${kmOrigin})) x ${dayCount(line.days)} = ${euros(line.costEur)}`,
+        `${line.tripsPerDay} trips a day (${yours('trips')}) x (${detourFigure(line.extraMinutes)} extra minutes `
+          + `/ 60 x ${euros(line.costPerVehicleHourEur)} per vehicle-hour (${hourOrigin}) + `
+          + `${detourFigure(line.extraKm)} extra km x ${euros(line.costPerKmEur)} per km (${kmOrigin})) x `
+          + `${dayCount(line.days)} = ${euros(line.costEur)}`,
         `How we know the detour: ${corridor.label}.${datedState.has(state.id) ? ` Roads as on: ${state.name}.` : ''}`,
       ];
     });
 
     const problems = [];
-    if (result.detourWhy) {
-      problems.push(`Extra cost of working: ${result.detourWhy}.`);
+    if (detourWhy) {
+      problems.push(`Extra cost of working: ${detourWhy}.`);
     }
-    if (result.atRiskWhy) {
-      problems.push(`Gross profit at risk: ${result.atRiskWhy}.`);
+    if (atRiskWhy) {
+      problems.push(`Gross profit at risk: ${atRiskWhy}.`);
     }
 
     return {
-      detour: result.detourWhy || euros(result.detourCostEur),
-      atRisk: result.atRiskWhy || euros(result.amountAtRiskEur),
+      detour: detourWhy || euros(result.detourCostEur),
+      atRisk: atRiskWhy || euros(result.amountAtRiskEur),
       atRiskHow,
       lines,
       problems: problems.join(' '),
       levels,
       notes,
       roadNote: roadNote(results, form.corridor),
-      hourHint: `Left empty: ${euros(defaults.costPerVehicleHourEur)}, the calculation's value.`,
-      kmHint: `Left empty: ${euros(defaults.costPerKmEur)}, the calculation's value.`,
+      hourHint: `Left empty: ${euros(defaults.costPerVehicleHourEur)}, `
+        + `${fromFile('value_of_time_eur_per_person_hour')}.`,
+      kmHint: `Left empty: ${euros(defaults.costPerKmEur)}, ${fromFile('cost_per_km_eur_per_car')}.`,
     };
   }
 
   /**
    * A figure of describe as the two parts a table cell shows: the value, and the reason when it is not computed.
-   * 'not computed: <reason>' becomes { value: 'not computed', reason }; anything else is the value itself.
+   * 'not computed: <reason>' becomes { value: 'not computed', reason }, and 'not used: <reason>' (a typed figure
+   * that is not valid) { value: 'not used', reason }; anything else is the value itself.
    */
   function cell(text) {
-    const prefix = 'not computed: ';
-    return text.startsWith(prefix)
-      ? { value: 'not computed', reason: text.slice(prefix.length) }
-      : { value: text, reason: '' };
+    for (const value of ['not computed', 'not used']) {
+      const prefix = `${value}: `;
+      if (text.startsWith(prefix)) {
+        return { value, reason: text.slice(prefix.length) };
+      }
+    }
+    return { value: text, reason: '' };
   }
 
   /**
@@ -620,7 +733,8 @@
   }
 
   const api = {
-    NO_DAYS, readFigure, levelOf, sha256Prefix, expandShared, datesOf, whatIfNote, optionsOn, findOption,
+    NO_DAYS, readFigure, levelOf, sha256Prefix, expandShared, datesOf, dayList, startingDate, whatIfNote, optionsOn,
+    findOption,
     countedCorridors, startingRoad, defaultsFromResults, businessCost, fieldMarks, roadNote, describe, actionRows,
   };
   root.NextHourBusiness = api;

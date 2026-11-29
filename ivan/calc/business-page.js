@@ -39,6 +39,17 @@
     select.disabled = rows.length === 0;
   }
 
+  /** The list of days: the loose entries, then one optgroup per group, as calculator.dayList gives them. */
+  function fillDays(select, days) {
+    const groups = days.groups.map((group) => {
+      const optgroup = document.createElement('optgroup');
+      optgroup.label = group.label;
+      optgroup.append(...group.entries.map((entry) => new Option(entry.label, entry.id)));
+      return optgroup;
+    });
+    select.replaceChildren(...days.loose.map((entry) => new Option(entry.label, entry.id)), ...groups);
+  }
+
   function element(tag, className, text) {
     const made = document.createElement(tag);
     if (className) {
@@ -100,9 +111,11 @@
     open.clear();
     fill(byId('place'), places);
     fill(byId('corridor'), roads);
-    fill(byId('date'), dates.map((date) => [date.id, date.label]));
-    if (dates.some((date) => date.id === wantedDate)) {
-      byId('date').value = wantedDate;
+    fillDays(byId('date'), calculator.dayList(file));
+    // The day the address names, else the calculator's starting day (a what-if, not Gabrovo's all-open baseline).
+    const firstDate = dates.some((date) => date.id === wantedDate) ? wantedDate : calculator.startingDate(file);
+    if (firstDate !== null) {
+      byId('date').value = firstDate;
     }
     // One date: shown so that the person knows which day the actions start from, but there is nothing to choose.
     byId('date').disabled = dates.length < 2;
@@ -147,7 +160,7 @@
   /** One figure cell: the value, and the reason under it when the calculation cannot give the figure. */
   function figureCell(figure, className, extra) {
     const td = element('td');
-    const missing = figure.value === 'not entered' || figure.value === 'not computed';
+    const missing = ['not entered', 'not computed', 'not used'].includes(figure.value);
     td.append(element('span', `value ${className}${missing ? ' value--missing' : ''}`, figure.value));
     for (const text of [figure.reason, extra]) {
       if (text) {

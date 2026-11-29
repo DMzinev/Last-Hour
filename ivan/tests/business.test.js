@@ -151,7 +151,7 @@ test('C2: the road list holds the counted corridors of the states only, by place
   assert.deepEqual(countedCorridors(twoDates), [
     { id: 'TP', name: 'the main town to Place P' },
     { id: 'PQ', name: 'Place P to Place Q' },
-    { id: 'XY', name: 'XY' },
+    { id: 'XY', name: 'an unnamed road section' },
   ]);
   assert.deepEqual(countedCorridors(results).map((c) => c.name),
     ['the main town to Village B', 'the main town to Village C', 'Village B to Village C']);
@@ -179,7 +179,8 @@ test('C3: an invalid figure is left out, said beside the field, and never called
   const form = pageForm('O3', { profit: '-3' });
   const text = describe(results, option('O3'), form);
   assert.equal(text.notes.profit, 'not a valid figure (left out)');
-  assert.equal(text.atRisk, 'not entered');
+  // Typed, but not valid: "not used", never "not entered" (review of 29 Nov 2026).
+  assert.equal(text.atRisk, 'not used: the gross profit a day you typed is not a valid figure');
   assert.doesNotMatch(JSON.stringify(text), /-3/);
   assert.doesNotMatch(text.atRiskHow, /your figure, (Declared|Documented|Confirmed)\)\.$/);
   // Days of stock that are not a valid figure are said to be left out, not "none entered".
@@ -243,8 +244,8 @@ test('B3 and B5: the result names both factors and the level reached for the gro
 test('B3: the lines speak to a shop owner, with every number and label kept (review of 29 Nov 2026)', () => {
   const o3 = describe(results, option('O3'), pageForm());
   assert.deepEqual(o3.lines[1].slice(1), [
-    '20 trips a day (your figure, Declared) x (25 extra minutes / 60 x 12 EUR per vehicle-hour (the calculation\'s '
-      + 'value, Assumed) + 7 extra km x 0.3 EUR per km (the calculation\'s value, Assumed)) x 3 days = 426 EUR',
+    '20 trips a day (your figure, Declared) x (25 extra minutes / 60 x 12 EUR per vehicle-hour (our estimate) '
+      + '+ 7 extra km x 0.3 EUR per km (our estimate)) x 3 days = 426 EUR',
     'How we know the detour: Assumed.',
   ]);
   // A step on the roads of a date says which date: that state's name is the date's label. The engine names the
@@ -254,8 +255,8 @@ test('B3: the lines speak to a shop owner, with every number and label kept (rev
   const name = dated.states.find((s) => s.id === 'S4').name;
   assert.equal(describe(dated, option('O3'), pageForm()).lines[1][2],
     `How we know the detour: Assumed. Roads as on: ${name}.`);
-  assert.equal(o3.hourHint, 'Left empty: 12 EUR, the calculation\'s value.');
-  assert.equal(o3.kmHint, 'Left empty: 0.3 EUR, the calculation\'s value.');
+  assert.equal(o3.hourHint, 'Left empty: 12 EUR, our estimate.');
+  assert.equal(o3.kmHint, 'Left empty: 0.3 EUR, our estimate.');
   // No state id, no "results file", no "the file", no field name, on any line a reader sees.
   const unknownRoad = describe(results, option('O3'), Object.assign(pageForm(), { corridor: 'ZZ' }));
   const noDays = describe(results, { steps: [{ name: 'Wait', state: 'S4', days: null }] }, pageForm());
@@ -396,4 +397,195 @@ test('a what-if day is said to be one, in the list of days and in one sentence',
   assert.equal(whatIfNote(file, 'd1'), '');
   assert.equal(whatIfNote(file, 'w'), 'The roads of this day are a what-if, not a flood that happened: '
     + 'the river is taken to rise 2 m (Assumed; Made up for the test).');
+});
+
+// ---- Which day: dates in groups (Gabrovo's seven dates, 29 Nov 2026) ----
+
+const { dayList } = require('../calc/business.js');
+
+// A copy of the worked example with the new date fields set. The dates, groups, labels and premises are made
+// up for the test only and never shown; every date points at a state of the example.
+function grouped() {
+  const file = JSON.parse(JSON.stringify(results));
+  file.scenario.dates = [
+    { id: 'base', label: 'Baseline: every road open', state: 'S0' },
+    { id: 'map-10', label: 'What-if: the 10-year flood of a published map', short: '10-year flood', group: 'map',
+      state: 'S1', what_if: { kind: 'flood-map', return_period_years: 10, premise: 'Made up for this test: the premise of the 10-year flood.', label: 'Modelled', source: 'Made up for this test' } },
+    { id: 'map-100', label: 'What-if: the 100-year flood of a published map', short: '100-year flood', group: 'map',
+      state: 'S2', what_if: { kind: 'flood-map', return_period_years: 100, label: 'Modelled', source: 'Made up for this test' } },
+    { id: 'rise-1', label: 'What-if: the river 1 m above its usual level', short: '1 m higher', group: 'rise',
+      state: 'S3', what_if: { kind: 'river-rise', river_rise_m: 1, premise: 'Made up for this test: the premise of a 1 m rise.', label: 'Assumed', source: 'Made up for this test' } },
+    { id: 'rise-2', label: 'What-if: the river 2 m above its usual level', group: 'rise', state: 'S4',
+      what_if: { kind: 'river-rise', river_rise_m: 2, label: 'Assumed', source: 'Made up for this test' } },
+    { id: 'lost', label: 'A date of a group the scenario does not list', short: 'Lost', group: 'nowhere', state: 'S5' },
+  ];
+  file.scenario.date_groups = [
+    { id: 'rise', name: 'The river higher' },
+    { id: 'map', name: 'Floods of a published map', tag: 'Made-up tag' },
+    { id: 'empty', name: 'A group with no date' },
+  ];
+  return file;
+}
+
+test('Which day: grouped dates under the groups\' names, in the order of date_groups, each by its short label', () => {
+  assert.deepEqual(dayList(grouped()), {
+    loose: [
+      { id: 'base', label: 'Baseline: every road open' },
+      { id: 'lost', label: 'A date of a group the scenario does not list' },
+    ],
+    groups: [
+      { label: 'The river higher', entries: [
+        { id: 'rise-1', label: '1 m higher' },
+        // No short label: the full label, as today; it already says "What-if", so it is not said twice.
+        { id: 'rise-2', label: 'What-if: the river 2 m above its usual level' },
+      ] },
+      { label: 'Floods of a published map, Made-up tag', entries: [
+        { id: 'map-10', label: '10-year flood' },
+        { id: 'map-100', label: '100-year flood' },
+      ] },
+    ],
+  });
+});
+
+test('Which day: without date_groups every date is listed as today, with its full label', () => {
+  assert.deepEqual(dayList(results), { loose: datesOf(results), groups: [] });
+  const noGroups = grouped();
+  delete noGroups.scenario.date_groups;
+  assert.deepEqual(dayList(noGroups), { loose: datesOf(noGroups), groups: [] });
+  assert.equal(dayList(noGroups).loose[1].label, 'What-if: the 10-year flood of a published map');
+  // A what-if whose label does not say so gets "(What-if)" after it, so that it never reads as a flood that happened.
+  noGroups.scenario.dates[1].label = 'The 10-year flood of a published map';
+  assert.equal(dayList(noGroups).loose[1].label, 'The 10-year flood of a published map (What-if)');
+});
+
+test('the what-if sentence is the premise as written when the date has one, and today\'s sentence otherwise', () => {
+  const file = grouped();
+  assert.equal(whatIfNote(file, 'map-10'), 'Made up for this test: the premise of the 10-year flood.');
+  assert.equal(whatIfNote(file, 'rise-1'), 'Made up for this test: the premise of a 1 m rise.');
+  assert.equal(whatIfNote(file, 'rise-2'), 'The roads of this day are a what-if, not a flood that happened: '
+    + 'the river is taken to rise 2 m (Assumed; Made up for this test).');
+  // A flood map with no premise names no river rise it does not have.
+  assert.equal(whatIfNote(file, 'map-100'),
+    'The roads of this day are a what-if, not a flood that happened (Modelled; Made up for this test).');
+  assert.equal(whatIfNote(file, 'base'), '');
+});
+
+// ---- Three findings of the outside review of 29 Nov 2026, checked on the page as rebuilt ----
+
+test('review a: unknown days make every figure of that action "not computed", even where the place keeps its road', () => {
+  // Tsarevo's "temporary metal bridge that was announced": one step, no days, and the place keeps a road (S4).
+  const unknown = { id: 'm', name: 'Wait for a bridge', days: null, steps: [{ name: 'Wait', state: 'S4', days: null }] };
+  const r = businessCost(business(), unknown, results.states, defaults);
+  assert.equal(r.daysWithNoRoad, null);
+  assert.equal(r.daysAtRisk, null);
+  assert.equal(r.amountAtRiskEur, null);
+  assert.equal(r.atRiskWhy, NO_DAYS);
+  assert.equal(r.detourWhy, NO_DAYS);
+  // One known step does not make an action of unknown length known.
+  const mixed = { steps: [{ name: 'Repair X2', state: 'S4', days: 3 }, { name: 'Wait', state: 'S5', days: null }] };
+  assert.equal(businessCost(business(), mixed, results.states, defaults).amountAtRiskEur, null);
+  // The reason comes before "not entered": typing a figure would not help.
+  assert.equal(businessCost(business({ tripsPerDay: null }), unknown, results.states, defaults).detourWhy, NO_DAYS);
+  const file = JSON.parse(JSON.stringify(results));
+  file.options = [Object.assign({ date: 'day-0' }, unknown)];
+  const row = actionRows(file, 'day-0', pageForm()).rows[0];
+  for (const figure of [row.noRoad, row.detour, row.atRisk]) {
+    assert.equal(figure.value, 'not computed');
+    assert.equal(figure.reason, 'this action has no number of days in the calculation');
+  }
+  assert.doesNotMatch(JSON.stringify(row), /\b0 (EUR|days)\b|no day at risk|null|undefined|NaN/);
+});
+
+test('review b: a figure that is not used is never called entered or "your figure"; the row says it is not valid', () => {
+  const { rows } = actionRows(results, 'day-0', pageForm('', { profit: '-3', trips: '-1' }));
+  assert.deepEqual(rows[0].atRisk, { value: 'not used', reason: 'the gross profit a day you typed is not a valid figure' });
+  assert.deepEqual(rows[0].detour, { value: 'not used', reason: 'the trips a day you typed are not a valid figure' });
+  const shown = JSON.stringify(rows);
+  assert.doesNotMatch(shown, /not entered|-3|-1\b|your figure, (Declared|Documented|Confirmed)\) x/);
+  assert.match(rows[0].how.atRiskHow, /your gross profit a day: not a valid figure \(left out\)/);
+  const marks = describe(results, option('O3'), pageForm('', { profit: '-3' }));
+  assert.equal(marks.levels.profit, '');
+  assert.equal(marks.notes.profit, 'not a valid figure (left out)');
+});
+
+test('review c: a road is named by its places, the main town as "the main town", and never by an id', () => {
+  // The results file lists the places of a state without the main town and names it by an id only
+  // (Tsarevo: "node-273488674"), so the road reads "the main town to ...". An end with no name at all makes
+  // the road "an unnamed road section", never its id.
+  const names = countedCorridors(twoDates).map((road) => road.name);
+  assert.deepEqual(names, ['the main town to Place P', 'Place P to Place Q', 'an unnamed road section']);
+  assert.doesNotMatch(names.join(' '), /node-|\bXY\b|\bTP\b/);
+});
+
+test('every word the table shows for a day reads for a shop owner: no id, "option", "corridor", "state" or "results file"', () => {
+  const file = grouped();
+  file.options = results.options.map((one) => Object.assign({}, one, { date: 'rise-1' }));
+  const forms = [pageForm(), pageForm('', { profit: '', trips: 'x', stock: '-1', hour: '-2' })];
+  const shown = [];
+  for (const form of forms) {
+    const table = actionRows(file, 'rise-1', form);
+    shown.push(table.hourHint, table.kmHint, JSON.stringify(table.rows.map((row) => [row.name, row.span, row.noRoad,
+      row.detour, row.atRisk, row.how])));
+  }
+  const days = dayList(file);
+  shown.push(...days.loose.map((d) => d.label), ...days.groups.flatMap((g) => [g.label, ...g.entries.map((e) => e.label)]));
+  shown.push(whatIfNote(file, 'rise-1'), whatIfNote(file, 'rise-2'), whatIfNote(file, 'map-100'));
+  shown.push(...countedCorridors(file).map((road) => road.name));
+  assert.doesNotMatch(shown.join(' '), /node-|\bS\d+\b|\boption|corridor|\bstate\b|results file|undefined|null|NaN/i);
+});
+
+// ---- The walk through the page by eye, 29 Nov 2026 (Gabrovo, 100-year flood) ----
+
+test('a detour line shows the minutes and km as a reader reads them, not to six decimals', () => {
+  // Gabrovo gave "1.490004 extra minutes" and "1.1317 extra km". The sum is still the calculation's, unrounded.
+  const file = JSON.parse(JSON.stringify(results));
+  const row = file.states.find((s) => s.id === 'S4').corridors.find((c) => c.corridor === 'AC');
+  row.extra_minutes = 1.490004;
+  row.extra_km = 1.1317;
+  const line = describe(file, option('O3'), pageForm()).lines[1][1];
+  assert.match(line, /x \(1\.5 extra minutes \/ 60 x .* \+ 1\.1 extra km x /);
+  assert.doesNotMatch(line, /1\.49|1\.13/);
+  assert.equal(line.split(' = ')[1], businessCost(business(), option('O3'), file.states, defaults).lines[1].costEur
+    .toLocaleString('en-GB') + ' EUR');
+  // A small detour never reads "0 extra minutes" beside a cost.
+  row.extra_minutes = 0.04;
+  assert.match(describe(file, option('O3'), pageForm()).lines[1][1], /x \(0\.04 extra minutes/);
+});
+
+test('a unit value the business left out is "our estimate" when Assumed, and keeps any other label', () => {
+  const file = JSON.parse(JSON.stringify(results));
+  file.inputs.cost_per_km_eur_per_car.label = 'Documented';
+  const text = describe(file, option('O3'), pageForm());
+  assert.match(text.lines[1][1], /per vehicle-hour \(our estimate\) \+ .* per km \(our value, Documented\)\)/);
+  assert.equal(text.kmHint, 'Left empty: 0.3 EUR, our value, Documented.');
+  assert.doesNotMatch(JSON.stringify(text), /the calculation's value/);
+});
+
+test('the day that opens chosen: a hypothetical flood opens on its first what-if day, not the all-open baseline', () => {
+  const { startingDate } = require('../calc/business.js');
+  const hypothetical = {
+    scenario: { kind: 'hypothetical', dates: [
+      { id: 'base', label: 'Baseline: every bridge open' },
+      { id: 'map-10', label: 'What-if: the 10-year flood of the map' },
+      { id: 'rise-1', label: 'The river 1 m up', what_if: { river_rise_m: 1 } },
+    ] },
+  };
+  assert.equal(startingDate(hypothetical), 'map-10');
+  // A what-if block counts as well as a label that says so.
+  hypothetical.scenario.dates.splice(1, 1);
+  assert.equal(startingDate(hypothetical), 'rise-1');
+  // No what-if day (the worked example), or a real flood: the first date, as the list shows it.
+  assert.equal(startingDate({ scenario: { kind: 'hypothetical', dates: [{ id: 'day-0', label: 'The day after' }] } }), 'day-0');
+  assert.equal(startingDate({ scenario: { kind: 'real', dates: [{ id: 'a', label: 'What-if: x' }, { id: 'b' }] } }), 'a');
+  assert.equal(startingDate({ scenario: { kind: 'hypothetical' } }), null);
+});
+
+test('a road whose ends the file names is listed by those names and its number, not as "the main town"', () => {
+  const named = JSON.parse(JSON.stringify(results));
+  const row = named.traffic.find((entry) => countedCorridors(named).some((road) => road.id === entry.corridor));
+  Object.assign(row, { from_name: 'Gabrovo', to_name: 'Shipka', road: 'I-5' });
+  const road = countedCorridors(named).find((entry) => entry.id === row.corridor);
+  assert.equal(road.name, 'Gabrovo to Shipka (road I-5)');
+  delete row.road;
+  assert.equal(countedCorridors(named).find((entry) => entry.id === row.corridor).name, 'Gabrovo to Shipka');
 });

@@ -113,7 +113,12 @@
     var list = dom.el("ul", "count-list");
     rows.forEach(function (row) {
       var entry = dom.el("li", "count");
-      entry.appendChild(dom.el("p", "count-name", row.name));
+      var countName = dom.el("p", "count-name", row.name);
+      // The ids behind a corridor named from its road id: hover only.
+      if (row.name_title) {
+        countName.title = row.name_title;
+      }
+      entry.appendChild(countName);
       entry.appendChild(dom.line("count-line", row.vehicles_name, row.vehicles, "full"));
       if (row.range) {
         entry.appendChild(dom.line("count-line", row.range_name, row.range, "full"));

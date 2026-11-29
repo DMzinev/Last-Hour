@@ -125,14 +125,15 @@
 
     // The lines of a result: only where a results file stands behind the option.
     if (row.result_lines) {
-      box.appendChild(dom.el("p", "more-name", "How sure the choice is"));
+      // One line per other option: a fold, so that eight such lines do not
+      // push the numbers out of sight.
       var sure = dom.el("ul", "plain-list");
       row.sureness.forEach(function (fig) {
         var entry = dom.el("li", "");
         entry.appendChild(dom.figure(fig, "", "text"));
         sure.appendChild(entry);
       });
-      box.appendChild(sure);
+      box.appendChild(dom.folded("options-sure", "How sure the choice is", sure));
 
       box.appendChild(dom.line("more-line", row.avoided_name, row.avoided, "full"));
       box.appendChild(dom.line("more-line", "What it saves", row.pays_for_itself, "text"));
@@ -150,12 +151,17 @@
     var box = dom.el("div", "option-numbers");
 
     // First what the engine ranks by first: the vehicle-days with no route.
-    box.appendChild(dom.line("option-line option-line-first", row.no_route.name, row.no_route.value, "full"));
-    if (row.no_route.value.computed) {
+    // A count the file does not hold for this option is left out: a line of
+    // "not computed" opening each block says nothing to a reader.
+    if (row.no_route.value.computed !== false) {
+      box.appendChild(dom.line("option-line option-line-first", row.no_route.name, row.no_route.value, "full"));
       box.appendChild(countBar(row.no_route));
     }
-    box.appendChild(dom.line("option-line", row.cut_off.name, row.cut_off.value, "full"));
-    box.appendChild(dom.line("option-line", row.exposed.name, row.exposed.value, "full"));
+    [row.cut_off, row.exposed].forEach(function (part) {
+      if (part.value.computed !== false) {
+        box.appendChild(dom.line("option-line", part.name, part.value, "full"));
+      }
+    });
 
     // Then the detour cost, with its two parts as a bar.
     box.appendChild(dom.line("option-line option-line-cost", row.total_name, row.total, "full"));
@@ -232,11 +238,27 @@
       mount.appendChild(legend(options.legend));
     }
 
+    // The options that the engine says change nothing are gathered in one
+    // fold after the list; each keeps its button, so that it can be chosen.
+    var same = options.same || null;
     var list = dom.el("ol", "option-list");
     options.rows.forEach(function (row) {
-      list.appendChild(optionRow(row, send));
+      if (same === null || same.ids.indexOf(row.id) === -1) {
+        list.appendChild(optionRow(row, send));
+      }
     });
     mount.appendChild(list);
+    if (same !== null) {
+      var sameList = dom.el("ul", "options-same-list");
+      options.rows.forEach(function (row) {
+        if (same.ids.indexOf(row.id) !== -1) {
+          var entry = dom.el("li", "");
+          entry.appendChild(dom.button(row.name, "text-button option-name", row.action, send, ["option", row.id].join(":"), row.chosen));
+          sameList.appendChild(entry);
+        }
+      });
+      mount.appendChild(dom.folded("options-same", same.text + ": " + same.names.join(", "), sameList));
+    }
 
     if (options.scale_note) {
       mount.appendChild(dom.el("p", "note", options.scale_note));

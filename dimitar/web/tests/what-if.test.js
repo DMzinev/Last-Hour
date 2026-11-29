@@ -82,12 +82,14 @@ test("the premise is one sentence in sight under the lead, built from the file's
   assert.equal(rise.source, PREMISE);
 });
 
-test("'What this number rests on' names the premise with its own source and label", () => {
-  const notes = screenWith(withWhatIf(WHAT_IF)).rests_on.notes;
-  const note = notes.find((text) => text.indexOf(PREMISE) !== -1);
-  assert.ok(note, notes.join(" | "));
-  assert.match(note, /Assumed/);
-  assert.equal(notes[0], note, "the premise stands first");
+// Changed on purpose by the UI pass of 29 Nov: the premise stands as the
+// stamp at the lead number, with its label and source as hover text, and is
+// no longer repeated in "rests on".
+test("'What this number rests on' no longer repeats the premise; the stamp's hover holds its label and source", () => {
+  const screen = screenWith(withWhatIf(WHAT_IF));
+  assert.equal(screen.rests_on.notes.some((text) => text.indexOf(PREMISE) !== -1), false);
+  assert.match(screen.lead.what_if.value.title, /Assumed/);
+  assert.ok(screen.lead.what_if.value.title.indexOf(PREMISE) !== -1);
 });
 
 test("the hover text of the lead number does not change on a what-if date", () => {
@@ -115,9 +117,14 @@ test("a malformed premise reads 'not computed', never a default", () => {
 
 test("a date without the block looks exactly as before the change (dates, lead, rests_on)", () => {
   const before = readJson(path.join(__dirname, "what-if.before.json"));
+  // The fix pass of 29 Nov added the lead's figure from before an answer; it
+  // is pinned here and kept out of the comparison with the older snapshot.
+  const beforeText = { plain: "", "X2:open": "700 people cut off before your answer", "X2:closed": "" };
   Object.keys(before).forEach((view) => {
     const screen = screenWith(null, before[view].actions);
     const lead = JSON.parse(JSON.stringify(screen.lead));
+    assert.equal(lead.before_text, beforeText[view], view);
+    delete lead.before_text;
     // Under an answer the sentence of the lead names the roads (task 2a,
     // tested below); every other part is pinned as it was.
     if (view !== "plain") { delete lead.sentence; }

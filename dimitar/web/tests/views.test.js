@@ -237,17 +237,19 @@ test("the worked example is drawn by every view: the people cut off lead, the op
   const lead = texts["view-lead"];
   assert.match(lead, /^People cut off700people/);
   assert.match(lead, /500 vehicles per day/);
-  // The short words stand beside the number; "upper bound" stays in sight (requirement H5).
-  assert.match(lead, /21,000 EUR per dayof output exposed \(an upper bound, never added to the detour cost\)/);
+  // The short words stand beside the number; the ceiling and "never added" stay in sight (requirement H5).
+  assert.match(lead, /21,000 EUR per dayof output at risk, at most: a ceiling, never added to the detour cost/);
   assert.match(lead, /0 EUR per daydetour cost: lost time and extra kilometres/);
-  assert.match(lead, /not computedExtra minutes on the busiest corridor/);
+  // The file holds no extra minutes for this date: no such line, and no "not computed" in headline type.
+  assert.doesNotMatch(lead, /busiest corridor/);
+  assert.doesNotMatch(lead, /not computed/);
   assert.match(lead, /detour cost, one part of the indirect loss/);
   // The options, in the order O3, O1, O2.
   const options = texts["view-options"];
   const order = ["Temporary X1, then X2, then repair X1", "X2 first", "X1 first"].map((name) => options.indexOf(name));
   assert.ok(order[0] !== -1 && order[0] < order[1] && order[1] < order[2], "O3, then O1, then O2");
   ["Vehicles with no route: 500 vehicle-days", "People cut off: 700 person-days",
-    "Output exposed (an upper bound): 21,000 EUR", "Detour cost: 12,360 EUR", "over 10 days",
+    "Output at risk, at most: 21,000 EUR", "Detour cost: 12,360 EUR", "over 10 days",
     "Detour cost: 14,220 EUR", "Detour cost: 2,460 EUR", "Vehicles with no route: 3,000 vehicle-days",
     "Ranks ahead of 'X2 first' in 100 % of the runs of the calculation.", "Avoided per day: not computed",
     // Changed by Ivan's side on 28 Nov 2026 (decision 034): the engine now writes the sentence of requirement O6.
@@ -262,7 +264,7 @@ test("the worked example is drawn by every view: the people cut off lead, the op
   bars.forEach((node) => assert.match(node.title, /Assumed\. Source: Engine/));
   // The table.
   const table = texts["view-table"];
-  ["Vehicles with no route", "People cut off", "Output exposed (an upper bound)", "Lost time", "Extra kilometres",
+  ["Vehicles with no route", "People cut off", "Output at risk, at most", "Lost time", "Extra kilometres",
     "Detour cost: lost time and extra kilometres", "12,360", "126,000", "never added"]
     .forEach((piece) => assert.ok(table.includes(piece), "the table shows: " + piece));
   const cells = page.mounts["view-table"].all().filter((node) => node.tagName === "td").map((node) => node.textContent);
@@ -279,7 +281,7 @@ test("the worked example is drawn by every view: the people cut off lead, the op
   ["Road A - C (crossing X2)", "Checking Road A - C (crossing X2) changes the cost of the best plan",
     "If it is closed: 0 EUR per day of detour cost; 700 people cut off; 500 vehicles a day with no route at all",
     "If it is open: 2,370 EUR per day of detour cost; 0 people cut off; 0 vehicles a day with no route at all",
-    "Planned for closed, found open", "Confirmed open", "Confirmed closed", "Details"]
+    "If we treat it as closed and it is open:", "Confirmed open", "Confirmed closed", "Details"]
     .forEach((piece) => assert.ok(check.includes(piece), "check first shows: " + piece));
   // The two unpressed buttons say that there is no answer yet; the line is written only for a given answer.
   assert.ok(!check.includes("No answer yet."));
@@ -291,8 +293,11 @@ test("the worked example is drawn by every view: the people cut off lead, the op
   const sources = texts["view-sources"];
   ["Sources of the data", "The team", "Licence: MIT (this repository)", "Inputs of the calculation",
     "Value of one hour of one person's travel", "12 EUR per person-hour", "Traffic of each corridor",
-    "AB: A to B", "Vehicles per day: 300 vehicles per day", "Kind of value: given"]
+    "Traffic of each corridorABVehicles per day", "Vehicles per day: 300 vehicles per day", "Kind of value: given"]
     .forEach((piece) => assert.ok(sources.includes(piece), "the sources show: " + piece));
+  // The node ids of a corridor are its hover text, not its name (fix pass of 29 Nov).
+  assert.ok(!sources.includes("AB: A to B"));
+  assert.equal(page.mounts["view-sources"].querySelector(".count-name").title, "AB: A to B");
   assert.equal(page.mounts["view-records"].hidden, true, "the records of a folder are not drawn for a results file");
   // Every number that is drawn as a figure carries its label and source as hover text.
   let figures = 0;
@@ -381,7 +386,9 @@ test("what the file leaves empty is drawn as \"not computed\", and a record or a
   let texts = page.texts();
   assert.ok(texts["view-options"].includes("Options: not computed."));
   assert.ok(texts["view-reports"].includes("Field reports: not computed."));
-  assert.ok(texts["view-checkfirst"].includes("What we lose if we act on the wrong status: not computed"));
+  // Fix pass of 29 Nov: a loss the file does not hold is one muted line, with no number in it.
+  assert.ok(texts["view-checkfirst"].includes("Cost of a wrong guess: not worked out for this date."));
+  assert.ok(!texts["view-checkfirst"].includes("not costed on this date"));
   assert.ok(texts["view-sources"].includes("No traffic in the calculation."));
   page.button("Scenario:" + FOLDER_ID).click();
   assert.deepEqual(page.errors, []);
@@ -540,8 +547,9 @@ test("traffic of the gravity estimate is folded, closed, and its rows are made o
   assert.notEqual(fold().open, true);
   assert.equal(fold().textContent, "Roads with modelled traffic (the gravity estimate)", "a closed fold holds only its line");
   assert.equal(fold().querySelectorAll(".count").length, 0);
-  // The counted row stands outside the fold.
-  assert.ok(page.texts()["view-sources"].includes("AB: A to B"));
+  // The counted row stands outside the fold: its name is its id, "AB" (fix pass of 29 Nov).
+  const outside = page.mounts["view-sources"].querySelectorAll(".count-name").filter((node) => !fold().all().includes(node));
+  assert.deepEqual(outside.map((node) => node.textContent), ["AB"]);
   fold().toggle(true);
   assert.equal(fold().querySelectorAll(".count").length, 2);
   assert.ok(fold().textContent.includes("200 vehicles per day"));
@@ -596,4 +604,43 @@ test("the modelled estimate is drawn as its own line under the lead and in the o
   const hovers = page.mounts["view-lead"].all().filter((node) => node.textContent === "131 EUR per day").map((node) => node.title);
   assert.deepEqual(hovers.map((title) => title.split(" The first number")[0]), ["Modelled. Source: a test."]);
   assert.match(hovers[0], /most likely value of each input/);
+});
+
+// ---- The lead number rolls also after the words "at most" (code audit of 29 Nov 2026, finding 15; the
+// change and this test are gpenchev's, from the branch finish-plan) ----
+
+test("roll: digits move after words that stay; other texts do not roll; the last frame is the prepared text", () => {
+  const frames = [];
+  const root = {
+    document: { getElementById() { return null; } },
+    requestAnimationFrame(callback) { frames.push(callback); },
+    matchMedia() { return { matches: false }; }
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(WEB, "js", "views", "dom.js"), "utf8"), root, { filename: "dom.js" });
+  const NextHour = root.NextHour || {};
+  assert.ok(NextHour.dom && typeof NextHour.dom.roll === "function", "dom.js gives roll");
+  const roll = NextHour.dom.roll;
+  const run = (from, to) => {
+    const node = { textContent: to };
+    frames.length = 0;
+    roll(node, from, to);
+    if (frames.length === 0) { return { started: false, node }; }
+    const seen = [];
+    let now = 0;
+    while (frames.length > 0) {
+      const next = frames.shift();
+      next(now);
+      seen.push(node.textContent);
+      now += 100;
+    }
+    return { started: true, node, seen };
+  };
+  const words = run("at most 2,665", "at most 46,634");
+  assert.equal(words.started, true, "a number after words rolls");
+  assert.ok(words.seen.every((text) => /^at most \d{1,3}(,\d{3})*$/.test(text)), "the words stay: " + words.seen.join(" | "));
+  assert.equal(words.node.textContent, "at most 46,634", "the last frame is the prepared text");
+  assert.equal(run("2,665", "46,634").node.textContent, "46,634");
+  assert.equal(run("at most 2,665", "46,634").started, false, "different words: no roll");
+  assert.equal(run("at most 2,665", "at most 2,665").started, false, "no change: no roll");
+  assert.equal(run("2,665 to 3,000", "4,000 to 5,000").started, false, "a range does not roll");
 });

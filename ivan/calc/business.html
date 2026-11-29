@@ -309,14 +309,14 @@
             <input id="hour" type="number" min="0" step="any" inputmode="decimal">
             <p class="level" id="hour-level"></p>
             <p class="warn" id="hour-note"></p>
-            <p class="hint" id="hour-hint">Left empty, the calculation's value is used.</p>
+            <p class="hint" id="hour-hint">Left empty, our estimate is used.</p>
           </div>
           <div class="field">
             <label for="km">Cost per kilometre, EUR</label>
             <input id="km" type="number" min="0" step="any" inputmode="decimal">
             <p class="level" id="km-level"></p>
             <p class="warn" id="km-note"></p>
-            <p class="hint" id="km-hint">Left empty, the calculation's value is used.</p>
+            <p class="hint" id="km-hint">Left empty, our estimate is used.</p>
           </div>
         </div>
       </details>
@@ -360,8 +360,9 @@
       + extra km x cost per km), for each day your road is open but longer. On a day with no road your trips do not
       run, so they are not priced. Gross profit at risk: the days with no road beyond your stock, times your gross
       profit a day.</p>
-    <p class="method">A figure you did not enter reads "not entered", and one the calculation cannot give reads
-      "not computed", with its reason. Neither is ever shown as 0. These are estimates from your own figures: one
+    <p class="method">A figure you did not enter reads "not entered", one you typed that is not a valid figure
+      reads "not used", and one the calculation cannot give reads "not computed", with its reason. None is ever
+      shown as 0. These are estimates from your own figures: one
       part of what a flood costs, not a claim and not a valuation.</p>
   </section>
 </main>
