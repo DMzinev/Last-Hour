@@ -65,7 +65,7 @@ def people_from_tag(value):
     if value is None or (isinstance(value, float) and np.isnan(value)):
         return None
     text_value = str(value).strip()
-    if not re.fullmatch(r"(\d+|\d{1,3}([  ,]\d{3})+)(\.0+)?", text_value):
+    if not re.fullmatch(r"(\d+|\d{1,3}([  ,]\d{3})+)(\.0)?", text_value):
         return None
     number = int(re.sub(r"[  ,]", "", text_value.split(".")[0]))
     return number if number > 0 else None

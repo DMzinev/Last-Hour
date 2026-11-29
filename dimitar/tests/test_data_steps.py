@@ -343,7 +343,9 @@ def test_a_place_without_a_number_stays_unknown_and_gets_no_default():
 
 def test_a_population_tag_that_is_not_a_plain_number_is_not_read():
     # Joining the digits of such a tag would give a wrong number with the label Observed.
-    for tag in ["4258 (2021)", "500-600", "12e3", "1.234", "about 300", "", None, float("nan"), "0", "1,23"]:
+    # "15.000" is fifteen thousand in Greek and Bulgarian writing: it must not be read as 15.
+    for tag in ["4258 (2021)", "500-600", "12e3", "1.234", "about 300", "", None, float("nan"), "0", "1,23",
+                "15.000", "2.000", "1234.00"]:
         assert people.people_from_tag(tag) is None, tag
     for tag, number in [("1234", 1234), ("1 234", 1234), ("1,234", 1234), ("12,345,678", 12345678), (1234, 1234),
                         (1234.0, 1234), ("1234.0", 1234)]:
