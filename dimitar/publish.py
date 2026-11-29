@@ -68,6 +68,7 @@ CONTRACTS_DIR = ROOT / "contracts"
 SCENARIOS_DIR = HERE / "scenarios"
 FIXTURES_DIR = HERE / "web" / "fixtures"
 OUT_FILE = HERE / "web" / "data" / "data.js"
+SIZE_LIMIT = 20_000_000  # bytes; docs/SPEC.md, requirement X6
 GLOBAL_NAME = "NEXT_HOUR_DATA"
 
 # The files of a scenario folder that are packed when the folder has no results
@@ -326,7 +327,12 @@ def main():
         print("Opens with: %s" % ids[0])
     else:
         print("Opens with: the first scenario of the page's own switch (past, present, future, then the rest by id)")
-    print("Written: %s (%d bytes)" % (relative(OUT_FILE), OUT_FILE.stat().st_size))
+    size = OUT_FILE.stat().st_size
+    print("Written: %s (%d bytes)" % (relative(OUT_FILE), size))
+    if size > SIZE_LIMIT:
+        # Requirement X6 of docs/SPEC.md: no file of 20 MB or more in the repository.
+        print("TOO LARGE: %s is over %d bytes. Do not commit it: pack fewer scenarios." % (relative(OUT_FILE), SIZE_LIMIT))
+        return 1
     return 0
 
 

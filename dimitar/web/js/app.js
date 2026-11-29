@@ -322,6 +322,9 @@
   // The page's own writing of the address does not come back here.
   if (typeof root.addEventListener === "function") {
     root.addEventListener("hashchange", function () {
+      // The address names one view: a run of the dates that is under way
+      // would leave it again at the next step.
+      stopPlayer();
       choices = openingChoices();
       draw();
     });

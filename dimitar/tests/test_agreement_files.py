@@ -7,7 +7,6 @@ Run from the repository folder:  python -I -X utf8 -m pytest dimitar/tests -q -p
 """
 
 import hashlib
-import json
 import sys
 from pathlib import Path
 
@@ -186,32 +185,3 @@ def test_a_raw_input_without_a_licence_is_refused(tmp_path):
     with pytest.raises(ValueError, match="no 'licence'"):
         agreement_files.sources_rows([raw_input(licence="")], tmp_path)
 
-
-# ---------------------------------------------------------------- the folder
-
-def test_only_the_two_files_and_the_region_are_added(tmp_path):
-    folder = tmp_path / "in"
-    folder.mkdir()
-    scenario = {"id": "toy", "name": "Toy", "main_town": "p1"}
-    (folder / "scenario.json").write_text(json.dumps(scenario), encoding="utf-8")
-    (folder / "places.json").write_text(json.dumps(PLACES), encoding="utf-8")
-    (folder / "network.json").write_text('{"kept": "as it is"}', encoding="utf-8")
-    recipe = {
-        "scenario": "toy",
-        "region": {"code": "XX000", "gross_value_added_million_eur": 365.0, "population_thousand": 100,
-                   "label": "Derived", "source": "made up"},
-        "traffic": [corridor()],
-        "raw_inputs": [raw_input()],
-    }
-    out = agreement_files.add_to_folder(recipe, folder, tmp_path, tmp_path / "out")
-    assert sorted(path.name for path in out.iterdir()) == [
-        "network.json", "places.json", "scenario.json", "sources.json", "traffic.json"]
-    assert (out / "network.json").read_text(encoding="utf-8") == '{"kept": "as it is"}'
-    written = json.loads((out / "scenario.json").read_text(encoding="utf-8"))
-    # 365 million euros / 100 thousand people / 365 days = 10 euros per person per day.
-    assert written["region"]["output_per_person_per_day_eur"] == 10.0
-    assert {key: written[key] for key in scenario} == scenario
-    assert not (folder / "traffic.json").exists()
-
-    with pytest.raises(ValueError, match="The recipe is for 'other'"):
-        agreement_files.add_to_folder(dict(recipe, scenario="other"), folder, tmp_path, tmp_path / "out2")

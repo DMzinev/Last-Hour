@@ -7,21 +7,17 @@ block `region` of scenario.json (the region's output per person per day).
 Reads:  a recipe of these three things, dimitar/data/recipes/<scenario>.agreement.json;
         the raw files that the recipe names (only to compute their checksums);
         places.json of the scenario folder (to turn a place name into its id).
-Writes: traffic.json and sources.json into the scenario folder, and `region` into
-        its scenario.json. Nothing else in the folder is changed.
-
-Run from the repository folder:
-    python -I -X utf8 dimitar/data/agreement_files.py dimitar/data/recipes/evros-2026.agreement.json
-        dimitar/scenarios/evros-2026 [--out <another folder>]
+Gives:  the rows of traffic.json and of sources.json and the block `region`, to the
+        build (dimitar/data/build_scenario.py), which writes the files. This file
+        writes nothing itself and is not run alone: a second way of writing the
+        same files was taken out on 29 Nov 2026, because it left out the counting
+        station of each corridor.
 
 Nothing is invented here. A number comes from the recipe, with its label and source.
 A value that the recipe does not give is written as empty (null), never as zero.
 """
 
-import argparse
 import hashlib
-import json
-import shutil
 from pathlib import Path
 
 LABELS = ["Observed", "Derived", "Modelled", "Declared", "Assumed"]
@@ -34,14 +30,6 @@ LABELS = ["Observed", "Derived", "Modelled", "Declared", "Assumed"]
 KINDS = ["count", "transport_study", "upper_limit", "unknown", "given"]
 
 DAYS_PER_YEAR = 365
-
-
-def read_json(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
-
-
-def write_json(path, content):
-    Path(path).write_text(json.dumps(content, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def weakest(labels):
@@ -244,51 +232,3 @@ def traffic_rows(entries, places):
             "source": entry["source"],
         })
     return rows
-
-
-# ---------------------------------------------------------------- the folder
-
-def add_to_folder(recipe, folder, base, out=None):
-    """Write traffic.json, sources.json and `region` for one scenario folder.
-
-    Input:  recipe  the content of <scenario>.agreement.json
-            folder  the scenario folder to read
-            base    the folder that the recipe's raw paths are relative to
-            out     where to write; None writes into `folder` itself. Another folder
-                    gets a copy of every file of `folder` first.
-    Output: the folder written to.
-    """
-    folder = Path(folder)
-    target = folder
-    if out is not None:
-        target = Path(out)
-        target.mkdir(parents=True, exist_ok=True)
-        for path in folder.glob("*.json"):
-            shutil.copy(path, target / path.name)
-
-    scenario = read_json(target / "scenario.json")
-    if recipe["scenario"] != scenario["id"]:
-        raise ValueError(f"The recipe is for {recipe['scenario']!r}, the folder holds {scenario['id']!r}")
-    scenario["region"] = region_block(recipe["region"]) if recipe.get("region") else None
-    write_json(target / "scenario.json", scenario)
-    write_json(target / "traffic.json", traffic_rows(recipe["traffic"], read_json(target / "places.json")))
-    write_json(target / "sources.json", sources_rows(recipe["raw_inputs"], base))
-    return target
-
-
-def main(arguments=None):
-    parser = argparse.ArgumentParser(description="Write traffic.json, sources.json and the region.")
-    parser.add_argument("recipe", type=Path, help="dimitar/data/recipes/<scenario>.agreement.json")
-    parser.add_argument("folder", type=Path, help="the scenario folder")
-    parser.add_argument("--out", type=Path, help="write a copy here instead of changing the folder")
-    chosen = parser.parse_args(arguments)
-    target = add_to_folder(read_json(chosen.recipe), chosen.folder, chosen.recipe.parent, chosen.out)
-    traffic, sources = read_json(target / "traffic.json"), read_json(target / "sources.json")
-    region = read_json(target / "scenario.json")["region"]
-    print(f"{target}: {len(traffic)} corridors, {len(sources)} raw inputs "
-          f"({sum(1 for row in sources if row['checksum'])} with a checksum), "
-          f"region {region['code'] if region else None}")
-
-
-if __name__ == "__main__":
-    main()
