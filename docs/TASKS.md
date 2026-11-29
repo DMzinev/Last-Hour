@@ -237,42 +237,41 @@ what the demo needs:
    tests), the traps of a final build, nine yes or no questions for one message, and what is open in your code
    and your documents with what to skip until after the pitch. Two bugs of your calculator are already fixed with
    tests on the branch `finish-plan` (gpenchev, commit `4f32082`): cherry-pick it.
-19. **Added 29 Nov, 13:05: your pushes of 12:19 and 12:55 (`b4df351`) are taken as the final version, and
-    `build-dimitar` now stands on it.**
-    - **Checked on it (Dimitar's computer, Windows):** the page 194 pass (the 8 that failed in your push of 12:19
-      pass since `2e05a6e`); the calculator 41 pass; the engine and its readers 368 pass, 2 skipped; the data work
-      239 pass and 3 are skipped in a copy without the raw downloads (with them 241 pass and 1 fails: point 2
-      below). The page opens from disk in about two seconds (`data.js` is 43.7 MB). The figures of the pitch equal
-      your results file: 27 Feb is at most 46,634; the range of 24 Feb is now 39,460 to 57,170.
-    - **For you, in this order:**
-      1. **The dock lies over the south of the Evros map when the page opens:** Didymoteicho, Soufli and the cut
-         road, where the cost arises, are behind it in a window of 1600 by 900 px (your version of 12:55, a picture
-         taken without a window) and of 1440 by 900 px (your version of 12:19, in a browser); at 1920 by 1080 px
-         Soufli is still behind it. To verify on the projector before the pitch.
-      2. On a computer that has the raw downloads, `dimitar/tests/test_map_extras.py` fails for Evros: the note
-         of the map file in the folder ("Only the state border is drawn ...") is not what
-         `dimitar/data/map_extras.py` writes ("Background: only the state border is drawn ..."), so a rebuild
-         of the folder brings the old words back. Words only: no number is touched.
-      3. `dimitar/tests/test_elevation_file.py` and `test_river_rise.py` do not load without the library pillow,
-         which `requirements.txt` does not name yet (your README says so).
-      4. The demonstration holds on your page: 26 Feb, "Check first", the first row ('Ardaniou - Orestiadas'),
-         "Confirmed open" takes the lead number from at most 36,265 to at most 5,675 (read with motion reduced;
-         the roll of the number needs frames, so a hidden window shows a half-way figure until it is in sight).
-         Gabrovo now opens on the 10-year flood: its field report is in sight under "Check first" on the date
-         "All open".
-    - **On top of your version on `build-dimitar` (of your files one declaration changed):** `docs/presentation/`
-      (the deck built again from your results, its PDF, the plan, the summary and the half page on space data, all
-      brought in line with your Gabrovo and your figures); one declaration in `dimitar/web/css/page.css` (finding
-      3 of the code review: in the wide layout the map column took part in a glide and covered the panel for
-      180 ms); this message; `docs/FOR-IVAN.md`, overtaken and kept as a record.
-    - **Left out:** the two switches of point 17, as your note of 12:32 says from your side (the change to
-      `map.js` does not apply to today's map code). Their record is now decision 046 (it was 031 on our side; your
-      031 keeps its number); the code is at commit `5326e10`. The test of the player and the keys is not carried
-      over either.
-    - **Yours and Dimitar's to decide:** whether `build-dimitar` is brought into `build`. Its files are those of
-      `build` at `b4df351` plus the pitch documents, the deck, this message and that one declaration. Its history
-      also holds our commits of this morning, so for `build` it is a plain move forward as long as `build` has not
-      moved again.
+19. **Added 29 Nov, 13:25: your pushes of 12:19 and 12:55 (`b4df351`) are taken as the final version, and
+    `build-dimitar` stands on it. Three small commits there are for you to take; nothing of ours is in `build`.**
+    - **Take them with one command, on `build` (tried on `b4df351`: no conflict; 194 page tests and the data
+      tests pass):** `git cherry-pick d172328 79d66c2 24417bc`
+      1. `79d66c2`, `dimitar/web/js/views/map.js`: **the map opens with the whole affected area above the dock.**
+         On the first drawing the fit left too little room at the bottom, so the south of the area stood behind
+         the dock (Evros: Soufli and the road to Didymoteicho, at 1440 by 900 px and at 1600 by 900 px), and the
+         scale bar with it. Two causes: the dock's height was counted from the top of the window while the map now
+         begins under the top bar (112 px too little), and the coverage bar was drawn after the fit (59 px more).
+         Read in a browser on a fresh load: the dock is told as 359 px (it was 188), and Soufli stands above it.
+      2. `d172328`, `dimitar/web/css/page.css`, one declaration: in the wide layout the map column took part in a
+         glide between views and covered the panel and the top bar for 180 ms (finding 3 of the code review).
+      3. `24417bc`, `dimitar/data/map_extras.py`, the Evros recipe, its test and the README of the data: **the
+         full note under the Evros map survives a rebuild** (your backlog line of 29 Nov on
+         `backdrop_note_long`). No file of a scenario folder changes; with the raw downloads 242 data tests pass
+         (before: 241 and 1 failing, "the step gives the stored file again").
+    - **Checked on your version (Dimitar's computer, Windows):** the page 194 pass (the 8 that failed in your push
+      of 12:19 pass since `2e05a6e`); the calculator 41; the engine and its readers 368, 2 skipped; the page opens
+      from disk in about two seconds (`data.js` is 43.7 MB). The figures of the pitch equal your results file:
+      27 Feb is at most 46,634; the range of 24 Feb is now 39,460 to 57,170.
+    - **The demonstration, played step by step on your page by a script (motion reduced):** Space runs the dates
+      (at most 2,665, 46,634, 36,265, 46,634) and stops; 26 Feb, "Check first": 6 of 54; the first row,
+      'Ardaniou - Orestiadas', "Confirmed open": at most 5,675 on "Now"; "Take the answer back": 36,265 again;
+      24 Feb, "Options": "Reopen the main road", at most 4,717; Gabrovo opens on the 10-year flood ("People cut
+      off: 26,829"), and its field report is under "Check first" on the date "All open". One thing to know: the
+      roll of the lead number needs frames, so in a hidden window it stands at a half-way figure until it is in
+      sight.
+    - **Still open for you:** `dimitar/tests/test_elevation_file.py` and `test_river_rise.py` do not load without
+      the library pillow, which `requirements.txt` does not name yet (your README says so).
+    - **Also on `build-dimitar`, for the upload and not for the product:** `docs/presentation/` (the deck built
+      again from your results, its PDF, the plan, the summary and the half page on space data, in line with your
+      Gabrovo and your figures); this message; `docs/FOR-IVAN.md`, overtaken and kept as a record.
+    - **Left out:** the two switches of point 17, as your note of 12:32 says from your side. Their record is now
+      decision 046 (it was 031 on our side; your 031 keeps its number); the code is at commit `5326e10`. The test
+      of the player and the keys is not carried over either.
 
 ## Rules that keep us moving
 
