@@ -299,6 +299,7 @@ def add_section_on_foot(junctions, pieces, spec, line, tags, metric_crs):
     }, geometry=[metric], crs=metric_crs)
     said = {"id": spec["id"], "way": spec["way"], "road_type": tags.get("highway"),
             "bridge": is_bridge(tags.get("bridge")), "length_m": round(float(metric.length), 1),
-            "name_in_openstreetmap": names[0] if tags.get("name") else None}
+            # A name tag of only ";" or spaces leaves no text: then the map gave no name (None), not a crash.
+            "name_in_openstreetmap": names[0] if names and tags.get("name") else None}
     return (pd.concat([junctions, more_junctions], ignore_index=True),
             pd.concat([pieces, row], ignore_index=True), said)

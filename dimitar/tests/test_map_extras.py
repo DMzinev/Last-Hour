@@ -33,6 +33,7 @@ import numpy as np
 import pyproj
 import pytest
 import rasterio
+import rasterio.transform
 import shapely
 from shapely.geometry import LineString, Point, Polygon
 
@@ -49,16 +50,24 @@ SCENARIOS = ROOT / "dimitar" / "scenarios"
 # sha256 of map.json as it was before this step, its line ends written as "\n" (29 Nov 2026).
 BEFORE = {
     "evros-2026": "fddf6417b8254370b76efead22fdc06643f843d0205b96a73c1b87bc0d2db252",
-    "gabrovo-hypothetical": "2918a2fc6bc168a2a67fba37b477fea645d4ef6d791e634ffee8e478ce22bebd",
+    # Renewed on 29 Nov 2026 for the seven dates of Gabrovo (water of the flood map in map.json), and again
+    # that day for the river channel list of the three flood dates ("channel" beside "deep" and "shallow").
+    "gabrovo-hypothetical": "ef76b0b97ba489ca638e86b443c454e36f800e944df2c9d51d0ddf41d447fb8a",
     "tsarevo-2023": "ab4ce9d334e69068fee026987cf47addb210249138dbe3a1d2a908f35162a6d1",
 }
+# Keys written by hand beside those of the step, not by it (29 Nov 2026): the full note under the map, kept when
+# "backdrop_note" became the short line of the design plan. A new run of the step stops on a file with them
+# (text_with_extras finds the text before its keys changed) rather than dropping them.
+HAND_KEYS = ("backdrop_note_long",)
 NAMES = sorted(BEFORE)
 
 # sha256 of map.json as it was with the nine keys of the first run of the step, before the keys
 # "settled" and "settled_note" were added, its line ends written as "\n" (29 Nov 2026, 00:50).
 BEFORE_SETTLED = {
-    "evros-2026": "19a881f8d8f522a303eb65ee006f063f566478979f7eb765d76f6e6859c85416",
-    "gabrovo-hypothetical": "ef6a079753d05aae736b977bb03827c265af264af715c740af27a711f8f1be98",
+    # Renewed on 29 Nov 2026 for the short backdrop_note and backdrop_note_long of the design plan.
+    "evros-2026": "43c3b8cb06afaf59be8c4964145647da105fe46f0ac682c34b0378ae4bf8715f",
+    # Renewed on 29 Nov 2026 with the first one, for the seven dates of Gabrovo, and again for "channel".
+    "gabrovo-hypothetical": "67ddab81ae39fa6802ed160afe1595772c221483bd0917663b8276e89e34b797",
     "tsarevo-2023": "6934c4e76476b3389bde605bfd9d2a7131e03063b4a1933e1abbcc816bc9d7ff",
 }
 SETTLED_KEYS = ("settled", "settled_note")
@@ -372,7 +381,7 @@ def test_a_missing_saved_answer_stops_the_step(tmp_path):
 @pytest.mark.parametrize("name", NAMES)
 def test_the_old_keys_of_the_stored_map_are_unchanged(name):
     map_file = stored(name)
-    base = {k: v for k, v in map_file.items() if k not in map_extras.EXTRA_KEYS}
+    base = {k: v for k, v in map_file.items() if k not in map_extras.EXTRA_KEYS and k not in HAND_KEYS}
     assert list(base) == ["label", "source", "sections", "water", "places", "mapped_area"]
     # The file without the new keys, written as the builder writes it, is the file of before the step.
     text = build_scenario.pretty(build_scenario.plain(base), 2, per_key={"water": 3}) + "\n"
@@ -380,7 +389,11 @@ def test_the_old_keys_of_the_stored_map_are_unchanged(name):
     # And that text stands at the start of the stored file, byte for byte.
     raw = (SCENARIOS / name / "map.json").read_bytes().decode("utf-8").replace("\r\n", "\n")
     assert raw.startswith(text[:-len("\n}\n")] + ",\n")
-    assert list(map_file) == list(base) + list(map_extras.EXTRA_KEYS)
+    assert [k for k in map_file if k not in HAND_KEYS] == list(base) + list(map_extras.EXTRA_KEYS)
+    # A hand key stands right after the key it explains.
+    for key in HAND_KEYS:
+        if key in map_file:
+            assert list(map_file)[list(map_file).index(key) - 1] == key[:-len("_long")]
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -454,8 +467,11 @@ def test_rivers_and_border_lie_inside_the_box(name):
         for lon, lat in line:
             assert west <= lon <= east and south <= lat <= north
             assert round(lon, 5) == lon and round(lat, 5) == lat
-    note = map_file["backdrop_note"]
+    # The full note names the source and its licence; where a short line stands in sight instead (design plan
+    # of 29 Nov 2026), the full one is kept beside it and the page's own map credit names OpenStreetMap.
+    note = map_file.get("backdrop_note_long", map_file["backdrop_note"])
     assert "OpenStreetMap contributors" in note and "ODbL" in note and "not" in note
+    assert "not" in map_file["backdrop_note"]
 
 
 def test_what_each_stored_map_draws():
@@ -463,7 +479,8 @@ def test_what_each_stored_map_draws():
     assert evros["rivers"] == [] and evros["border"]                       # no river on disk: the border only
     assert set(evros["road_refs"]) == {"51", "A21", "EP14"}
     assert evros["road_refs_original"] == {"51": "ΕΟ51", "A21": "Α21", "EP14": "ΕΠ14"}
-    assert "No river" in evros["backdrop_note"]
+    assert "No river" in evros["backdrop_note_long"]
+    assert evros["backdrop_note"] == "Only the state border is drawn, no river or stream: the border line is not the river."
     gabrovo = stored("gabrovo-hypothetical")
     assert [(r["name"], r["name_latin"], r["kind"]) for r in gabrovo["rivers"]] == [("Янтра", "Yantra", "river")]
     assert gabrovo["border"] == [] and gabrovo["road_refs_original"] == {}

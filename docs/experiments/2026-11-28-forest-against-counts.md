@@ -28,8 +28,8 @@ Sections of at least 1.5 km within 3 km of the named place. Road type: 1 highway
 | Road 51, Soufli bypass | 2,009 to 3,591 (counts, Jan-Aug 2016; 2,137 in Feb) | 14,439 (4,074-43,274) | **No: below the lower bound** | 4 to 7 times too high |
 | Road 51, Didymoteicho - Thourio | 4,954 to 5,889 (counts, 2015-16) | 15,623 (1,782-40,136) | Yes | About 3 times too high |
 | Road 52, Kastanies - Krios | 1,772 to 2,748 (counts, 2015-16) | 3,308 (610-20,828) | Yes | 1.2 to 1.9 times too high |
-| Road I-5, north of Gabrovo | 4,631 (study, 2008); 5,071 (its forecast for 2020) | 4,202 (2,808-6,651) | Yes | Within 20 % |
-| Road I-5, Gabrovo - Shipka | 1,788 (study, 2008); 2,215 (forecast 2020) | 5,400 (1,743-14,445) | Yes, at the lower edge | 2.4 to 3 times too high |
+| Road I-5, Gabrovo centre (corrected 28 Nov, decision 032: the note first called it "north of Gabrovo") | 4,631 (study, 2008); 5,071 (its forecast for 2020) | 4,202 (2,808-6,651) | Yes | Within 20 % |
+| Road I-5, Gabrovo - Shipka, the pass (corrected 28 Nov, decision 032: 1,788 and 2,215 are the approach to Gabrovo from the north) | 4,379 (study, 2008); 4,723 (forecast 2020) | 5,400 (1,743-14,445) | Yes | About 1.2 times too high |
 | Road II-99, Chernomorets - Primorsko | 10,000 to 15,000 (test counts, 2014) | 3,000 (676-17,987) | Yes | 3 to 5 times too low |
 
 Width of the forest's range (95 % bound divided by 5 % bound) over the 160 longer sections of the three

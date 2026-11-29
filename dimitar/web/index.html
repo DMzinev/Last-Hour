@@ -1,7 +1,8 @@
 <!--
   What it does: the one page of The Next Hour. It opens from disk, without a
     server and without the internet, and shows a results file and a map file.
-  What it reads: vendor/leaflet.css and css/page.css (the look), vendor/leaflet.js
+  What it reads: vendor/leaflet.css and css/page.css (the look; page.css loads
+    the typeface from ../../ivan/design/fonts), vendor/leaflet.js
     (the map tool), data/data.js (the results files, the map files and, for a
     scenario without a results file, the files of its scenario folder, packed by
     dimitar/publish.py), then the three layers in order: js/model.js,
@@ -26,7 +27,23 @@
     <!-- The place of a link to a local server, planned and put off (decision
          030): it stays empty and hidden, and the page asks no server. -->
     <div id="view-live" class="live" aria-live="polite" hidden></div>
-    <header id="view-top" class="top"><p class="brand">The Next Hour</p><p class="note">Loading the results file. If this line stays for more than a few seconds, the page did not start: check that the folders css, data, js and vendor were copied together with index.html.</p></header>
+    <!-- The menu bar: the mark, then what js/views/headline.js draws into
+         "view-top" (the name, the scenarios, the calculator link, the panel
+         button, and the name of the scenario on a second line). The mark
+         stands outside "view-top" because the view clears that element at
+         every redraw. On a wide window the bar stands above the map, never
+         over it (css/page.css, "The menu bar" and "Layout A").
+         The mark is the same drawing as ivan/design/logo.svg. -->
+    <div class="menubar">
+      <svg class="menubar-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <rect width="64" height="64" rx="13" fill="#FFD500"/>
+        <path fill="#15171C" d="M7 43c7 0 9-9 13-17 4-9 12-14 21-13 9 1 15 8 15 16 0 7-5 12-11 12-4 0-7-3-7-6 0-3 2-5 5-5-1-4-5-6-9-5-6 2-8 9-11 18z"/>
+        <path fill="#15171C" d="M7 47h23v7H7z"/>
+        <path fill="#15171C" d="M36.5 47.6l20.4 5.5-1.8 6.7-20.4-5.5z"/>
+        <path fill="#FFD500" d="M10 49.7h6v1.6h-6zM20 49.7h6v1.6h-6z"/>
+      </svg>
+      <header id="view-top" class="top"><p class="brand">The Next Hour</p><p class="note">Loading the results file. If this line stays for more than a few seconds, the page did not start: check that the folders css, data, js and vendor were copied together with index.html.</p></header>
+    </div>
 
     <!-- The map stays in sight on the left. The right side shows one part at a
          time: "data-in" names the tab that a part belongs to, and "data-panel"

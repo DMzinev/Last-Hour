@@ -21,6 +21,7 @@ import rasterio
 import shapely
 from rasterio.transform import from_origin
 from shapely.geometry import LineString, Point, box
+from shapely.geometry.base import BaseGeometry
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "dimitar" / "data"))
@@ -81,7 +82,7 @@ def test_pieces_have_length_speed_and_two_junctions():
 
 def test_a_speed_without_a_tag_is_labelled_assumed():
     g = hand_made_road()
-    for a, b, tags in g.edges(data=True):
+    for _, _, tags in g.edges(data=True):
         if tags["osmid"] == 300:
             del tags["maxspeed"]
     _, pieces = roads.cut_into_pieces(g, METRIC)
@@ -206,7 +207,11 @@ def test_no_depth_gives_unknown_not_zero():
     # In the file the unknown value is an empty value (null).
     written = build_scenario.plain(build_scenario.flood_file({"day": rows}, {"depth_limit_m": 0.3, "label": "Modelled",
                                                                             "source": "a test"}))
-    assert written["rows"][0]["deep_m"] is None
+    # plain() keeps the shape: a dict stays a dict and a list a list.
+    assert isinstance(written, dict) and isinstance(written["rows"], list)
+    first = written["rows"][0]
+    assert isinstance(first, dict)
+    assert first["deep_m"] is None
 
 
 def test_depth_for_a_part_of_the_water_is_said():
@@ -219,7 +224,9 @@ def test_depth_for_a_part_of_the_water_is_said():
 def test_a_depth_class_of_half_a_metre_or_more_counts_as_deep():
     # The water runs from 30 to 70 m. The depth picture says 0.15 m from 30 to 60 m and nothing after that.
     # The areas of depth classes say "0.50 to 1.00" from 50 to 70 m and "Below 0.50" before that.
-    classes = [(0.0, box(X0 + 30, Y0 - 20, X0 + 50, Y0 + 20)), (0.5, box(X0 + 50, Y0 - 20, X0 + 70, Y0 + 20))]
+    # Typed as Water.depth_classes is: any shape, not only a box.
+    classes: list[tuple[float, BaseGeometry]] = [(0.0, box(X0 + 30, Y0 - 20, X0 + 50, Y0 + 20)),
+                                                 (0.5, box(X0 + 50, Y0 - 20, X0 + 70, Y0 + 20))]
     w = square_of_water(depth=depth_picture([-9999, 0.15, -9999, -9999]))
     w.depth_classes = classes
     row = water.measure(one_road(120.0), w)[0].iloc[0]
@@ -502,6 +509,7 @@ def test_the_main_town_is_the_one_the_recipe_names():
 def test_parallel_pieces_and_loops_are_counted_for_the_notes():
     pieces = pd.DataFrame({"from": ["a", "b", "a", "c", "c"], "to": ["b", "a", "c", "c", "d"]})
     note = build_scenario.parallel_note(pieces)
+    assert note is not None
     assert "1 pairs of junctions are joined by more than one piece (2 pieces" in note
     assert "1 pieces start and end at the same junction" in note
     assert build_scenario.parallel_note(pd.DataFrame({"from": ["a", "b"], "to": ["b", "c"]})) is None

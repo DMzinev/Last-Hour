@@ -1,0 +1,1014 @@
+/*
+ * signpost.css: the look of "The Next Hour" (decision 022: a dark dashboard with the map first,
+ * and a white print view).
+ *
+ * Purpose: one stylesheet for the page, so every screen part has one drawing. Written by the design
+ *   work (task T5c); the views in dimitar/web/ only choose class names.
+ * Reads:   nothing. No data, no script, no network. The typeface is the file next to this one
+ *   (fonts/SofiaSans-wght.ttf, SIL OFL 1.1, licence in fonts/OFL.txt).
+ * Gives:   the classes of docs/design/DESIGN.md section 7, in the table's order: .sign .sign__credit
+ *   .plate .road--* .report-ring .water--* .legend .check .check__btn .facts .switch .date .lead
+ *   .lead__note .headline-line .option .bar .bar--no-route .bar__seg--time .bar__seg--km .range
+ *   .sentence .cost-table .num .source-line .labels .btn .btn--line .residents .place-answer
+ *   .place-row .calc .calc__field .calc__hint .level .calc__total .calc__line .finding .print.
+ *   A small base (body, headings) comes first. Open the specimen (specimen.html) to see each one.
+ *
+ * Where DESIGN.md and the Dashboard sketch disagree, DESIGN.md section 0 wins; the sketch decides
+ *   only what section 0 leaves open (radii, sizes of controls, the greys of minor roads).
+ * Colours are not text: every state also differs by shape (dash pattern, hatch, outline).
+ */
+
+/* ---- Typeface ----
+   A variable font: one file serves the whole weight range. Only 400 to 600 are used (DESIGN.md
+   section 3). "swap" shows the fallback at once, so a slow disk never blanks the page. */
+@font-face {
+  font-family: "Sofia Sans";
+  src: url("fonts/SofiaSans-wght.ttf") format("truetype");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---- Tokens ---- */
+:root {
+  /* Colours of the dark screen (DESIGN.md section 0). Yellow means "look here" and nothing else. */
+  --ground: #15171C;
+  --panel: #1C1F26;
+  --line: #2C313B;
+  --text: #E9ECF1;
+  --muted: #9BA5B5;
+  --yellow: #FFD500;
+  --river: #3D7DD8;
+  --water: var(--river);
+  --bar: #5AA2F5;
+
+  /* Bar series (DESIGN.md section 2): fixed order and fixed colours. Section 0 says their look on
+     the dark ground is not checked yet; the page already uses these three. */
+  --c-cannot: #D9730D;
+  --c-time: #2F6FD0;
+  --c-km: #2A9D8F;
+
+  /* Roads: road 51 is white, other main roads grey, secondary roads darker grey (section 0). */
+  --road-main: #F2F4F7;
+  --road-grey: #8B93A1;
+  --road-minor: #555D6B;
+  --road-attn: var(--yellow);
+  --hatch: var(--river);
+
+  /* Colours of the print view: ink on white (DESIGN.md section 2). Yellow fails on white. */
+  --ink: #10264D;
+  --ink-muted: #4C5B78;
+  --ink-faint: #9AA5BB;
+  --ink-rule: #D9DFEA;
+  --paper: #FFFFFF;
+
+  --plate-bg: var(--text);
+  --plate-ink: var(--ground);
+
+  --face: "Sofia Sans", "DIN Next", "Helvetica Neue", Arial, sans-serif;
+
+  /* Type sizes (DESIGN.md section 3): hierarchy by size, not by weight. */
+  --size-lead: 58px;
+  --size-page: 44px;
+  --size-section: 22px;
+  --size-body: 17px;
+  --size-note: 15px;
+  --size-legend: 14px;
+
+  /* Spacing steps (DESIGN.md section 4). */
+  --space-0: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+
+  /* The sketch uses 4 px for controls and 6 px for panels. */
+  --radius-control: 4px;
+  --radius-panel: 6px;
+  --touch: 44px;
+
+  --map-height: clamp(300px, 56vh, 640px);
+
+  color-scheme: dark;
+}
+
+/* ---- Base ---- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font: 400 var(--size-body) / 1.45 var(--face);
+  font-variant-numeric: tabular-nums;
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--size-page);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--size-section);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+h3 {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--text);
+}
+
+a:hover {
+  color: var(--yellow);
+}
+
+::selection {
+  background: var(--yellow);
+  color: var(--ground);
+}
+
+/* Visible keyboard focus on everything that takes it: buttons, inputs, links, and the numbers
+   and road parts that carry tabindex. Yellow on the dark ground; ink in the print view. */
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+/* ---- Map field: .sign, .sign__credit ----
+   Dark look: the field is the panel colour with a thin line, not the blue sign of the white
+   look (section 0). The views put an inline <svg> in it; its height follows --map-height. */
+.sign {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  color: var(--text);
+}
+
+.sign > svg {
+  display: block;
+  width: 100%;
+  height: var(--map-height);
+}
+
+.sign text {
+  fill: currentColor;
+  font-family: inherit;
+}
+
+/* The credit names the sources of the map; kept below the map so it never covers a road. */
+.sign__credit {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* ---- Scenario plate: .plate ----
+   Always visible, so it sits on the sign's top left corner. Light plate on the dark field. */
+.plate {
+  display: inline-block;
+  padding: var(--space-1) 10px;
+  background: var(--plate-bg);
+  color: var(--plate-ink);
+  border: 2px solid var(--plate-ink);
+  outline: 2px solid var(--plate-bg);
+  border-radius: var(--radius-control);
+  font-size: var(--size-note);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.sign > .plate {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  max-width: calc(100% - 24px);
+}
+
+/* ---- Road states: .road--open, --slow, --closed, --unclear; width .road--low, --medium, --high ----
+   Put on SVG lines or paths. The state is shape first (solid, long dashes, short dashes, dots), so
+   it survives black and white. Width carries the importance of the road. */
+.road--open,
+.road--slow,
+.road--closed,
+.road--unclear {
+  fill: none;
+  stroke-width: var(--w, 3);
+}
+
+.road--open {
+  stroke: var(--road-main);
+  stroke-linecap: round;
+}
+
+.road--open.road--medium {
+  stroke: var(--road-grey);
+}
+
+.road--open.road--low {
+  stroke: var(--road-minor);
+}
+
+.road--slow {
+  stroke: var(--road-attn);
+  stroke-dasharray: 18 8;
+}
+
+.road--closed {
+  stroke: var(--road-attn);
+  stroke-dasharray: 6 6;
+}
+
+/* A zero-length dash with a round cap draws a dot. */
+.road--unclear {
+  stroke: var(--road-attn);
+  stroke-dasharray: 0.1 8;
+  stroke-linecap: round;
+}
+
+.road--low {
+  --w: 1.5;
+}
+
+.road--medium {
+  --w: 2.2;
+}
+
+.road--high {
+  --w: 3;
+}
+
+/* ---- Report ring: .report-ring ----
+   A ring on a section where a field report was made. Confirmed open and confirmed closed are drawn
+   as open and closed, plus this ring. */
+.report-ring {
+  fill: none;
+  stroke: var(--road-attn);
+  stroke-width: 2.5;
+}
+
+/* ---- Water: .water--shallow, .water--deep ----
+   A hatch pattern, so it reads in black and white. The page's SVG must define the patterns
+   #hatch-shallow and #hatch-deep (and #hatch-shallow-ink and #hatch-deep-ink for the print view);
+   the colour after url() is the fallback if a pattern is missing. */
+.water--shallow {
+  fill: url(#hatch-shallow) var(--river);
+  stroke: none;
+}
+
+.water--deep {
+  fill: url(#hatch-deep) var(--river);
+  stroke: none;
+}
+
+/* ---- Map legend: .legend ---- */
+.legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--size-legend);
+  color: var(--muted);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.legend svg {
+  flex: none;
+  width: 36px;
+  height: 14px;
+  overflow: visible;
+}
+
+/* ---- Check first panel: .check, .check__btn, .facts ----
+   The one outlined block; the one place where yellow is a frame. */
+.check {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px var(--space-4);
+  border: 1px solid var(--yellow);
+  border-radius: var(--radius-panel);
+}
+
+.check h2,
+.check h3 {
+  color: var(--yellow);
+}
+
+.check h2 {
+  font-size: 20px;
+}
+
+.check__btn {
+  min-height: var(--touch);
+  padding: 0 14px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--yellow);
+  border-radius: var(--radius-control);
+  font: 500 var(--size-note) / 1 var(--face);
+  cursor: pointer;
+}
+
+.check__btn:hover {
+  background: var(--panel);
+}
+
+/* The chosen answer is filled, so it is not told by colour alone: it is also the only filled one. */
+.check__btn[aria-pressed="true"] {
+  background: var(--yellow);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+.check > div[role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-5);
+  margin: 0;
+  font-size: var(--size-legend);
+  line-height: 1.4;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+/* ---- Switch: .switch ----
+   Text buttons; the current one has a 3 px underline (ink in the white look, text colour here). */
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+
+.switch button {
+  min-height: var(--touch);
+  padding: var(--space-1) 0;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--text);
+  font: 400 16px var(--face);
+  cursor: pointer;
+}
+
+.switch button:hover {
+  border-bottom-color: var(--muted);
+}
+
+.switch button[aria-pressed="true"],
+.switch button[aria-current="true"] {
+  border-bottom-color: var(--text);
+  font-weight: 600;
+}
+
+.switch button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+/* ---- Date slider: .date ----
+   The browser's own slider with its label. Where a scenario has one date it is disabled and the
+   paragraph says so. */
+.date {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.date label {
+  font-size: var(--size-legend);
+  color: var(--muted);
+}
+
+.date input[type="range"] {
+  width: 100%;
+  min-height: var(--touch);
+  margin: 0;
+  accent-color: var(--yellow);
+}
+
+.date input[type="range"]:disabled {
+  opacity: 0.45;
+}
+
+.date p {
+  font-size: var(--size-legend);
+  color: var(--muted);
+}
+
+/* ---- Lead line: .lead, .lead__note, .headline-line ----
+   .lead is the container the page already uses (a flex column). Its first child is the one big
+   line: the people cut off, or the detour cost per day. Then one sentence, then smaller sentences. */
+.lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.lead > :first-child {
+  margin: 0;
+  font-size: clamp(40px, 5vw, var(--size-lead));
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.lead__note {
+  max-width: 60ch;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.headline-line {
+  max-width: 60ch;
+  font-size: var(--size-body);
+}
+
+/* ---- Option row: .option, .bar, .bar--no-route, .bar__seg--time, --km, .range ----
+   A name button, then two bars, each on its own scale with its number at the right. The page sets
+   each segment's width as a percentage of its bar. */
+.option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(7ch, auto);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option > button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: var(--touch);
+  padding: var(--space-1) 0;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--text);
+  font: 400 16px var(--face);
+  text-align: left;
+  cursor: pointer;
+}
+
+.option > button:hover {
+  border-bottom-color: var(--muted);
+}
+
+/* The chosen option is underlined, as in the switch. */
+.option > button[aria-pressed="true"],
+.option[aria-current="true"] > button {
+  border-bottom-color: var(--text);
+  font-weight: 600;
+}
+
+.option > .num {
+  text-align: right;
+  white-space: nowrap;
+  font-size: var(--size-note);
+}
+
+/* The bar is the track; its children are the segments, 2 px apart. */
+.bar {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  background: var(--panel);
+  border-radius: 3px;
+}
+
+.bar > * {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.bar--no-route > * {
+  background: var(--c-cannot);
+}
+
+.bar__seg--time {
+  background: var(--c-time);
+}
+
+.bar__seg--km {
+  background: var(--c-km);
+}
+
+/* The range: a 2 px line from low to high with a dot at most likely. Drawn only when the engine
+   gives a range. Set --low and --high as percentages of the bar, and --at as the dot's position
+   along the line (0% to 100%). */
+.range {
+  position: absolute;
+  top: calc(50% - 1px);
+  left: var(--low, 0%);
+  width: calc(var(--high, 100%) - var(--low, 0%));
+  height: 2px;
+  background: var(--text);
+}
+
+.range::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: var(--at, 50%);
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  background: var(--text);
+  border: 1px solid var(--ground);
+  border-radius: 50%;
+}
+
+/* ---- Option sentences: .sentence ---- */
+.sentence {
+  font-size: var(--size-body);
+  line-height: 1.4;
+}
+
+/* ---- The numbers: .cost-table, .num ----
+   Counts and euros are separate groups and never added: a heavier rule between groups. The page
+   puts the table in a box with overflow-x: auto at phone width. */
+.cost-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--size-note);
+}
+
+.cost-table th,
+.cost-table td {
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  text-align: right;
+  font-weight: 400;
+}
+
+.cost-table th:first-child,
+.cost-table td:first-child {
+  text-align: left;
+}
+
+.cost-table thead th {
+  color: var(--muted);
+}
+
+.cost-table tr + tr td,
+.cost-table tr + tr th {
+  border-top: 1px solid var(--line);
+}
+
+.cost-table tbody,
+.cost-table tfoot {
+  border-top: 1px solid var(--text);
+}
+
+.cost-table tfoot td,
+.cost-table tfoot th {
+  font-weight: 600;
+}
+
+/* A number can be pointed at or reached with the tab key: it then shows its source (.source-line).
+   The dotted underline tells that it answers. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.num[tabindex] {
+  cursor: help;
+}
+
+.num[tabindex]:hover,
+.num[tabindex]:focus-visible {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+
+/* ---- Source line: .source-line ---- */
+.source-line {
+  min-height: 2.8em;
+  font-size: var(--size-legend);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* ---- Source list: .labels ----
+   Two columns: the label and what it covers. */
+.labels {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  font-size: var(--size-note);
+  line-height: 1.4;
+}
+
+.labels dt {
+  font-weight: 600;
+}
+
+.labels dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* ---- Buttons: .btn, .btn--line ----
+   Main: the filled yellow button (section 0). Second: an outline. Each names its action. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  background: var(--yellow);
+  color: var(--ground);
+  border: 1px solid var(--yellow);
+  border-radius: var(--radius-control);
+  font: 600 var(--size-note) / 1 var(--face);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  color: var(--ground);
+  filter: brightness(1.12);
+}
+
+.btn--line {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--text);
+}
+
+.btn--line:hover {
+  color: var(--text);
+  border-color: var(--yellow);
+  filter: none;
+}
+
+/* ---- Residents view: .residents, .place-answer, .place-row ---- */
+.residents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.place-answer {
+  font-size: clamp(28px, 4vw, var(--size-page));
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.place-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 20px;
+}
+
+.place-row > :last-child {
+  font-weight: 500;
+  text-align: right;
+}
+
+/* ---- Business calculator: .calc, .calc__field, .calc__hint, .level, .calc__total, .calc__line ----
+   Two columns of fields; everything else spans both. Stacks on a phone. */
+.calc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
+.calc > * {
+  grid-column: 1 / -1;
+}
+
+.calc > .calc__field {
+  grid-column: auto;
+}
+
+.calc__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.calc__field label,
+.calc__field > span {
+  font-size: var(--size-legend);
+  color: var(--muted);
+}
+
+.calc__field input,
+.calc__field select {
+  min-height: var(--touch);
+  padding: 0 10px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-control);
+  font: 400 var(--size-body) var(--face);
+}
+
+.calc__hint {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* How far a figure is checked: three exclusive buttons, the chosen one filled with an outline of
+   the text colour so it does not rest on colour alone. */
+.level {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.level button {
+  min-height: var(--touch);
+  padding: 0 14px;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-control);
+  font: 400 var(--size-note) var(--face);
+  cursor: pointer;
+}
+
+.level button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--ground);
+  border-color: var(--text);
+  font-weight: 600;
+}
+
+.calc__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: 10px;
+  border-top: 2px solid var(--text);
+  font-size: 19px;
+}
+
+.calc__total > :last-child {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.calc__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--size-legend);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.calc__line > :last-child {
+  color: var(--text);
+}
+
+/* ---- Finding: .finding ----
+   The result in one sentence, under both columns. */
+.finding {
+  max-width: 48ch;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  font-size: var(--size-section);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* ---- Print view: .print ----
+   One A4 page, white, ink lines. It re-sets the colour tokens, so every component inside it
+   (sign, plate, roads, check, table, labels) turns to ink without its own rule. Yellow becomes ink
+   because yellow fails on white. Hatches use their own ink patterns. No chart: the table only. */
+.print {
+  --ground: var(--paper);
+  --panel: var(--paper);
+  --line: var(--ink-rule);
+  --text: var(--ink);
+  --muted: var(--ink-muted);
+  --yellow: var(--ink);
+  --river: var(--ink-muted);
+  --road-main: var(--ink);
+  --road-grey: var(--ink-muted);
+  --road-minor: var(--ink-faint);
+  --road-attn: var(--ink);
+  --plate-bg: var(--paper);
+  --plate-ink: var(--ink);
+  --size-lead: 42px;
+  --size-section: 20px;
+  --size-body: 16px;
+  --size-note: 15px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 210mm;
+  max-width: 100%;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 14mm 15mm;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--face);
+  color-scheme: light;
+}
+
+.print .water--shallow {
+  fill: url(#hatch-shallow-ink) var(--ink-muted);
+}
+
+.print .water--deep {
+  fill: url(#hatch-deep-ink) var(--ink-muted);
+}
+
+.print header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-weight: 600;
+}
+
+.print h1 {
+  font-size: 28px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* The map and its legend on the left, the headline numbers on the right. */
+.print > section:first-of-type {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.print > section:first-of-type > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The sign in print: ink outline and a second inset line, as on a road sign. */
+.print .sign {
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  outline: 1px solid var(--ink);
+  outline-offset: -9px;
+  padding: 14px 12px 6px;
+  overflow: visible;
+}
+
+.print .sign > svg {
+  height: auto;
+}
+
+.print .sign__credit {
+  padding: var(--space-1) 0 0;
+  border-top: 0;
+  font-size: 11px;
+}
+
+.print .legend {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.print .check {
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+}
+
+.print .cost-table {
+  font-size: 15px;
+}
+
+.print .cost-table thead th {
+  font-weight: 400;
+}
+
+.print footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0);
+  margin-top: auto;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@media (max-width: 640px) {
+  .print {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .print > section:first-of-type {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- Phone width ---- */
+@media (max-width: 560px) {
+  .calc > .calc__field {
+    grid-column: 1 / -1;
+  }
+
+  .labels,
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .labels dd,
+  .facts dd {
+    margin-bottom: var(--space-2);
+  }
+
+  .legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- Paper ----
+   When the print view is on the page, printing shows only it. The page puts the print view directly
+   under <body> so this rule can hide the rest; hidden SVG definitions (aria-hidden) stay, because
+   the hatches need them. */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: var(--paper);
+  }
+
+  body > :not(.print, [aria-hidden="true"]) {
+    display: none;
+  }
+
+  .print {
+    width: 210mm;
+    height: 297mm;
+    min-height: 0;
+    max-width: none;
+    margin: 0;
+    overflow: hidden;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

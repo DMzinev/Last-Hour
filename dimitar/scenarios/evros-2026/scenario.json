@@ -12,28 +12,119 @@
       "label": "19 Feb 2026 (Sentinel-1, 16:07 UTC)",
       "satellite": "Sentinel-1",
       "time_utc": "16:07",
-      "product": "EMSR868_AOI01_DEL_PRODUCT"
+      "product": "EMSR868_AOI01_DEL_PRODUCT",
+      "water": [
+        {
+          "source": "gfm",
+          "use": "evidence",
+          "pass": "19 Feb 2026, 04:14 to 04:15 UTC",
+          "flood": [
+            "gfm_tif/ENSEMBLE_FLOOD_20260219T041414_VV_EU020M_E060N006T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20260219T041439_VV_EU020M_E060N006T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20260219T041504_VV_EU020M_E060N006T3.tif"
+          ],
+          "exclusion": [
+            "gfm_tif/ENSEMBLE_EXCLAYER_20260219T041439_VV_EU020M_E060N006T3.tif"
+          ]
+        },
+        {
+          "source": "gfm",
+          "use": "evidence",
+          "pass": "19 Feb 2026, 16:06 to 16:07 UTC",
+          "flood": [
+            "gfm_tif/ENSEMBLE_FLOOD_20260219T160617_VV_EU020M_E060N006T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20260219T160642_VV_EU020M_E060N006T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20260219T160707_VV_EU020M_E060N006T3.tif"
+          ],
+          "exclusion": [
+            "gfm_tif/ENSEMBLE_EXCLAYER_20260219T160707_VV_EU020M_E060N006T3.tif"
+          ],
+          "same_image_as": "the Copernicus rapid-mapping product of this date"
+        }
+      ]
     },
     {
       "id": "2026-02-24",
       "label": "24 Feb 2026 (Sentinel-1, 04:22 UTC)",
       "satellite": "Sentinel-1",
       "time_utc": "04:22",
-      "product": "EMSR868_AOI01_DEL_MONIT02"
+      "product": "EMSR868_AOI01_DEL_MONIT02",
+      "water": [
+        {
+          "source": "gfm",
+          "use": "evidence",
+          "pass": "24 Feb 2026, 04:22 to 04:23 UTC",
+          "flood": [
+            "gfm_tif/ENSEMBLE_FLOOD_20260224T042223_VV_EU020M_E060N006T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20260224T042248_VV_EU020M_E060N006T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20260224T042313_VV_EU020M_E060N006T3.tif"
+          ],
+          "exclusion": [
+            "gfm_tif/ENSEMBLE_EXCLAYER_20260224T042223_VV_EU020M_E060N006T3.tif",
+            "gfm_tif/ENSEMBLE_EXCLAYER_20260224T042248_VV_EU020M_E060N006T3.tif"
+          ],
+          "same_image_as": "the Copernicus rapid-mapping product of this date"
+        },
+        {
+          "source": "gfm",
+          "use": "evidence",
+          "pass": "24 Feb 2026, 16:14 to 16:15 UTC",
+          "flood": [
+            "gfm_tif/ENSEMBLE_FLOOD_20260224T161452_VV_EU020M_E060N006T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20260224T161517_VV_EU020M_E060N006T3.tif"
+          ],
+          "exclusion": []
+        }
+      ]
     },
     {
       "id": "2026-02-26",
       "label": "26 Feb 2026 (TerraSAR-X, 16:07 UTC)",
       "satellite": "TerraSAR-X",
       "time_utc": "16:07",
-      "product": "EMSR868_AOI01_DEL_MONIT03"
+      "product": "EMSR868_AOI01_DEL_MONIT03",
+      "water": [
+        {
+          "source": "gfm",
+          "use": "evidence",
+          "pass": "26 Feb 2026, 04:06 UTC",
+          "flood": [
+            "gfm_tif/ENSEMBLE_FLOOD_20260226T040606_VV_EU020M_E060N006T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20260226T040631_VV_EU020M_E060N006T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20260226T040656_VV_EU020M_E060N006T3.tif"
+          ],
+          "exclusion": []
+        },
+        {
+          "source": "gfm",
+          "use": "evidence",
+          "pass": "26 Feb 2026, 15:58 to 15:59 UTC",
+          "flood": [
+            "gfm_tif/ENSEMBLE_FLOOD_20260226T155811_VV_EU020M_E060N006T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20260226T155836_VV_EU020M_E060N006T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20260226T155901_VV_EU020M_E060N006T3.tif"
+          ],
+          "exclusion": []
+        }
+      ]
     },
     {
       "id": "2026-02-27",
       "label": "27 Feb 2026 (ICEYE, 13:43 UTC)",
       "satellite": "ICEYE",
       "time_utc": "13:43",
-      "product": "EMSR868_AOI01_DEL_MONIT04"
+      "product": "EMSR868_AOI01_DEL_MONIT04",
+      "water": [
+        {
+          "source": "gfm",
+          "use": "evidence",
+          "pass": "27 Feb 2026, 15:51 UTC",
+          "flood": [
+            "gfm_tif/ENSEMBLE_FLOOD_20260227T155141_VV_EU020M_E060N006T3.tif"
+          ],
+          "exclusion": []
+        }
+      ]
     }
   ],
   "sources": [

@@ -127,17 +127,20 @@ def test_a_choice_of_pieces_is_said_in_words():
 def test_the_fastest_route_is_found_and_measured_along_itself():
     pieces = main_road_and_side_street()
     route = build_scenario.fastest_route(pieces, "A", "D")
+    assert route is not None
     assert route["pieces"] == ["ab", "bc", "cd"]
     assert route["km"] == pytest.approx(2.1) and route["minutes"] == pytest.approx(2.1 / 50 * 60)
     # A faster and longer road: the route follows the time, and its kilometres are those of that road.
     pieces.loc[pieces["id"] == "around", "speed_kmh"] = 130.0
     faster = build_scenario.fastest_route(pieces, "A", "D")
+    assert faster is not None
     assert faster["pieces"] == ["around"] and faster["km"] > 4.5
 
 
 def test_a_route_without_a_piece_goes_around_it_or_does_not_exist():
     pieces = main_road_and_side_street()
     around_the_bridge = build_scenario.fastest_route(pieces, "A", "D", without={"bc"})
+    assert around_the_bridge is not None
     assert around_the_bridge["pieces"] == ["ab", "b-b2", "side", "c-c2", "cd"]
     assert around_the_bridge["km"] == pytest.approx(2.16)
     assert build_scenario.fastest_route(pieces, "A", "D", without={"ab", "around"}) is None
@@ -440,12 +443,14 @@ def test_the_route_check_is_summed_up_in_one_sentence_for_the_notes():
     spec = {"record": "bridge-of-road-9", "pairs": [["West", "East"], ["East", "West"]], "source": "Today's map."}
     entries = build_scenario.route_checks(spec, pieces, places, {"bridge-of-road-9": "bc"})
     note = build_scenario.routes_note(entries)
+    assert note is not None
     assert "without the section bc, 0 of the 2 checked pairs of places have no route" in note
     assert "longer by 0.06 to 0.06 km and by 0.1 to 0.1 minutes" in note
     assert "the fastest route of 0 of them does not cross the section" in note and "is Derived" in note
     # No other way: the sentence says that the pair is cut off, and gives no kilometres.
     cut = pieces.loc[~pieces["id"].isin(["side", "around"])]
     note = build_scenario.routes_note(build_scenario.route_checks(spec, cut, places, {"bridge-of-road-9": "bc"}))
+    assert note is not None
     assert "2 of the 2 checked pairs of places have no route" in note and "km" not in note
     assert build_scenario.routes_note([]) is None
 
@@ -474,6 +479,7 @@ def test_the_state_of_a_date_says_which_places_are_cut_off():
     assert second["label"] == "Derived"
     # A date without a record gives no entry; the sentence for the notes names what the entries hold.
     note = build_scenario.date_states_note([first, second])
+    assert note is not None
     assert "on 'day-1', with the 2 sections of its records taken away together, 2 of the 3 pairs" in note
     assert "East, Мост (340 people) cannot reach the main town" in note
     assert "on 'day-2', with the 1 section of its records taken away together, 0 of the 3 pairs" in note

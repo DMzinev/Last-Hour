@@ -99,6 +99,10 @@
       entry.appendChild(dom.line("plan-line", step.days_name, step.days, "full"));
       if (step.sets_text) {
         var sets = dom.el("p", "plan-line plan-sets", step.sets_text);
+        // The engine's own words (which name the sections by id): hover only.
+        if (step.sets_title) {
+          sets.title = step.sets_title;
+        }
         // A long list of roads sits behind one line; a short one is in sight.
         entry.appendChild(step.sets_folded ? dom.folded("plan-roads", step.sets_heading, sets) : sets);
       }
@@ -121,17 +125,23 @@
 
     // The lines of a result: only where a results file stands behind the option.
     if (row.result_lines) {
-      box.appendChild(dom.el("p", "more-name", "How sure the choice is"));
+      // One line per other option: a fold, so that eight such lines do not
+      // push the numbers out of sight.
       var sure = dom.el("ul", "plain-list");
       row.sureness.forEach(function (fig) {
         var entry = dom.el("li", "");
         entry.appendChild(dom.figure(fig, "", "text"));
         sure.appendChild(entry);
       });
-      box.appendChild(sure);
+      box.appendChild(dom.folded("options-sure", "How sure the choice is", sure));
 
-      box.appendChild(dom.line("more-line", "Avoided per day", row.avoided, "full"));
-      box.appendChild(dom.line("more-line", "Pays for itself", row.pays_for_itself, "text"));
+      box.appendChild(dom.line("more-line", row.avoided_name, row.avoided, "full"));
+      box.appendChild(dom.line("more-line", "What it saves", row.pays_for_itself, "text"));
+      // The modelled estimate of the option: its own line, never part of the numbers above.
+      if (row.modelled && row.modelled.show) {
+        box.appendChild(dom.modelledLine("more-line", row.modelled));
+        box.appendChild(dom.el("p", "note", row.modelled.note));
+      }
     }
     return box;
   }
@@ -141,12 +151,17 @@
     var box = dom.el("div", "option-numbers");
 
     // First what the engine ranks by first: the vehicle-days with no route.
-    box.appendChild(dom.line("option-line option-line-first", row.no_route.name, row.no_route.value, "full"));
-    if (row.no_route.value.computed) {
+    // A count the file does not hold for this option is left out: a line of
+    // "not computed" opening each block says nothing to a reader.
+    if (row.no_route.value.computed !== false) {
+      box.appendChild(dom.line("option-line option-line-first", row.no_route.name, row.no_route.value, "full"));
       box.appendChild(countBar(row.no_route));
     }
-    box.appendChild(dom.line("option-line", row.cut_off.name, row.cut_off.value, "full"));
-    box.appendChild(dom.line("option-line", row.exposed.name, row.exposed.value, "full"));
+    [row.cut_off, row.exposed].forEach(function (part) {
+      if (part.value.computed !== false) {
+        box.appendChild(dom.line("option-line", part.name, part.value, "full"));
+      }
+    });
 
     // Then the detour cost, with its two parts as a bar.
     box.appendChild(dom.line("option-line option-line-cost", row.total_name, row.total, "full"));
@@ -188,6 +203,11 @@
     head.appendChild(title);
     dom.add(head, [dom.figure(row.period, "option-period", "full")]);
     box.appendChild(head);
+    // The engine's sentence on the state the option starts from: in sight
+    // without opening the row.
+    if (row.starts_from_note) {
+      box.appendChild(dom.el("p", "option-line", row.starts_from_note));
+    }
 
     if (row.result_lines) {
       box.appendChild(numbers(row));
@@ -218,11 +238,27 @@
       mount.appendChild(legend(options.legend));
     }
 
+    // The options that the engine says change nothing are gathered in one
+    // fold after the list; each keeps its button, so that it can be chosen.
+    var same = options.same || null;
     var list = dom.el("ol", "option-list");
     options.rows.forEach(function (row) {
-      list.appendChild(optionRow(row, send));
+      if (same === null || same.ids.indexOf(row.id) === -1) {
+        list.appendChild(optionRow(row, send));
+      }
     });
     mount.appendChild(list);
+    if (same !== null) {
+      var sameList = dom.el("ul", "options-same-list");
+      options.rows.forEach(function (row) {
+        if (same.ids.indexOf(row.id) !== -1) {
+          var entry = dom.el("li", "");
+          entry.appendChild(dom.button(row.name, "text-button option-name", row.action, send, ["option", row.id].join(":"), row.chosen));
+          sameList.appendChild(entry);
+        }
+      });
+      mount.appendChild(dom.folded("options-same", same.text + ": " + same.names.join(", "), sameList));
+    }
 
     if (options.scale_note) {
       mount.appendChild(dom.el("p", "note", options.scale_note));

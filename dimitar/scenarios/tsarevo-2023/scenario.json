@@ -12,7 +12,39 @@
       "label": "5 Sep 2023, the day of the flood",
       "what": "Every closure that the file of records reports for 5 Sep 2023, taken together. The hours that the pages state for them lie between 10:48 and about 13:00; for the state bridge no hour was found. So this is that day as a whole, not a measured moment.",
       "records_that_hold": ["state-bridge-km-1-653", "veleka-bridge-sinemorets"],
-      "closed_but_not_placed": ["primorsko-tsarevo-karaagach", "fazanovo-road", "brodilovo-road", "vasiliko-municipal-bridge"]
+      "closed_but_not_placed": ["primorsko-tsarevo-karaagach", "fazanovo-road", "brodilovo-road", "vasiliko-municipal-bridge"],
+      "water": [
+        {
+          "source": "gfm",
+          "use": "evidence",
+          "pass": "8 Sep 2023, 04:21 to 04:22 UTC",
+          "flood": [
+            "gfm_tif/ENSEMBLE_FLOOD_20230908T042154_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20230908T042219_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20230908T042244_VV_EU020M_E060N009T3.tif"
+          ],
+          "exclusion": [
+            "gfm_tif/EXCLUSION_LAYER_20230908T042154_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/EXCLUSION_LAYER_20230908T042219_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/EXCLUSION_LAYER_20230908T042244_VV_EU020M_E060N009T3.tif"
+          ]
+        },
+        {
+          "source": "gfm",
+          "use": "evidence",
+          "pass": "9 Sep 2023, 16:08 to 16:09 UTC",
+          "flood": [
+            "gfm_tif/ENSEMBLE_FLOOD_20230909T160841_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20230909T160906_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20230909T160931_VV_EU020M_E060N009T3.tif"
+          ],
+          "exclusion": [
+            "gfm_tif/EXCLUSION_LAYER_20230909T160841_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/EXCLUSION_LAYER_20230909T160906_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/EXCLUSION_LAYER_20230909T160931_VV_EU020M_E060N009T3.tif"
+          ]
+        }
+      ]
     },
     {
       "id": "2023-09-07",
@@ -21,7 +53,39 @@
       "state_not_stated": ["brodilovo-road", "nestinarka-campsite-bridge"],
       "state_not_stated_note": "The road to Brodilovo: no page says when it reopened; the route through Brodilovo was in use as a detour on 6 Sep 2023. The bridge at the Nestinarka campsite: patched on 6 Sep 2023, and on 7 Sep 2023 cars crossed it one at a time (F37), so it is open at the start of the period. A later closure is reported on 23 Nov 2023 and its day is not stated (F38), so the state of this bridge for the rest of the period is not stated. The road bulletins still list the detour over the municipal streets on 8 Oct 2023 (F04): that is a state of the bulletin, not a date of the bridge.",
       "records_that_hold": ["state-bridge-km-1-653"],
-      "closed_but_not_placed": ["vasiliko-municipal-bridge"]
+      "closed_but_not_placed": ["vasiliko-municipal-bridge"],
+      "water": [
+        {
+          "source": "gfm",
+          "use": "evidence",
+          "pass": "8 Sep 2023, 04:21 to 04:22 UTC",
+          "flood": [
+            "gfm_tif/ENSEMBLE_FLOOD_20230908T042154_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20230908T042219_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20230908T042244_VV_EU020M_E060N009T3.tif"
+          ],
+          "exclusion": [
+            "gfm_tif/EXCLUSION_LAYER_20230908T042154_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/EXCLUSION_LAYER_20230908T042219_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/EXCLUSION_LAYER_20230908T042244_VV_EU020M_E060N009T3.tif"
+          ]
+        },
+        {
+          "source": "gfm",
+          "use": "evidence",
+          "pass": "9 Sep 2023, 16:08 to 16:09 UTC",
+          "flood": [
+            "gfm_tif/ENSEMBLE_FLOOD_20230909T160841_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20230909T160906_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/ENSEMBLE_FLOOD_20230909T160931_VV_EU020M_E060N009T3.tif"
+          ],
+          "exclusion": [
+            "gfm_tif/EXCLUSION_LAYER_20230909T160841_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/EXCLUSION_LAYER_20230909T160906_VV_EU020M_E060N009T3.tif",
+            "gfm_tif/EXCLUSION_LAYER_20230909T160931_VV_EU020M_E060N009T3.tif"
+          ]
+        }
+      ]
     }
   ],
   "records_on_some_dates": [
@@ -114,7 +178,7 @@
     {
       "what": "Flood map: not used",
       "label": "Observed",
-      "source": "tsarevo-2023.closure-records.json: there is no flood map in this scenario. A Copernicus mapping activation exists for the event (EMSR693, F54); its product was not downloaded for this folder"
+      "source": "tsarevo-2023.closure-records.json: there is no flood map in this scenario. A Copernicus mapping activation exists for the event (EMSR693, F54), with one area of interest, Tsarevo, and one product that the service did not make: its record says 'Not produced because of remote sensing limitations.' (status code N, no layers, no download address; the activation record of the rapid-mapping public API, https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR693)"
     }
   ],
   "notes": [

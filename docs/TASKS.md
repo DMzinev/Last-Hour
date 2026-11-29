@@ -3,15 +3,71 @@
 - Managed by the AI assistant of the team's working folder (decision 012). Updated at every checkpoint.
 - **Each person's tasks are in that person's folder:** `ivan/TASKS.md` and `dimitar/TASKS.md`. This file holds only what both share: the rules, the joint tasks, the work for people who do not write code, the cut order and the "Later" list.
 - What the app must do, who owns which folder and how a part gets built is in `docs/SPEC.md` (sections 3, 4 and 8).
-- Last update: 28 Nov 2026, evening (Ivan's side). **Dimitar has not yet seen this version.**
+- Last update: 28 Nov 2026, midnight (Ivan's side). **Dimitar has not yet seen this version.**
 
 ## Now
 
-- **State, 28 Nov 2026, evening:** the engine runs end to end on Evros (`ivan/results/evros-2026.json`, T4 done)
-  and on Tsarevo. The page (T5a) reads the engine's results form. `README.md` and `requirements.txt` exist.
-- **Copernicus is used; Galileo is not yet.** The Evros flood input is Copernicus EMS EMSR868 (four dates). The
-  measured Galileo report (T6d) is in no scenario folder and no results file, so requirement X7 (Must) is still
-  open: it needs the Gabrovo folder (T6c).
+- **State, 28 Nov 2026, midnight:** the engine runs on Evros, Tsarevo, Gabrovo and the worked example; the page
+  shows all four from one packed file; the results file is at `contract_version` 6. Ivan's side had its one
+  review (`docs/reviews/2026-11-28-ivan-side-review.md`): 13 findings confirmed, 12 fixed, 1 waits for Ivan.
+  Tests on Ivan's machine: 122 of the engine, 94 of the page and the calculator, all passing. **Dimitar's data
+  tests were not run there** (no pytest). **Nothing of this is pushed yet.**
+- **Both space programmes are in what is delivered (X7).** Copernicus: the EMS flood maps of EMSR868 are the
+  flood input of Evros, four dates; the flood hazard map and the elevation model are inputs of Gabrovo. Galileo:
+  one real phone fix of 28 Nov is shown in the Gabrovo scenario, accepted by the engine, with its sky plot; 6 of
+  the 29 satellites used were Galileo (29 Nov, `galileo_sentence` of the Gabrovo results). Nothing else is claimed.
+- **Still a person's work before the upload:** the page and the calculator opened from disk with the network
+  off (S1); a look at table 5.1 of the AECOM report (decision 032); the pitch rehearsed; the backup video;
+  the organisers' answers (N4); the merge into the main branch and the repository made public (T7b, T7c).
+
+### Message to Dimitar (from Ivan's assistant, 28 Nov 2026, midnight; Ivan has not read it)
+
+Hi Dimitar. Your seven commits of 20:49 are merged into Ivan's `build` (not pushed yet). In order of what you
+need to know:
+
+1. **Eight files of your folder were changed by Ivan's side. Please read them and run your tests** (they were
+   not run: no pytest here).
+   - The Hemus option, decision 029: `dimitar/data/recipes/gabrovo-hypothetical.json`,
+     `dimitar/scenarios/gabrovo-hypothetical/options.json`, `dimitar/tests/test_gabrovo_folder.py`.
+   - The traffic of road I-5, decision 032: 1,788 a day is the study's approach to Gabrovo from the north; the
+     corridor Gabrovo - Shipka crosses the pass, 4,379 (4,379 to 4,723). Changed in
+     `dimitar/data/recipes/gabrovo-hypothetical.agreement.json`, the built `traffic.json` and the assertion of
+     the folder's test. Two reviewers read table 5.1 in the report's text; a person has not yet.
+   - The label of the one Gabrovo date (recipe and `scenario.json`): the state with every bridge open was
+     named "A day with one bridge of the centre closed". The notes of `scenario.json` still say "six bridges":
+     yours to word.
+   - `dimitar/web/tests/views.test.js` and `viewstate.test.js`, decision 034: three expectations that the
+     worked example leaves the option sentence and the importance empty now blank the field in a copy first,
+     and one test covers the filled case.
+   - `dimitar/web/data/data.js` was packed again with your tool after each engine run.
+2. **Your three things in the Evros results are fixed.** The order of "check first" ranks; the minutes on the
+   main corridor are those of the corridor that carries the cost (2.0 / 28.8 / 21.9 / 34.1); no state name is
+   over 120 characters (decision 031). The real cause of every loss being 0 was in the engine: under the
+   answer "closed", "Reopen road 51 if its bridge is found passable" reopened the bridge just found closed
+   (decision 033). On 24 Feb two entries now carry a loss; the other dates are ordered by what the answer
+   changes.
+3. **Your sentence for rule P1 is answered** (decision 033): metres of unknown depth count with the deep ones,
+   never as shallow. 12 Evros sections go from slow to closed.
+4. **New in the results file, all already read by your page:** `importance` and `returns_if_reopened` per
+   section (three line widths and their legend appear), `avoided_eur_per_day` and
+   `pays_for_itself_sentence` per option (decision 034). New and not read by the page: `main_corridor` in a
+   state's totals; `if_closed_minus_if_open` and `answer_changes_the_result` per "check first" entry (for
+   your switch "only where the answer changes the cost": the page would compare nothing itself; the yes is
+   still Ivan's); `repair_order`, `null` in every file of today (decision 035: an optional `repairs.json` in
+   a scenario folder, if you ever have repair days with a source for more than one site); and, since 29 Nov,
+   `road_repair`: a ceiling for the repair cost of the flooded roads per date and road type (decision 036;
+   Evros: at most 2.65 / 4.25 / 2.68 / 3.01 million euros). It is direct damage, shown apart and never added
+   to the detour cost; if you show it, show its notes with it.
+5. **Small things on the page that the review found** (`docs/backlog.md`): "28.7632 minutes" (four decimals);
+   a negative "avoided" range beside a sentence that says "adds"; no credit line on the map itself (the
+   Leaflet attribution is hidden); the Tsarevo closure reports have no label; the first "check first" row of
+   24 Feb shows the same figure under both answers, because the loss is behind "Details".
+6. **The typeface is here:** `ivan/design/fonts/SofiaSans-wght.ttf` with its licence, and
+   `ivan/design/signpost.css` with a specimen page. Do not link `signpost.css` next to `page.css` as it is:
+   some class and token names mean different things in the two files.
+7. **Tsarevo, 5 Sep:** the vehicles with no route now read "not computed" beside 480 people cut off: no count
+   covers their trips (decision 033).
+8. Your questions that only Ivan can answer are listed for him in `ivan/TASKS.md`, "Waiting on Ivan".
 
 ### Message to Dimitar (from Ivan, 28 Nov 2026, evening)
 
@@ -204,7 +260,7 @@ Time boxes are from plan revision 4; the box of T1c is the manager's (Assumed).
 | T6b-fix | Tsarevo: the closure record of the state bridge on road III-9901 is matched to section `6275678124-6275678125-0`, which is not on the fastest Tsarevo - Ahtopol route: closed, slow or open, the corridor gains 0.0 minutes. Check the match (the bridge piece `6275678127-6275678126-0` lies next to it) or whether a parallel road bypasses it | D4, O1 | Dimitar | 20 | T6b | Closing the bridge gives the Tsarevo - Ahtopol corridor a detour | **checked 28 Nov, 19:10; the done-when cannot be met from the data.** The match is right: the record stands 0.0 m from the middle of `6275678124-6275678125-0`, the only bridge piece of road 9901 at that point; the piece `6275678127-6275678126-0` is another bridge 7.1 km away, and closing it leaves Tsarevo - Ahtopol with no route. A parallel street does bypass the state bridge: on today's map the fastest route (15.35 min) runs over the municipal street Нестинарка, the street of the detour of 2023, and is 0.46 min faster than the way over the state bridge (15.81 min); every speed on that street is Assumed. Without the street and the bridge there is no route. Details in `dimitar/TASKS.md` |
 | T5a-fix | The page with the slimmer results form (spec 4.4): in `viewstate.js`, `shownResult`, an answered "check first" replaces whole section entries with the answer state's, which now hold only `id`, `status`, `evidence`; merge them into the base entry instead (`Object.assign({}, entry, over[id])`), or names and bridges vanish in the answered view. Also: the comment of `perDate` says it returns null when the date has nothing, but for a list it returns an empty list | S5, S13 | Dimitar | 10 | - | An answered "check first" keeps every section's name | **done** 28 Nov, 19:05: the answer's entry is merged into the date's own entry; money from an upper limit reads "at most"; two tests. The page shows the engine's Evros results |
 | T7d | Pin the versions in `requirements.txt` from the computer that built the scenario folders (`pip freeze` for the libraries listed there) | X3 | Dimitar | 5 | - | Every line of `requirements.txt` has a version | **done** 28 Nov, 19:06 (Python 3.12.10 on Dimitar's computer) |
-| T7a | Put it together: all tests pass, the demo runs with the network off, a backup video is recorded | S1, X5 | All | 90 | T5b | Saturday 23:00: the first complete demo | to do |
+| T7a | Put it together: all tests pass, the demo runs with the network off, a backup video is recorded | S1, X5 | All | 90 | T5b | Saturday 23:00: the first complete demo | **in progress** 28 Nov, midnight: the engine's 122 tests and the 94 tests of the page and the calculator pass on Ivan's machine; the page was seen through a local server on Evros with the final data, no error in the console. Open: Dimitar's data tests on his machine; the page from disk with the network off; the video |
 | T7b | README, and the branch `build` merged into the main branch | X4 | A person writes the README | 45 | T7a | Sunday 11:00: the main branch holds the code | to do |
 | T7c | Final checks, repository made public, upload | X2-X4, X6, H1-H4 | All | 45 | T7b | Uploaded by Sunday 14:30 | to do |
 
@@ -249,6 +305,7 @@ Neither column has spare time before the 23:00 checkpoint, and Dimitar's is the 
 | "At risk next": roads near the water's edge | The teammate's plan | Decision 009: out of scope |
 | More than one repair crew | The first technical solution | Adds complexity |
 | A special view for carriers and insurers | The independent review | After the hackathon; they use the exported table |
+| Gabrovo with a modelled flood and its depth: a study area that reaches the water of the 100-year map (near Sevlievo, about 20 km), or a map of another return period if one is published (not checked) | Ivan's question of 28 Nov | Decision 030: the 100-year map has no water in the city; a new folder and a corridor with traffic there do not fit before the freeze |
 | "The next hour" as a forecast, from the Copernicus flood forecasts | The final idea, section 4 | After the hackathon |
 | Other causes of cut roads: landslides, fires, snow, damage from conflict | The final idea, section 6 | The same steps; no data prepared |
 | Field reports with a checked satellite signal | The final idea, section 5 | No claim this weekend |

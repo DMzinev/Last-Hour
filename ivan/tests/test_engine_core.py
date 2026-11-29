@@ -68,6 +68,33 @@ class SectionStatus(unittest.TestCase):
     def test_a_bridge_over_the_water_is_unclear(self):
         self.assertEqual(section_status(self.water(under_water_m=500, deep_m=500, bridge_over_water=True), "real"), "unclear")
 
+    # The bridge rule by length (code audit of 29 Nov 2026, finding 5, written first by gpenchev on the branch
+    # finish-plan; taken by Ivan's word on 29 Nov). A bridge is unclear when 20 m or more of water are at it, or
+    # when the water covers all of it; a bridge that only touches the water at one end follows the 20 m rule.
+    def test_a_bridge_that_touches_the_water_at_one_end_follows_the_twenty_metre_rule(self):
+        touching = self.water(under_water_m=6.8, deep_m=6.8, bridge_over_water=True)
+        self.assertEqual(section_status(touching, "real", length_m=167.6), "open")
+
+    def test_a_bridge_that_lies_wholly_in_the_water_is_unclear_even_when_it_is_short(self):
+        wholly = self.water(under_water_m=12.1, deep_m=12.1, bridge_over_water=True)
+        self.assertEqual(section_status(wholly, "real", length_m=12.2), "unclear")
+
+    def test_a_bridge_with_twenty_metres_in_the_water_is_unclear(self):
+        row = self.water(under_water_m=20, deep_m=20, bridge_over_water=True)
+        self.assertEqual(section_status(row, "real", length_m=167.6), "unclear")
+
+    def test_a_bridge_of_unknown_length_stays_unclear(self):
+        touching = self.water(under_water_m=6.8, deep_m=6.8, bridge_over_water=True)
+        self.assertEqual(section_status(touching, "real"), "unclear")
+
+    def test_the_river_of_a_modelled_flood_under_a_bridge_counts_as_water_at_the_bridge(self):
+        # A flood map gives the river in its channel apart from water on the road (river_cell_m). 73.4 m of an
+        # 83.4 m bridge stand over that river: the map does not say whether the deck is clear.
+        over_the_river = self.water(under_water_m=0.0, deep_m=0.0, river_cell_m=73.4, bridge_over_water=True, evidence="modelled")
+        self.assertEqual(section_status(over_the_river, "hypothetical", length_m=83.4), "unclear")
+        beside_it = self.water(under_water_m=0.0, deep_m=0.0, river_cell_m=5.0, bridge_over_water=True, evidence="modelled")
+        self.assertEqual(section_status(beside_it, "hypothetical", length_m=83.4), "open")
+
     def test_water_that_only_the_model_shows_is_unclear_in_a_real_event(self):
         row = self.water(under_water_m=200, deep_m=200, evidence="modelled")
         self.assertEqual(section_status(row, "real"), "unclear")
@@ -84,6 +111,17 @@ class SectionStatus(unittest.TestCase):
 
     def test_shallow_water_makes_a_section_slow(self):
         self.assertEqual(section_status(self.water(under_water_m=50, deep_m=19), "real"), "slow")
+
+    def test_water_of_unknown_depth_is_never_read_as_shallow(self):
+        """Rule P1, step 3: the under_water_m - depth_known_m metres have no known depth (flood.json of Evros,
+        field depth_known_m); they count with the deep metres, never with the shallow ones."""
+        def status(**changes):
+            return section_status(self.water(**changes), "real")
+        self.assertEqual(status(under_water_m=201.7, deep_m=0.0, depth_known_m=84.7), "closed")
+        self.assertEqual(status(under_water_m=50, deep_m=0.0, depth_known_m=50), "slow")
+        self.assertEqual(status(under_water_m=30, deep_m=10, depth_known_m=15), "closed")   # 10 deep + 15 unknown
+        # A row without the field (the worked example's) keeps today's reading.
+        self.assertEqual(status(under_water_m=201.7, deep_m=0.0), "slow")
 
     def test_less_than_twenty_metres_under_water_stays_open(self):
         self.assertEqual(section_status(self.water(under_water_m=19, deep_m=19), "real"), "open")
@@ -163,6 +201,34 @@ class CostOfAState(unittest.TestCase):
         traffic = [dict(TRAFFIC[0]), {"corridor": "AC", "from": "A", "to": "C", "vehicles_per_day": None}]
         result = state_cost(NETWORK, {"X1": "closed", "X2": "closed", "BC": "open"}, traffic, PLACES, "A", SETTINGS)
         self.assertIsNone(result["totals"]["vehicles_per_day_with_no_route"])
+
+    def test_people_cut_off_whom_no_counted_corridor_covers_leave_the_vehicles_unknown(self):
+        """Both crossings closed cut off B and C, but the one counted corridor, B - C, still has its road: no
+        count covers the trips of the people cut off, so the vehicles with no route are unknown, not 0. The
+        gravity line keeps its own figure (the A - C model row is cut: 1,000)."""
+        traffic = [dict(TRAFFIC[2]), {"corridor": "AC-model", "from": "A", "to": "C", "vehicles_per_day": 1000,
+                                      "modelled": True}]
+        both = state_cost(NETWORK, {"X1": "closed", "X2": "closed", "BC": "open"}, traffic, PLACES, "A", SETTINGS)
+        self.assertEqual(both["totals"]["people_cut_off"], 700)
+        self.assertIsNone(both["totals"]["vehicles_per_day_with_no_route"])
+        self.assertEqual(both["totals"]["modelled"]["vehicles_per_day_with_no_route"], 1000)
+        # With nobody cut off, no corridor cut still means 0.
+        one = state_cost(NETWORK, {"X1": "closed", "X2": "open", "BC": "open"}, traffic[:1], PLACES, "A", SETTINGS)
+        self.assertEqual(one["totals"]["people_cut_off"], 0)
+        self.assertEqual(one["totals"]["vehicles_per_day_with_no_route"], 0)
+
+    def test_a_modelled_corridor_has_its_own_line_and_never_enters_the_counted_one(self):
+        """Requirement C4, decision 023: the gravity line stands apart."""
+        statuses = {"X1": "open", "X2": "closed", "BC": "open"}
+        counted = state_cost(NETWORK, statuses, TRAFFIC, PLACES, "A", SETTINGS)["totals"]
+        modelled_row = {"corridor": "AC-model", "from": "A", "to": "C", "vehicles_per_day": 1000, "modelled": True}
+        both = state_cost(NETWORK, statuses, TRAFFIC + [modelled_row], PLACES, "A", SETTINGS)["totals"]
+        self.assertEqual(both["detour_cost_eur"], counted["detour_cost_eur"])
+        self.assertIsNone(counted["modelled"])
+        # A - C via B: +10 min, +7 km for 1,000 vehicles: 2,000 EUR lost time, 2,100 EUR extra km.
+        self.assertAlmostEqual(both["modelled"]["lost_time_eur"], 2000)
+        self.assertAlmostEqual(both["modelled"]["extra_km_eur"], 2100)
+        self.assertEqual(both["modelled"]["vehicles_per_day_with_no_route"], 0)
 
 
 if __name__ == "__main__":

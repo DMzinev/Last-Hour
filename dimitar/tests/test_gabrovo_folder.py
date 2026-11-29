@@ -9,8 +9,10 @@ What they prove:
 - an option may close sections named by their id, and a wrong id stops the build;
 - requirement X7: the folder holds one field report of kind "measured" with Galileo satellites above
   zero, on a section of the network, and the engine accepts it;
-- the what-if: each of six options closes the bridge pieces of one street of the centre, nothing else;
-- decision 024: no number of people, no traffic value and no end of a corridor is labelled Assumed.
+- the what-if: each option closes the bridge pieces of one street (six of the centre, and Hemus on road I-5), nothing else;
+- decision 024: no number of people, no traffic value and no end of a corridor is labelled Assumed;
+- the seven dates: flood rows only on the three flood dates, none on a river-rise date, and
+  elevation.json fits the engine's check.
 
 Run from the repository folder:  python -I -X utf8 -m pytest dimitar/tests -q -p no:cacheprovider
 """
@@ -131,9 +133,26 @@ def test_the_gabrovo_folder_passes_the_check_and_says_that_it_is_hypothetical(da
     scenario = data["scenario"]
     assert (scenario["id"], scenario["kind"], scenario["country"]) == ("gabrovo-hypothetical", "hypothetical", "BG")
     assert scenario["banner"].startswith("Hypothetical scenario")
-    assert data["flood"]["rows"] == [], "no flood map puts water on these roads: the closures are a what-if"
-    assert [date["id"] for date in scenario["dates"]] == ["what-if"]
+    # Seven dates (29 Nov 2026): the baseline, three return periods of the published Copernicus EMS flood
+    # hazard map, and three river rises that the engine computes from elevation.json.
+    assert [date["id"] for date in scenario["dates"]] == [
+        "what-if", "flood-10-year", "flood-100-year", "flood-500-year", "rise-1m", "rise-2m", "rise-3m"]
+    assert {row["date"] for row in data["flood"]["rows"]} == {"flood-10-year", "flood-100-year", "flood-500-year"}, \
+        "rows only on the three flood dates: the baseline has no water by premise, a river rise is computed"
     assert any("never 'the most fragile bridge'" in note for note in scenario["notes"])
+
+
+@built
+def test_a_river_rise_date_has_no_flood_rows_and_the_elevation_file_fits(data):
+    """Requirement P4: the water of a river-rise date comes from elevation.json, never from flood.json."""
+    rise_dates = {date["id"] for date in data["scenario"]["dates"]
+                  if date.get("what_if", {}).get("kind") == "river-rise"}
+    assert rise_dates == {"rise-1m", "rise-2m", "rise-3m"}
+    assert not [row for row in data["flood"]["rows"] if row["date"] in rise_dates]
+    sys.path.insert(0, str(ROOT))
+    from ivan.engine.elevation import file_problems
+    elevation = json.loads((FOLDER / "elevation.json").read_text(encoding="utf-8"))
+    assert file_problems(elevation, set(data["piece"])) == []
 
 
 @built
@@ -167,7 +186,9 @@ def test_each_of_six_options_closes_the_bridge_pieces_of_one_street_and_nothing_
     assert list(options)[0] == "every-bridge-open" and options["every-bridge-open"]["steps"][0]["set"] == {}
     streets = {"closed-otets-paisiy": "Отец Паисий", "closed-dr-nikola-vasiliadi": "Д-р Никола Василиади",
                "closed-yuriy-venelin": "Юрий Венелин", "closed-skobelevska": "Скобелевска",
-               "closed-aprilovska": "Априловска", "closed-sazaklyatie": "Съзаклятие"}
+               "closed-aprilovska": "Априловска", "closed-sazaklyatie": "Съзаклятие",
+               # Added by Ivan's side on 28 Nov 2026: the bridge of road I-5 on the route of the priced corridor.
+               "closed-hemus": "бул. Хемус"}
     assert set(options) == set(streets) | {"every-bridge-open"}
     closed_anywhere = []
     for option_id, street in streets.items():
@@ -179,7 +200,7 @@ def test_each_of_six_options_closes_the_bridge_pieces_of_one_street_and_nothing_
             piece = data["piece"][section]
             assert piece["bridge"] is True and piece["name"] == street, (option_id, section)
         closed_anywhere += list(chosen)
-    assert len(closed_anywhere) == len(set(closed_anywhere)) == 7, "seven bridge pieces: one street has two"
+    assert len(closed_anywhere) == len(set(closed_anywhere)) == 8, "eight bridge pieces: one street has two"
     assert FOOTBRIDGE not in closed_anywhere, "the bridge of the report is not part of the what-if"
     assert set(closed_anywhere) <= set(data["map"]["sections"])
 
@@ -193,7 +214,8 @@ def test_no_made_up_number_and_the_region_recomputes(data):
     names = {p["id"]: p["name"] for p in data["places"]}
     assert (names[corridor["from"]], names[corridor["to"]]) == ("Gabrovo", "Shipka")
     assert (corridor["kind"], corridor["label"], corridor["ends_label"]) == ("transport_study", "Modelled", "Observed")
-    assert corridor["vehicles_per_day"] == {"value": 1788, "low": 1788, "high": 2215} and corridor["year"] == 2008
+    # Corrected by Ivan's side on 28 Nov 2026 (decision 032): the pass links of table 5.1, not the approach from the north.
+    assert corridor["vehicles_per_day"] == {"value": 4379, "low": 4379, "high": 4723} and corridor["year"] == 2008
     region = data["scenario"]["region"]
     by_hand = region["gross_value_added_million_eur"] * 1e6 / (region["population_thousand"] * 1e3) / 365
     assert (region["code"], region["output_per_person_per_day_eur"]) == ("BG322", round(by_hand, 2)) == ("BG322", 29.84)
@@ -219,3 +241,82 @@ def test_the_date_lists_the_report_that_holds_on_it(data):
     date = data["scenario"]["dates"][0]
     assert date["records_that_hold"] == ["galileo-report-kadraviyat-most"]
     assert date["closed_but_not_placed"] == []
+
+
+# The page's buttons and groups of dates (design plan of 29 Nov 2026): the page draws them as the folder
+# writes them, so the folder must give every date a short name and a group the scenario lists.
+SHORT_AND_GROUP = {
+    "what-if": ("All open", "baseline"),
+    "flood-10-year": ("10-year", "flood-map"), "flood-100-year": ("100-year", "flood-map"),
+    "flood-500-year": ("500-year", "flood-map"),
+    "rise-1m": ("+1 m", "river-rise"), "rise-2m": ("+2 m", "river-rise"), "rise-3m": ("+3 m", "river-rise"),
+}
+LABELS = ("Observed", "Derived", "Modelled", "Declared", "Assumed")
+
+
+@built
+def test_every_date_has_a_short_name_and_a_group_the_scenario_lists(data):
+    scenario = data["scenario"]
+    groups = scenario["date_groups"]
+    assert [g["id"] for g in groups] == ["baseline", "flood-map", "river-rise"]
+    assert all(isinstance(g["name"], str) and g["name"].strip() for g in groups)
+    assert [g.get("tag") for g in groups] == [None, None, "Illustration, not validated"]
+    for date in scenario["dates"]:
+        assert date["group"] in [g["id"] for g in groups], date["id"]
+        assert isinstance(date["short"], str) and 0 < len(date["short"]) <= 10, date["id"]
+    assert {d["id"]: (d["short"], d["group"]) for d in scenario["dates"]} == SHORT_AND_GROUP
+
+
+@built
+def test_every_what_if_says_its_kind_and_its_premise_in_one_short_sentence(data):
+    flood_dates = {row["date"] for row in data["flood"]["rows"]}
+    for date in data["scenario"]["dates"]:
+        if date["group"] == "baseline":
+            assert "what_if" not in date, "the baseline is no what-if of a flood or a rise"
+            continue
+        block = date["what_if"]
+        premise = block["premise"]
+        # In sight under the lead number: one sentence, at most 110 characters, saying what it is not.
+        assert isinstance(premise, str) and len(premise) <= 110, (date["id"], len(premise))
+        assert premise.startswith("Not a forecast") and premise.endswith(".") and premise.count(". ") == 0
+        assert block["label"] in LABELS and isinstance(block["source"], str) and block["source"].strip()
+        assert block["kind"] == date["group"]
+        if block["kind"] == "flood-map":
+            assert date["id"] in flood_dates
+            assert block["return_period_years"] == int(date["id"].split("-")[1])
+            assert f"{block['return_period_years']}-year" in premise and "not a flood that happened" in premise
+            assert block["label"] == "Modelled" and "river_rise_m" not in block
+            # The source names the published map as sources.json names it.
+            hazard = [s for s in data["sources"] if "flood_hazard" in s["address"]]
+            assert len(hazard) == 1
+            assert "River flood hazard maps for Europe and the Mediterranean Basin region, version 3.1.1" in hazard[0]["what"]
+            assert "River flood hazard maps for Europe and the Mediterranean Basin region, version 3.1.1" in block["source"]
+        else:
+            assert block["kind"] == "river-rise" and date["id"] not in flood_dates
+            assert f"{block['river_rise_m']:g} m above" in premise and "illustration" in premise
+
+
+@built
+def test_a_flood_date_draws_the_river_channel_beside_the_water(data):
+    water = data["map"]["water"]
+    flood_dates = {row["date"] for row in data["flood"]["rows"]}
+    for date_id, block in water.items():
+        if date_id not in flood_dates:
+            assert list(block) == ["deep", "shallow"], date_id
+            continue
+        assert list(block) == ["deep", "shallow", "channel"], date_id
+        assert block["channel"], "the published map has river channel cells in the frame"
+        for ring in block["channel"]:
+            assert len(ring) >= 4 and ring[0] == ring[-1]
+            assert all(round(lon, 5) == lon and round(lat, 5) == lat for lon, lat in ring)
+    assert "permanent-water layer" in data["map"]["source"] and "channel" in data["map"]["source"]
+
+
+@built
+def test_every_source_has_a_short_credit_that_adds_no_licence_to_verify(data):
+    for source in data["sources"]:
+        credit = source["credit"]
+        assert isinstance(credit, str) and credit.strip() and len(credit) <= 100, source["what"]
+        if "to verify" in str(source["licence"]):
+            # The licence or the attribution is not settled: the credit names the source and no more.
+            assert not any(word in credit for word in ("©", "(c)", "CC BY", "ODbL", "licen", "rights")), credit

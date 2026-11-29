@@ -7,18 +7,18 @@
     "to_name": "Shipka",
     "road": "I-5",
     "station": null,
-    "vehicles_per_day": {"value": 1788, "low": 1788, "high": 2215},
+    "vehicles_per_day": {"value": 4379, "low": 4379, "high": 4723},
     "upper_limit": null,
     "vehicle_classes": null,
     "year": 2008,
     "month": null,
-    "range_note": "The value is the study's flow of 2008 for this stretch. Low and high: that figure and the study's own forecast for 2020 without the project (2,215). Which of the two years stands for the what-if is our own choice: to confirm. Both come from a traffic model fitted to counts, not from a count on this stretch",
+    "range_note": "The value is the study's flow of 2008 for this stretch. Low and high: that figure and the study's own forecast for 2020 without the project (4,723). The calculation uses the 2008 figure, which is the team's choice between the two. Both come from a traffic model fitted to counts, not from a count on this stretch",
     "kind": "transport_study",
     "provider": "AECOM, 'Gabrovo - Shipka Highway Project, Cost Benefit Analysis', May 2012, table 5.1",
     "ends_label": "Observed",
-    "ends_note": "The study itself names the stretch: road I-5, Gabrovo - Shipka (as the teammate recorded it in docs/experiments/2026-11-28-forest-against-counts.md)",
+    "ends_note": "The study's table 5.1 lists the links of the pass south of Gabrovo (10641 to 10645), the stretch that every vehicle from Gabrovo to Shipka crosses. Corrected on 28 Nov 2026 (decision 032): the earlier figure, 1,788, is the study's approach to Gabrovo from the north",
     "label": "Modelled",
-    "source": "docs/spec/2026-11-28-final-idea.md, the table of traffic sources, and docs/experiments/2026-11-28-forest-against-counts.md (row 'Road I-5, Gabrovo - Shipka'): the teammate's reading of tables 5.1 of the study on 28 Nov 2026. The study was not opened by the data work: to verify. The flows are 18 years older than this what-if: their age is stated, not scaled (decision 019, point 6)",
+    "source": "docs/spec/2026-11-28-final-idea.md, the table of traffic sources, and docs/experiments/2026-11-28-forest-against-counts.md (row 'Road I-5, Gabrovo - Shipka'): the teammate's reading of tables 5.1 of the study on 28 Nov 2026. The study was opened on 28 Nov 2026 in a review of Ivan's side (its text, from the address in docs/stack.md): in table 5.1 the pass links carry 4,379 in 2008 and 4,723 in 2020 without the project, and the growth rates in the study's text agree with that reading (decision 032). To be confirmed by a person with the report open. The flows are 18 years older than this what-if: their age is stated, not scaled (decision 019, point 6)",
     "counted_at": null
   }
 ]

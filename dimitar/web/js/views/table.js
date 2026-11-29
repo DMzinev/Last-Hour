@@ -63,6 +63,11 @@
 
     var body = dom.el("tbody", "");
     view.rows.forEach(function (row) {
+      // A row the file holds no figure for on this date leaves the table.
+      var held = row.cells.some(function (fig) { return !fig || fig.computed !== false; });
+      if (row.cells.length > 0 && !held) {
+        return;
+      }
       var line = dom.el("tr", [row.is_total ? "row-total" : "", row.beside ? "row-beside" : "row-cost"].filter(Boolean).join(" "));
       var name = dom.el("th", "row-name");
       name.scope = "row";
@@ -78,7 +83,14 @@
 
       row.cells.forEach(function (fig, index) {
         var cell = dom.el("td", "");
-        cell.appendChild(dom.figure(fig, "", "text"));
+        if (fig && fig.computed === false) {
+          // One dash for a figure the file does not hold; the reason is its hover.
+          var dash = dom.el("span", "fig fig-missing", "—");
+          dash.title = fig.title;
+          cell.appendChild(dash);
+        } else {
+          cell.appendChild(dom.figure(fig, "", "text"));
+        }
         if (columns[index] && columns[index].chosen) {
           cell.classList.add("col-chosen-cell");
         }

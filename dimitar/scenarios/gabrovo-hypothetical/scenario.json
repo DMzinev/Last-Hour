@@ -3,15 +3,130 @@
   "id": "gabrovo-hypothetical",
   "name": "Gabrovo (hypothetical)",
   "kind": "hypothetical",
-  "banner": "Hypothetical scenario: no flood has happened here; each option closes one bridge as a what-if",
+  "banner": "Hypothetical scenario: modelled floods and river rises, none of them a flood that happened",
   "country": "BG",
   "main_town": "node-31058174",
+  "date_groups": [
+    {
+      "id": "baseline",
+      "name": "Baseline"
+    },
+    {
+      "id": "flood-map",
+      "name": "Published flood map, Copernicus EMS"
+    },
+    {
+      "id": "river-rise",
+      "name": "River rise",
+      "tag": "Illustration, not validated"
+    }
+  ],
   "dates": [
     {
       "id": "what-if",
-      "label": "A day with one bridge of the centre closed (what-if)",
-      "what": "Not a day that happened. The roads are those of OpenStreetMap on 28 Nov 2026 with nothing closed; each option then closes one road bridge of the centre.",
-      "records_that_hold": ["galileo-report-kadraviyat-most"],
+      "label": "Baseline: every bridge open",
+      "short": "All open",
+      "group": "baseline",
+      "what": "Not a day that happened. The roads are those of OpenStreetMap on 28 Nov 2026 with nothing closed and no water laid on them; each option then closes one road bridge of the centre. The road rows of this date carry the label Modelled and the source text of the flood map only because the engine gives every date without a river rise the label of flood.json; no water lies on them.",
+      "records_that_hold": [
+        "galileo-report-kadraviyat-most"
+      ],
+      "closed_but_not_placed": []
+    },
+    {
+      "id": "flood-10-year",
+      "label": "What-if: the 10-year flood of the Copernicus EMS map",
+      "short": "10-year",
+      "group": "flood-map",
+      "what": "Not a day that happened: the river flood with a 1 in 10 chance of being reached in any year, as modelled by the Copernicus Emergency Management Service's European flood hazard map (cells of about 70 x 90 m); not a forecast. At the bridges of Otets Paisiy, Dr Nikola Vasiliadi and Yuriy Venelin the map's water is the river in its channel, not water on a deck or a street; every bridge with any water of the map is shown as unclear, to be checked first; water outside the channel lies mainly in the north of the city, 1 to 8 m deep in a repeating pattern that may be an artefact of the model's terrain (not checked). Small rivers and tributaries, flash floods, flood defences and bridge decks are not in the map. Of the 26,829 people this date shows cut off, 22,676 are the town of Sevlievo, and that holds only because two bridges over modelled water (on road 404, and on Stefan Peshev street) count as closed until someone checks them: with either one open, Sevlievo has a route.",
+      "what_if": {
+        "kind": "flood-map",
+        "return_period_years": 10,
+        "premise": "Not a forecast and not a flood that happened: the 10-year flood of the published Copernicus EMS map.",
+        "label": "Modelled",
+        "source": "The premise of this what-if: the 10-year flood (Europe_RP10_filled_depth.tif, metres) of the River flood hazard maps for Europe and the Mediterranean Basin region, version 3.1.1, made by the European Commission, Joint Research Centre, for the Copernicus Emergency Management Service (EFAS); DOI 10.2905/1D128B6C-A4EE-4858-9E34-6210707F3C81; see sources.json. A return period is a modelled flood of that yearly probability: not a forecast and not a flood that happened"
+      },
+      "records_that_hold": [],
+      "closed_but_not_placed": []
+    },
+    {
+      "id": "flood-100-year",
+      "label": "What-if: the 100-year flood of the Copernicus EMS map",
+      "short": "100-year",
+      "group": "flood-map",
+      "what": "Not a day that happened: the river flood with a 1 in 100 chance of being reached in any year, as modelled by the Copernicus Emergency Management Service's European flood hazard map (cells of about 70 x 90 m); not a forecast. At the bridges of Otets Paisiy, Dr Nikola Vasiliadi and Yuriy Venelin the map's water is the river in its channel, not water on a deck or a street; every bridge with any water of the map is shown as unclear, to be checked first; water outside the channel lies mainly in the north of the city, 1 to 8 m deep in a repeating pattern that may be an artefact of the model's terrain (not checked). Small rivers and tributaries, flash floods, flood defences and bridge decks are not in the map. Of the 26,829 people this date shows cut off, 22,676 are the town of Sevlievo, cut off by deep modelled water on rural roads that nobody has checked against any record.",
+      "what_if": {
+        "kind": "flood-map",
+        "return_period_years": 100,
+        "premise": "Not a forecast and not a flood that happened: the 100-year flood of the published Copernicus EMS map.",
+        "label": "Modelled",
+        "source": "The premise of this what-if: the 100-year flood (Europe_RP100_filled_depth.tif, metres) of the River flood hazard maps for Europe and the Mediterranean Basin region, version 3.1.1, made by the European Commission, Joint Research Centre, for the Copernicus Emergency Management Service (EFAS); DOI 10.2905/1D128B6C-A4EE-4858-9E34-6210707F3C81; see sources.json. A return period is a modelled flood of that yearly probability: not a forecast and not a flood that happened"
+      },
+      "records_that_hold": [],
+      "closed_but_not_placed": []
+    },
+    {
+      "id": "flood-500-year",
+      "label": "What-if: the 500-year flood of the Copernicus EMS map",
+      "short": "500-year",
+      "group": "flood-map",
+      "what": "Not a day that happened: the river flood with a 1 in 500 chance of being reached in any year, as modelled by the Copernicus Emergency Management Service's European flood hazard map (cells of about 70 x 90 m); not a forecast. At the bridges of Otets Paisiy, Dr Nikola Vasiliadi and Yuriy Venelin the map's water is the river in its channel, not water on a deck or a street; every bridge with any water of the map is shown as unclear, to be checked first; water outside the channel lies mainly in the north of the city, 1 to 8 m deep in a repeating pattern that may be an artefact of the model's terrain (not checked). Small rivers and tributaries, flash floods, flood defences and bridge decks are not in the map. Of the 26,829 people this date shows cut off, 22,676 are the town of Sevlievo, cut off by deep modelled water on rural roads that nobody has checked against any record.",
+      "what_if": {
+        "kind": "flood-map",
+        "return_period_years": 500,
+        "premise": "Not a forecast and not a flood that happened: the 500-year flood of the published Copernicus EMS map.",
+        "label": "Modelled",
+        "source": "The premise of this what-if: the 500-year flood (Europe_RP500_filled_depth.tif, metres) of the River flood hazard maps for Europe and the Mediterranean Basin region, version 3.1.1, made by the European Commission, Joint Research Centre, for the Copernicus Emergency Management Service (EFAS); DOI 10.2905/1D128B6C-A4EE-4858-9E34-6210707F3C81; see sources.json. A return period is a modelled flood of that yearly probability: not a forecast and not a flood that happened"
+      },
+      "records_that_hold": [],
+      "closed_but_not_placed": []
+    },
+    {
+      "id": "rise-1m",
+      "label": "What-if: the Yantra 1 m above its usual level",
+      "short": "+1 m",
+      "group": "river-rise",
+      "what": "Not a day that happened. The Yantra stands 1 m above its usual level, a level the team chose; the engine computes the water on the roads from the heights of the Copernicus DEM GLO-30 above the river. The elevation model is a surface model (buildings, trees and bridge decks in it) with 30 m cells and a vertical error of a few metres; it shows which low stretches go under first as the river rises. Checked against two real events (Evros, Tsarevo) it did not pass as a depth source, and it does not match the published Copernicus EMS flood map: at a rise of 1 m, at most 1.9 % of the deep road metres of the map's 100-year flood lie on sections that the rise also makes deep. It is an illustration, not validated: not a measured depth, not a forecast and not a return period. Only the Yantra is in it, not its tributaries or flash floods; a bridge the water reaches is shown as a bridge over water whose state is not known.",
+      "what_if": {
+        "kind": "river-rise",
+        "river_rise_m": 1.0,
+        "premise": "Not a forecast: the Yantra 1 m above its usual level, an illustration that failed checks on two real floods.",
+        "label": "Assumed",
+        "source": "The premise of this what-if: a river level chosen by the team to show how the cost grows with the water. An illustration, not validated: it did not pass its checks on two real events (Evros, Tsarevo) and it does not match the published flood map; not a forecast and not a return period"
+      },
+      "records_that_hold": [],
+      "closed_but_not_placed": []
+    },
+    {
+      "id": "rise-2m",
+      "label": "What-if: the Yantra 2 m above its usual level",
+      "short": "+2 m",
+      "group": "river-rise",
+      "what": "Not a day that happened. The Yantra stands 2 m above its usual level, a level the team chose; the engine computes the water on the roads from the heights of the Copernicus DEM GLO-30 above the river. The elevation model is a surface model (buildings, trees and bridge decks in it) with 30 m cells and a vertical error of a few metres; it shows which low stretches go under first as the river rises. Checked against two real events (Evros, Tsarevo) it did not pass as a depth source, and it does not match the published Copernicus EMS flood map: at a rise of 2 m, at most 5.8 % of the deep road metres of the map's 100-year flood lie on sections that the rise also makes deep. It is an illustration, not validated: not a measured depth, not a forecast and not a return period. Only the Yantra is in it, not its tributaries or flash floods; a bridge the water reaches is shown as a bridge over water whose state is not known.",
+      "what_if": {
+        "kind": "river-rise",
+        "river_rise_m": 2.0,
+        "premise": "Not a forecast: the Yantra 2 m above its usual level, an illustration that failed checks on two real floods.",
+        "label": "Assumed",
+        "source": "The premise of this what-if: a river level chosen by the team to show how the cost grows with the water. An illustration, not validated: it did not pass its checks on two real events (Evros, Tsarevo) and it does not match the published flood map; not a forecast and not a return period"
+      },
+      "records_that_hold": [],
+      "closed_but_not_placed": []
+    },
+    {
+      "id": "rise-3m",
+      "label": "What-if: the Yantra 3 m above its usual level",
+      "short": "+3 m",
+      "group": "river-rise",
+      "what": "Not a day that happened. The Yantra stands 3 m above its usual level, a level the team chose; the engine computes the water on the roads from the heights of the Copernicus DEM GLO-30 above the river. The elevation model is a surface model (buildings, trees and bridge decks in it) with 30 m cells and a vertical error of a few metres; it shows which low stretches go under first as the river rises. Checked against two real events (Evros, Tsarevo) it did not pass as a depth source, and it does not match the published Copernicus EMS flood map: at a rise of 3 m, at most 12.7 % of the deep road metres of the map's 100-year flood lie on sections that the rise also makes deep. It is an illustration, not validated: not a measured depth, not a forecast and not a return period. Only the Yantra is in it, not its tributaries or flash floods; a bridge the water reaches is shown as a bridge over water whose state is not known.",
+      "what_if": {
+        "kind": "river-rise",
+        "river_rise_m": 3.0,
+        "premise": "Not a forecast: the Yantra 3 m above its usual level, an illustration that failed checks on two real floods.",
+        "label": "Assumed",
+        "source": "The premise of this what-if: a river level chosen by the team to show how the cost grows with the water. An illustration, not validated: it did not pass its checks on two real events (Evros, Tsarevo) and it does not match the published flood map; not a forecast and not a return period"
+      },
+      "records_that_hold": [],
       "closed_but_not_placed": []
     }
   ],
@@ -39,24 +154,46 @@
     {
       "what": "Which bridges close",
       "label": "Assumed",
-      "source": "A stated what-if: Dimitar's list of six road bridges of the centre, in chat on 28 Nov 2026. No flood map and no record closes them"
+      "source": "A stated what-if: Dimitar's list of six road bridges of the centre, in chat on 28 Nov 2026, and the bridge of Hemus boulevard added by Ivan's side. No flood map and no record closes them; the options close them, on every date"
     },
     {
-      "what": "Flood map: none laid over the roads",
+      "what": "Water on the roads on the dates flood-10-year, flood-100-year and flood-500-year",
+      "label": "Modelled",
+      "source": "Joint Research Centre for the Copernicus Emergency Management Service (EFAS), River flood hazard maps for Europe and the Mediterranean Basin region, version 3.1.1, DOI 10.2905/1D128B6C-A4EE-4858-9E34-6210707F3C81: the depth maps of the 10-, 100- and 500-year floods (Europe_RP10/RP100/RP500_filled_depth.tif, metres) and the permanent-water layer (Europe_permanent_water_bodies.tif), read as byte ranges on 29 Nov 2026 (dimitar/data/hazard_map.py). A return period is a modelled flood of that yearly probability: not a forecast and not a flood that happened. Cells of 3 arc-seconds (about 70 x 90 m). Road pieces from OpenStreetMap, read every 5 m along their drawn lines of map.json; a step takes the depth of the cell that holds its middle. At the road bridges of Otets Paisiy, Dr Nikola Vasiliadi and Yuriy Venelin every wet cell is a cell of the river channel (the permanent-water layer): water in the river under the bridge, not on its deck or on a street. Not every bridge is like that: the footbridge 'Kadraviyat most', the Aprilovska bridge and the bridge on Hristo Botev street have water outside the channel (see the notes of scenario.json). Metres in channel cells are kept apart in river_cell_m and never counted as flooded road. Water outside the channel lies mainly in the north of the city (about 42.89 to 42.92 N), 1 to 8 m deep in a repeating pattern that may be an artefact of the model's terrain (not checked). Small rivers and tributaries, flash floods, flood defences and bridge decks are not in the map. Licence: the dataset's copyright.txt says CC BY 4.0, its README.txt says ODbL 1.0 (both quoted from the files; which one applies is to verify). See flood.json and sources.json"
+    },
+    {
+      "what": "Water on the roads on the dates rise-1m, rise-2m and rise-3m (a what-if river rise)",
+      "label": "Modelled",
+      "source": "Computed by the engine (docs/SPEC.md, requirement P4) from elevation.json and the rise stated by the date (its what_if block, Assumed): Ground heights: Copernicus DEM GLO-30, the tiles Copernicus_DSM_COG_10_N42_00_E025_00_DEM.tif and Copernicus_DSM_COG_10_N43_00_E025_00_DEM.tif (1 arc-second, about 30 m; attribution written from memory, to verify on the Copernicus DEM licence page: produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved). River: the line of the Yantra under 'rivers' of map.json, and road lines: 'sections' of map.json, both (c) OpenStreetMap contributors, ODbL. Made with dimitar/data/elevation_file.py on 29 Nov 2026 (steps of 5 m on the roads, 10 m on the river, window = the box of the roads widened by 0.01 degree)."
+    },
+    {
+      "what": "Water on the baseline date 'what-if'",
       "label": "Assumed",
-      "source": "See the source text of flood.json"
+      "source": "None: the premise of the baseline is that no water lies on the roads and every bridge is open"
     }
   ],
   "notes": [
     "The data only measure and report. Whether a section is open, slow, closed or unclear is decided by the engine (docs/SPEC.md, rule P1).",
     "HYPOTHETICAL: nothing in this folder says that a flood happened or will happen in Gabrovo. The question it serves is: which road bridge of the centre is worth most to keep passable. Say 'the bridge worth most to keep passable', never 'the most fragile bridge': nothing here is known about the strength of any bridge.",
     "The six bridges are the road bridges that Dimitar named on 28 Nov 2026 (Otets Paisiy, Dr Nikola Vasiliadi, Yuriy Venelin, Skobelevska, Aprilovska, Sazaklyatie). In the network they are the bridge pieces with that street name nearest to the measured point; Dr Nikola Vasiliadi has two bridge pieces (the two sides of the street), closed together. Whether each of them crosses the Yantra or another stream was not checked.",
-    "The field report is real: a person stood on 'Къдравият мост' on 28 Nov 2026 with a phone that used Galileo satellites among others. It says that this bridge was passable on that day. It is not part of the what-if and changes no cost.",
+    "The field report is real: a person stood on 'Къдравият мост' on 28 Nov 2026 with a phone that used Galileo satellites among others. It says that this bridge was passable on that day. It is not part of the what-if and changes no cost. It holds on the baseline date only (holds_on of records.json): it was taken on a dry day and says nothing of a modelled flood or river rise, and the folder has no written rule that lets a dry-day report hold on a modelled date.",
     "contract_version is 4, the form of docs/SPEC.md version 5 and later (traffic.json, sources.json, the block region), as in the Evros and Tsarevo folders. A record names the dates it holds on (holds_on).",
     "Each step of an option has days 1: the unit of a per-day comparison, because the engine multiplies by it. It is not a duration.",
     "The main town (Gabrovo) is named in the recipe of the scenario.",
     "Address a piece by its id, never by its two junctions: 53 pairs of junctions are joined by more than one piece (106 pieces; their ids end in -0, -1, -2 ...), and 10 pieces start and end at the same junction. A road graph keyed by the two junctions would lose one of two parallel roads. Counted by the build from network.json.",
-    "SECTION ON FOOT, to read before the report that stands on it: the section 'footbridge-kadraviyat-most' is way 438820741 of OpenStreetMap, of type 'pedestrian' (32.5 m, a bridge: yes). It carries no road for cars. It is in network.json as one piece with two junctions of its own, joined to no road: no car is routed over it and it changes no route and no cost. The bridge is 'Къдравият мост', a bridge for people on foot over the Yantra (the name is the measuring person's; OpenStreetMap gives the way no name). The one measured Galileo report of the team was taken on it. Dimitar, in chat on 28 Nov 2026: use the footbridge as if it were a road bridge, so that the report has a section. The specification says a footbridge is not a section (docs/SPEC.md, question Q5): Ivan has not agreed to this yet. The speed of 5 km/h is a walking pace, written only because every piece needs a speed; it prices nothing"
+    "SECTION ON FOOT, to read before the report that stands on it: the section 'footbridge-kadraviyat-most' is way 438820741 of OpenStreetMap, of type 'pedestrian' (32.5 m, a bridge: yes). It carries no road for cars. It is in network.json as one piece with two junctions of its own, joined to no road: no car is routed over it and it changes no route and no cost. The bridge is 'Къдравият мост', a bridge for people on foot over the Yantra (the name is the measuring person's; OpenStreetMap gives the way no name). The one measured Galileo report of the team was taken on it. Dimitar, in chat on 28 Nov 2026: use the footbridge as if it were a road bridge, so that the report has a section. The specification says a footbridge is not a section (docs/SPEC.md, question Q5): Ivan has not agreed to this yet. The speed of 5 km/h is a walking pace, written only because every piece needs a speed; it prices nothing",
+    "PUBLISHED FLOOD MAP, Modelled: the dates flood-10-year, flood-100-year and flood-500-year take their water from the Copernicus EMS European river flood hazard map v3.1.1 (Joint Research Centre). A return period is a modelled flood of that yearly probability, not a forecast and not a flood that happened.",
+    "SEVLIEVO, read before the number of people cut off on a flood date: on all three flood dates the engine counts 26,829 people cut off, in 19 places, and 22,676 of them are the town of Sevlievo (its OpenStreetMap population tag). At the 10-year flood this is so only because two bridges over modelled water, on road 404 and on Stefan Peshev street, count as closed until someone checks them; reopening either one alone gives Sevlievo a route again. At the 100- and 500-year floods deep modelled water on rural roads alone cuts it off, and nobody has checked those stretches against any record. Sevlievo is cut off in the modelled map, not known to be cut off in a flood; the output exposed (800,577 EUR a day) is an upper bound, as its own note in the results says.",
+    "RIVER CHANNEL: At the road bridges of Otets Paisiy, Dr Nikola Vasiliadi and Yuriy Venelin every wet cell of the map is a cell of the river channel (the dataset's permanent-water layer): water in the river under the bridge, not water on its deck or on a street, which is why these bridges show 0 m of flooded road next to 'unclear'. That is NOT true of every bridge. On all three flood dates the map has 14.9 m of deep water outside the channel at the footbridge 'Kadraviyat most', 36.5 m of shallow water outside the channel at the Aprilovska bridge and 10 m of deep water outside the channel at the bridge on Hristo Botev street; at the 500-year flood it also has 43.9 m of shallow water at the Hemus bridge. The metres of a road section in a channel cell are kept in river_cell_m of flood.json and never counted as flooded road; a bridge with any water of the map, channel or not, is a bridge over water, which the engine calls unclear, to be checked first.",
+    "Water outside the channel lies mainly in the north of the city (about 42.89 to 42.92 N), 1 to 8 m deep in a repeating pattern that may be an artefact of the model's terrain (not checked). Outside the city the map also puts deep water on rural roads of the network; not checked against any record.",
+    "The map leaves out small rivers and tributaries, flash floods, flood defences and bridge decks; its cells are about 70 x 90 m. A road section with no row in flood.json is dry in this map, not known to be dry in a flood.",
+    "Licence of the map: copyright.txt of the dataset says CC BY 4.0, README.txt says ODbL 1.0; both are recorded in sources.json, the team to confirm.",
+    "RIVER RISE, Modelled from an Assumed premise: the dates rise-1m, rise-2m and rise-3m set the Yantra 1, 2 and 3 m above its usual level. The engine computes their water from elevation.json (requirement P4): the heights of the Copernicus DEM GLO-30 above the nearest river cell of the Yantra. flood.json has no rows for these dates.",
+    "LIMITS OF THE RIVER RISE: the Copernicus DEM GLO-30 is a SURFACE model (buildings, trees and bridge decks are in it) with 30 m cells and a vertical error of a few metres. Checked on 29 Nov 2026 against two real events it did NOT pass as a depth source: on Evros a depth from the elevation model found about half the deep road metres that the Copernicus rapid-mapping depth gives; on Tsarevo a river rise flooded the recorded closures together with 157 road pieces that nobody reported. The ladder shows which low stretches go under first as the river rises: a reproducible illustration, not a validated depth, not a forecast and not a return period. Only the Yantra is drawn, not its tributaries; flash floods, sewers and flood defences are not in it.",
+    "The river rises and the published flood map are two different things. A return period is a modelled flood of a stated yearly probability; a river rise of R m has no probability attached to it. Neither is a flood that happened.",
+    "COMPARED, Derived (29 Nov 2026): the ladder of river rises and the published 100-year flood mostly put deep water on different road sections. Counting the sections with 20 m or more of deep water in either, across the whole network a rise of 1, 2, 3, 4 or 5 m shares 4, 9, 15, 25 or 31 sections with the map, and at most 1.9 %, 5.8 %, 12.7 %, 21.2 % or 26.1 % of the map's 9,605 deep metres lie on sections that the rise also makes deep (an upper bound, counted per section). In the city box (25.29 to 25.35 E, 42.84 to 42.92 N) the share is at most 5.5 %, 19.5 %, 44.5 %, 68.8 % or 85.4 % of the map's 2,656 deep metres, but the rise that reaches 85.4 % (5 m) puts 11,426 deep metres on the roads there, four times the map's. In plain words: no rise matches the map, neither confirms the other, and no rise of the ladder stands for a return period. The ladder is an illustration, not validated.",
+    "OPTIONS ON EVERY DATE: options.json ties no option to a date, so the engine costs every option on every date, starting from that date's roads. On a flood or river-rise date the option 'No bridge closed' is the roads as the water leaves them, for one day; each other option closes its bridge on top of that date's water. No repair, duration or cost of a repair is stated for any date: none was given.",
+    "OPTIONS THAT COST THE SAME AS NO OPTION: on every flood and river-rise date, closing one of the seven bridges costs, on the counted road, the same as no option at all, with one exception: closing the Hemus bridge at the 10- and the 100-year flood (2,499 against 1,840 EUR a day). The reason: road I-5, Gabrovo - Shipka, is the only road with a traffic figure, so only a change on its fastest route moves the cost, and on these dates the water already closes these bridges or puts them in doubt (a bridge over modelled water counts as closed until it is checked), or has already pushed I-5 off them. An equal cost says nothing about what a bridge is worth to the streets of the town."
   ],
   "checks": [
     {
@@ -73,7 +210,12 @@
     },
     {
       "what": "Places that the recipe expects inside the study area",
-      "expected": ["Gabrovo", "Shipka", "Sevlievo", "Tryavna"],
+      "expected": [
+        "Gabrovo",
+        "Shipka",
+        "Sevlievo",
+        "Tryavna"
+      ],
       "missing": [],
       "label": "Observed",
       "source": "The place names of places.json (OpenStreetMap). A missing place is reported, never invented"

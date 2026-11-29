@@ -1,5 +1,5 @@
 {
- "contract_version": 1,
+ "contract_version": 6,
  "scenario": {
   "id": "worked-example",
   "name": "Worked example",
@@ -9,7 +9,8 @@
    {
     "id": "day-0",
     "label": "The day after the flood",
-    "state": "S0"
+    "state": "S0",
+    "state_all_unclear_open": "S7"
    }
   ],
   "main_town": "A",
@@ -92,6 +93,7 @@
    "kind": "given",
    "provider": "The team's worked example",
    "background_model": null,
+   "range_note": null,
    "label": "Assumed",
    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
   },
@@ -110,6 +112,7 @@
    "kind": "given",
    "provider": "The team's worked example",
    "background_model": null,
+   "range_note": null,
    "label": "Assumed",
    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
   },
@@ -128,19 +131,29 @@
    "kind": "given",
    "provider": "The team's worked example",
    "background_model": null,
+   "range_note": null,
    "label": "Assumed",
    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
   }
  ],
+ "gravity": null,
  "sections": [
   {
    "date": "day-0",
    "id": "X1",
    "name": "Road A - B (crossing X1)",
+   "locator": null,
    "depth_class": null,
    "flooded_m": 200,
    "bridge": false,
-   "importance": null,
+   "importance": "high",
+   "returns_if_reopened": {
+    "vehicles_per_day_with_no_route": 500,
+    "detour_cost_eur_per_day": -820.0,
+    "people_cut_off": 700,
+    "label": "Assumed",
+    "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+   },
    "label": "Assumed",
    "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
   },
@@ -148,10 +161,18 @@
    "date": "day-0",
    "id": "X2",
    "name": "Road A - C (crossing X2)",
+   "locator": null,
    "depth_class": null,
    "flooded_m": 120,
    "bridge": true,
-   "importance": null,
+   "importance": "medium",
+   "returns_if_reopened": {
+    "vehicles_per_day_with_no_route": 500,
+    "detour_cost_eur_per_day": -2370.0,
+    "people_cut_off": 700,
+    "label": "Assumed",
+    "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+   },
    "label": "Assumed",
    "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)"
   }
@@ -250,19 +271,48 @@
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
     "at_most": false,
+    "main_corridor": "AB",
     "extra_minutes_main_corridor": null,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null,
+    "lead_in_doubt": {
+     "people_firm": 0,
+     "people_in_doubt": 700,
+     "places": [
+      {
+       "name": "Village B",
+       "people": 400
+      },
+      {
+       "name": "Village C",
+       "people": 300
+      }
+     ],
+     "more_places": 0,
+     "unclear_sections": 1,
+     "reason": "700 of these people are cut off only while 1 bridge stays unchecked.",
+     "label": "Assumed",
+     "source": "Engine: the people cut off of this date's state (unclear road sections count as closed until a report arrives), counted again with every unclear section open and all else as it is; most likely values"
+    }
    },
    "sections": [
     {
      "date": "day-0",
      "id": "X1",
      "name": "Road A - B (crossing X1)",
+     "locator": null,
      "depth_class": null,
      "flooded_m": 200,
      "bridge": false,
-     "importance": null,
+     "importance": "high",
+     "returns_if_reopened": {
+      "vehicles_per_day_with_no_route": 500,
+      "detour_cost_eur_per_day": -820.0,
+      "people_cut_off": 700,
+      "label": "Assumed",
+      "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+     },
      "label": "Assumed",
      "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)",
      "status": "confirmed_closed",
@@ -272,10 +322,18 @@
      "date": "day-0",
      "id": "X2",
      "name": "Road A - C (crossing X2)",
+     "locator": null,
      "depth_class": null,
      "flooded_m": 120,
      "bridge": true,
-     "importance": null,
+     "importance": "medium",
+     "returns_if_reopened": {
+      "vehicles_per_day_with_no_route": 500,
+      "detour_cost_eur_per_day": -2370.0,
+      "people_cut_off": 700,
+      "label": "Assumed",
+      "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+     },
      "label": "Assumed",
      "source": "Made up for this example, so that X1 is closed and X2 is unclear (a bridge over the water)",
      "status": "unclear",
@@ -380,9 +438,11 @@
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
     "at_most": false,
+    "main_corridor": "AB",
     "extra_minutes_main_corridor": null,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": [
     {
@@ -506,9 +566,11 @@
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
     "at_most": false,
+    "main_corridor": "AB",
     "extra_minutes_main_corridor": 20.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": [
     {
@@ -632,9 +694,11 @@
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
     "at_most": false,
+    "main_corridor": "AB",
     "extra_minutes_main_corridor": 0.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": [
     {
@@ -758,9 +822,11 @@
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
     "at_most": false,
+    "main_corridor": "AB",
     "extra_minutes_main_corridor": 15.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": [
     {
@@ -884,9 +950,11 @@
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
     "at_most": false,
+    "main_corridor": "AB",
     "extra_minutes_main_corridor": 15.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": [
     {
@@ -990,9 +1058,11 @@
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
     "at_most": false,
+    "main_corridor": "AB",
     "extra_minutes_main_corridor": null,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": [
     {
@@ -1116,9 +1186,11 @@
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
     "at_most": false,
+    "main_corridor": "AB",
     "extra_minutes_main_corridor": 20.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": [
     {
@@ -1147,6 +1219,92 @@
   },
   {
    "id": "S8",
+   "name": "X1 closed, X2 confirmed closed",
+   "date": "day-0",
+   "corridors": [
+    {
+     "corridor": "AB",
+     "vehicles_per_day": 300,
+     "route": false,
+     "extra_minutes": null,
+     "extra_km": null,
+     "lost_time_eur": null,
+     "extra_km_eur": null,
+     "label": "Assumed",
+     "at_most": false,
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    },
+    {
+     "corridor": "AC",
+     "vehicles_per_day": 200,
+     "route": false,
+     "extra_minutes": null,
+     "extra_km": null,
+     "lost_time_eur": null,
+     "extra_km_eur": null,
+     "label": "Assumed",
+     "at_most": false,
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    },
+    {
+     "corridor": "BC",
+     "vehicles_per_day": 50,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "extra_km_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "label": "Assumed",
+     "at_most": false,
+     "source": "Engine: the vehicles (docs/spec/2026-11-28-technical-proposal-refined.md, section 6) x the extra time and distance on the network x the unit values in `inputs`"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": {
+     "likely": 0.0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "extra_km_eur": {
+     "likely": 0.0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "detour_cost_eur_per_day": {
+     "likely": 0.0,
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "vehicles_per_day_with_no_route": 500,
+    "people_cut_off": 700,
+    "output_exposed_eur_per_day": 21000,
+    "output_per_person_per_day_eur": 30,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
+    "main_corridor": "AB",
+    "extra_minutes_main_corridor": null,
+    "label": "Assumed",
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
+   },
+   "sections": null,
+   "places": null
+  },
+  {
+   "id": "S9",
    "name": "X1 closed, X2 confirmed open",
    "date": "day-0",
    "corridors": [
@@ -1242,15 +1400,17 @@
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
     "at_most": false,
+    "main_corridor": "AB",
     "extra_minutes_main_corridor": 20.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": null,
    "places": null
   },
   {
-   "id": "S9",
+   "id": "S10",
    "name": "X2 confirmed open",
    "date": "day-0",
    "corridors": [
@@ -1346,15 +1506,17 @@
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
     "at_most": false,
+    "main_corridor": "AB",
     "extra_minutes_main_corridor": 0.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": null,
    "places": null
   },
   {
-   "id": "S10",
+   "id": "S11",
    "name": "X1 slow, X2 confirmed open",
    "date": "day-0",
    "corridors": [
@@ -1450,9 +1612,11 @@
     "output_per_person_per_day_eur": 30,
     "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
     "at_most": false,
+    "main_corridor": "AB",
     "extra_minutes_main_corridor": 15.0,
     "label": "Assumed",
-    "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": null
    },
    "sections": null,
    "places": null
@@ -1503,10 +1667,12 @@
    "person_days_cut_off": 700,
    "output_exposed_eur": 21000,
    "avoided_eur_per_day": null,
-   "pays_for_itself_sentence": null,
+   "pays_for_itself_sentence": "No saving in euros is given: this action also changes how many vehicles have no route at all (450 fewer a day on average against leaving the roads as they are on this date), and those are counted, not priced.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
+   "modelled": null,
+   "starts_from_note": null,
    "rank": 1,
    "ranked_by": [
     "vehicle-days with no route",
@@ -1515,7 +1681,8 @@
    "ranks_ahead_of_share_pct": {
     "O1": 100.0,
     "O2": 100.0
-   }
+   },
+   "same_as": null
   },
   {
    "id": "O1",
@@ -1556,10 +1723,12 @@
    "person_days_cut_off": 2100,
    "output_exposed_eur": 63000,
    "avoided_eur_per_day": null,
-   "pays_for_itself_sentence": null,
+   "pays_for_itself_sentence": "No saving in euros is given: this action also changes how many vehicles have no route at all (333 fewer a day on average against leaving the roads as they are on this date), and those are counted, not priced.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
+   "modelled": null,
+   "starts_from_note": null,
    "rank": 2,
    "ranked_by": [
     "vehicle-days with no route",
@@ -1568,7 +1737,8 @@
    "ranks_ahead_of_share_pct": {
     "O3": 0.0,
     "O2": 100.0
-   }
+   },
+   "same_as": null
   },
   {
    "id": "O2",
@@ -1609,10 +1779,12 @@
    "person_days_cut_off": 4200,
    "output_exposed_eur": 126000,
    "avoided_eur_per_day": null,
-   "pays_for_itself_sentence": null,
+   "pays_for_itself_sentence": "No saving in euros is given: this action also changes how many vehicles have no route at all (167 fewer a day on average against leaving the roads as they are on this date), and those are counted, not priced.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
+   "modelled": null,
+   "starts_from_note": null,
    "rank": 3,
    "ranked_by": [
     "vehicle-days with no route",
@@ -1621,7 +1793,8 @@
    "ranks_ahead_of_share_pct": {
     "O3": 0.0,
     "O1": 0.0
-   }
+   },
+   "same_as": null
   }
  ],
  "check_first": [
@@ -1655,9 +1828,11 @@
      "output_per_person_per_day_eur": 30,
      "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
      "at_most": false,
+     "main_corridor": "AB",
      "extra_minutes_main_corridor": null,
      "label": "Assumed",
-     "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+     "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+     "modelled": null
     },
     "options": [
      {
@@ -1667,7 +1842,7 @@
       "steps": [
        {
         "name": "Build a temporary bypass at X1",
-        "state": "S1",
+        "state": "S8",
         "days": 1
        },
        {
@@ -1704,10 +1879,12 @@
       "person_days_cut_off": 700,
       "output_exposed_eur": 21000,
       "avoided_eur_per_day": null,
-      "pays_for_itself_sentence": null,
+      "pays_for_itself_sentence": "No saving in euros is given: this action also changes how many vehicles have no route at all (450 fewer a day on average against leaving the roads as they are on this date), and those are counted, not priced.",
       "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
+      "modelled": null,
+      "starts_from_note": null,
       "rank": 1,
       "ranked_by": [
        "vehicle-days with no route",
@@ -1716,7 +1893,8 @@
       "ranks_ahead_of_share_pct": {
        "O1": 100.0,
        "O2": 100.0
-      }
+      },
+      "same_as": null
      },
      {
       "id": "O1",
@@ -1725,7 +1903,7 @@
       "steps": [
        {
         "name": "Repair X2",
-        "state": "S1",
+        "state": "S8",
         "days": 3
        },
        {
@@ -1757,10 +1935,12 @@
       "person_days_cut_off": 2100,
       "output_exposed_eur": 63000,
       "avoided_eur_per_day": null,
-      "pays_for_itself_sentence": null,
+      "pays_for_itself_sentence": "No saving in euros is given: this action also changes how many vehicles have no route at all (333 fewer a day on average against leaving the roads as they are on this date), and those are counted, not priced.",
       "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
+      "modelled": null,
+      "starts_from_note": null,
       "rank": 2,
       "ranked_by": [
        "vehicle-days with no route",
@@ -1769,7 +1949,8 @@
       "ranks_ahead_of_share_pct": {
        "O3": 0.0,
        "O2": 100.0
-      }
+      },
+      "same_as": null
      },
      {
       "id": "O2",
@@ -1778,7 +1959,7 @@
       "steps": [
        {
         "name": "Repair X1",
-        "state": "S1",
+        "state": "S8",
         "days": 6
        },
        {
@@ -1810,10 +1991,12 @@
       "person_days_cut_off": 4200,
       "output_exposed_eur": 126000,
       "avoided_eur_per_day": null,
-      "pays_for_itself_sentence": null,
+      "pays_for_itself_sentence": "No saving in euros is given: this action also changes how many vehicles have no route at all (167 fewer a day on average against leaving the roads as they are on this date), and those are counted, not priced.",
       "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
+      "modelled": null,
+      "starts_from_note": null,
       "rank": 3,
       "ranked_by": [
        "vehicle-days with no route",
@@ -1822,7 +2005,8 @@
       "ranks_ahead_of_share_pct": {
        "O3": 0.0,
        "O1": 0.0
-      }
+      },
+      "same_as": null
      }
     ]
    },
@@ -1853,9 +2037,11 @@
      "output_per_person_per_day_eur": 30,
      "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
      "at_most": false,
+     "main_corridor": "AB",
      "extra_minutes_main_corridor": 20.0,
      "label": "Assumed",
-     "source": "Engine: the sum of the corridors of this state; the people of places.json; the output per person of the region"
+     "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+     "modelled": null
     },
     "options": [
      {
@@ -1865,17 +2051,17 @@
       "steps": [
        {
         "name": "Build a temporary bypass at X1",
-        "state": "S8",
+        "state": "S9",
         "days": 1
        },
        {
         "name": "Repair X2",
-        "state": "S10",
+        "state": "S11",
         "days": 3
        },
        {
         "name": "Repair X1",
-        "state": "S10",
+        "state": "S11",
         "days": 6
        }
       ],
@@ -1901,11 +2087,18 @@
       "vehicle_days_with_no_route": 0,
       "person_days_cut_off": 0,
       "output_exposed_eur": 0,
-      "avoided_eur_per_day": null,
-      "pays_for_itself_sentence": null,
+      "avoided_eur_per_day": {
+       "likely": 1323.0,
+       "p10": 1323.0,
+       "p50": 1323.0,
+       "p90": 1323.0
+      },
+      "pays_for_itself_sentence": "Saves 1,323 euros a day against leaving the roads as they are on this date. Over the 10 days of this option, a measure that costs less than 10 x 1,323 = 13,230 euros pays for itself.",
       "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
+      "modelled": null,
+      "starts_from_note": null,
       "rank": 1,
       "ranked_by": [
        "vehicle-days with no route",
@@ -1914,7 +2107,8 @@
       "ranks_ahead_of_share_pct": {
        "O2": 100.0,
        "O1": 100.0
-      }
+      },
+      "same_as": null
      },
      {
       "id": "O2",
@@ -1923,12 +2117,12 @@
       "steps": [
        {
         "name": "Repair X1",
-        "state": "S8",
+        "state": "S9",
         "days": 6
        },
        {
         "name": "Repair X2",
-        "state": "S9",
+        "state": "S10",
         "days": 3
        }
       ],
@@ -1954,11 +2148,18 @@
       "vehicle_days_with_no_route": 0,
       "person_days_cut_off": 0,
       "output_exposed_eur": 0,
-      "avoided_eur_per_day": null,
-      "pays_for_itself_sentence": null,
+      "avoided_eur_per_day": {
+       "likely": 790.0,
+       "p10": 790.0,
+       "p50": 790.0,
+       "p90": 790.0
+      },
+      "pays_for_itself_sentence": "Saves 790 euros a day against leaving the roads as they are on this date. Over the 9 days of this option, a measure that costs less than 9 x 790 = 7,110 euros pays for itself.",
       "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
+      "modelled": null,
+      "starts_from_note": null,
       "rank": 2,
       "ranked_by": [
        "vehicle-days with no route",
@@ -1967,7 +2168,8 @@
       "ranks_ahead_of_share_pct": {
        "O3": 0.0,
        "O1": 100.0
-      }
+      },
+      "same_as": null
      },
      {
       "id": "O1",
@@ -1976,12 +2178,12 @@
       "steps": [
        {
         "name": "Repair X2",
-        "state": "S8",
+        "state": "S9",
         "days": 3
        },
        {
         "name": "Repair X1",
-        "state": "S8",
+        "state": "S9",
         "days": 6
        }
       ],
@@ -2007,11 +2209,18 @@
       "vehicle_days_with_no_route": 0,
       "person_days_cut_off": 0,
       "output_exposed_eur": 0,
-      "avoided_eur_per_day": null,
-      "pays_for_itself_sentence": null,
+      "avoided_eur_per_day": {
+       "likely": 0.0,
+       "p10": 0.0,
+       "p50": 0.0,
+       "p90": 0.0
+      },
+      "pays_for_itself_sentence": "Changes no detour cost against leaving the roads as they are on this date.",
       "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
+      "modelled": null,
+      "starts_from_note": null,
       "rank": 3,
       "ranked_by": [
        "vehicle-days with no route",
@@ -2020,7 +2229,8 @@
       "ranks_ahead_of_share_pct": {
        "O3": 0.0,
        "O2": 0.0
-      }
+      },
+      "same_as": null
      }
     ]
    },
@@ -2038,7 +2248,13 @@
      "detour_cost_eur": 0.0
     }
    },
-   "sentence": "Checking Road A - C (crossing X2) changes the cost of the best plan (12,360 euros if closed, 10,470 euros if open) but not the choice: O3 is best either way.",
+   "if_closed_minus_if_open": {
+    "vehicles_per_day_with_no_route": 500,
+    "people_cut_off": 700,
+    "detour_cost_eur_per_day": -2370.0
+   },
+   "answer_changes_the_result": true,
+   "sentence": "Checking Road A - C (crossing X2) changes the cost of the best plan (12,360 euros if closed, 10,470 euros if open) and its vehicle-days with no route (500 if closed, 0 if open) but not the choice: \"Temporary X1, then X2, then repair X1\" is best either way.",
    "label": "Assumed",
    "source": "Engine: the same state and options costed twice, with this section closed and with it open"
   }
@@ -2060,8 +2276,72 @@
    ],
    "galileo_satellites": 7,
    "verdict": "accepted",
-   "verdict_reason": "Position error 8 m is below half the 8053 m to the nearest other candidate crossing"
+   "verdict_reason": "Position error 8 m is below half the 8053 m to the nearest other candidate crossing",
+   "galileo_sentence": null,
+   "galileo_limits": null,
+   "place": "Road A - B (crossing X1)",
+   "hdop_used": null,
+   "hdop_without_galileo": null,
+   "counts": null
   }
  ],
- "road_repair": null
+ "repair_order": null,
+ "road_repair": [
+  {
+   "date": "day-0",
+   "rows": [
+    {
+     "road_type": "secondary",
+     "sections": 1,
+     "flooded_m": {
+      "shallow": 50,
+      "deep": 150,
+      "depth_unknown": 0
+     },
+     "construction_cost_eur_per_km": {
+      "low": 500000,
+      "high": 1500000
+     },
+     "damage_at_most_eur_per_km": {
+      "low_flow": {
+       "shallow": 22500.0,
+       "deep_or_unknown": 75000.0
+      },
+      "high_flow": {
+       "shallow": 180000.0,
+       "deep_or_unknown": 525000.0
+      }
+     },
+     "curves": [
+      "C5",
+      "C6"
+     ],
+     "eur_at_most": 87750.0,
+     "eur_at_most_low_flow": 12375.0
+    }
+   ],
+   "total_eur_at_most": 87750.0,
+   "total_eur_at_most_low_flow": 12375.0,
+   "left_out": {
+    "bridge_sections": 1,
+    "bridge_m": 120,
+    "no_damage_type_sections": 0,
+    "no_damage_type_m": 0,
+    "mixed_type_sections": 0
+   },
+   "at_most": true,
+   "label": "Assumed",
+   "source": "Engine: flooded metres of flood.json by road type of network.json x the tables of van Ginkel et al. (2021), doi 10.5194/nhess-21-1011-2021 (CC BY 4.0): construction cost per km (supplement, Table S11), damage curves (Table 2; supplement, Table S13), road types (supplement, Table S3)",
+   "notes": [
+    "A ceiling, not an estimate: flood.json holds the metres below the depth limit, at or above it and of unknown depth, not the depth of each metre, so shallow metres take the share at the first tabulated depth at or above the limit and the others the share at the deepest tabulated depth (600 cm). No value is interpolated.",
+    "For river floods the article takes the damage to lie between its low-flow and high-flow curves, and its central figure is their average. eur_at_most uses the high-flow curve, the ceiling for a river flood; eur_at_most_low_flow uses the low-flow curve, the bottom of that range, and is a ceiling only if the water barely moved.",
+    "Flash floods in small steep catchments can move faster than the article's high-flow curve allows, and then the damage can pass eur_at_most (the article, section 4).",
+    "Prices are 2015 euros at the average level of the former EU-28. The article's scaling to a country by its real GDP per head is not applied.",
+    "The default number of lanes of each road type is assumed, because the network holds no lane count. More lanes cost more: 25 % per lane in the article.",
+    "For motorway and trunk the larger of the two road designs (with and without accessories such as lighting) is taken, because the network does not say whether a road has lighting.",
+    "Bridges are left out, as in the article. A section that holds a bridge is left out whole, its road metres too, because flood.json gives the metres of a section and not of each piece.",
+    "Direct damage to the road only, never added to the detour cost."
+   ]
+  }
+ ]
 }

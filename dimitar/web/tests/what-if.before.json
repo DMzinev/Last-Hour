@@ -1,0 +1,248 @@
+{
+ "plain": {
+  "actions": [],
+  "dates": {
+   "show": false,
+   "name": "Date",
+   "items": [
+    {
+     "id": "day-0",
+     "label": "The day after the flood",
+     "main": "The day after the flood",
+     "sub": "",
+     "chosen": true,
+     "action": {
+      "type": "choose_date",
+      "id": "day-0",
+      "keep": true
+     }
+    }
+   ]
+  },
+  "lead": {
+   "kind": "people",
+   "heading": "People cut off",
+   "meaning": "People in places with no route to the main town.",
+   "scope": "detour cost, one part of the indirect loss",
+   "label_name": "How we know it",
+   "calculated": true,
+   "no_calculation_text": "",
+   "value": {
+    "figure": true,
+    "computed": true,
+    "text": "700",
+    "unit": "people",
+    "full": "700 people",
+    "label": "Assumed",
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "title": "Assumed. Source: Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region"
+   },
+   "unit": "people",
+   "sentence": "The day after the flood.",
+   "range": null,
+   "range_text": "",
+   "modelled": {
+    "show": true,
+    "name": "Modelled estimate from the gravity model",
+    "value": {
+     "figure": true,
+     "computed": false,
+     "text": "not computed",
+     "unit": "",
+     "full": "not computed",
+     "label": null,
+     "source": null,
+     "title": "Not computed: the calculation gives no modelled estimate here."
+    },
+    "range_name": "low to high",
+    "range": {
+     "figure": true,
+     "computed": false,
+     "text": "not computed",
+     "unit": "",
+     "full": "not computed",
+     "label": null,
+     "source": null,
+     "title": "Not computed: the calculation gives no modelled estimate here."
+    },
+    "note": "An estimate from modelled traffic: never added to the counted figures and not used for the ranking."
+   }
+  },
+  "rests_on": {
+   "show": true,
+   "heading": "What this number rests on",
+   "notes": [
+    "1 road section is unclear and is counted as closed until a report arrives. An answer changes the numbers shown for this date: see \"Check first\"."
+   ]
+  }
+ },
+ "X2:open": {
+  "actions": [
+   {
+    "type": "answer_check_first",
+    "section": "X2",
+    "answer": "open"
+   }
+  ],
+  "dates": {
+   "show": false,
+   "name": "Date",
+   "items": [
+    {
+     "id": "day-0",
+     "label": "The day after the flood",
+     "main": "The day after the flood",
+     "sub": "",
+     "chosen": true,
+     "action": {
+      "type": "choose_date",
+      "id": "day-0",
+      "keep": true
+     }
+    }
+   ]
+  },
+  "lead": {
+   "kind": "cost",
+   "heading": "Detour cost per day",
+   "meaning": "The lost time and the extra kilometres of the traffic on the roads that are cut.",
+   "scope": "detour cost, one part of the indirect loss",
+   "label_name": "How we know it",
+   "calculated": true,
+   "no_calculation_text": "",
+   "value": {
+    "figure": true,
+    "computed": true,
+    "text": "2,370",
+    "unit": "EUR per day",
+    "full": "2,370 EUR per day",
+    "label": "Assumed",
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "title": "Assumed. Source: Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region"
+   },
+   "unit": "EUR per day",
+   "range": {
+    "figure": true,
+    "computed": true,
+    "text": "2,370 to 2,370",
+    "unit": "EUR per day",
+    "full": "2,370 to 2,370 EUR per day",
+    "label": "Assumed",
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "title": "Assumed. Source: Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region"
+   },
+   "range_text": "Low to high: 2,370 to 2,370 EUR per day",
+   "modelled": {
+    "show": true,
+    "name": "Modelled estimate from the gravity model",
+    "value": {
+     "figure": true,
+     "computed": false,
+     "text": "not computed",
+     "unit": "",
+     "full": "not computed",
+     "label": null,
+     "source": null,
+     "title": "Not computed: the calculation gives no modelled estimate here."
+    },
+    "range_name": "low to high",
+    "range": {
+     "figure": true,
+     "computed": false,
+     "text": "not computed",
+     "unit": "",
+     "full": "not computed",
+     "label": null,
+     "source": null,
+     "title": "Not computed: the calculation gives no modelled estimate here."
+    },
+    "note": "An estimate from modelled traffic: never added to the counted figures and not used for the ranking."
+   }
+  },
+  "rests_on": {
+   "show": false,
+   "heading": "What this number rests on",
+   "notes": []
+  }
+ },
+ "X2:closed": {
+  "actions": [
+   {
+    "type": "answer_check_first",
+    "section": "X2",
+    "answer": "closed"
+   }
+  ],
+  "dates": {
+   "show": false,
+   "name": "Date",
+   "items": [
+    {
+     "id": "day-0",
+     "label": "The day after the flood",
+     "main": "The day after the flood",
+     "sub": "",
+     "chosen": true,
+     "action": {
+      "type": "choose_date",
+      "id": "day-0",
+      "keep": true
+     }
+    }
+   ]
+  },
+  "lead": {
+   "kind": "people",
+   "heading": "People cut off",
+   "meaning": "People in places with no route to the main town.",
+   "scope": "detour cost, one part of the indirect loss",
+   "label_name": "How we know it",
+   "calculated": true,
+   "no_calculation_text": "",
+   "value": {
+    "figure": true,
+    "computed": true,
+    "text": "700",
+    "unit": "people",
+    "full": "700 people",
+    "label": "Assumed",
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "title": "Assumed. Source: Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region"
+   },
+   "unit": "people",
+   "range": null,
+   "range_text": "",
+   "modelled": {
+    "show": true,
+    "name": "Modelled estimate from the gravity model",
+    "value": {
+     "figure": true,
+     "computed": false,
+     "text": "not computed",
+     "unit": "",
+     "full": "not computed",
+     "label": null,
+     "source": null,
+     "title": "Not computed: the calculation gives no modelled estimate here."
+    },
+    "range_name": "low to high",
+    "range": {
+     "figure": true,
+     "computed": false,
+     "text": "not computed",
+     "unit": "",
+     "full": "not computed",
+     "label": null,
+     "source": null,
+     "title": "Not computed: the calculation gives no modelled estimate here."
+    },
+    "note": "An estimate from modelled traffic: never added to the counted figures and not used for the ranking."
+   }
+  },
+  "rests_on": {
+   "show": false,
+   "heading": "What this number rests on",
+   "notes": []
+  }
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "about": "Unit values for scenarios in Bulgaria (Tsarevo 2023, Gabrovo hypothetical). Each range has a published source; the most likely value inside a range is our stated convention (decision 024). Values from docs/spec/2026-11-28-final-idea.md, section of the inputs.",
+ "value_of_time_eur_per_person_hour": {
+  "low": 3.0,
+  "likely": 5.8,
+  "high": 8.5,
+  "label": "Assumed",
+  "source": "Low and high: EU handbook on the external costs of transport, table 87, Bulgaria, inter-urban trips by car, personal and commuting-business, 2016 prices (decision 014). Most likely: the midpoint, our convention"
+ },
+ "cost_per_km_eur_per_car": {
+  "low": 0.129,
+  "likely": 0.155,
+  "high": 0.155,
+  "label": "Assumed",
+  "source": "Fuel plus other running costs per car-km for 2015 (0.129) and 2020 (0.155): Gabrovo - Shipka transport report, table 7.4. A Bulgarian figure. Most likely: the later year, our convention"
+ },
+ "people_per_car": {
+  "low": 1.7,
+  "likely": 1.7,
+  "high": 1.7,
+  "label": "Assumed",
+  "source": "EU handbook on the external costs of transport, table 94, EU28 average occupancy. Taken for our areas: our assumption"
+ },
+ "slow_speed_kmh": {
+  "low": 20,
+  "likely": 20,
+  "high": 20,
+  "label": "Assumed",
+  "source": "docs/SPEC.md, requirement P3: the speed on a slow section, an assumption said on the page"
+ },
+ "depth_limit_m": {
+  "low": 0.3,
+  "likely": 0.3,
+  "high": 0.3,
+  "label": "Assumed",
+  "source": "docs/SPEC.md, requirement P3; the limit of Pregnolato et al. 2017 (found through a search summary, not opened)"
+ },
+ "car_trips_per_resident_per_day": {
+  "low": 0.2715,
+  "likely": 0.2715,
+  "high": 0.2715,
+  "label": "Modelled",
+  "source": "Car trips between zones of Bulgaria's national transport model, 2008: 1,329,144 vehicles in a 12-hour weekday (Gabrovo - Shipka report, AECOM 2012, table 4.1), x 480/365 for a 24-hour average day (its annualisation factor, p. 120, from CRLB counts of June 2005), / 6,437,360 people of Bulgaria on 1 Jan 2025 (Eurostat demo_pjan, read 28 Nov 2026; the latest year, Ivan's choice in chat). Trips inside one model zone are not in the table, so the rate leaves out short trips between neighbouring villages."
+ },
+ "mean_trip_km": {
+  "low": 10.2,
+  "likely": 18.9,
+  "high": 27.8,
+  "label": "Modelled",
+  "source": "Average person trip length by car in Bulgaria, 2008: commuting 10.2, all purposes 18.9, leisure 27.8 km (Gabrovo - Shipka report, AECOM 2012, table 4.1). Low and high are the shortest and longest purpose, our convention for the range. The gravity model's distance parameter is fitted so that its mean trip equals this value."
+ },
+ "repeats": 1000,
+ "seed": 20261128
+}

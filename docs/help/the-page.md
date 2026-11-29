@@ -4,6 +4,7 @@
 - The words below are the page's own: they are kept in `dimitar/web/js/viewstate.js` (`TEXT.helpItems`, `TEXT.helpFolder`, `TEXT.helpRecords`), and a test checks that the buttons they name exist. Change them there, then copy them here.
 - To open the page: open `dimitar/web/index.html` from disk, or run `python -X utf8 dimitar/serve.py` in the top folder of the repository and open `http://localhost:8766/`. That small server tells the browser to keep no copy, so a reload always shows the files as they are; Python's own `http.server` does not, and a browser then shows an older copy of the page for a while.
 - The tabs of the page: "Now", "Check first" (a scenario with a result), "Options", "Records" (a scenario without a results file), "Numbers and sources", "Help".
+- The fuller help, with the menu bar, the modelled line, the notes on what an option leaves out and the business calculator, is [`README.md`](README.md) in this folder.
 
 ## What the page shows
 
@@ -27,7 +28,7 @@ A name that the map data give only in Greek or Cyrillic letters is also shown in
 
 ## Now
 
-The number that leads is the people cut off when there are any, otherwise the detour cost per day. "At most" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road: read the number as a worst case, not as a proven ceiling. "Low to high" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below "low" and 1 in 10 exceeds "high".
+The number that leads is the people cut off when there are any, otherwise the detour cost per day. "At most" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. "Low to high" is a range: the calculation is run many times with different values of the uncertain inputs; 1 run in 10 falls below "low" and 1 in 10 above "high".
 
 ## What the number rests on
 
@@ -35,11 +36,11 @@ Under the lead number, "What this number rests on" says in plain words what make
 
 ## Check first
 
-The roads whose status is unclear. Each is counted as closed until a report arrives. "Confirmed open" or "Confirmed closed" switches the whole page to the result that the calculation prepared for that answer. The sections whose answer changes a number shown stand first. One answer is kept at a time, and "Take the answer back" returns to the result of the date. "Show on the map" marks the road. While an answer is on show, a line under the tabs says so, and the strip of dates keeps every date as the file gives it. An answer on this page is not a field report.
+The roads whose status is unclear. Each is counted as closed until a report arrives. "Confirmed open" or "Confirmed closed" switches the whole page to the result that the calculation prepared for that answer. The road sections whose answer changes a number shown stand first. One answer is kept at a time, and "Take the answer back" returns to the result of the date. "Show on the map" marks the road. While an answer is on show, a line under the tabs says so, and the strip of dates keeps every date as the calculation gives it. An answer on this page is not a field report.
 
 ## Options
 
-The options stand in the order the calculation gave them: fewest vehicle-days with no route first, then lowest detour cost. Press the name of an option to see its steps. The two bars of an option count different things and are never added.
+The options stand in the order the calculation gave them, best first: fewest vehicles with no route, then lowest detour cost. Press the name of an option to see its steps. The two bars of an option count different things and are never added.
 
 ## Numbers and sources
 
@@ -51,20 +52,20 @@ Every number says how we know it. Observed: seen or measured. Derived: computed 
 
 ## What the page does not do
 
-It computes nothing: every number is read from a results file made by the calculation. "Not computed" means that the file holds no value; it never means zero. A scenario without a results file shows its map, its records and its options, and no cost.
+It computes nothing: every number is read from the results of the calculation. "Not computed" means that the calculation gives no value; it never means zero. A scenario that has not been through the calculation shows its map, its records and its options, and no cost.
 
 ## For a business
 
-The link at the top right opens the business calculator, a page of its own, where a business enters its own figures. It opens when this page is opened from the folder of the repository.
+The link at the top right opens the business calculator, a page of its own, where a business enters its own figures. It opens when this page is opened from the project folder.
 
-## A scenario without a result (Gabrovo, Tsarevo)
+## A scenario without a result
 
-Such a scenario is shown from its folder. It has no tab "Check first"; these parts of the help read differently:
+Such a scenario is shown from its folder. (None of the three scenarios of the packed data is in this case today.) It has no tab "Check first"; these parts of the help read differently:
 
 - **The map.** A line is a road. A road has no status until a record gives it one; the legend under the map (open "Legend") names each kind of line. A ring marks the place of a record. Press a marked road, or the ring on it, to read under the map what the record says; a larger dashed ring then marks the road you picked. The buttons + and - zoom; with a mouse the map can be dragged.
-- **Now.** This scenario has no result of the calculation yet. The page shows what the folder of the scenario holds for the chosen date, and no cost.
-- **Options.** The options of the scenario as its folder states them, each with its steps. No calculation has run for them, so they are not ranked and carry no cost on this page.
-- **Numbers and sources.** The sources of the data of the scenario and, where its folder has them, the traffic of its corridors or its traffic counts. Point at any number on the page to read its label and its source.
+- **Now.** This scenario has no result of the calculation yet. The page shows what the scenario holds for the chosen date, and no cost.
+- **Options.** The options of the scenario as it states them, each with its steps. No calculation has run for them, so they are not ranked and carry no cost on this page.
+- **Numbers and sources.** The sources of the data of the scenario and, where it has them, the traffic of its corridors or its traffic counts. Point at any number on the page to read its label and its source.
 - **Records.** The closure records and the field reports of the scenario: what each says, where and when it holds, and its source. A record placed on a road gives that road its status on the map.
 
 ## Limits of this help

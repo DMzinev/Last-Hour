@@ -26,5 +26,13 @@ form of the two agreements of `docs/SPEC.md`, section 4. **All its numbers are A
   computed yet is `null`.
 - The engine's first test: reading `worked-example/` must give the numbers of `worked-example.results.json`.
 - The page's first test: `worked-example.results.json` goes in, the prepared screen comes out.
+- **What-if river rise (requirement P4):** the example has no `elevation.json` and no date with `what_if`, so its
+  results are unchanged by them. A copy with both is built in `ivan/tests/test_engine_elevation.py`; the form of
+  the file and of the date block is in `docs/SPEC.md`, section 4.3. A what-if date's `what_if` block is copied into
+  `scenario.dates` of the results like every other field of a date, so `contract_version` was not raised.
+- **Water products read by the engine (requirement P5):** the example names no `water` products on any date, so
+  its results are unchanged. A copy with a fake product is built in `ivan/tests/test_sources_wiring.py`; the form of
+  the date's `water` block and of the data folder is in `docs/SPEC.md`, section 4.3. The block is copied into
+  `scenario.dates` of the results like every other field of a date, so `contract_version` was not raised.
 - **After both yeses of task T1c the form is frozen:** fields are only added, never renamed or removed, and each
   addition raises `contract_version`.

@@ -1,0 +1,3685 @@
+{
+ "contract_version": 6,
+ "scenario": {
+  "id": "tsarevo-2023",
+  "name": "Tsarevo 2023",
+  "kind": "real",
+  "banner": "Real event",
+  "dates": [
+   {
+    "id": "2023-09-05",
+    "label": "5 Sep 2023, the day of the flood",
+    "what": "Every closure that the file of records reports for 5 Sep 2023, taken together. The hours that the pages state for them lie between 10:48 and about 13:00; for the state bridge no hour was found. So this is that day as a whole, not a measured moment.",
+    "records_that_hold": [
+     "state-bridge-km-1-653",
+     "veleka-bridge-sinemorets"
+    ],
+    "closed_but_not_placed": [
+     "primorsko-tsarevo-karaagach",
+     "fazanovo-road",
+     "brodilovo-road",
+     "vasiliko-municipal-bridge"
+    ],
+    "water": [
+     {
+      "source": "gfm",
+      "use": "evidence",
+      "pass": "8 Sep 2023, 04:21 to 04:22 UTC",
+      "flood": [
+       "gfm_tif/ENSEMBLE_FLOOD_20230908T042154_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230908T042219_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230908T042244_VV_EU020M_E060N009T3.tif"
+      ],
+      "exclusion": [
+       "gfm_tif/EXCLUSION_LAYER_20230908T042154_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230908T042219_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230908T042244_VV_EU020M_E060N009T3.tif"
+      ]
+     },
+     {
+      "source": "gfm",
+      "use": "evidence",
+      "pass": "9 Sep 2023, 16:08 to 16:09 UTC",
+      "flood": [
+       "gfm_tif/ENSEMBLE_FLOOD_20230909T160841_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230909T160906_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230909T160931_VV_EU020M_E060N009T3.tif"
+      ],
+      "exclusion": [
+       "gfm_tif/EXCLUSION_LAYER_20230909T160841_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230909T160906_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230909T160931_VV_EU020M_E060N009T3.tif"
+      ]
+     }
+    ],
+    "state": "S0",
+    "water_evidence": {
+     "sentences": [
+      "The Global Flood Monitoring pass of 8 Sep 2023, 04:21 to 04:22 UTC shows water on no road of the map and judges none of it dry, so it says nothing about the roads. It is shown as evidence only: it changes no figure.",
+      "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC, saw water on no road section that the calculation counts as open. This pass is shown as evidence only: it changes no figure.",
+      "It gives no verdict on 385 km of the 436 km of road with a line on the map."
+     ],
+     "label": "Derived",
+     "source": "Engine: what the products of this date showed, measured along the road lines of map.json: Copernicus Global Flood Monitoring, one Sentinel-1 pass: flood ENSEMBLE_FLOOD_20230908T042154_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230908T042219_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230908T042244_VV_EU020M_E060N009T3.tif; exclusion EXCLUSION_LAYER_20230908T042154_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230908T042219_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230908T042244_VV_EU020M_E060N009T3.tif (water seen on the radar image, Observed; no depth); Copernicus Global Flood Monitoring, one Sentinel-1 pass: flood ENSEMBLE_FLOOD_20230909T160841_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230909T160906_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230909T160931_VV_EU020M_E060N009T3.tif; exclusion EXCLUSION_LAYER_20230909T160841_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230909T160906_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230909T160931_VV_EU020M_E060N009T3.tif (water seen on the radar image, Observed; no depth)",
+     "road_km": {
+      "total": 436.2,
+      "seen_dry": 0.0,
+      "seen_wet": 0.0,
+      "not_judged": 436.2
+     },
+     "passes": [
+      {
+       "name": "The Global Flood Monitoring pass of 8 Sep 2023, 04:21 to 04:22 UTC",
+       "road_km": {
+        "total": 436.2,
+        "seen_dry": 0.0,
+        "seen_wet": 0.0,
+        "not_judged": 436.2
+       }
+      },
+      {
+       "name": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC",
+       "road_km": {
+        "total": 436.2,
+        "seen_dry": 51.2,
+        "seen_wet": 0.0,
+        "not_judged": 385.0
+       }
+      }
+     ]
+    }
+   },
+   {
+    "id": "2023-09-07",
+    "label": "From 7 Sep 2023 until the temporary crossing opened on 27 Sep 2023",
+    "what": "The period after the first two days: the state bridge is closed and traffic uses the detour over municipal streets. The file of records says the road at Sinemorets and the road to Fazanovo reopened on 6 Sep 2023, and the road Primorsko - Tsarevo was reported open in all its parts early on 6 Sep 2023. The municipal bridge to the Vasiliko quarter counts as closed in this period: the file of records has it destroyed on 5 Sep 2023 and its rebuilt bridge opened between 14 Jun 2024 and 5 Sep 2024. The facts file adds two things that the record does not cite: on the morning of 7 Sep 2023 the two municipal bridges inside Tsarevo stayed closed (F34), and a temporary bridge at the mouth of the Cherna river existed at some time, its opening day not found (F40).",
+    "state_not_stated": [
+     "brodilovo-road",
+     "nestinarka-campsite-bridge"
+    ],
+    "state_not_stated_note": "The road to Brodilovo: no page says when it reopened; the route through Brodilovo was in use as a detour on 6 Sep 2023. The bridge at the Nestinarka campsite: patched on 6 Sep 2023, and on 7 Sep 2023 cars crossed it one at a time (F37), so it is open at the start of the period. A later closure is reported on 23 Nov 2023 and its day is not stated (F38), so the state of this bridge for the rest of the period is not stated. The road bulletins still list the detour over the municipal streets on 8 Oct 2023 (F04): that is a state of the bulletin, not a date of the bridge.",
+    "records_that_hold": [
+     "state-bridge-km-1-653"
+    ],
+    "closed_but_not_placed": [
+     "vasiliko-municipal-bridge"
+    ],
+    "water": [
+     {
+      "source": "gfm",
+      "use": "evidence",
+      "pass": "8 Sep 2023, 04:21 to 04:22 UTC",
+      "flood": [
+       "gfm_tif/ENSEMBLE_FLOOD_20230908T042154_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230908T042219_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230908T042244_VV_EU020M_E060N009T3.tif"
+      ],
+      "exclusion": [
+       "gfm_tif/EXCLUSION_LAYER_20230908T042154_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230908T042219_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230908T042244_VV_EU020M_E060N009T3.tif"
+      ]
+     },
+     {
+      "source": "gfm",
+      "use": "evidence",
+      "pass": "9 Sep 2023, 16:08 to 16:09 UTC",
+      "flood": [
+       "gfm_tif/ENSEMBLE_FLOOD_20230909T160841_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230909T160906_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230909T160931_VV_EU020M_E060N009T3.tif"
+      ],
+      "exclusion": [
+       "gfm_tif/EXCLUSION_LAYER_20230909T160841_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230909T160906_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230909T160931_VV_EU020M_E060N009T3.tif"
+      ]
+     }
+    ],
+    "state": "S3",
+    "water_evidence": {
+     "sentences": [
+      "The Global Flood Monitoring pass of 8 Sep 2023, 04:21 to 04:22 UTC shows water on no road of the map and judges none of it dry, so it says nothing about the roads. It is shown as evidence only: it changes no figure.",
+      "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC, saw water on no road section that the calculation counts as open. This pass is shown as evidence only: it changes no figure.",
+      "It gives no verdict on 385 km of the 436 km of road with a line on the map."
+     ],
+     "label": "Derived",
+     "source": "Engine: what the products of this date showed, measured along the road lines of map.json: Copernicus Global Flood Monitoring, one Sentinel-1 pass: flood ENSEMBLE_FLOOD_20230908T042154_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230908T042219_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230908T042244_VV_EU020M_E060N009T3.tif; exclusion EXCLUSION_LAYER_20230908T042154_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230908T042219_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230908T042244_VV_EU020M_E060N009T3.tif (water seen on the radar image, Observed; no depth); Copernicus Global Flood Monitoring, one Sentinel-1 pass: flood ENSEMBLE_FLOOD_20230909T160841_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230909T160906_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230909T160931_VV_EU020M_E060N009T3.tif; exclusion EXCLUSION_LAYER_20230909T160841_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230909T160906_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230909T160931_VV_EU020M_E060N009T3.tif (water seen on the radar image, Observed; no depth)",
+     "road_km": {
+      "total": 436.2,
+      "seen_dry": 0.0,
+      "seen_wet": 0.0,
+      "not_judged": 436.2
+     },
+     "passes": [
+      {
+       "name": "The Global Flood Monitoring pass of 8 Sep 2023, 04:21 to 04:22 UTC",
+       "road_km": {
+        "total": 436.2,
+        "seen_dry": 0.0,
+        "seen_wet": 0.0,
+        "not_judged": 436.2
+       }
+      },
+      {
+       "name": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC",
+       "road_km": {
+        "total": 436.2,
+        "seen_dry": 51.2,
+        "seen_wet": 0.0,
+        "not_judged": 385.0
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "main_town": "node-273488674",
+  "region": {
+   "code": "BG341",
+   "name": "Burgas",
+   "output_per_person_per_day_eur": 27.23,
+   "year": 2023,
+   "gross_value_added_million_eur": 3791.8,
+   "population_thousand": 381.52,
+   "days_per_year": 365,
+   "label": "Derived",
+   "source": "Eurostat regional accounts, NUTS 3 region BG341 (Burgas), 2023: gross value added at basic prices, current prices, 3,791.8 million euros (table nama_10r_3gva) divided by the average annual population, 381.52 thousand persons (table nama_10r_3popgdp), divided by 365 (one year). Both tables were downloaded by the teammate on 28 Nov 2026 and are kept in docs/experiments/data/; the two figures were read from those files by us on 28 Nov 2026. docs/SPEC.md, requirement D10, states 27.2 euros for the same year. The flood was in 2023, the year of the figures"
+  }
+ },
+ "inputs": {
+  "value_of_time_eur_per_person_hour": {
+   "low": 3.0,
+   "likely": 5.8,
+   "high": 8.5,
+   "label": "Assumed",
+   "source": "Low and high: EU handbook on the external costs of transport, table 87, Bulgaria, inter-urban trips by car, personal and commuting-business, 2016 prices (decision 014). Most likely: the midpoint, our convention"
+  },
+  "cost_per_km_eur_per_car": {
+   "low": 0.129,
+   "likely": 0.155,
+   "high": 0.155,
+   "label": "Assumed",
+   "source": "Fuel plus other running costs per car-km for 2015 (0.129) and 2020 (0.155): Gabrovo - Shipka transport report, table 7.4. A Bulgarian figure. Most likely: the later year, our convention"
+  },
+  "people_per_car": {
+   "low": 1.7,
+   "likely": 1.7,
+   "high": 1.7,
+   "label": "Assumed",
+   "source": "EU handbook on the external costs of transport, table 94, EU28 average occupancy. Taken for our areas: our assumption"
+  },
+  "slow_speed_kmh": {
+   "low": 20,
+   "likely": 20,
+   "high": 20,
+   "label": "Assumed",
+   "source": "docs/SPEC.md, requirement P3: the speed on a slow section, an assumption said on the page"
+  },
+  "depth_limit_m": {
+   "low": 0.3,
+   "likely": 0.3,
+   "high": 0.3,
+   "label": "Assumed",
+   "source": "docs/SPEC.md, requirement P3; the limit of Pregnolato et al. 2017 (found through a search summary, not opened)"
+  },
+  "car_trips_per_resident_per_day": {
+   "low": 0.2715,
+   "likely": 0.2715,
+   "high": 0.2715,
+   "label": "Modelled",
+   "source": "Car trips between zones of Bulgaria's national transport model, 2008: 1,329,144 vehicles in a 12-hour weekday (Gabrovo - Shipka report, AECOM 2012, table 4.1), x 480/365 for a 24-hour average day (its annualisation factor, p. 120, from CRLB counts of June 2005), / 6,437,360 people of Bulgaria on 1 Jan 2025 (Eurostat demo_pjan, read 28 Nov 2026; the latest year, Ivan's choice in chat). Trips inside one model zone are not in the table, so the rate leaves out short trips between neighbouring villages."
+  },
+  "mean_trip_km": {
+   "low": 10.2,
+   "likely": 18.9,
+   "high": 27.8,
+   "label": "Modelled",
+   "source": "Average person trip length by car in Bulgaria, 2008: commuting 10.2, all purposes 18.9, leisure 27.8 km (Gabrovo - Shipka report, AECOM 2012, table 4.1). Low and high are the shortest and longest purpose, our convention for the range. The gravity model's distance parameter is fitted so that its mean trip equals this value."
+  }
+ },
+ "sources": [
+  {
+   "what": "Closure records and dated facts: 58 facts read from named pages of the road agency, the government and news sites",
+   "provider": "The pages named in the file, each with its address and date",
+   "address": "dimitar/data/recipes/tsarevo-2023.facts.json lists the address of every page (ids F00 to F57)",
+   "licence": "Each page's own terms; only facts and dates are taken, and each is given with its page",
+   "downloaded": "2026-11-28",
+   "checksum": "d81b066d246361b6c628194e16c30fb9f9bf3a7a9077968d35e2d88e243b1ef9",
+   "checksum_kind": "SHA-256",
+   "checksum_of": "tsarevo-2023.facts.json",
+   "note": "The checksum is of our file of facts, not of the pages: a page can change, so the file records what was read on that day. No person has read the pages again."
+  },
+  {
+   "what": "Roads, bridges, places and their population tags of the study area",
+   "provider": "OpenStreetMap contributors",
+   "address": "The Overpass service of OpenStreetMap, asked through the road library OSMnx; the address of the server that answered is to verify",
+   "licence": "Open Database License (ODbL) 1.0; the source must be named: © OpenStreetMap contributors",
+   "downloaded": "2026-11-28",
+   "checksum": "5da8b8a3cc414a97209e852243d7c16d3e719bc1fd2327a842f0003025c93b01",
+   "checksum_kind": "SHA-256",
+   "checksum_of": "31 downloaded answers: the SHA-256 of the list of their checksums and names, sorted by name",
+   "note": "The map is that of 28 Nov 2026, not of September 2023: bridges built since the flood are on it. The map changes every day, so the checksum identifies our copy, not the map. The copy also holds the answers for the Evros area."
+  },
+  {
+   "what": "Traffic on road II-99, Chernomorets - Primorsko: 10,000 to 15,000 vehicles a day (an upper limit only)",
+   "provider": "Bulgarian Road Infrastructure Agency, automatic counters, in a news report of 28 Aug 2014",
+   "address": "https://news.bg/economics/api-predstavi-sistema-za-avtomatichno-prebroyavane-na-trafika.html",
+   "licence": "to verify",
+   "downloaded": null,
+   "checksum": null,
+   "checksum_kind": null,
+   "checksum_of": null,
+   "note": "A news report of 28 Aug 2014 on the road agency's automatic counters: test counts, with no period and no method stated (fact F53 of tsarevo-2023.facts.json; decision 018). Opened by the teammate and by the fact-checking run of 28 Nov 2026; no person of the data work has read it. No copy of the page is kept: no checksum. The raw file is not in our hands: no checksum"
+  },
+  {
+   "what": "Gross value added by NUTS 3 region, Eurostat table nama_10r_3gva",
+   "provider": "Eurostat",
+   "address": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3gva?format=JSON&lang=EN&geo=EL511&geo=BG341&geo=BG322&nace_r2=TOTAL&sinceTimePeriod=2020",
+   "licence": "to verify (Eurostat's reuse terms were not opened)",
+   "downloaded": "2026-11-28",
+   "checksum": "21d2f24e1f89e944e9e9e70a91d76dea3b45b30f69bb1c41fc97909ff910b418",
+   "checksum_kind": "SHA-256",
+   "checksum_of": "eurostat-nama_10r_3gva.json",
+   "note": "Downloaded by the teammate; address, date and checksum as in docs/experiments/data/sources.json. The checksum was computed again here and is the same."
+  },
+  {
+   "what": "Average annual population by NUTS 3 region, Eurostat table nama_10r_3popgdp",
+   "provider": "Eurostat",
+   "address": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3popgdp?format=JSON&lang=EN&geo=EL511&geo=BG341&geo=BG322&unit=THS&lastTimePeriod=3",
+   "licence": "to verify (Eurostat's reuse terms were not opened)",
+   "downloaded": "2026-11-28",
+   "checksum": "5b329e4781f618064c93ca34fbf999164a716d223a8aacaa5d46064e0e1744f6",
+   "checksum_kind": "SHA-256",
+   "checksum_of": "eurostat-nama_10r_3popgdp.json",
+   "note": "Downloaded by the teammate; address, date and checksum as in docs/experiments/data/sources.json. The checksum was computed again here and is the same."
+  },
+  {
+   "what": "Water seen on the first Sentinel-1 passes after the flood, 8 and 9 Sep 2023: Copernicus Global Flood Monitoring (GFM), ensemble flood extent and exclusion layer, 2 passes",
+   "provider": "Copernicus Global Flood Monitoring (GFM); catalogue and files served by EODC GmbH, Vienna, which the catalogue names as the processing facility (GFM v3.1.0)",
+   "address": "https://stac.eodc.eu/api/v1/collections/GFM (catalogue); the files from https://data.eodc.eu/collections/GFM_ARCHIVE/ (layers flood_extent and exclusion_layer)",
+   "licence": "to verify (docs/stack.md: licence and terms of GFM data to verify)",
+   "downloaded": "2026-11-28",
+   "checksum": "27dafa46ef12062c694e9de960a377103afd7bd47107e786d0079eec9c46b545",
+   "checksum_kind": "SHA-256",
+   "checksum_of": "12 downloaded files named in scenario.json: the SHA-256 of the list of their checksums and names, sorted by name",
+   "note": "Shown as evidence only: it changes no road status and no figure (decision 044). The closures of this folder come from the records. No Sentinel-1 pass covers 5 to 7 Sep 2023; these are the first two after the flood, so they show the days after, not the dates themselves. The 8 Sep pass has no value on any road. The date of download is read from the time stamp of the files."
+  }
+ ],
+ "traffic": [
+  {
+   "corridor": "road-iii-9901-tsarevo-ahtopol",
+   "from": "node-273488674",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": null,
+    "low": null,
+    "high": null
+   },
+   "vehicle_classes": null,
+   "year": null,
+   "month": null,
+   "kind": "unknown",
+   "provider": null,
+   "background_model": null,
+   "from_name": "Tsarevo",
+   "to_name": "Ahtopol",
+   "road": "III-9901",
+   "range_note": "No traffic count and no transport study of this road was found, so it has no traffic figure and its detour is not priced in euros. On the map of 28 Nov 2026 the fastest route between its two ends does not cross the destroyed bridge, so this road shows no extra minutes and no extra kilometres when the bridge is closed; the routes that do cross it are listed with the scenario's checks. A count of road III-9901 must not be put on these two ends without looking at that",
+   "label": "Observed",
+   "source": "tsarevo-2023.closure-records.json, record 'state-bridge-km-1-653' for the road and its places; no traffic source"
+  },
+  {
+   "from": "node-273488674",
+   "to": "node-273877176",
+   "vehicles_per_day": {
+    "value": 19.705138,
+    "low": 1.447428,
+    "high": 19.705138
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273488674-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273488674",
+   "to": "node-273880326",
+   "vehicles_per_day": {
+    "value": 116.375131,
+    "low": 29.005776,
+    "high": 116.375131
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273488674-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273488674",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 85.492428,
+    "low": 85.492428,
+    "high": 222.412214
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273488674-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273488674",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 80.361438,
+    "low": 80.361438,
+    "high": 114.028562
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273488674-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273488674",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 413.540904,
+    "low": 398.131685,
+    "high": 413.540904
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273488674-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273488895",
+   "to": "node-273877176",
+   "vehicles_per_day": {
+    "value": 9.646266,
+    "low": 0.015681,
+    "high": 9.646266
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273488895-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273488895",
+   "to": "node-273880326",
+   "vehicles_per_day": {
+    "value": 57.042756,
+    "low": 0.282729,
+    "high": 57.042756
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273488895-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273488895",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 41.887878,
+    "low": 1.997336,
+    "high": 41.887878
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273488895-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273488895",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 39.371197,
+    "low": 1.240083,
+    "high": 39.371197
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273488895-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273488895",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 203.521537,
+    "low": 3.886962,
+    "high": 203.521537
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273488895-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273812277",
+   "to": "node-273877176",
+   "vehicles_per_day": {
+    "value": 0.588162,
+    "low": 0.000428,
+    "high": 0.588162
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273812277-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273812277",
+   "to": "node-273880326",
+   "vehicles_per_day": {
+    "value": 3.482483,
+    "low": 0.025933,
+    "high": 3.482483
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273812277-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273812277",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 2.556233,
+    "low": 0.292798,
+    "high": 2.556233
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273812277-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273812277",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 2.402489,
+    "low": 0.089254,
+    "high": 2.402489
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273812277-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273812277",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 12.474172,
+    "low": 0.352514,
+    "high": 12.474172
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273812277-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273814736",
+   "to": "node-273877176",
+   "vehicles_per_day": {
+    "value": 0.175012,
+    "low": 1.2e-05,
+    "high": 0.175012
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273814736-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273814736",
+   "to": "node-273880326",
+   "vehicles_per_day": {
+    "value": 1.036301,
+    "low": 0.000637,
+    "high": 1.036301
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273814736-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273814736",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 0.760658,
+    "low": 0.006993,
+    "high": 0.760658
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273814736-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273814736",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 0.714906,
+    "low": 0.002236,
+    "high": 0.714906
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273814736-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273814736",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 3.712682,
+    "low": 0.008665,
+    "high": 3.712682
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273814736-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273817090",
+   "to": "node-273877176",
+   "vehicles_per_day": {
+    "value": 0.50323,
+    "low": 0.000233,
+    "high": 0.50323
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273817090-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273817090",
+   "to": "node-273880326",
+   "vehicles_per_day": {
+    "value": 2.979643,
+    "low": 0.004539,
+    "high": 2.979643
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273817090-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273817090",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 2.187127,
+    "low": 0.034086,
+    "high": 2.187127
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273817090-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273817090",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 2.055582,
+    "low": 0.019459,
+    "high": 2.055582
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273817090-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273817090",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 10.67341,
+    "low": 0.062332,
+    "high": 10.67341
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273817090-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273817983",
+   "to": "node-273877176",
+   "vehicles_per_day": {
+    "value": 0.244762,
+    "low": 0.002346,
+    "high": 0.244762
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273817983-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273817983",
+   "to": "node-273880326",
+   "vehicles_per_day": {
+    "value": 1.449295,
+    "low": 0.034161,
+    "high": 1.449295
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273817983-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273817983",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 1.063804,
+    "low": 0.192403,
+    "high": 1.063804
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273817983-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273817983",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 0.999819,
+    "low": 0.16077,
+    "high": 0.999819
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273817983-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273817983",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 5.192126,
+    "low": 0.471441,
+    "high": 5.192126
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273817983-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273873631",
+   "to": "node-273877176",
+   "vehicles_per_day": {
+    "value": 0.098195,
+    "low": 0.000251,
+    "high": 0.098195
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273873631-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273873631",
+   "to": "node-273880326",
+   "vehicles_per_day": {
+    "value": 0.581452,
+    "low": 0.005561,
+    "high": 0.581452
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273873631-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273873631",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 0.426792,
+    "low": 0.045549,
+    "high": 0.426792
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273873631-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273873631",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 0.401121,
+    "low": 0.022993,
+    "high": 0.401121
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273873631-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273873631",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 2.083198,
+    "low": 0.076227,
+    "high": 2.083198
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273873631-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273873916",
+   "to": "node-273877176",
+   "vehicles_per_day": {
+    "value": 2.762015,
+    "low": 0.015131,
+    "high": 2.762015
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273873916-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273873916",
+   "to": "node-273880326",
+   "vehicles_per_day": {
+    "value": 16.348735,
+    "low": 0.209736,
+    "high": 16.348735
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273873916-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273873916",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 12.001583,
+    "low": 1.101945,
+    "high": 12.001583
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273873916-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273873916",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 11.279936,
+    "low": 1.004774,
+    "high": 11.279936
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273873916-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273873916",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 58.504696,
+    "low": 2.897328,
+    "high": 58.504696
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273873916-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273874896",
+   "to": "node-273877176",
+   "vehicles_per_day": {
+    "value": 1.680216,
+    "low": 0.029142,
+    "high": 1.680216
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273874896-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273874896",
+   "to": "node-273880326",
+   "vehicles_per_day": {
+    "value": 9.94695,
+    "low": 0.394367,
+    "high": 9.94695
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273874896-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273874896",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 7.301683,
+    "low": 1.997087,
+    "high": 7.301683
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273874896-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273874896",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 6.862582,
+    "low": 1.906018,
+    "high": 6.862582
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273874896-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273874896",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 35.612582,
+    "low": 5.450595,
+    "high": 35.612582
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273874896-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273874932",
+   "to": "node-273877176",
+   "vehicles_per_day": {
+    "value": 0.920018,
+    "low": 0.000137,
+    "high": 0.920018
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273874932-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273874932",
+   "to": "node-273880326",
+   "vehicles_per_day": {
+    "value": 5.447137,
+    "low": 0.01004,
+    "high": 5.447137
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273874932-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273874932",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 3.9984,
+    "low": 0.116451,
+    "high": 3.9984
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273874932-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273874932",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 3.757927,
+    "low": 0.033863,
+    "high": 3.757927
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273874932-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273874932",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 19.508657,
+    "low": 0.136363,
+    "high": 19.508657
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273874932-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273875703",
+   "to": "node-273877176",
+   "vehicles_per_day": {
+    "value": 0.02632,
+    "low": 1.3e-05,
+    "high": 0.02632
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273875703-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273875703",
+   "to": "node-273880326",
+   "vehicles_per_day": {
+    "value": 0.155854,
+    "low": 0.000541,
+    "high": 0.155854
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273875703-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273875703",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 0.114398,
+    "low": 0.005626,
+    "high": 0.114398
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273875703-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273875703",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 0.107517,
+    "low": 0.001969,
+    "high": 0.107517
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273875703-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273875703",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 0.558404,
+    "low": 0.007371,
+    "high": 0.558404
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273875703-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273876958",
+   "to": "node-273877176",
+   "vehicles_per_day": {
+    "value": 0.08381,
+    "low": 0.002327,
+    "high": 0.08381
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273876958-node-273877176",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273876958",
+   "to": "node-273880326",
+   "vehicles_per_day": {
+    "value": 0.496269,
+    "low": 0.031887,
+    "high": 0.496269
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273876958-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273876958",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 0.364266,
+    "low": 0.164651,
+    "high": 0.364266
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273876958-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273876958",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 0.342356,
+    "low": 0.153403,
+    "high": 0.342356
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273876958-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273876958",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 1.778019,
+    "low": 0.440595,
+    "high": 1.778019
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273876958-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273877176",
+   "to": "node-273877451",
+   "vehicles_per_day": {
+    "value": 1.727784,
+    "low": 0.000289,
+    "high": 1.727784
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273877176-node-273877451",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273877176",
+   "to": "node-273877739",
+   "vehicles_per_day": {
+    "value": 0.175012,
+    "low": 0.000329,
+    "high": 0.175012
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273877176-node-273877739",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273877176",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 0.729329,
+    "low": 0.506823,
+    "high": 0.729329
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273877176-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273877176",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 0.685462,
+    "low": 0.008167,
+    "high": 0.685462
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273877176-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273877176",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 3.559784,
+    "low": 3.559784,
+    "high": 8.784629
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273877176-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273877451",
+   "to": "node-273880326",
+   "vehicles_per_day": {
+    "value": 10.228485,
+    "low": 0.00764,
+    "high": 10.228485
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273877451-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273877451",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 7.508363,
+    "low": 0.06855,
+    "high": 7.508363
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273877451-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273877451",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 7.056836,
+    "low": 0.030254,
+    "high": 7.056836
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273877451-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273877451",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 36.619782,
+    "low": 0.104504,
+    "high": 36.619782
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273877451-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273877739",
+   "to": "node-273880326",
+   "vehicles_per_day": {
+    "value": 1.036301,
+    "low": 0.010942,
+    "high": 1.036301
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273877739-node-273880326",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273877739",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 0.760658,
+    "low": 0.107418,
+    "high": 0.760658
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273877739-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273877739",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 0.714906,
+    "low": 0.041263,
+    "high": 0.714906
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273877739-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273877739",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 3.712682,
+    "low": 0.14933,
+    "high": 3.712682
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273877739-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273880326",
+   "to": "node-273881228",
+   "vehicles_per_day": {
+    "value": 4.318245,
+    "low": 4.318245,
+    "high": 7.329641
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273880326-node-273881228",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273880326",
+   "to": "node-273881365",
+   "vehicles_per_day": {
+    "value": 4.058537,
+    "low": 0.198375,
+    "high": 4.058537
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273880326-node-273881365",
+   "source": "Engine: gravity estimate, see the block gravity"
+  },
+  {
+   "from": "node-273880326",
+   "to": "node-455943256",
+   "vehicles_per_day": {
+    "value": 21.06846,
+    "low": 21.06846,
+    "high": 179.767218
+   },
+   "kind": "gravity",
+   "label": "Modelled",
+   "corridor": "gravity-node-273880326-node-455943256",
+   "source": "Engine: gravity estimate, see the block gravity"
+  }
+ ],
+ "gravity": {
+  "trip_rate_per_resident_per_day": 0.2715,
+  "trips_per_day": 4323.909,
+  "mean_trip_km": {
+   "low": 10.2,
+   "likely": 18.9,
+   "high": 27.8
+  },
+  "beta": {
+   "low": 0.250544,
+   "likely": 0.0,
+   "high": 0.0
+  },
+  "mean_trip_reached": {
+   "low": true,
+   "likely": false,
+   "high": false
+  },
+  "places_left_out": [
+   "node-8494851016"
+  ],
+  "pairs": 171,
+  "pairs_written": 76,
+  "checks": [],
+  "label": "Modelled",
+  "source": "Engine: production-constrained gravity model; beta fitted to the mean trip length of the settings (Hyman's method). A mean trip that the area cannot reach gives beta 0, said in mean_trip_reached. Trips leaving the study area are kept inside it"
+ },
+ "sections": [
+  {
+   "date": "2023-09-05",
+   "id": "293284987-293285219-0",
+   "name": null,
+   "locator": "near Sinemorets, road 9901",
+   "depth_class": null,
+   "flooded_m": null,
+   "bridge": true,
+   "importance": "high",
+   "returns_if_reopened": {
+    "vehicles_per_day_with_no_route": null,
+    "detour_cost_eur_per_day": null,
+    "people_cut_off": 480,
+    "label": "Assumed",
+    "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+   },
+   "label": "Assumed",
+   "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json). It has one area of interest, Tsarevo, and one product, a delineation product that the service did not make: its own record gives that product the status code N and the reason 'Not produced because of remote sensing limitations.', with no layers and no download address (the activation record of the Copernicus Emergency Management Service rapid-mapping public API, https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR693). The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
+   "evidence_note": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC could not judge 92 m of this road section; it is shown as evidence and does not change the status."
+  },
+  {
+   "date": "2023-09-05",
+   "id": "6275678124-6275678125-0",
+   "name": null,
+   "locator": "near Tsarevo, road 9901",
+   "depth_class": null,
+   "flooded_m": null,
+   "bridge": true,
+   "importance": null,
+   "returns_if_reopened": {
+    "vehicles_per_day_with_no_route": null,
+    "detour_cost_eur_per_day": null,
+    "people_cut_off": 0,
+    "label": "Assumed",
+    "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+   },
+   "label": "Assumed",
+   "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json). It has one area of interest, Tsarevo, and one product, a delineation product that the service did not make: its own record gives that product the status code N and the reason 'Not produced because of remote sensing limitations.', with no layers and no download address (the activation record of the Copernicus Emergency Management Service rapid-mapping public API, https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR693). The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
+   "evidence_note": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC could not judge 41 m of this road section; it is shown as evidence and does not change the status."
+  },
+  {
+   "date": "2023-09-07",
+   "id": "6275678124-6275678125-0",
+   "name": null,
+   "locator": "near Tsarevo, road 9901",
+   "depth_class": null,
+   "flooded_m": null,
+   "bridge": true,
+   "importance": null,
+   "returns_if_reopened": {
+    "vehicles_per_day_with_no_route": 0,
+    "detour_cost_eur_per_day": null,
+    "people_cut_off": 0,
+    "label": "Assumed",
+    "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+   },
+   "label": "Assumed",
+   "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json). It has one area of interest, Tsarevo, and one product, a delineation product that the service did not make: its own record gives that product the status code N and the reason 'Not produced because of remote sensing limitations.', with no layers and no download address (the activation record of the Copernicus Emergency Management Service rapid-mapping public API, https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR693). The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
+   "evidence_note": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC could not judge 41 m of this road section; it is shown as evidence and does not change the status."
+  }
+ ],
+ "places": [
+  {
+   "id": "node-273488895",
+   "name": "Primorsko",
+   "people": 3531,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273812277",
+   "name": "Kosti",
+   "people": 244,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273814736",
+   "name": "Vizitsa",
+   "people": 73,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273817090",
+   "name": "Pismenovo",
+   "people": 209,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273817983",
+   "name": "Velika",
+   "people": 102,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273873631",
+   "name": "Fazanovo",
+   "people": 41,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273873916",
+   "name": "Kiten",
+   "people": 1113,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273874896",
+   "name": "Lozenets",
+   "people": 687,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273874932",
+   "name": "Gramatikovo",
+   "people": 380,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273875703",
+   "name": "Kondolovo",
+   "people": 11,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273876958",
+   "name": "Izgrev",
+   "people": 35,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273877176",
+   "name": "Rezovo",
+   "people": 70,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273877451",
+   "name": "Yasna Polyana",
+   "people": 706,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273877739",
+   "name": "Balgari",
+   "people": 73,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273880326",
+   "name": "Sinemorets",
+   "people": 410,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273881228",
+   "name": "Varvara",
+   "people": 302,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-273881365",
+   "name": "Brodilovo",
+   "people": 284,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-455943256",
+   "name": "Ahtopol",
+   "people": 1419,
+   "label": "Observed",
+   "source": "OpenStreetMap population tag"
+  },
+  {
+   "id": "node-8494851016",
+   "name": "Вилна зона",
+   "people": null,
+   "label": "Observed",
+   "source": "OpenStreetMap has no usable population tag for this place: the number of people is unknown (empty). Not zero, and no default is filled in (decision 024)"
+  }
+ ],
+ "states": [
+  {
+   "id": "S0",
+   "name": "5 Sep 2023, the day of the flood",
+   "date": "2023-09-05",
+   "corridors": [
+    {
+     "corridor": "road-iii-9901-tsarevo-ahtopol",
+     "vehicles_per_day": null,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": null,
+     "extra_km_eur": null,
+     "label": "Assumed",
+     "at_most": false,
+     "source": "Engine: the vehicles (tsarevo-2023.closure-records.json, record 'state-bridge-km-1-653' for the road and its places; no traffic source) x the extra time and distance on the network x the unit values in `inputs`"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": null,
+    "extra_km_eur": null,
+    "detour_cost_eur_per_day": null,
+    "vehicles_per_day_with_no_route": null,
+    "people_cut_off": 480,
+    "output_exposed_eur_per_day": 13070.4,
+    "output_per_person_per_day_eur": 27.23,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
+    "main_corridor": null,
+    "extra_minutes_main_corridor": null,
+    "label": "Assumed",
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": {
+     "lost_time_eur": {
+      "likely": 85.334752,
+      "p10": 38.811849,
+      "p50": 57.471955,
+      "p90": 76.712063
+     },
+     "extra_km_eur": {
+      "likely": 22.082256,
+      "p10": 11.968534,
+      "p50": 14.276501,
+      "p90": 16.408465
+     },
+     "detour_cost_eur_per_day": {
+      "likely": 107.417009,
+      "p10": 52.097414,
+      "p50": 72.482073,
+      "p90": 91.675166
+     },
+     "vehicles_per_day_with_no_route": 299.36255,
+     "corridors_changed": 73,
+     "top_corridors": [
+      {
+       "corridor": "gravity-node-273488674-node-273877176",
+       "vehicles_per_day": 19.705138,
+       "route": false,
+       "extra_minutes": null,
+       "extra_km": null,
+       "detour_cost_eur": null
+      },
+      {
+       "corridor": "gravity-node-273488674-node-273880326",
+       "vehicles_per_day": 116.375131,
+       "route": false,
+       "extra_minutes": null,
+       "extra_km": null,
+       "detour_cost_eur": null
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273877176",
+       "vehicles_per_day": 9.646266,
+       "route": false,
+       "extra_minutes": null,
+       "extra_km": null,
+       "detour_cost_eur": null
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273880326",
+       "vehicles_per_day": 57.042756,
+       "route": false,
+       "extra_minutes": null,
+       "extra_km": null,
+       "detour_cost_eur": null
+      },
+      {
+       "corridor": "gravity-node-273812277-node-273877176",
+       "vehicles_per_day": 0.588162,
+       "route": false,
+       "extra_minutes": null,
+       "extra_km": null,
+       "detour_cost_eur": null
+      },
+      {
+       "corridor": "gravity-node-273812277-node-273880326",
+       "vehicles_per_day": 3.482483,
+       "route": false,
+       "extra_minutes": null,
+       "extra_km": null,
+       "detour_cost_eur": null
+      },
+      {
+       "corridor": "gravity-node-273814736-node-273877176",
+       "vehicles_per_day": 0.175012,
+       "route": false,
+       "extra_minutes": null,
+       "extra_km": null,
+       "detour_cost_eur": null
+      },
+      {
+       "corridor": "gravity-node-273814736-node-273880326",
+       "vehicles_per_day": 1.036301,
+       "route": false,
+       "extra_minutes": null,
+       "extra_km": null,
+       "detour_cost_eur": null
+      },
+      {
+       "corridor": "gravity-node-273817090-node-273877176",
+       "vehicles_per_day": 0.50323,
+       "route": false,
+       "extra_minutes": null,
+       "extra_km": null,
+       "detour_cost_eur": null
+      },
+      {
+       "corridor": "gravity-node-273817090-node-273880326",
+       "vehicles_per_day": 2.979643,
+       "route": false,
+       "extra_minutes": null,
+       "extra_km": null,
+       "detour_cost_eur": null
+      }
+     ],
+     "label": "Assumed",
+     "traffic_label": "Modelled",
+     "source": "Engine: the sum of the gravity corridors of this state (block `gravity`); an estimate, never added to the counted figures and not used for the ranking"
+    }
+   },
+   "sections": [
+    {
+     "date": "2023-09-05",
+     "id": "293284987-293285219-0",
+     "name": null,
+     "locator": "near Sinemorets, road 9901",
+     "depth_class": null,
+     "flooded_m": null,
+     "bridge": true,
+     "importance": "high",
+     "returns_if_reopened": {
+      "vehicles_per_day_with_no_route": null,
+      "detour_cost_eur_per_day": null,
+      "people_cut_off": 480,
+      "label": "Assumed",
+      "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+     },
+     "label": "Assumed",
+     "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json). It has one area of interest, Tsarevo, and one product, a delineation product that the service did not make: its own record gives that product the status code N and the reason 'Not produced because of remote sensing limitations.', with no layers and no download address (the activation record of the Copernicus Emergency Management Service rapid-mapping public API, https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR693). The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
+     "evidence_note": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC could not judge 92 m of this road section; it is shown as evidence and does not change the status.",
+     "status": "confirmed_closed",
+     "evidence": "record"
+    },
+    {
+     "date": "2023-09-05",
+     "id": "6275678124-6275678125-0",
+     "name": null,
+     "locator": "near Tsarevo, road 9901",
+     "depth_class": null,
+     "flooded_m": null,
+     "bridge": true,
+     "importance": null,
+     "returns_if_reopened": {
+      "vehicles_per_day_with_no_route": null,
+      "detour_cost_eur_per_day": null,
+      "people_cut_off": 0,
+      "label": "Assumed",
+      "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+     },
+     "label": "Assumed",
+     "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json). It has one area of interest, Tsarevo, and one product, a delineation product that the service did not make: its own record gives that product the status code N and the reason 'Not produced because of remote sensing limitations.', with no layers and no download address (the activation record of the Copernicus Emergency Management Service rapid-mapping public API, https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR693). The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
+     "evidence_note": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC could not judge 41 m of this road section; it is shown as evidence and does not change the status.",
+     "status": "confirmed_closed",
+     "evidence": "record"
+    }
+   ],
+   "places": [
+    {
+     "id": "node-273488895",
+     "name": "Primorsko",
+     "people": 3531,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273812277",
+     "name": "Kosti",
+     "people": 244,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273814736",
+     "name": "Vizitsa",
+     "people": 73,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273817090",
+     "name": "Pismenovo",
+     "people": 209,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273817983",
+     "name": "Velika",
+     "people": 102,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273873631",
+     "name": "Fazanovo",
+     "people": 41,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273873916",
+     "name": "Kiten",
+     "people": 1113,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273874896",
+     "name": "Lozenets",
+     "people": 687,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273874932",
+     "name": "Gramatikovo",
+     "people": 380,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273875703",
+     "name": "Kondolovo",
+     "people": 11,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273876958",
+     "name": "Izgrev",
+     "people": 35,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877176",
+     "name": "Rezovo",
+     "people": 70,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": false,
+     "extra_minutes_to_main_town": null
+    },
+    {
+     "id": "node-273877451",
+     "name": "Yasna Polyana",
+     "people": 706,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877739",
+     "name": "Balgari",
+     "people": 73,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273880326",
+     "name": "Sinemorets",
+     "people": 410,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": false,
+     "extra_minutes_to_main_town": null
+    },
+    {
+     "id": "node-273881228",
+     "name": "Varvara",
+     "people": 302,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273881365",
+     "name": "Brodilovo",
+     "people": 284,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-455943256",
+     "name": "Ahtopol",
+     "people": 1419,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-8494851016",
+     "name": "Вилна зона",
+     "people": null,
+     "label": "Observed",
+     "source": "OpenStreetMap has no usable population tag for this place: the number of people is unknown (empty). Not zero, and no default is filled in (decision 024)",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    }
+   ]
+  },
+  {
+   "id": "S1",
+   "name": "6275678124-6275678125-0 closed",
+   "date": "2023-09-05",
+   "corridors": [
+    {
+     "corridor": "road-iii-9901-tsarevo-ahtopol",
+     "vehicles_per_day": null,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": null,
+     "extra_km_eur": null,
+     "label": "Assumed",
+     "at_most": false,
+     "source": "Engine: the vehicles (tsarevo-2023.closure-records.json, record 'state-bridge-km-1-653' for the road and its places; no traffic source) x the extra time and distance on the network x the unit values in `inputs`"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": null,
+    "extra_km_eur": null,
+    "detour_cost_eur_per_day": null,
+    "vehicles_per_day_with_no_route": 0,
+    "people_cut_off": 0,
+    "output_exposed_eur_per_day": 0.0,
+    "output_per_person_per_day_eur": 27.23,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
+    "main_corridor": null,
+    "extra_minutes_main_corridor": null,
+    "label": "Assumed",
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": {
+     "lost_time_eur": {
+      "likely": 104.779455,
+      "p10": 48.342569,
+      "p50": 70.280606,
+      "p90": 92.690535
+     },
+     "extra_km_eur": {
+      "likely": 26.384181,
+      "p10": 14.682056,
+      "p50": 17.036099,
+      "p90": 19.245711
+     },
+     "detour_cost_eur_per_day": {
+      "likely": 131.163637,
+      "p10": 64.642845,
+      "p50": 87.527821,
+      "p90": 110.944474
+     },
+     "vehicles_per_day_with_no_route": 0,
+     "corridors_changed": 65,
+     "top_corridors": [
+      {
+       "corridor": "gravity-node-273488895-node-455943256",
+       "vehicles_per_day": 203.521537,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 36.491441
+      },
+      {
+       "corridor": "gravity-node-273873916-node-455943256",
+       "vehicles_per_day": 58.504696,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 10.4899
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273880326",
+       "vehicles_per_day": 57.042756,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 10.227775
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273881365",
+       "vehicles_per_day": 39.371197,
+       "route": true,
+       "extra_minutes": 1.10479,
+       "extra_km": 0.4845,
+       "detour_cost_eur": 10.104672
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273881228",
+       "vehicles_per_day": 41.887878,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 7.510503
+      },
+      {
+       "corridor": "gravity-node-273877451-node-455943256",
+       "vehicles_per_day": 36.619782,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 6.565932
+      },
+      {
+       "corridor": "gravity-node-273874896-node-455943256",
+       "vehicles_per_day": 35.612582,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 6.385341
+      },
+      {
+       "corridor": "gravity-node-273874932-node-455943256",
+       "vehicles_per_day": 19.508657,
+       "route": true,
+       "extra_minutes": 0.829189,
+       "extra_km": 0.5815,
+       "detour_cost_eur": 4.416679
+      },
+      {
+       "corridor": "gravity-node-273873916-node-273880326",
+       "vehicles_per_day": 16.348735,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 2.931331
+      },
+      {
+       "corridor": "gravity-node-273873916-node-273881365",
+       "vehicles_per_day": 11.279936,
+       "route": true,
+       "extra_minutes": 1.10479,
+       "extra_km": 0.4845,
+       "detour_cost_eur": 2.895011
+      }
+     ],
+     "label": "Assumed",
+     "traffic_label": "Modelled",
+     "source": "Engine: the sum of the gravity corridors of this state (block `gravity`); an estimate, never added to the counted figures and not used for the ranking"
+    }
+   },
+   "sections": [
+    {
+     "id": "293284987-293285219-0",
+     "status": "open",
+     "evidence": "record"
+    },
+    {
+     "id": "6275678124-6275678125-0",
+     "status": "closed",
+     "evidence": null
+    }
+   ],
+   "places": [
+    {
+     "id": "node-273488895",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273812277",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273814736",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273817090",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273817983",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273873631",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273873916",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273874896",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273874932",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273875703",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273876958",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877176",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877451",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877739",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273880326",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273881228",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273881365",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-455943256",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-8494851016",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "name": "6275678124-6275678125-0 slow",
+   "date": "2023-09-05",
+   "corridors": [
+    {
+     "corridor": "road-iii-9901-tsarevo-ahtopol",
+     "vehicles_per_day": null,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": null,
+     "extra_km_eur": null,
+     "label": "Assumed",
+     "at_most": false,
+     "source": "Engine: the vehicles (tsarevo-2023.closure-records.json, record 'state-bridge-km-1-653' for the road and its places; no traffic source) x the extra time and distance on the network x the unit values in `inputs`"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": null,
+    "extra_km_eur": null,
+    "detour_cost_eur_per_day": null,
+    "vehicles_per_day_with_no_route": 0,
+    "people_cut_off": 0,
+    "output_exposed_eur_per_day": 0.0,
+    "output_per_person_per_day_eur": 27.23,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
+    "main_corridor": null,
+    "extra_minutes_main_corridor": null,
+    "label": "Assumed",
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": {
+     "lost_time_eur": {
+      "likely": 8.833671,
+      "p10": 4.065019,
+      "p50": 5.919479,
+      "p90": 7.821059
+     },
+     "extra_km_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "detour_cost_eur_per_day": {
+      "likely": 8.833671,
+      "p10": 4.065019,
+      "p50": 5.919479,
+      "p90": 7.821059
+     },
+     "vehicles_per_day_with_no_route": 0,
+     "corridors_changed": 65,
+     "top_corridors": [
+      {
+       "corridor": "gravity-node-273488895-node-455943256",
+       "vehicles_per_day": 203.521537,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 2.644611
+      },
+      {
+       "corridor": "gravity-node-273873916-node-455943256",
+       "vehicles_per_day": 58.504696,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.760225
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273880326",
+       "vehicles_per_day": 57.042756,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.741228
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273881228",
+       "vehicles_per_day": 41.887878,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.544302
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273881365",
+       "vehicles_per_day": 39.371197,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.5116
+      },
+      {
+       "corridor": "gravity-node-273877451-node-455943256",
+       "vehicles_per_day": 36.619782,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.475847
+      },
+      {
+       "corridor": "gravity-node-273874896-node-455943256",
+       "vehicles_per_day": 35.612582,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.462759
+      },
+      {
+       "corridor": "gravity-node-273874932-node-455943256",
+       "vehicles_per_day": 19.508657,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.253501
+      },
+      {
+       "corridor": "gravity-node-273873916-node-273880326",
+       "vehicles_per_day": 16.348735,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.21244
+      },
+      {
+       "corridor": "gravity-node-273812277-node-455943256",
+       "vehicles_per_day": 12.474172,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.162093
+      }
+     ],
+     "label": "Assumed",
+     "traffic_label": "Modelled",
+     "source": "Engine: the sum of the gravity corridors of this state (block `gravity`); an estimate, never added to the counted figures and not used for the ranking"
+    }
+   },
+   "sections": [
+    {
+     "id": "293284987-293285219-0",
+     "status": "open",
+     "evidence": "record"
+    },
+    {
+     "id": "6275678124-6275678125-0",
+     "status": "slow",
+     "evidence": null
+    }
+   ],
+   "places": [
+    {
+     "id": "node-273488895",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273812277",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273814736",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273817090",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273817983",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273873631",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273873916",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273874896",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273874932",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273875703",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273876958",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877176",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877451",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877739",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273880326",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273881228",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273881365",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-455943256",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-8494851016",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "name": "From 7 Sep 2023 until the temporary crossing opened on 27 Sep 2023",
+   "date": "2023-09-07",
+   "corridors": [
+    {
+     "corridor": "road-iii-9901-tsarevo-ahtopol",
+     "vehicles_per_day": null,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": null,
+     "extra_km_eur": null,
+     "label": "Assumed",
+     "at_most": false,
+     "source": "Engine: the vehicles (tsarevo-2023.closure-records.json, record 'state-bridge-km-1-653' for the road and its places; no traffic source) x the extra time and distance on the network x the unit values in `inputs`"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": null,
+    "extra_km_eur": null,
+    "detour_cost_eur_per_day": null,
+    "vehicles_per_day_with_no_route": 0,
+    "people_cut_off": 0,
+    "output_exposed_eur_per_day": 0.0,
+    "output_per_person_per_day_eur": 27.23,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
+    "main_corridor": null,
+    "extra_minutes_main_corridor": null,
+    "label": "Assumed",
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": {
+     "lost_time_eur": {
+      "likely": 104.779455,
+      "p10": 48.342569,
+      "p50": 70.280606,
+      "p90": 92.690535
+     },
+     "extra_km_eur": {
+      "likely": 26.384181,
+      "p10": 14.682056,
+      "p50": 17.036099,
+      "p90": 19.245711
+     },
+     "detour_cost_eur_per_day": {
+      "likely": 131.163637,
+      "p10": 64.642845,
+      "p50": 87.527821,
+      "p90": 110.944474
+     },
+     "vehicles_per_day_with_no_route": 0,
+     "corridors_changed": 65,
+     "top_corridors": [
+      {
+       "corridor": "gravity-node-273488895-node-455943256",
+       "vehicles_per_day": 203.521537,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 36.491441
+      },
+      {
+       "corridor": "gravity-node-273873916-node-455943256",
+       "vehicles_per_day": 58.504696,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 10.4899
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273880326",
+       "vehicles_per_day": 57.042756,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 10.227775
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273881365",
+       "vehicles_per_day": 39.371197,
+       "route": true,
+       "extra_minutes": 1.10479,
+       "extra_km": 0.4845,
+       "detour_cost_eur": 10.104672
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273881228",
+       "vehicles_per_day": 41.887878,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 7.510503
+      },
+      {
+       "corridor": "gravity-node-273877451-node-455943256",
+       "vehicles_per_day": 36.619782,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 6.565932
+      },
+      {
+       "corridor": "gravity-node-273874896-node-455943256",
+       "vehicles_per_day": 35.612582,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 6.385341
+      },
+      {
+       "corridor": "gravity-node-273874932-node-455943256",
+       "vehicles_per_day": 19.508657,
+       "route": true,
+       "extra_minutes": 0.829189,
+       "extra_km": 0.5815,
+       "detour_cost_eur": 4.416679
+      },
+      {
+       "corridor": "gravity-node-273873916-node-273880326",
+       "vehicles_per_day": 16.348735,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 2.931331
+      },
+      {
+       "corridor": "gravity-node-273873916-node-273881365",
+       "vehicles_per_day": 11.279936,
+       "route": true,
+       "extra_minutes": 1.10479,
+       "extra_km": 0.4845,
+       "detour_cost_eur": 2.895011
+      }
+     ],
+     "label": "Assumed",
+     "traffic_label": "Modelled",
+     "source": "Engine: the sum of the gravity corridors of this state (block `gravity`); an estimate, never added to the counted figures and not used for the ranking"
+    }
+   },
+   "sections": [
+    {
+     "date": "2023-09-07",
+     "id": "6275678124-6275678125-0",
+     "name": null,
+     "locator": "near Tsarevo, road 9901",
+     "depth_class": null,
+     "flooded_m": null,
+     "bridge": true,
+     "importance": null,
+     "returns_if_reopened": {
+      "vehicles_per_day_with_no_route": 0,
+      "detour_cost_eur_per_day": null,
+      "people_cut_off": 0,
+      "label": "Assumed",
+      "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
+     },
+     "label": "Assumed",
+     "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json). It has one area of interest, Tsarevo, and one product, a delineation product that the service did not make: its own record gives that product the status code N and the reason 'Not produced because of remote sensing limitations.', with no layers and no download address (the activation record of the Copernicus Emergency Management Service rapid-mapping public API, https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR693). The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
+     "evidence_note": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC could not judge 41 m of this road section; it is shown as evidence and does not change the status.",
+     "status": "confirmed_closed",
+     "evidence": "record"
+    }
+   ],
+   "places": [
+    {
+     "id": "node-273488895",
+     "name": "Primorsko",
+     "people": 3531,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273812277",
+     "name": "Kosti",
+     "people": 244,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273814736",
+     "name": "Vizitsa",
+     "people": 73,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273817090",
+     "name": "Pismenovo",
+     "people": 209,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273817983",
+     "name": "Velika",
+     "people": 102,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273873631",
+     "name": "Fazanovo",
+     "people": 41,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273873916",
+     "name": "Kiten",
+     "people": 1113,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273874896",
+     "name": "Lozenets",
+     "people": 687,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273874932",
+     "name": "Gramatikovo",
+     "people": 380,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273875703",
+     "name": "Kondolovo",
+     "people": 11,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273876958",
+     "name": "Izgrev",
+     "people": 35,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877176",
+     "name": "Rezovo",
+     "people": 70,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877451",
+     "name": "Yasna Polyana",
+     "people": 706,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877739",
+     "name": "Balgari",
+     "people": 73,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273880326",
+     "name": "Sinemorets",
+     "people": 410,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273881228",
+     "name": "Varvara",
+     "people": 302,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273881365",
+     "name": "Brodilovo",
+     "people": 284,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-455943256",
+     "name": "Ahtopol",
+     "people": 1419,
+     "label": "Observed",
+     "source": "OpenStreetMap population tag",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-8494851016",
+     "name": "Вилна зона",
+     "people": null,
+     "label": "Observed",
+     "source": "OpenStreetMap has no usable population tag for this place: the number of people is unknown (empty). Not zero, and no default is filled in (decision 024)",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    }
+   ]
+  },
+  {
+   "id": "S4",
+   "name": "6275678124-6275678125-0 closed",
+   "date": "2023-09-07",
+   "corridors": [
+    {
+     "corridor": "road-iii-9901-tsarevo-ahtopol",
+     "vehicles_per_day": null,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": null,
+     "extra_km_eur": null,
+     "label": "Assumed",
+     "at_most": false,
+     "source": "Engine: the vehicles (tsarevo-2023.closure-records.json, record 'state-bridge-km-1-653' for the road and its places; no traffic source) x the extra time and distance on the network x the unit values in `inputs`"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": null,
+    "extra_km_eur": null,
+    "detour_cost_eur_per_day": null,
+    "vehicles_per_day_with_no_route": 0,
+    "people_cut_off": 0,
+    "output_exposed_eur_per_day": 0.0,
+    "output_per_person_per_day_eur": 27.23,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
+    "main_corridor": null,
+    "extra_minutes_main_corridor": null,
+    "label": "Assumed",
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": {
+     "lost_time_eur": {
+      "likely": 104.779455,
+      "p10": 48.342569,
+      "p50": 70.280606,
+      "p90": 92.690535
+     },
+     "extra_km_eur": {
+      "likely": 26.384181,
+      "p10": 14.682056,
+      "p50": 17.036099,
+      "p90": 19.245711
+     },
+     "detour_cost_eur_per_day": {
+      "likely": 131.163637,
+      "p10": 64.642845,
+      "p50": 87.527821,
+      "p90": 110.944474
+     },
+     "vehicles_per_day_with_no_route": 0,
+     "corridors_changed": 65,
+     "top_corridors": [
+      {
+       "corridor": "gravity-node-273488895-node-455943256",
+       "vehicles_per_day": 203.521537,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 36.491441
+      },
+      {
+       "corridor": "gravity-node-273873916-node-455943256",
+       "vehicles_per_day": 58.504696,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 10.4899
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273880326",
+       "vehicles_per_day": 57.042756,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 10.227775
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273881365",
+       "vehicles_per_day": 39.371197,
+       "route": true,
+       "extra_minutes": 1.10479,
+       "extra_km": 0.4845,
+       "detour_cost_eur": 10.104672
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273881228",
+       "vehicles_per_day": 41.887878,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 7.510503
+      },
+      {
+       "corridor": "gravity-node-273877451-node-455943256",
+       "vehicles_per_day": 36.619782,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 6.565932
+      },
+      {
+       "corridor": "gravity-node-273874896-node-455943256",
+       "vehicles_per_day": 35.612582,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 6.385341
+      },
+      {
+       "corridor": "gravity-node-273874932-node-455943256",
+       "vehicles_per_day": 19.508657,
+       "route": true,
+       "extra_minutes": 0.829189,
+       "extra_km": 0.5815,
+       "detour_cost_eur": 4.416679
+      },
+      {
+       "corridor": "gravity-node-273873916-node-273880326",
+       "vehicles_per_day": 16.348735,
+       "route": true,
+       "extra_minutes": 0.92875,
+       "extra_km": 0.1721,
+       "detour_cost_eur": 2.931331
+      },
+      {
+       "corridor": "gravity-node-273873916-node-273881365",
+       "vehicles_per_day": 11.279936,
+       "route": true,
+       "extra_minutes": 1.10479,
+       "extra_km": 0.4845,
+       "detour_cost_eur": 2.895011
+      }
+     ],
+     "label": "Assumed",
+     "traffic_label": "Modelled",
+     "source": "Engine: the sum of the gravity corridors of this state (block `gravity`); an estimate, never added to the counted figures and not used for the ranking"
+    }
+   },
+   "sections": [
+    {
+     "id": "6275678124-6275678125-0",
+     "status": "closed",
+     "evidence": null
+    }
+   ],
+   "places": [
+    {
+     "id": "node-273488895",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273812277",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273814736",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273817090",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273817983",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273873631",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273873916",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273874896",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273874932",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273875703",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273876958",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877176",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877451",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877739",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273880326",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273881228",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273881365",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-455943256",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-8494851016",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "name": "6275678124-6275678125-0 slow",
+   "date": "2023-09-07",
+   "corridors": [
+    {
+     "corridor": "road-iii-9901-tsarevo-ahtopol",
+     "vehicles_per_day": null,
+     "route": true,
+     "extra_minutes": 0.0,
+     "extra_km": 0.0,
+     "lost_time_eur": null,
+     "extra_km_eur": null,
+     "label": "Assumed",
+     "at_most": false,
+     "source": "Engine: the vehicles (tsarevo-2023.closure-records.json, record 'state-bridge-km-1-653' for the road and its places; no traffic source) x the extra time and distance on the network x the unit values in `inputs`"
+    }
+   ],
+   "totals": {
+    "lost_time_eur": null,
+    "extra_km_eur": null,
+    "detour_cost_eur_per_day": null,
+    "vehicles_per_day_with_no_route": 0,
+    "people_cut_off": 0,
+    "output_exposed_eur_per_day": 0.0,
+    "output_per_person_per_day_eur": 27.23,
+    "output_exposed_note": "An upper bound: what a day of full standstill would be worth. Not a loss, and never added to the detour cost.",
+    "at_most": false,
+    "main_corridor": null,
+    "extra_minutes_main_corridor": null,
+    "label": "Assumed",
+    "source": "Engine: the sum of the counted corridors of this state; the people of places.json; the output per person of the region",
+    "modelled": {
+     "lost_time_eur": {
+      "likely": 8.833671,
+      "p10": 4.065019,
+      "p50": 5.919479,
+      "p90": 7.821059
+     },
+     "extra_km_eur": {
+      "likely": 0.0,
+      "p10": 0.0,
+      "p50": 0.0,
+      "p90": 0.0
+     },
+     "detour_cost_eur_per_day": {
+      "likely": 8.833671,
+      "p10": 4.065019,
+      "p50": 5.919479,
+      "p90": 7.821059
+     },
+     "vehicles_per_day_with_no_route": 0,
+     "corridors_changed": 65,
+     "top_corridors": [
+      {
+       "corridor": "gravity-node-273488895-node-455943256",
+       "vehicles_per_day": 203.521537,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 2.644611
+      },
+      {
+       "corridor": "gravity-node-273873916-node-455943256",
+       "vehicles_per_day": 58.504696,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.760225
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273880326",
+       "vehicles_per_day": 57.042756,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.741228
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273881228",
+       "vehicles_per_day": 41.887878,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.544302
+      },
+      {
+       "corridor": "gravity-node-273488895-node-273881365",
+       "vehicles_per_day": 39.371197,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.5116
+      },
+      {
+       "corridor": "gravity-node-273877451-node-455943256",
+       "vehicles_per_day": 36.619782,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.475847
+      },
+      {
+       "corridor": "gravity-node-273874896-node-455943256",
+       "vehicles_per_day": 35.612582,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.462759
+      },
+      {
+       "corridor": "gravity-node-273874932-node-455943256",
+       "vehicles_per_day": 19.508657,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.253501
+      },
+      {
+       "corridor": "gravity-node-273873916-node-273880326",
+       "vehicles_per_day": 16.348735,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.21244
+      },
+      {
+       "corridor": "gravity-node-273812277-node-455943256",
+       "vehicles_per_day": 12.474172,
+       "route": true,
+       "extra_minutes": 0.079073,
+       "extra_km": 0.0,
+       "detour_cost_eur": 0.162093
+      }
+     ],
+     "label": "Assumed",
+     "traffic_label": "Modelled",
+     "source": "Engine: the sum of the gravity corridors of this state (block `gravity`); an estimate, never added to the counted figures and not used for the ranking"
+    }
+   },
+   "sections": [
+    {
+     "id": "6275678124-6275678125-0",
+     "status": "slow",
+     "evidence": null
+    }
+   ],
+   "places": [
+    {
+     "id": "node-273488895",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273812277",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273814736",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273817090",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273817983",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273873631",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273873916",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273874896",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273874932",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273875703",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273876958",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877176",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877451",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273877739",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273880326",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273881228",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-273881365",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-455943256",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    },
+    {
+     "id": "node-8494851016",
+     "route": true,
+     "extra_minutes_to_main_town": 0.0
+    }
+   ]
+  }
+ ],
+ "options": [
+  {
+   "id": "as-it-happened",
+   "name": "A temporary crossing first, then the new bridge (as it happened)",
+   "date": "2023-09-05",
+   "steps": [
+    {
+     "name": "The state bridge is closed; traffic uses the detour over municipal streets",
+     "state": "S1",
+     "days": 22
+    },
+    {
+     "name": "The temporary ford is in use at 20 km/h",
+     "state": "S2",
+     "days": 204
+    }
+   ],
+   "days": 226,
+   "lost_time_eur": null,
+   "extra_km_eur": null,
+   "detour_cost_eur": null,
+   "vehicle_days_with_no_route": 0,
+   "person_days_cut_off": 0,
+   "output_exposed_eur": 0.0,
+   "avoided_eur_per_day": null,
+   "pays_for_itself_sentence": null,
+   "at_most": false,
+   "label": "Assumed",
+   "source": "Engine: the totals of the states of its steps x the days of each step",
+   "modelled": {
+    "detour_cost_eur": {
+     "likely": 4687.668959,
+     "p10": 2251.00564,
+     "p50": 3135.526786,
+     "p90": 4026.937881
+    },
+    "vehicle_days_with_no_route": 0.0,
+    "label": "Assumed",
+    "traffic_label": "Modelled",
+    "source": "Engine: the gravity line of the states of its steps x the days of each step"
+   },
+   "starts_from_note": "This option starts from every road open: the closures of this date that none of its steps names (Road III-9901 Ahtopol - Sinemorets at km 18, the entrance of Sinemorets (the bridge over the Veleka)) are not in its figures.",
+   "rank": 1,
+   "ranked_by": [
+    "vehicle-days with no route"
+   ],
+   "ranks_ahead_of_share_pct": null,
+   "same_as": null
+  },
+  {
+   "id": "no-temporary-crossing",
+   "name": "No temporary crossing: the detour until the new bridge opens",
+   "date": "2023-09-05",
+   "steps": [
+    {
+     "name": "The state bridge is closed; traffic uses the detour over municipal streets",
+     "state": "S1",
+     "days": 226
+    }
+   ],
+   "days": 226,
+   "lost_time_eur": null,
+   "extra_km_eur": null,
+   "detour_cost_eur": null,
+   "vehicle_days_with_no_route": 0,
+   "person_days_cut_off": 0,
+   "output_exposed_eur": 0.0,
+   "avoided_eur_per_day": null,
+   "pays_for_itself_sentence": null,
+   "at_most": false,
+   "label": "Assumed",
+   "source": "Engine: the totals of the states of its steps x the days of each step",
+   "modelled": {
+    "detour_cost_eur": {
+     "likely": 29642.981857,
+     "p10": 14609.282959,
+     "p50": 19781.287447,
+     "p90": 25073.451149
+    },
+    "vehicle_days_with_no_route": 0.0,
+    "label": "Assumed",
+    "traffic_label": "Modelled",
+    "source": "Engine: the gravity line of the states of its steps x the days of each step"
+   },
+   "starts_from_note": "This option starts from every road open: the closures of this date that none of its steps names (Road III-9901 Ahtopol - Sinemorets at km 18, the entrance of Sinemorets (the bridge over the Veleka)) are not in its figures.",
+   "rank": 1,
+   "ranked_by": [
+    "vehicle-days with no route"
+   ],
+   "ranks_ahead_of_share_pct": null,
+   "same_as": "as-it-happened"
+  },
+  {
+   "id": "metal-bridge-as-announced",
+   "name": "The temporary metal bridge that was announced",
+   "date": "2023-09-05",
+   "steps": [
+    {
+     "name": "The state bridge is closed until the metal structure stands",
+     "state": "S1",
+     "days": null
+    }
+   ],
+   "days": null,
+   "lost_time_eur": null,
+   "extra_km_eur": null,
+   "detour_cost_eur": null,
+   "vehicle_days_with_no_route": null,
+   "person_days_cut_off": null,
+   "output_exposed_eur": null,
+   "avoided_eur_per_day": null,
+   "pays_for_itself_sentence": null,
+   "at_most": false,
+   "label": "Assumed",
+   "source": "Engine: the totals of the states of its steps x the days of each step",
+   "modelled": null,
+   "starts_from_note": "This option starts from every road open: the closures of this date that none of its steps names (Road III-9901 Ahtopol - Sinemorets at km 18, the entrance of Sinemorets (the bridge over the Veleka)) are not in its figures.",
+   "rank": null,
+   "ranked_by": [],
+   "ranks_ahead_of_share_pct": null,
+   "same_as": null
+  },
+  {
+   "id": "as-it-happened",
+   "name": "A temporary crossing first, then the new bridge (as it happened)",
+   "date": "2023-09-07",
+   "steps": [
+    {
+     "name": "The state bridge is closed; traffic uses the detour over municipal streets",
+     "state": "S4",
+     "days": 22
+    },
+    {
+     "name": "The temporary ford is in use at 20 km/h",
+     "state": "S5",
+     "days": 204
+    }
+   ],
+   "days": 226,
+   "lost_time_eur": null,
+   "extra_km_eur": null,
+   "detour_cost_eur": null,
+   "vehicle_days_with_no_route": 0,
+   "person_days_cut_off": 0,
+   "output_exposed_eur": 0.0,
+   "avoided_eur_per_day": null,
+   "pays_for_itself_sentence": null,
+   "at_most": false,
+   "label": "Assumed",
+   "source": "Engine: the totals of the states of its steps x the days of each step",
+   "modelled": {
+    "detour_cost_eur": {
+     "likely": 4687.668959,
+     "p10": 2251.00564,
+     "p50": 3135.526786,
+     "p90": 4026.937881
+    },
+    "vehicle_days_with_no_route": 0.0,
+    "label": "Assumed",
+    "traffic_label": "Modelled",
+    "source": "Engine: the gravity line of the states of its steps x the days of each step"
+   },
+   "starts_from_note": null,
+   "rank": 1,
+   "ranked_by": [
+    "vehicle-days with no route"
+   ],
+   "ranks_ahead_of_share_pct": null,
+   "same_as": null
+  },
+  {
+   "id": "no-temporary-crossing",
+   "name": "No temporary crossing: the detour until the new bridge opens",
+   "date": "2023-09-07",
+   "steps": [
+    {
+     "name": "The state bridge is closed; traffic uses the detour over municipal streets",
+     "state": "S4",
+     "days": 226
+    }
+   ],
+   "days": 226,
+   "lost_time_eur": null,
+   "extra_km_eur": null,
+   "detour_cost_eur": null,
+   "vehicle_days_with_no_route": 0,
+   "person_days_cut_off": 0,
+   "output_exposed_eur": 0.0,
+   "avoided_eur_per_day": null,
+   "pays_for_itself_sentence": null,
+   "at_most": false,
+   "label": "Assumed",
+   "source": "Engine: the totals of the states of its steps x the days of each step",
+   "modelled": {
+    "detour_cost_eur": {
+     "likely": 29642.981857,
+     "p10": 14609.282959,
+     "p50": 19781.287447,
+     "p90": 25073.451149
+    },
+    "vehicle_days_with_no_route": 0.0,
+    "label": "Assumed",
+    "traffic_label": "Modelled",
+    "source": "Engine: the gravity line of the states of its steps x the days of each step"
+   },
+   "starts_from_note": null,
+   "rank": 1,
+   "ranked_by": [
+    "vehicle-days with no route"
+   ],
+   "ranks_ahead_of_share_pct": null,
+   "same_as": "as-it-happened"
+  },
+  {
+   "id": "metal-bridge-as-announced",
+   "name": "The temporary metal bridge that was announced",
+   "date": "2023-09-07",
+   "steps": [
+    {
+     "name": "The state bridge is closed until the metal structure stands",
+     "state": "S4",
+     "days": null
+    }
+   ],
+   "days": null,
+   "lost_time_eur": null,
+   "extra_km_eur": null,
+   "detour_cost_eur": null,
+   "vehicle_days_with_no_route": null,
+   "person_days_cut_off": null,
+   "output_exposed_eur": null,
+   "avoided_eur_per_day": null,
+   "pays_for_itself_sentence": null,
+   "at_most": false,
+   "label": "Assumed",
+   "source": "Engine: the totals of the states of its steps x the days of each step",
+   "modelled": null,
+   "starts_from_note": null,
+   "rank": null,
+   "ranked_by": [],
+   "ranks_ahead_of_share_pct": null,
+   "same_as": null
+  }
+ ],
+ "check_first": [],
+ "field_reports": [
+  {
+   "id": "state-bridge-km-1-653",
+   "section": "6275678124-6275678125-0",
+   "lat": 42.157115,
+   "lon": 27.857759,
+   "status": "closed",
+   "kind": "replay_of_record",
+   "what": "The bridge of state road III-9901 at km 1+653 after Tsarevo (Tsarevo - Varvara - Ahtopol), over Izgrevsko dere",
+   "reliability": "official",
+   "source": "Closure record 'state-bridge-km-1-653' of tsarevo-2023.closure-records.json (who speaks: official). The pages and the dates they carry, by fact id of tsarevo-2023.facts.json: F00: Road Infrastructure Agency (API), news item, 2023-09-05 16:52; BNR Radio Burgas, 2023-09-05 13:57; BNT News (collapsed 'yesterday'), 2023-09-06 20:08; Ministry of Regional Development (minister's interview: the state bridge between Tsarevo and Varvara also collapsed), 2023-09-14 13:55. F02: Road Infrastructure Agency (API), news item, 2023-09-06 09:55; Copernicus Emergency Management Service, news item for EMSR693, 2023-09-06; Bulgaria ON AIR (API's Desislava Paunova), 2023-09-06 08:05; Flagman.bg (agency statement), 2023-09-06 10:16; Flagman.bg chronology (17:30 entry of 6 Sep), 2023-09-06 18:02. F03: Road Infrastructure Agency (API), news item, 2023-09-06 09:55; Road Infrastructure Agency (API), news item on the route for vehicles up to 12 t, 2023-09-06 19:12; BTA, republished by Utro Ruse (police director Emil Pavlov), 2023-09-06 09:40. F09: Council of Ministers press office (gov.bg), 2023-10-10; Road Infrastructure Agency (API), news item, 2023-09-27 13:05; Dnes.bg (citing API), 2023-09-27 13:57; Meduzata.com (same agency statement, not independent), 2023-09-27 14:12. F10: Road Infrastructure Agency (API), news item, 2023-09-27 13:05; Dnes.bg (citing API), 2023-09-27 13:57. F11: API road situation bulletin 08.10.2023 17:30, 2023-10-08 17:30; API road situation bulletin 02.10.2023 17:30, 2023-10-02 17:30; API road situation bulletin 17.04.2024 17:30, 2024-04-17 17:30. F13: Road Infrastructure Agency (API), news item, 2024-04-18 15:32; API road situation bulletin 18.04.2024 17:30, 2024-04-18 17:30; Club Z (API via BTA), 2024-04-18 18:02; Mediapool.bg, 2024-04-18 17:04; BurgasPress, 2024-04-18; towntsarevo.bg (date written out), 2025-02-26 16:33. F14: Road Infrastructure Agency (API), news item, 2024-04-18 15:32.",
+   "time": "2023-09-05",
+   "holds_on": [
+    "2023-09-05",
+    "2023-09-07"
+   ],
+   "events": [
+    {
+     "date": "2023-09-05",
+     "event": "The bridge collapsed; the road Tsarevo - Ahtopol - Sinemorets is closed here. Hour not found",
+     "facts": [
+      "F00",
+      "F02"
+     ]
+    },
+    {
+     "date": "2023-09-06",
+     "event": "A detour over municipal streets is designated, for vehicles up to 12 t: Vasiliko quarter - Nestinarka campsite - Brodilovo junction. The hour traffic first used it is not stated",
+     "facts": [
+      "F03"
+     ]
+    },
+    {
+     "date": "2023-09-27",
+     "event": "A temporary bypass road at the bridge opens: a ford, 180 m, two lanes, all vehicles, both directions. The road bulletins give 20 km/h on it",
+     "facts": [
+      "F09",
+      "F10",
+      "F11"
+     ]
+    },
+    {
+     "date": "2024-04-18",
+     "event": "The new permanent bridge opens to all motor vehicles from 14:00, at 50 km/h until the permit for use",
+     "facts": [
+      "F13",
+      "F14"
+     ]
+    }
+   ],
+   "days": {
+    "closed_until_temporary_crossing": 22,
+    "closed_until_permanent_bridge": 226,
+    "label": "Derived",
+    "source": "5 Sep 2023 to 27 Sep 2023, and 5 Sep 2023 to 18 Apr 2024: both dates are stated on pages of the Road Infrastructure Agency and of the Council of Ministers (F00, F09, F13)"
+   },
+   "planned_but_not_found_to_have_happened": "A temporary metal structure for vehicles up to 12 t 'within two to three days' (agency, 6 to 8 Sep 2023). No page was found that says it ever opened (F06). A plan, not an event",
+   "position_error_m": null,
+   "interference": null,
+   "satellite_systems": null,
+   "galileo_satellites": null,
+   "placed_how": "The file of records states a point (OpenStreetMap way 670137442 (a bridge of road 9901 within 40 m of the stream named 'Изгревско дере'). A second bridge of road 9901 is at 42.1582317, 27.8563691 (way 980464579)). The record stands on the nearest bridge piece with the road number '9901', 0.0 m from that point. The next nearest bridge piece with the road number '9901' is 163.2 m from that point; the next nearest bridge piece of any road is 163.2 m from it (3213198892-9069562083-0).",
+   "placed_m_from_point": 0.0,
+   "place_label": "Derived; to confirm by a person",
+   "verdict": "accepted",
+   "verdict_reason": "A closure record; it names its section",
+   "galileo_sentence": null,
+   "galileo_limits": null,
+   "place": "The bridge of state road III-9901 at km 1+653 after Tsarevo (Tsarevo - Varvara - Ahtopol), over Izgrevsko dere",
+   "hdop_used": null,
+   "hdop_without_galileo": null,
+   "counts": null
+  },
+  {
+   "id": "nestinarka-campsite-bridge",
+   "section": "6266627091-6266627092-0",
+   "lat": 42.166186,
+   "lon": 27.849913,
+   "status": "closed",
+   "kind": "replay_of_record",
+   "what": "The municipal bridge at the Nestinarka campsite, between the Vasiliko quarter and Nestinarka beach. It carried the detour around the destroyed state bridge",
+   "reliability": "official for the failure (BTA, lead only readable), media for the repair",
+   "source": "Closure record 'nestinarka-campsite-bridge' of tsarevo-2023.closure-records.json (who speaks: official for the failure (BTA, lead only readable), media for the repair). The pages and the dates they carry, by fact id of tsarevo-2023.facts.json: F35: BTA (lead only readable), 2023-09-06 13:15; BTA English service (lead only readable), 2023-09-06 16:37; Flagman.bg chronology (13:11 entry of 6 Sep), 2023-09-06 18:02. F36: Flagman.bg chronology (14:00 entry of 6 Sep), 2023-09-06 18:02; BNT News English, 2023-09-06 20:31; BNR English service, 2023-09-06 13:56. F37: BNT News, 2023-09-06 20:08; BNT News English, 2023-09-06 20:51; Burgas24.bg (expectation of about 3 hours), 2023-09-06 16:42; Mediapool.bg (cars one at a time), 2023-09-07 09:23; Ministry of Regional Development (minister's interview; no date, ambiguous about which bridge), 2023-09-14 13:55. F38: BTA (lead only readable), quoting the mayor, 2023-11-23 17:06; BTA, republished in full by Utro Ruse, 2023-11-23 17:06. F39: Dnes.bg (BGNES), 2024-04-30 13:33; BNR Radio Burgas (citing the municipality), 2024-06-07 09:21; 24 Chasa ('closed for 7 months'), 2024-05-02 07:44.",
+   "time": "2023-09-06",
+   "holds_on": [],
+   "events": [
+    {
+     "date": "2023-09-06",
+     "event": "Gave way around noon and became impassable; at that moment there was no other route south (13:11 in one chronology)",
+     "facts": [
+      "F35"
+     ]
+    },
+    {
+     "date": "2023-09-06",
+     "event": "For some hours traffic went over a forest road Ahtopol - Varvara - Brodilovo - Izgrev - Tsarevo, about 57 km and about 2 hours (as the page says)",
+     "facts": [
+      "F36"
+     ]
+    },
+    {
+     "date": "2023-09-06",
+     "event": "Patched with rock the same day; reported fixed between 16:42 and 20:08. On 7 Sep cars cross one at a time",
+     "facts": [
+      "F37"
+     ]
+    },
+    {
+     "date": null,
+     "event": "A serious part collapsed and the bridge was closed; reported on 23 Nov 2023, the day itself is not stated",
+     "facts": [
+      "F38"
+     ]
+    },
+    {
+     "date": null,
+     "event": "Open to passenger cars after a partial repair; reported on 30 Apr 2024, the day itself is not stated",
+     "facts": [
+      "F39"
+     ]
+    }
+   ],
+   "days": {
+    "closed_on_6_sep": null,
+    "closed_from_november_2023": null,
+    "label": null,
+    "source": "6 Sep 2023: closed for some hours of one day; the hours differ between pages, so no number is written. From November 2023: neither the day it closed nor the day it reopened is stated; one newspaper's 'closed for 7 months' fits neither date and is not used"
+   },
+   "position_error_m": null,
+   "interference": null,
+   "satellite_systems": null,
+   "galileo_satellites": null,
+   "placed_how": "The file of records states a point (OpenStreetMap way 669210033, a bridge on the street 'Нестинарка' by the Cherna river. Whether this is the bridge the pages mean is not stated on any page). The record stands on the nearest bridge piece named 'Нестинарка', 0.0 m from that point. The next nearest bridge piece named 'Нестинарка' is 1303.0 m from that point; the next nearest bridge piece of any road is 210.3 m from it (6264938771-6266627093-0). TO CONFIRM BY A PERSON, a doubt of the build and of two reviews: this record probably stands on the wrong bridge. Two bridge pieces of the network carry the street name 'Нестинарка'. The record stands at the point that the file of records states, which fact F55 lists as a bridge by the Cherna river (way 669210033). The other one is at 42.1589238, 27.8625651 (way 670106992), which F55 lists by Izgrevsko dere, the stream of the destroyed state bridge. The pages fit the other one better: the detour ran over Nestinarka Street, the Vasiliko quarter, the Nestinarka campsite and the Brodilovo junction, in that order (F03); the bridge is called the one that links the Vasiliko quarter and Nestinarka beach (F38); when it gave way there was no other route south (F35); and the municipality lists the bridge at Nestinarka beach apart from the bridges along the Cherna river (F42). On the network of 28 Nov 2026, without the state bridge and without this piece Tsarevo still has a route to Ahtopol, and without the state bridge and without the other piece it has none. No page states which of the two it is (F55). The point is the file's; the build does not move it. Until a person confirms the place, do not show this bridge as the one that failed.",
+   "placed_m_from_point": 0.0,
+   "place_label": "Derived; to confirm by a person",
+   "verdict": "accepted",
+   "verdict_reason": "A closure record; it names its section",
+   "galileo_sentence": null,
+   "galileo_limits": null,
+   "place": "Нестинарка",
+   "hdop_used": null,
+   "hdop_without_galileo": null,
+   "counts": null
+  },
+  {
+   "id": "veleka-bridge-sinemorets",
+   "section": "293284987-293285219-0",
+   "lat": 42.06073,
+   "lon": 27.966523,
+   "status": "closed",
+   "kind": "replay_of_record",
+   "what": "Road III-9901 Ahtopol - Sinemorets at km 18, the entrance of Sinemorets (the bridge over the Veleka)",
+   "reliability": "official for the days, media for the hours",
+   "source": "Closure record 'veleka-bridge-sinemorets' of tsarevo-2023.closure-records.json (who speaks: official for the days, media for the hours). The pages and the dates they carry, by fact id of tsarevo-2023.facts.json: F17: Road Infrastructure Agency (API), news item, 2023-09-05 16:52; BNR Radio Burgas, 2023-09-05 13:57; Flagman.bg chronology (11:30 entry of 5 Sep), 2023-09-06 18:02; Darik News, 2023-09-05 13:28. F18: BTA, republished by Utro Ruse (police director Emil Pavlov), 2023-09-06 09:40; Radio Free Europe / Svobodna Evropa (citing the municipality), 2023-09-06; Flagman.bg chronology (11:17 entry of 6 Sep), 2023-09-06 18:02. F19: BTA, citing MVR-Burgas (lead only readable), 2023-09-06 15:02; BNT News English, 2023-09-06 20:51; BNT News, 2023-09-06 20:08; BNR English service, 2023-09-06 13:56; Flagman.bg chronology (14:30 entry of 6 Sep), 2023-09-06 18:02; Sega (segabg.com), 2023-09-06.",
+   "time": "2023-09-05",
+   "holds_on": [
+    "2023-09-05"
+   ],
+   "events": [
+    {
+     "date": "2023-09-05",
+     "event": "Closed because of a flooded stretch (11:30 in one chronology; the official pages give no hour)",
+     "facts": [
+      "F17"
+     ]
+    },
+    {
+     "date": "2023-09-06",
+     "event": "Still closed in the morning: 'the only road still closed in the municipality'",
+     "facts": [
+      "F18"
+     ]
+    },
+    {
+     "date": "2023-09-06",
+     "event": "The bridge is passable and the road reopened. The hour differs between pages: from about 12:00 to 15:02",
+     "facts": [
+      "F19"
+     ]
+    }
+   ],
+   "days": {
+    "closed": 1,
+    "label": "Derived",
+    "source": "Closed on 5 Sep 2023 and reopened on 6 Sep 2023 (F17, F19). By the hours of the pages it was closed for about 24 to 28 hours; the hours are not settled"
+   },
+   "position_error_m": null,
+   "interference": null,
+   "satellite_systems": null,
+   "galileo_satellites": null,
+   "placed_how": "The file of records states a rule, not a point (The bridge of road 9901 over the Veleka next to Sinemorets, to take from the network file). Carried out on the network: the only bridge piece with the road number '9901' on the fastest route between Ahtopol and Sinemorets (6.2 km over today's OpenStreetMap roads). The position written is the middle of that piece. The next nearest bridge piece with the road number '9901' is 1447.2 m from the middle of the piece; the next nearest bridge piece of any road is 1447.2 m from it (6264871647-6264893525-0). A second look: the piece is 0.2 m from the point 42.0607312, 27.9665229 (the bridge of road 9901 over the Veleka in OpenStreetMap, way 124192058, as fact F55 of tsarevo-2023.facts.json lists it).",
+   "placed_m_from_point": null,
+   "place_label": "Derived; to confirm by a person",
+   "verdict": "accepted",
+   "verdict_reason": "A closure record; it names its section",
+   "galileo_sentence": null,
+   "galileo_limits": null,
+   "place": "Road III-9901 Ahtopol - Sinemorets at km 18, the entrance of Sinemorets (the bridge over the Veleka)",
+   "hdop_used": null,
+   "hdop_without_galileo": null,
+   "counts": null
+  }
+ ],
+ "repair_order": null,
+ "road_repair": null
+}

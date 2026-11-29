@@ -31,10 +31,12 @@ import numpy as np
 import pandas as pd
 import rasterio
 import rasterio.features
+import rasterio.transform
 import shapely
 from pyproj import Transformer
 from shapely import STRtree
 from shapely.geometry import LineString, shape
+from shapely.geometry.base import BaseGeometry
 from shapely.ops import split
 
 WGS84 = "EPSG:4326"
@@ -103,13 +105,13 @@ class Water:
                  inside the shape the water is at least that deep by the
                  class of the area. None if the date has no such layer.
     """
-    seen: object
-    any_water: object
-    image: object
-    mapped_area: object
-    depth: object
+    seen: BaseGeometry
+    any_water: BaseGeometry
+    image: BaseGeometry | None
+    mapped_area: BaseGeometry | None
+    depth: DepthGrid | None
     crs: str
-    depth_classes: object = None
+    depth_classes: list[tuple[float, BaseGeometry]] | None = None
 
 
 def image_of_the_flood(outlines, seen_table):

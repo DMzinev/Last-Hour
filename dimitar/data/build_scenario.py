@@ -214,6 +214,7 @@ def options_file(options, pieces, wet_ids, placed=None):
       description under "expect" (pieces_where()), or the run stops: an id
       typed wrongly must not close another road in silence.
     """
+    known_places = placed or {}         # no records placed: an option that sets a record stops the run
     out = []
     for option in options:
         steps = []
@@ -221,10 +222,10 @@ def options_file(options, pieces, wet_ids, placed=None):
             chosen = {}
             for rule in step["set"]:
                 if "record" in rule:
-                    if rule["record"] not in (placed or {}):
+                    if rule["record"] not in known_places:
                         raise ValueError(f"Option '{option['id']}' sets the record '{rule['record']}', "
                                          "which is not placed on the network")
-                    chosen[placed[rule["record"]]] = rule["status"]
+                    chosen[known_places[rule["record"]]] = rule["status"]
                     continue
                 if "sections" in rule:
                     fitting = set(pieces_where(pieces, rule.get("expect", {})))
@@ -322,6 +323,9 @@ def notes_from_listed(spec, listed):
         for part in block if isinstance(block, list) else [block]:
             if isinstance(part, dict):
                 text = part.get("what") or part.get("note")
+                if text is None:
+                    raise ValueError(f"The block {item['key']} of the side file has an entry with no text "
+                                     "under 'what' or 'note': there is nothing to copy")
                 if part.get("facts"):
                     text += " (" + ", ".join(part["facts"]) + ")"
             else:
@@ -561,7 +565,8 @@ def place_records(spec, listed, facts, pieces, places, dates):
             a, b = rule["between"]
             route = fastest_route(pieces, junction_of(places, a), junction_of(places, b))
             on_route = on_road.loc[on_road["id"].isin(route["pieces"])] if route else on_road.iloc[0:0]
-            if len(on_route) != 1:
+            # With no route, on_route is empty, so "route is None" changes nothing; it tells that route is set below.
+            if route is None or len(on_route) != 1:
                 found = "no route was found" if route is None else (
                     f"{len(on_route)} bridge pieces {road} lie on the fastest route between {a} and {b} "
                     f"({round(route['km'], 1)} km over today's OpenStreetMap roads)"
@@ -676,15 +681,19 @@ def route_checks(spec, pieces, places, placed):
         def value(route, key, digits):
             return round(route[key], digits) if route else None
 
-        both = with_piece is not None and without is not None
+        if with_piece is not None and without is not None:
+            extra_km = round(without["km"] - with_piece["km"], 2)
+            extra_minutes = round(without["minutes"] - with_piece["minutes"], 1)
+        else:
+            extra_km = extra_minutes = None       # a pair with no route one way has no difference: unknown
         out.append({
             "what": f"Fastest route {a} - {b}, with and without the piece of the record '{spec['record']}'",
             "from": a, "to": b, "section_removed": section,
             "route_with_the_piece": with_piece is not None, "route_without_the_piece": without is not None,
             "km_with": value(with_piece, "km", 2), "minutes_with": value(with_piece, "minutes", 1),
             "km_without": value(without, "km", 2), "minutes_without": value(without, "minutes", 1),
-            "extra_km": round(without["km"] - with_piece["km"], 2) if both else None,
-            "extra_minutes": round(without["minutes"] - with_piece["minutes"], 1) if both else None,
+            "extra_km": extra_km,
+            "extra_minutes": extra_minutes,
             "fastest_route_uses_the_piece": bool(with_piece and closed & set(with_piece["pieces"])),
             "pieces_on_the_two_routes": len(used), "of_which_with_an_assumed_speed": assumed,
             "label": "Assumed" if assumed else "Derived",
@@ -1076,45 +1085,47 @@ def build(recipe_path, out=None, say=print):
     if spec is not None and spec["kind"] != "cems_package":
         raise ValueError(f"The recipe asks for water of kind '{spec['kind']}'; only 'cems_package' is built")
     rows_by_date, water_for_map, mapped_area, per_date = {}, {}, None, {}
-    for date in recipe["dates"] if spec is not None else []:
-        say(f"Water of {date['id']} ...")
-        w = water_step.read_cems_package(base / date["zip"], date["stem"], spec["layers"], crs,
-                                         depth_classes=spec.get("depth_classes"))
-        rows, samples = water_step.measure(pieces, w, spec["depth_limit_m"], spec["sample_step_m"],
-                                           spec["observed_min_m"])
-        rows_by_date[date["id"]] = rows
-        water_for_map[date["id"]] = water_step.outlines(w, spec["depth_limit_m"], recipe["map"]["water_simplify_m"],
-                                                        recipe["map"]["water_min_area_m2"])
-        if mapped_area is None:
-            mapped_area = w.mapped_area
-        values, times = np.unique(samples, return_counts=True)
-        top = int(np.argmax(times)) if len(values) else None
-        per_date[date["id"]] = {
-            "rows": int(len(rows)),
-            "bridge_pieces_touching_water": int(rows["bridge_over_water"].sum()),
-            "pieces_with_unknown_observed_water_m": int(rows["observed_water_m"].isna().sum()),
-            "pieces_with_unknown_deep_m": int(rows["deep_m"].isna().sum()),
-            "pieces_with_depth_for_only_a_part_of_their_water": int(
-                (rows["deep_m"].notna() & (rows["depth_known_m"] < rows["under_water_m"] - 2 * spec["sample_step_m"])).sum()),
-            "evidence_observed": int((rows["evidence"] == "observed").sum()),
-            "depth_samples": int(len(samples)),
-            "most_frequent_depth_m": float(values[top]) if top is not None else None,
-            "samples_with_that_depth": int(times[top]) if top is not None else None,
-            "seen_water_ha": round(w.seen.area / 1e4, 1),
-            "any_water_ha": round(w.any_water.area / 1e4, 1),
-            "pieces_not_wholly_inside_the_image": int((~shapely.covers(w.image, pieces.geometry.values)).sum()),
-        }
+    if spec is not None:             # no water block: no flood rows, and the map has empty water
+        for date in recipe["dates"]:
+            say(f"Water of {date['id']} ...")
+            w = water_step.read_cems_package(base / date["zip"], date["stem"], spec["layers"], crs,
+                                             depth_classes=spec.get("depth_classes"))
+            rows, samples = water_step.measure(pieces, w, spec["depth_limit_m"], spec["sample_step_m"],
+                                               spec["observed_min_m"])
+            rows_by_date[date["id"]] = rows
+            water_for_map[date["id"]] = water_step.outlines(w, spec["depth_limit_m"], recipe["map"]["water_simplify_m"],
+                                                            recipe["map"]["water_min_area_m2"])
+            if mapped_area is None:
+                mapped_area = w.mapped_area
+            values, times = np.unique(samples, return_counts=True)
+            top = int(np.argmax(times)) if len(values) else None
+            per_date[date["id"]] = {
+                "rows": int(len(rows)),
+                "bridge_pieces_touching_water": int(rows["bridge_over_water"].sum()),
+                "pieces_with_unknown_observed_water_m": int(rows["observed_water_m"].isna().sum()),
+                "pieces_with_unknown_deep_m": int(rows["deep_m"].isna().sum()),
+                "pieces_with_depth_for_only_a_part_of_their_water": int(
+                    (rows["deep_m"].notna() & (rows["depth_known_m"] < rows["under_water_m"] - 2 * spec["sample_step_m"])).sum()),
+                "evidence_observed": int((rows["evidence"] == "observed").sum()),
+                "depth_samples": int(len(samples)),
+                "most_frequent_depth_m": float(values[top]) if top is not None else None,
+                "samples_with_that_depth": int(times[top]) if top is not None else None,
+                "seen_water_ha": round(w.seen.area / 1e4, 1),
+                "any_water_ha": round(w.any_water.area / 1e4, 1),
+                "pieces_not_wholly_inside_the_image": int((~shapely.covers(w.image, pieces.geometry.values)).sum()),
+            }
     wet_ids = set().union(*[set(t["section"]) for t in rows_by_date.values()]) if rows_by_date else set()
 
     # Closure records: a ready list in the recipe, or a file of records to place on the network.
     records, not_placed, placed, record_checks, listed_file = recipe["records"], [], {}, [], None
-    records_beside, copied_notes, facts = None, [], None
+    records_beside, copied_notes, facts, facts_file = None, [], None, None
     if isinstance(records, dict):
         say("Closure records ...")
         records_spec = records
+        facts_file = records_spec["facts_file"]
         listed_file = json.loads((base / records_spec["from_file"]).read_text(encoding="utf-8"))
         facts = {f["id"]: f for f in
-                 json.loads((base / records_spec["facts_file"]).read_text(encoding="utf-8"))["facts"]}
+                 json.loads((base / facts_file).read_text(encoding="utf-8"))["facts"]}
         all_placed, not_placed, placed, record_checks = place_records(
             records_spec, listed_file["records"], facts, pieces, places, recipe["dates"])
         records, records_beside = records_for_the_engine(
@@ -1198,7 +1209,7 @@ def build(recipe_path, out=None, say=print):
         # reader to a page that does not say what the folder says.
         unknown = unknown_fact_ids([scenario, records, options], facts)
         if unknown:
-            raise ValueError(f"The folder would name fact ids that {records_spec['facts_file']} does not hold: {unknown}")
+            raise ValueError(f"The folder would name fact ids that {facts_file} does not hold: {unknown}")
 
     options_out = options_file(options, pieces, wet_ids, placed)
     map_spec = recipe["map"]
@@ -1255,7 +1266,7 @@ def build(recipe_path, out=None, say=print):
         "file_sizes_bytes": sizes,
         "seconds": round(time.time() - started, 1),
     }
-    if listed_file is not None:
+    if listed_file is not None and records_beside is not None:     # the two are set together, from a file of records
         summary["records_placed"] = placed
         summary["records_in_records_json"] = [r["id"] for r in records]
         summary["records_on_some_dates"] = [r["id"] for r in records_beside]

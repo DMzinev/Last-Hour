@@ -1,0 +1,6 @@
+{
+  "venvPath": ".",
+  "venv": ".venv",
+  "extraPaths": ["dimitar/data"],
+  "exclude": [".venv", "**/__pycache__", "docs", "howto"]
+}

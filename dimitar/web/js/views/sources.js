@@ -5,7 +5,7 @@
 //   folder that were written for the screen; the inputs of the calculation
 //   (most likely value, low to high, and the note of the input); and the
 //   traffic of each corridor (vehicles per day, low to high, the kind of
-//   value, the provider). For a scenario folder without a traffic file, its
+//   value, the provider; the rows of the gravity estimate folded). For a scenario folder without a traffic file, its
 //   traffic counts.
 // What it reads: screen.sources and screen.page of js/viewstate.js
 //   (dimitar/web/SCREEN.md, sections 4 and 13).
@@ -88,18 +88,37 @@
 
   // The traffic of each corridor: the vehicles per day that the cost is
   // computed with, their low and high value, and where the value comes from.
-  function traffic(view) {
+  // The rows of the gravity estimate (thousands on a big network) are folded
+  // behind one line and drawn only when the fold is opened; "wasOpen" keeps an
+  // opened fold open over a redraw.
+  function traffic(view, wasOpen) {
     var box = dom.el("div", "sources-block");
     box.appendChild(dom.el("h3", "item-heading", view.heading));
     if (!view.available) {
       box.appendChild(dom.el("p", "note", view.empty_text));
       return box;
     }
+    if (view.rows.length) {
+      box.appendChild(trafficList(view.rows));
+    }
+    if (view.more_rows.length) {
+      box.appendChild(dom.foldedLater("notes-fold traffic-fold", view.more_heading, function () {
+        return trafficList(view.more_rows);
+      }, wasOpen));
+    }
+    return box;
+  }
 
+  function trafficList(rows) {
     var list = dom.el("ul", "count-list");
-    view.rows.forEach(function (row) {
+    rows.forEach(function (row) {
       var entry = dom.el("li", "count");
-      entry.appendChild(dom.el("p", "count-name", row.name));
+      var countName = dom.el("p", "count-name", row.name);
+      // The ids behind a corridor named from its road id: hover only.
+      if (row.name_title) {
+        countName.title = row.name_title;
+      }
+      entry.appendChild(countName);
       entry.appendChild(dom.line("count-line", row.vehicles_name, row.vehicles, "full"));
       if (row.range) {
         entry.appendChild(dom.line("count-line", row.range_name, row.range, "full"));
@@ -114,8 +133,7 @@
       });
       list.appendChild(entry);
     });
-    box.appendChild(list);
-    return box;
+    return list;
   }
 
   // The traffic counts of a scenario folder that has no results file yet and
@@ -162,6 +180,9 @@
     if (!mount) {
       return;
     }
+    // An opened fold of the gravity rows stays open over a redraw.
+    var oldFold = typeof mount.querySelector === "function" ? mount.querySelector(".traffic-fold") : null;
+    var trafficOpen = oldFold !== null && oldFold !== undefined && oldFold.open === true;
     dom.clear(mount);
     var view = screen.sources;
 
@@ -181,7 +202,7 @@
       // Many notes are folded behind one line; a few are shown as they are.
       left.appendChild(view.notes_folded ? dom.folded("notes-fold", view.notes_heading, notes) : notes);
     }
-    left.appendChild(dom.el("p", "note", "The map is drawn from our own map file with Leaflet 1.9.4. No background map is loaded."));
+    left.appendChild(dom.el("p", "note", "The map is drawn from our own map data with Leaflet 1.9.4. No background map is loaded."));
     columns.appendChild(left);
 
     var right = dom.el("div", "sources-block");
@@ -189,7 +210,7 @@
       right.appendChild(inputs(view.inputs));
     }
     if (view.traffic.show) {
-      right.appendChild(traffic(view.traffic));
+      right.appendChild(traffic(view.traffic, trafficOpen));
     }
     if (view.counts.show) {
       right.appendChild(counts(view.counts));

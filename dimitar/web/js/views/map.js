@@ -51,7 +51,9 @@
     "<line class=\"hatch-line hatch-light\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"9\"></line></pattern>",
     "</defs></svg>"
   ].join("");
-  var LINE_SAMPLE_MARKUP = "<svg class=\"sample\" viewBox=\"0 0 40 12\" width=\"40\" height=\"12\" aria-hidden=\"true\" focusable=\"false\"><line x1=\"3\" y1=\"6\" x2=\"37\" y2=\"6\"></line></svg>";
+  // 48 px long, so that one long dash of "slow" and its gap fit; 14 px high,
+  // so that the widest line (9 px) with its casing (12 px) fits.
+  var LINE_SAMPLE_MARKUP = "<svg class=\"sample\" viewBox=\"0 0 48 14\" width=\"48\" height=\"14\" aria-hidden=\"true\" focusable=\"false\"><line x1=\"4\" y1=\"7\" x2=\"44\" y2=\"7\"></line></svg>";
   var WATER_SAMPLE_MARKUP = "<svg class=\"sample\" viewBox=\"0 0 24 14\" width=\"24\" height=\"14\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"0\" y=\"0\" width=\"24\" height=\"14\" rx=\"2\"></rect></svg>";
   var RING_SAMPLE_MARKUP = "<svg class=\"sample\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\" focusable=\"false\"><circle class=\"record-mark record-mark-sample\" cx=\"12\" cy=\"12\" r=\"9\"></circle></svg>";
 
@@ -173,6 +175,9 @@
     // the roads of one status forward.
     var chips = dom.el("div", "map-chips");
     chips.setAttribute("role", "group");
+    // How much road the products could judge: a bar under the chips.
+    var coverage = dom.el("div", "coverage");
+    coverage.hidden = true;
     var legend = dom.el("div", "map-legend");
     // The legend sits behind one line, so that the map with it is never
     // taller than the window: open on a tall window, closed on a low one.
@@ -217,12 +222,6 @@
       map.createPane(pane).classList.add("map-pane", pane);
       renderers[name] = L.svg({ pane: pane });
     });
-    // The optional backdrop (relief, rivers, lakes, woods) lies under all of
-    // these: a pane for the picture of the relief, one for the areas and lines.
-    map.createPane("nh-relief").classList.add("map-pane", "nh-relief");
-    map.createPane("nh-land").classList.add("map-pane", "nh-land");
-    var landNote = dom.el("p", "map-land-note");
-    landNote.hidden = true;
 
     var k = {
       L: L,
@@ -234,11 +233,6 @@
       renderers: renderers,
       group: L.layerGroup().addTo(map),
       previewGroup: L.layerGroup().addTo(map),   // the roads of an option under the pointer
-      backdrop: L.layerGroup().addTo(map),        // the optional backdrop, when it is switched on
-      backdropKey: null,                          // what the backdrop was last drawn for
-      landRenderer: L.canvas({ pane: "nh-land" }),
-      landNote: landNote,                         // whose data the backdrop is, under the map
-      scenario: null,                             // the scenario on show, for the backdrop
       lastSections: [],                           // the sections of the last drawing, for that preview
       named: [],        // the dots of the places whose names are drawn, in the order of the screen object
       bounds: null,     // the area of the screen object that was drawn last
@@ -247,6 +241,7 @@
       fitAction: null,  // the action of the fit button, as the screen object gave it
       info: info,
       chips: chips,
+      coverage: coverage,
       credit: credit,
       creditText: "",   // the words of the credit line that are on the map now
       fitting: false,   // true while the page itself moves the map (a fit, a move to a picked road)
@@ -263,7 +258,7 @@
         k.send(k.fitAction);
       }
     });
-    dom.add(field, [canvas, k.fitButton, empty, chips, info, legendFold, landNote, defs]);
+    dom.add(field, [canvas, k.fitButton, empty, chips, coverage, info, legendFold, defs]);
     mount.appendChild(field);
 
     // After a zoom the names sit elsewhere: decide again which ones have room.
@@ -309,89 +304,8 @@
           declutter(k);
         }
       });
-      // The backdrop was switched on or off, or the look changed.
-      root.addEventListener("nexthour:backdrop", function () {
-        drawLand(k);
-        floatingRoom(k);
-      });
     }
     return k;
-  }
-
-  // ---- The optional backdrop: relief, rivers, lakes and woods ----
-  // A suggestion of 29 Nov 2026, off when the page opens. Its data are not
-  // in the packed results: they sit in data/backdrop.js and two pictures per
-  // scenario (dimitar/data/backdrop.py writes them), and the file is asked
-  // for only when the backdrop is switched on. It is a picture under the
-  // map: no number of the page reads it.
-  var LAND_LOADING = "Loading relief, rivers and woods.";
-  var LAND_NONE = "No relief, rivers or woods are prepared for this scenario.";
-  var LAND_MISSING = "The backdrop file (data/backdrop.js) is not beside the page.";
-  var LAND_COLOURS = {
-    dark: { wood: "#21402C", woodOpacity: 0.6, water: "#2B5078" },
-    light: { wood: "#BFDDB0", woodOpacity: 0.55, water: "#9FD3EE" }
-  };
-  var backdropAsked = false;
-  var backdropFailed = false;
-
-  function askBackdrop(k) {
-    var doc = root.document;
-    if (backdropAsked || !doc || typeof doc.createElement !== "function") {
-      return;
-    }
-    backdropAsked = true;
-    var script = doc.createElement("script");
-    script.src = "data/backdrop.js";
-    script.onload = function () { drawLand(k); floatingRoom(k); };
-    script.onerror = function () { backdropFailed = true; drawLand(k); };
-    (doc.head || doc.documentElement).appendChild(script);
-  }
-
-  function drawLand(k) {
-    var rootNode = root.document && root.document.documentElement;
-    var has = function (name) { return !!(rootNode && rootNode.classList && rootNode.classList.contains(name)); };
-    var on = has("backdrop-on");
-    var look = has("look-light") ? "light" : "dark";
-    var all = root.NEXT_HOUR_BACKDROP;
-    if (on && !all && !backdropFailed) {
-      askBackdrop(k);
-    }
-    var key = [on, look, k.scenario, !!all, backdropFailed].join("|");
-    if (key === k.backdropKey) {
-      return;
-    }
-    k.backdropKey = key;
-    k.backdrop.clearLayers();
-    k.landNote.hidden = !on;
-    k.landNote.title = "";
-    if (!on) {
-      return;
-    }
-    if (!all) {
-      k.landNote.textContent = backdropFailed ? LAND_MISSING : LAND_LOADING;
-      return;
-    }
-    var data = k.scenario && Object.prototype.hasOwnProperty.call(all, k.scenario) ? all[k.scenario] : null;
-    if (!data) {
-      k.landNote.textContent = LAND_NONE;
-      return;
-    }
-    k.landNote.textContent = data.credit;
-    k.landNote.title = data.note;
-    var L = k.L;
-    var colours = LAND_COLOURS[look];
-    // The data hold [longitude, latitude]; the map tool wants the other order.
-    var turned = function (line) { return line.map(function (point) { return [point[1], point[0]]; }); };
-    L.imageOverlay(data.relief[look], data.relief.bounds, { pane: "nh-relief", interactive: false }).addTo(k.backdrop);
-    data.woods.forEach(function (ring) {
-      L.polygon(turned(ring), { pane: "nh-land", renderer: k.landRenderer, stroke: false, fillColor: colours.wood, fillOpacity: colours.woodOpacity, interactive: false }).addTo(k.backdrop);
-    });
-    data.water_areas.forEach(function (ring) {
-      L.polygon(turned(ring), { pane: "nh-land", renderer: k.landRenderer, stroke: false, fillColor: colours.water, fillOpacity: 1, interactive: false }).addTo(k.backdrop);
-    });
-    data.water_lines.forEach(function (line) {
-      L.polyline(turned(line), { pane: "nh-land", renderer: k.landRenderer, color: colours.water, weight: 3, opacity: 1, interactive: false }).addTo(k.backdrop);
-    });
   }
 
   // Writes on the map field whether the map is far, middle or near, so that
@@ -624,6 +538,19 @@
       var areas = rings.map(function (ring) {
         return [swap(ring)];
       });
+      // The river in its channel: one solid fill, as the rivers are drawn,
+      // and no hatch, so that it reads as river and not as flood.
+      if (cls.id === "channel") {
+        k.L.polygon(areas, {
+          pane: "nh-water",
+          renderer: k.renderers.water,
+          stroke: false,
+          fillOpacity: 1,
+          className: "water-channel",
+          interactive: false
+        }).addTo(k.group);
+        return;
+      }
       // The water as colour, and its hatch over it: the hatch tells deep
       // from shallow also where colour is not seen (paper, a weak projector).
       k.L.polygon(areas, {
@@ -661,8 +588,16 @@
     };
   }
 
+  // A hover text; a line break of the screen object starts a new line.
   function hoverText(text) {
-    return dom.el("span", "", text);
+    var node = dom.el("span", "");
+    String(text).split("\n").forEach(function (line, index) {
+      if (index > 0) {
+        node.appendChild(dom.el("br", ""));
+      }
+      node.appendChild(dom.el("span", "", line));
+    });
+    return node;
   }
 
   function drawSections(k, sections) {
@@ -698,6 +633,23 @@
         k.L.polyline(plain[key].lines, casing).addTo(k.group);
       }
       k.L.polyline(plain[key].lines, lineOptions(k, style, "roads")).addTo(k.group);
+    });
+
+    // The casings of the yellow lines first, all of them, so that no casing
+    // covers the yellow of a road it meets. A casing is solid: in the gaps of
+    // a dashed or dotted line it shows the ground, so the line still reads.
+    named.forEach(function (section) {
+      var casing = section.style.casing;
+      if (!casing) {
+        return;
+      }
+      var under = lineOptions(k, section.style, "sections");
+      under.color = casing.colour;
+      under.weight = casing.weight;
+      under.dashArray = null;
+      under.lineCap = "round";
+      under.className = casing.css_class + (section.dimmed ? " is-dimmed" : "");
+      k.L.polyline(swap(section.line), under).addTo(k.group);
     });
 
     // The line as prepared, and a wide unseen line over it that carries the hover text.
@@ -861,6 +813,15 @@
     var holder = dom.el("span", "sample-holder");
     holder.innerHTML = LINE_SAMPLE_MARKUP;
     var line = holder.querySelector("line");
+    // The casing of a yellow line, as on the map: a copy of the line under it.
+    if (style.casing) {
+      var under = line.cloneNode(false);
+      under.setAttribute("class", style.casing.css_class);
+      under.setAttribute("stroke", style.casing.colour);
+      under.setAttribute("stroke-width", style.casing.weight);
+      under.setAttribute("stroke-linecap", "round");
+      line.parentNode.insertBefore(under, line);
+    }
     line.setAttribute("class", style.css_class);
     line.setAttribute("stroke", style.colour);
     line.setAttribute("stroke-width", style.weight);
@@ -872,6 +833,10 @@
   }
 
   function waterSample(cls) {
+    // The river in its channel: a solid key, drawn by the stylesheet.
+    if (cls.key_class) {
+      return dom.el("span", "sample-holder " + cls.key_class);
+    }
     var holder = dom.el("span", "sample-holder");
     holder.innerHTML = WATER_SAMPLE_MARKUP;
     var rect = holder.querySelector("rect");
@@ -956,11 +921,63 @@
       });
       k.legend.appendChild(water);
     }
+    // The notes of the map, one row each, in one fold of the legend, so that
+    // the open legend is a key and not a page of text.
+    var notes = dom.el("ul", "legend-list legend-notes");
     [view.option_marks_note, view.widths_text, view.water.note, view.backdrop_note, view.settled_note, view.fit.note, view.not_drawn_text].forEach(function (note) {
       if (note) {
-        k.legend.appendChild(dom.el("p", "legend-note", note));
+        notes.appendChild(dom.el("li", "legend-note", note));
       }
     });
+    if (notes.children && notes.children.length) {
+      k.legend.appendChild(dom.folded("legend-notes-fold", view.notes_heading || "About this map", notes));
+    }
+  }
+
+  // A bridge over the river's channel: a small arch over the middle of its
+  // line, so that "river under the bridge" is seen, not only read.
+  var ARCH_MARKUP = '<svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path class="bridge-arch-line" d="M1 7 Q6 0 11 7"/></svg>';
+  function drawArches(k, sections) {
+    sections.forEach(function (section) {
+      if (!section.over_channel || !Array.isArray(section.arch_at)) {
+        return;
+      }
+      k.L.marker(swap(section.arch_at), {
+        pane: "nh-marks",
+        interactive: false,
+        keyboard: false,
+        icon: k.L.divIcon({ className: "bridge-arch", html: ARCH_MARKUP, iconSize: [12, 8], iconAnchor: [6, 10] })
+      }).addTo(k.group);
+    });
+  }
+
+  // The coverage bar: three parts sized by the screen object's kilometres,
+  // the line of the three numbers, and the engine's sentences in a fold.
+  function drawCoverage(k, coverage) {
+    dom.clear(k.coverage);
+    k.coverage.hidden = !(coverage && coverage.show);
+    if (k.coverage.hidden) {
+      return;
+    }
+    k.coverage.appendChild(dom.el("span", "coverage-name", coverage.name));
+    var bar = dom.el("div", "coverage-bar");
+    bar.setAttribute("aria-hidden", "true");
+    coverage.parts.forEach(function (part) {
+      if (typeof part.grow === "number") {
+        var piece = dom.el("span", "coverage-" + part.id);
+        piece.style.flexGrow = String(part.grow);
+        bar.appendChild(piece);
+      }
+    });
+    k.coverage.appendChild(bar);
+    var text = dom.el("span", "coverage-text", coverage.text);
+    text.title = coverage.title;
+    k.coverage.appendChild(text);
+    if (coverage.sentences.length) {
+      var list = dom.el("ul", "coverage-sentences");
+      coverage.sentences.forEach(function (sentence) { list.appendChild(dom.el("li", "", sentence)); });
+      k.coverage.appendChild(dom.folded("coverage-how", coverage.how, list));
+    }
   }
 
   views.map = function (screen, send) {
@@ -970,8 +987,6 @@
     }
     var view = screen.map;
     var k = kept || (kept = build(mount));
-    k.scenario = screen.chosen ? screen.chosen.scenario : null;
-    drawLand(k);
 
     k.group.clearLayers();
     dom.clear(k.legend);
@@ -1024,6 +1039,7 @@
     drawBackdrop(k, view);
     drawWater(k, view.water);
     drawSections(k, view.sections);
+    drawArches(k, view.sections);
     drawMarkers(k, view.markers);
     drawOptionMarks(k, view.option_marks);
     drawFlow(k, view.sections, view.option_marks.map(function (mark) { return mark.id; }), k.group, "");
@@ -1034,6 +1050,7 @@
     drawPlaces(k, view.places);
     drawRoadLabels(k, view.road_labels);
     drawLegend(k, view);
+    drawCoverage(k, view.coverage);
   };
   // The roads that an option would change, shown while the pointer is over
   // its row; an empty list takes the preview away. The ids come from the

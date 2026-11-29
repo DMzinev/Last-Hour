@@ -374,12 +374,15 @@ def test_there_are_no_flood_rows_and_no_counts(data):
 
 def test_every_source_names_a_fact_id_or_a_dataset(data):
     known_facts = re.search(r"ids (F\d\d) to (F\d\d)", data["listed"]["what"])
+    assert known_facts is not None, "the records file no longer says which fact ids it holds ('ids Fnn to Fnn')"
     first, last = int(known_facts.group(1)[1:]), int(known_facts.group(2)[1:])
     seen = 0
     for name in FILES:
         for key, value, parent in walk(data[name.split(".")[0]]):
             if key != "source" or not isinstance(value, str):
                 continue
+            if isinstance(parent, dict) and ("flood" in parent or "package" in parent):
+                continue        # an entry of a date's "water" list: its "source" names the reader (SPEC 4.3)
             seen += 1
             assert value.strip(), f"{name}: an empty source"
             for fact in re.findall(r"\bF(\d\d)\b", value):
@@ -394,7 +397,8 @@ def test_every_source_names_a_fact_id_or_a_dataset(data):
     # (The "label" of a date is its name on the screen, not a label of this kind: a date has no source.)
     for name in FILES:
         for key, value, parent in walk(data[name.split(".")[0]]):
-            if key == "label" and value is not None and "source" in parent:
+            # A key comes only from a dict, so its parent is always that dict; the check says so to the reader.
+            if key == "label" and value is not None and isinstance(parent, dict) and "source" in parent:
                 assert value in LABELS, f"{name}: '{value}' is not a label"
 
 

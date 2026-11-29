@@ -1,14 +1,14 @@
 [
   {
     "id": "every-bridge-open",
-    "name": "Every bridge open",
+    "name": "No bridge closed",
     "steps": [
       {
-        "name": "No bridge is closed: the network as it is",
+        "name": "No bridge is closed: the roads stay as this date leaves them",
         "set": {},
         "days": 1,
         "label": "Assumed",
-        "source": "The state to compare the others with. It sets nothing. The step is costed for one day of the date: the unit of the comparison, not a duration"
+        "source": "The state to compare the others with. It sets nothing: on the baseline date every bridge is open; on a flood or river-rise date the roads are as the modelled water leaves them. The step is costed for one day of the date: the unit of the comparison, not a statement of how long anything would last"
       }
     ]
   },
@@ -23,7 +23,7 @@
         },
         "days": 1,
         "label": "Assumed",
-        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast: no flood map puts water on this bridge. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
+        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast. On the baseline date no water lies on this bridge; on a flood or river-rise date the option closes it on top of that date's modelled water. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
       }
     ]
   },
@@ -39,7 +39,7 @@
         },
         "days": 1,
         "label": "Assumed",
-        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast: no flood map puts water on this bridge. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
+        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast. On the baseline date no water lies on this bridge; on a flood or river-rise date the option closes it on top of that date's modelled water. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
       }
     ]
   },
@@ -54,7 +54,7 @@
         },
         "days": 1,
         "label": "Assumed",
-        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast: no flood map puts water on this bridge. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
+        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast. On the baseline date no water lies on this bridge; on a flood or river-rise date the option closes it on top of that date's modelled water. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
       }
     ]
   },
@@ -69,7 +69,7 @@
         },
         "days": 1,
         "label": "Assumed",
-        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast: no flood map puts water on this bridge. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
+        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast. On the baseline date no water lies on this bridge; on a flood or river-rise date the option closes it on top of that date's modelled water. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
       }
     ]
   },
@@ -84,7 +84,7 @@
         },
         "days": 1,
         "label": "Assumed",
-        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast: no flood map puts water on this bridge. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
+        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast. On the baseline date no water lies on this bridge; on a flood or river-rise date the option closes it on top of that date's modelled water. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
       }
     ]
   },
@@ -99,7 +99,22 @@
         },
         "days": 1,
         "label": "Assumed",
-        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast: no flood map puts water on this bridge. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
+        "source": "A stated what-if of this hypothetical scenario (Dimitar, in chat, 28 Nov 2026: one road bridge of the centre closed at a time). Not an event and not a forecast. On the baseline date no water lies on this bridge; on a flood or river-rise date the option closes it on top of that date's modelled water. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
+      }
+    ]
+  },
+  {
+    "id": "closed-hemus",
+    "name": "Bridge of Hemus boulevard (road I-5) closed",
+    "steps": [
+      {
+        "name": "The road bridge of Hemus boulevard (road I-5) in Gabrovo is closed for cars",
+        "set": {
+          "1700133142-2145359640-0": "closed"
+        },
+        "days": 1,
+        "label": "Assumed",
+        "source": "A stated what-if of this hypothetical scenario, added by Ivan's side on 28 Nov 2026 (Ivan, in chat): the one road bridge of the network on the fastest route of road I-5, Gabrovo - Shipka, the only corridor with a traffic figure, inside the city. The six bridges of the centre are off that route, so their options cost 0 euros. Not an event and not a forecast. On the baseline date no water lies on this bridge; on a flood or river-rise date the option closes it on top of that date's modelled water. The step is costed for one day of the date: the unit of the comparison (what one day of this state costs), not a statement of how long a closure would last"
       }
     ]
   }

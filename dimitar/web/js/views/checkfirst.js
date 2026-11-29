@@ -34,31 +34,46 @@
     return line;
   }
 
-  // The prepared numbers of one answer.
+  // The prepared numbers of one answer; a figure the file does not hold is
+  // left out, so the line ends at the last number it has.
   function branch(view) {
-    return several("check-line", view.name, [view.total, view.people, view.no_route]);
+    var figs = [view.total, view.people, view.no_route].filter(function (fig) {
+      return fig && fig.computed !== false;
+    });
+    return several("check-line", view.name, figs);
   }
 
-  // What we lose if we act on the wrong status: the engine's two sides.
+  // What we lose if we act on the wrong status: the engine's two sides, each
+  // as one plain row "If we treat it as ... : <cost> more in detour cost,
+  // <count> more vehicle-days with no route". A loss that neither side costs
+  // is not drawn here: its row writes one muted line instead (see below).
+  // The plans the engine compared go into the details.
   function loss(view) {
-    var box = dom.el("div", "check-loss");
-    if (!view.computed) {
-      box.appendChild(dom.line("check-line", view.name, view.missing, "full"));
-      return box;
-    }
-    box.appendChild(dom.el("p", "check-line line-name", [view.name, ":"].join("")));
-    var list = dom.el("ul", "check-sides");
+    var box = dom.el("div", "wrong-status");
+    box.setAttribute("aria-label", view.name);
     view.sides.forEach(function (side) {
-      var entry = dom.el("li", "check-side");
-      entry.appendChild(dom.el("p", "check-side-name", side.name));
-      if (side.plan_text) {
-        entry.appendChild(dom.el("p", "check-line", side.plan_text));
-      }
-      entry.appendChild(dom.line("check-line", side.added_name, side.added, "full"));
-      entry.appendChild(dom.line("check-line", side.change_name, side.change, "full"));
-      list.appendChild(entry);
+      var row = dom.el("div", "wrong-row");
+      row.appendChild(dom.el("span", "wrong-if", side.if_text));
+      row.appendChild(dom.space());
+      var then = dom.el("span", "wrong-then");
+      then.appendChild(dom.figure(side.change, "", "full"));
+      then.appendChild(dom.el("span", "line-name", " " + side.change_name + ", "));
+      then.appendChild(dom.figure(side.added, "", "text"));
+      then.appendChild(dom.el("span", "line-name", " " + side.added_name));
+      row.appendChild(then);
+      box.appendChild(row);
     });
-    box.appendChild(list);
+    return box;
+  }
+
+  // The plans the engine compared for the two sides, for the details.
+  function plans(view) {
+    var box = dom.el("div", "check-plans");
+    (view.sides || []).forEach(function (side) {
+      if (side.plan_text) {
+        box.appendChild(dom.el("p", "check-line note", side.if_text + " " + side.plan_text));
+      }
+    });
     return box;
   }
 
@@ -73,9 +88,14 @@
     }
 
     var facts = dom.el("div", "check-facts");
-    // The name in bold; the id of the section, where the row carries one, as
-    // a small line under it. The buttons keep the full name for a screen reader.
+    // The name in bold; a name in other letters, where the row carries one, as
+    // a small line under it. The full name, with the id of the road section
+    // where the name alone does not tell the rows apart, is the hover text: a
+    // raw id is not for the heading. The buttons keep it for a screen reader.
     var heading = dom.el("h3", "item-heading", entry.title);
+    if (entry.name && entry.name !== entry.title) {
+      heading.title = entry.name;
+    }
     if (entry.id_text) {
       heading.appendChild(dom.space());
       heading.appendChild(dom.el("span", "check-id", entry.id_text));
@@ -88,6 +108,14 @@
       facts.appendChild(branch(entry.if_closed));
       facts.appendChild(branch(entry.if_open));
     }
+    // What a wrong guess costs, in sight under the two results; where it is
+    // not costed, one muted line under them says what is missing (beside the
+    // name it read as "no costs here" over two lines of costs).
+    if (entry.loss.not_costed) {
+      facts.appendChild(dom.el("p", "check-line note", entry.loss.not_costed_text));
+    } else {
+      facts.appendChild(loss(entry.loss));
+    }
     box.appendChild(facts);
 
     var details = dom.el("div", "check-details-body");
@@ -96,7 +124,7 @@
     sentence.appendChild(dom.figure(entry.sentence, "", "text"));
     details.appendChild(sentence);
     details.appendChild(dom.el("p", "note", entry.shown_as_text));
-    details.appendChild(loss(entry.loss));
+    details.appendChild(plans(entry.loss));
 
     if (entry.picked) {
       box.classList.add("is-picked");
@@ -140,6 +168,35 @@
     return box;
   }
 
+  // One section as a compact row of the summary's fold: its name, the two
+  // answer buttons and "Show on map". The buttons say in full, to a screen
+  // reader, which answer they give for which road.
+  function compactRow(entry, send, summary) {
+    var row = dom.el("li", "check-row");
+    if (entry.answer) {
+      row.classList.add("check-answered");
+    }
+    if (entry.picked) {
+      row.classList.add("is-picked");
+    }
+    row.appendChild(dom.el("span", "check-row-name", entry.title));
+    entry.buttons.forEach(function (button) {
+      var key = ["check", entry.section, button.id].join(":");
+      var short = button.id === "open" ? "Open" : "Closed";
+      var node = dom.button(short, "answer-button", button.action, send, key, button.pressed);
+      node.setAttribute("aria-label", [button.id === "open" ? summary.open_text : summary.closed_text, entry.name].join(": "));
+      if (button.pressed) {
+        node.classList.add("is-pressed");
+      }
+      row.appendChild(node);
+    });
+    if (entry.pick && entry.pick.show) {
+      var pickKey = ["check", entry.section, "pick"].join(":");
+      row.appendChild(dom.button(entry.pick.text, "text-button pick-button", entry.pick.action, send, pickKey, entry.picked === true));
+    }
+    return row;
+  }
+
   function listOf(entries, send, detailsHeading, openRows) {
     var list = dom.el("ul", "check-list");
     entries.forEach(function (entry) {
@@ -175,6 +232,8 @@
         }
       });
     }
+    var oldList = typeof mount.querySelector === "function" ? mount.querySelector(".check-list-fold") : null;
+    var listWasOpen = oldList !== null && oldList !== undefined && oldList.open === true;
     dom.clear(mount);
 
     mount.appendChild(dom.el("h2", "section-heading", view.heading));
@@ -183,6 +242,20 @@
     }
     if (view.empty_text) {
       mount.appendChild(dom.el("p", "note", view.empty_text));
+    }
+
+    // No answer changes a number: one summary line, and the sections as
+    // compact rows in one fold, in place of a card each.
+    if (view.summary) {
+      var summaryBox = dom.el("div", "check-summary");
+      summaryBox.appendChild(dom.el("p", "check-summary-text", view.summary.text));
+      var rows = dom.el("ul", "check-rows");
+      view.items.concat(view.more).forEach(function (entry) { rows.appendChild(compactRow(entry, send, view.summary)); });
+      var listFold = dom.folded("check-list check-list-fold", view.summary.fold, rows);
+      listFold.open = view.summary.open || listWasOpen;
+      summaryBox.appendChild(listFold);
+      mount.appendChild(summaryBox);
+      return;
     }
 
     mount.appendChild(listOf(view.items, send, view.details_heading, openRows));
