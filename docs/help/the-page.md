@@ -18,6 +18,10 @@ Choose a scenario at the top. A scenario with several dates has them under the m
 
 A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open "Legend" under the map). Hatching is the water of the chosen date. On the tab "Options", a dashed yellow ring marks a road whose status the chosen option changes; a larger dashed ring marks the road you picked. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - and the wheel zoom; with a mouse the map can be dragged. Your zoom stays when you change the tab or the date; "Whole area" starts it anew. The chips under the map count the roads by status; press one to bring those roads forward.
 
+## Where the water on the map comes from
+
+Seen by a satellite on that day (a real event). Or a published flood hazard map: how far a flood of a given rarity would reach (a what-if). Or a river rise we set ourselves, drawn from a terrain model (an illustration, not validated). Where the Global Flood Monitoring is shown, it is a second satellite reading, shown for comparison; it changes no number.
+
 ## Names, roads and sources on the map
 
 A name that the map data give only in Greek or Cyrillic letters is also shown in Latin letters; the Latin form is our own letter-by-letter rendering for reading, not an official name. A main road is drawn wider than a street. Rivers, the state border and road numbers are drawn where the data on hand hold them; the legend says what is missing. The scale bar is the map's own. The lines under the map name whose data the picture is: the flood map of the chosen date with its provider, and the other providers; "All sources" opens the full list.
@@ -28,7 +32,7 @@ A name that the map data give only in Greek or Cyrillic letters is also shown in
 
 ## Now
 
-The number that leads is the people cut off when there are any, otherwise the detour cost per day. "At most" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. "Low to high" is a range: the calculation is run many times with different values of the uncertain inputs; 1 run in 10 falls below "low" and 1 in 10 above "high".
+The number that leads is the people cut off when there are any, otherwise the detour cost per day. "At most" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road: read the number as a worst case, not as a proven ceiling. "Low to high" is a range: the calculation is run many times with different values of the uncertain inputs; 1 run in 10 falls below "low" and 1 in 10 above "high".
 
 ## What the number rests on
 
