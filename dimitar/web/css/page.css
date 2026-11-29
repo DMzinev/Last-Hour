@@ -3500,6 +3500,10 @@ thead th.col-chosen {
     position: absolute;
     inset: 0;
     z-index: 1;
+    /* No name of its own in a glide between views here: a named part is
+       painted above the rest, and this one fills the window, so it would
+       cover the panel and the top bar while the glide runs. */
+    view-transition-name: none;
     box-sizing: border-box;
     max-height: none;
     overflow: visible;
