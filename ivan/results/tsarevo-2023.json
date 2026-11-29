@@ -20,7 +20,74 @@
      "brodilovo-road",
      "vasiliko-municipal-bridge"
     ],
-    "state": "S0"
+    "water": [
+     {
+      "source": "gfm",
+      "use": "evidence",
+      "pass": "8 Sep 2023, 04:21 to 04:22 UTC",
+      "flood": [
+       "gfm_tif/ENSEMBLE_FLOOD_20230908T042154_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230908T042219_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230908T042244_VV_EU020M_E060N009T3.tif"
+      ],
+      "exclusion": [
+       "gfm_tif/EXCLUSION_LAYER_20230908T042154_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230908T042219_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230908T042244_VV_EU020M_E060N009T3.tif"
+      ]
+     },
+     {
+      "source": "gfm",
+      "use": "evidence",
+      "pass": "9 Sep 2023, 16:08 to 16:09 UTC",
+      "flood": [
+       "gfm_tif/ENSEMBLE_FLOOD_20230909T160841_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230909T160906_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230909T160931_VV_EU020M_E060N009T3.tif"
+      ],
+      "exclusion": [
+       "gfm_tif/EXCLUSION_LAYER_20230909T160841_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230909T160906_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230909T160931_VV_EU020M_E060N009T3.tif"
+      ]
+     }
+    ],
+    "state": "S0",
+    "water_evidence": {
+     "sentences": [
+      "The Global Flood Monitoring pass of 8 Sep 2023, 04:21 to 04:22 UTC shows water on no road of the map and judges none of it dry, so it says nothing about the roads. It is shown as evidence only: it changes no figure.",
+      "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC, saw water on no road section that the calculation counts as open. This pass is shown as evidence only: it changes no figure.",
+      "It gives no verdict on 385 km of the 436 km of road with a line on the map."
+     ],
+     "label": "Derived",
+     "source": "Engine: what the products of this date showed, measured along the road lines of map.json: Copernicus Global Flood Monitoring, one Sentinel-1 pass: flood ENSEMBLE_FLOOD_20230908T042154_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230908T042219_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230908T042244_VV_EU020M_E060N009T3.tif; exclusion EXCLUSION_LAYER_20230908T042154_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230908T042219_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230908T042244_VV_EU020M_E060N009T3.tif (water seen on the radar image, Observed; no depth); Copernicus Global Flood Monitoring, one Sentinel-1 pass: flood ENSEMBLE_FLOOD_20230909T160841_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230909T160906_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230909T160931_VV_EU020M_E060N009T3.tif; exclusion EXCLUSION_LAYER_20230909T160841_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230909T160906_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230909T160931_VV_EU020M_E060N009T3.tif (water seen on the radar image, Observed; no depth)",
+     "road_km": {
+      "total": 436.2,
+      "seen_dry": 0.0,
+      "seen_wet": 0.0,
+      "not_judged": 436.2
+     },
+     "passes": [
+      {
+       "name": "The Global Flood Monitoring pass of 8 Sep 2023, 04:21 to 04:22 UTC",
+       "road_km": {
+        "total": 436.2,
+        "seen_dry": 0.0,
+        "seen_wet": 0.0,
+        "not_judged": 436.2
+       }
+      },
+      {
+       "name": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC",
+       "road_km": {
+        "total": 436.2,
+        "seen_dry": 51.2,
+        "seen_wet": 0.0,
+        "not_judged": 385.0
+       }
+      }
+     ]
+    }
    },
    {
     "id": "2023-09-07",
@@ -37,7 +104,74 @@
     "closed_but_not_placed": [
      "vasiliko-municipal-bridge"
     ],
-    "state": "S3"
+    "water": [
+     {
+      "source": "gfm",
+      "use": "evidence",
+      "pass": "8 Sep 2023, 04:21 to 04:22 UTC",
+      "flood": [
+       "gfm_tif/ENSEMBLE_FLOOD_20230908T042154_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230908T042219_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230908T042244_VV_EU020M_E060N009T3.tif"
+      ],
+      "exclusion": [
+       "gfm_tif/EXCLUSION_LAYER_20230908T042154_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230908T042219_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230908T042244_VV_EU020M_E060N009T3.tif"
+      ]
+     },
+     {
+      "source": "gfm",
+      "use": "evidence",
+      "pass": "9 Sep 2023, 16:08 to 16:09 UTC",
+      "flood": [
+       "gfm_tif/ENSEMBLE_FLOOD_20230909T160841_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230909T160906_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/ENSEMBLE_FLOOD_20230909T160931_VV_EU020M_E060N009T3.tif"
+      ],
+      "exclusion": [
+       "gfm_tif/EXCLUSION_LAYER_20230909T160841_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230909T160906_VV_EU020M_E060N009T3.tif",
+       "gfm_tif/EXCLUSION_LAYER_20230909T160931_VV_EU020M_E060N009T3.tif"
+      ]
+     }
+    ],
+    "state": "S3",
+    "water_evidence": {
+     "sentences": [
+      "The Global Flood Monitoring pass of 8 Sep 2023, 04:21 to 04:22 UTC shows water on no road of the map and judges none of it dry, so it says nothing about the roads. It is shown as evidence only: it changes no figure.",
+      "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC, saw water on no road section that the calculation counts as open. This pass is shown as evidence only: it changes no figure.",
+      "It gives no verdict on 385 km of the 436 km of road with a line on the map."
+     ],
+     "label": "Derived",
+     "source": "Engine: what the products of this date showed, measured along the road lines of map.json: Copernicus Global Flood Monitoring, one Sentinel-1 pass: flood ENSEMBLE_FLOOD_20230908T042154_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230908T042219_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230908T042244_VV_EU020M_E060N009T3.tif; exclusion EXCLUSION_LAYER_20230908T042154_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230908T042219_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230908T042244_VV_EU020M_E060N009T3.tif (water seen on the radar image, Observed; no depth); Copernicus Global Flood Monitoring, one Sentinel-1 pass: flood ENSEMBLE_FLOOD_20230909T160841_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230909T160906_VV_EU020M_E060N009T3.tif, ENSEMBLE_FLOOD_20230909T160931_VV_EU020M_E060N009T3.tif; exclusion EXCLUSION_LAYER_20230909T160841_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230909T160906_VV_EU020M_E060N009T3.tif, EXCLUSION_LAYER_20230909T160931_VV_EU020M_E060N009T3.tif (water seen on the radar image, Observed; no depth)",
+     "road_km": {
+      "total": 436.2,
+      "seen_dry": 0.0,
+      "seen_wet": 0.0,
+      "not_judged": 436.2
+     },
+     "passes": [
+      {
+       "name": "The Global Flood Monitoring pass of 8 Sep 2023, 04:21 to 04:22 UTC",
+       "road_km": {
+        "total": 436.2,
+        "seen_dry": 0.0,
+        "seen_wet": 0.0,
+        "not_judged": 436.2
+       }
+      },
+      {
+       "name": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC",
+       "road_km": {
+        "total": 436.2,
+        "seen_dry": 51.2,
+        "seen_wet": 0.0,
+        "not_judged": 385.0
+       }
+      }
+     ]
+    }
    }
   ],
   "main_town": "node-273488674",
@@ -159,6 +293,17 @@
    "checksum_kind": "SHA-256",
    "checksum_of": "eurostat-nama_10r_3popgdp.json",
    "note": "Downloaded by the teammate; address, date and checksum as in docs/experiments/data/sources.json. The checksum was computed again here and is the same."
+  },
+  {
+   "what": "Water seen on the first Sentinel-1 passes after the flood, 8 and 9 Sep 2023: Copernicus Global Flood Monitoring (GFM), ensemble flood extent and exclusion layer, 2 passes",
+   "provider": "Copernicus Global Flood Monitoring (GFM); catalogue and files served by EODC GmbH, Vienna, which the catalogue names as the processing facility (GFM v3.1.0)",
+   "address": "https://stac.eodc.eu/api/v1/collections/GFM (catalogue); the files from https://data.eodc.eu/collections/GFM_ARCHIVE/ (layers flood_extent and exclusion_layer)",
+   "licence": "to verify (docs/stack.md: licence and terms of GFM data to verify)",
+   "downloaded": "2026-11-28",
+   "checksum": "27dafa46ef12062c694e9de960a377103afd7bd47107e786d0079eec9c46b545",
+   "checksum_kind": "SHA-256",
+   "checksum_of": "12 downloaded files named in scenario.json: the SHA-256 of the list of their checksums and names, sorted by name",
+   "note": "Shown as evidence only: it changes no road status and no figure (decision 044). The closures of this folder come from the records. No Sentinel-1 pass covers 5 to 7 Sep 2023; these are the first two after the flood, so they show the days after, not the dates themselves. The 8 Sep pass has no value on any road. The date of download is read from the time stamp of the files."
   }
  ],
  "traffic": [
@@ -177,7 +322,10 @@
    "kind": "unknown",
    "provider": null,
    "background_model": null,
-   "range_note": "No count and no transport study of this road was found (the block 'traffic' of tsarevo-2023.closure-records.json says where we looked). The value is empty: the corridor gets no euros. On the map of 28 Nov 2026 the fastest route between its two ends does not cross the piece of the destroyed bridge, so the corridor shows no extra minutes and no extra kilometres when the bridge is closed; the routes that do cross it are in scenario.json, 'checks'. A count of road III-9901 must not be put on these two ends without looking at that",
+   "from_name": "Tsarevo",
+   "to_name": "Ahtopol",
+   "road": "III-9901",
+   "range_note": "No traffic count and no transport study of this road was found, so it has no traffic figure and its detour is not priced in euros. On the map of 28 Nov 2026 the fastest route between its two ends does not cross the destroyed bridge, so this road shows no extra minutes and no extra kilometres when the bridge is closed; the routes that do cross it are listed with the scenario's checks. A count of road III-9901 must not be put on these two ends without looking at that",
    "label": "Observed",
    "source": "tsarevo-2023.closure-records.json, record 'state-bridge-km-1-653' for the road and its places; no traffic source"
   },
@@ -1202,6 +1350,7 @@
    "date": "2023-09-05",
    "id": "293284987-293285219-0",
    "name": null,
+   "locator": "near Sinemorets, road 9901",
    "depth_class": null,
    "flooded_m": null,
    "bridge": true,
@@ -1214,12 +1363,14 @@
     "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
    },
    "label": "Assumed",
-   "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json); its product was not downloaded for this folder. The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it"
+   "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json). It has one area of interest, Tsarevo, and one product, a delineation product that the service did not make: its own record gives that product the status code N and the reason 'Not produced because of remote sensing limitations.', with no layers and no download address (the activation record of the Copernicus Emergency Management Service rapid-mapping public API, https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR693). The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
+   "evidence_note": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC could not judge 92 m of this road section; it is shown as evidence and does not change the status."
   },
   {
    "date": "2023-09-05",
    "id": "6275678124-6275678125-0",
    "name": null,
+   "locator": "near Tsarevo, road 9901",
    "depth_class": null,
    "flooded_m": null,
    "bridge": true,
@@ -1232,12 +1383,14 @@
     "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
    },
    "label": "Assumed",
-   "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json); its product was not downloaded for this folder. The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it"
+   "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json). It has one area of interest, Tsarevo, and one product, a delineation product that the service did not make: its own record gives that product the status code N and the reason 'Not produced because of remote sensing limitations.', with no layers and no download address (the activation record of the Copernicus Emergency Management Service rapid-mapping public API, https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR693). The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
+   "evidence_note": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC could not judge 41 m of this road section; it is shown as evidence and does not change the status."
   },
   {
    "date": "2023-09-07",
    "id": "6275678124-6275678125-0",
    "name": null,
+   "locator": "near Tsarevo, road 9901",
    "depth_class": null,
    "flooded_m": null,
    "bridge": true,
@@ -1250,7 +1403,8 @@
     "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
    },
    "label": "Assumed",
-   "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json); its product was not downloaded for this folder. The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it"
+   "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json). It has one area of interest, Tsarevo, and one product, a delineation product that the service did not make: its own record gives that product the status code N and the reason 'Not produced because of remote sensing limitations.', with no layers and no download address (the activation record of the Copernicus Emergency Management Service rapid-mapping public API, https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR693). The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
+   "evidence_note": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC could not judge 41 m of this road section; it is shown as evidence and does not change the status."
   }
  ],
  "places": [
@@ -1534,6 +1688,7 @@
      "date": "2023-09-05",
      "id": "293284987-293285219-0",
      "name": null,
+     "locator": "near Sinemorets, road 9901",
      "depth_class": null,
      "flooded_m": null,
      "bridge": true,
@@ -1546,7 +1701,8 @@
       "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
      },
      "label": "Assumed",
-     "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json); its product was not downloaded for this folder. The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
+     "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json). It has one area of interest, Tsarevo, and one product, a delineation product that the service did not make: its own record gives that product the status code N and the reason 'Not produced because of remote sensing limitations.', with no layers and no download address (the activation record of the Copernicus Emergency Management Service rapid-mapping public API, https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR693). The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
+     "evidence_note": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC could not judge 92 m of this road section; it is shown as evidence and does not change the status.",
      "status": "confirmed_closed",
      "evidence": "record"
     },
@@ -1554,6 +1710,7 @@
      "date": "2023-09-05",
      "id": "6275678124-6275678125-0",
      "name": null,
+     "locator": "near Tsarevo, road 9901",
      "depth_class": null,
      "flooded_m": null,
      "bridge": true,
@@ -1566,7 +1723,8 @@
       "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
      },
      "label": "Assumed",
-     "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json); its product was not downloaded for this folder. The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
+     "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json). It has one area of interest, Tsarevo, and one product, a delineation product that the service did not make: its own record gives that product the status code N and the reason 'Not produced because of remote sensing limitations.', with no layers and no download address (the activation record of the Copernicus Emergency Management Service rapid-mapping public API, https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR693). The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
+     "evidence_note": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC could not judge 41 m of this road section; it is shown as evidence and does not change the status.",
      "status": "confirmed_closed",
      "evidence": "record"
     }
@@ -2390,6 +2548,7 @@
      "date": "2023-09-07",
      "id": "6275678124-6275678125-0",
      "name": null,
+     "locator": "near Tsarevo, road 9901",
      "depth_class": null,
      "flooded_m": null,
      "bridge": true,
@@ -2402,7 +2561,8 @@
       "source": "Engine: the state of the date minus the same state with this section alone open; most likely values"
      },
      "label": "Assumed",
-     "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json); its product was not downloaded for this folder. The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
+     "source": "There is no flood map for this event in this folder, so the file has no rows. tsarevo-2023.closure-records.json says so, and the scenario is built from written closure records (docs/SPEC.md, requirement D4). A mapping activation of the Copernicus Emergency Management Service exists for the event (EMSR693; fact F54 of tsarevo-2023.facts.json). It has one area of interest, Tsarevo, and one product, a delineation product that the service did not make: its own record gives that product the status code N and the reason 'Not produced because of remote sensing limitations.', with no layers and no download address (the activation record of the Copernicus Emergency Management Service rapid-mapping public API, https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/?code=EMSR693). The label belongs to depth_limit_m, the only number of the file: the limit of docs/SPEC.md, requirement P3 (Assumed), written as in the Evros folder so that the file has the agreed keys. No row uses it",
+     "evidence_note": "The Global Flood Monitoring pass of 9 Sep 2023, 16:08 to 16:09 UTC could not judge 41 m of this road section; it is shown as evidence and does not change the status.",
      "status": "confirmed_closed",
      "evidence": "record"
     }
@@ -3118,7 +3278,8 @@
    "ranked_by": [
     "vehicle-days with no route"
    ],
-   "ranks_ahead_of_share_pct": null
+   "ranks_ahead_of_share_pct": null,
+   "same_as": null
   },
   {
    "id": "no-temporary-crossing",
@@ -3160,7 +3321,8 @@
    "ranked_by": [
     "vehicle-days with no route"
    ],
-   "ranks_ahead_of_share_pct": null
+   "ranks_ahead_of_share_pct": null,
+   "same_as": "as-it-happened"
   },
   {
    "id": "metal-bridge-as-announced",
@@ -3189,7 +3351,8 @@
    "starts_from_note": "This option starts from every road open: the closures of this date that none of its steps names (Road III-9901 Ahtopol - Sinemorets at km 18, the entrance of Sinemorets (the bridge over the Veleka)) are not in its figures.",
    "rank": null,
    "ranked_by": [],
-   "ranks_ahead_of_share_pct": null
+   "ranks_ahead_of_share_pct": null,
+   "same_as": null
   },
   {
    "id": "as-it-happened",
@@ -3236,7 +3399,8 @@
    "ranked_by": [
     "vehicle-days with no route"
    ],
-   "ranks_ahead_of_share_pct": null
+   "ranks_ahead_of_share_pct": null,
+   "same_as": null
   },
   {
    "id": "no-temporary-crossing",
@@ -3278,7 +3442,8 @@
    "ranked_by": [
     "vehicle-days with no route"
    ],
-   "ranks_ahead_of_share_pct": null
+   "ranks_ahead_of_share_pct": null,
+   "same_as": "as-it-happened"
   },
   {
    "id": "metal-bridge-as-announced",
@@ -3307,7 +3472,8 @@
    "starts_from_note": null,
    "rank": null,
    "ranked_by": [],
-   "ranks_ahead_of_share_pct": null
+   "ranks_ahead_of_share_pct": null,
+   "same_as": null
   }
  ],
  "check_first": [],
@@ -3376,7 +3542,13 @@
    "placed_m_from_point": 0.0,
    "place_label": "Derived; to confirm by a person",
    "verdict": "accepted",
-   "verdict_reason": "A closure record; it names its section"
+   "verdict_reason": "A closure record; it names its section",
+   "galileo_sentence": null,
+   "galileo_limits": null,
+   "place": "The bridge of state road III-9901 at km 1+653 after Tsarevo (Tsarevo - Varvara - Ahtopol), over Izgrevsko dere",
+   "hdop_used": null,
+   "hdop_without_galileo": null,
+   "counts": null
   },
   {
    "id": "nestinarka-campsite-bridge",
@@ -3441,7 +3613,13 @@
    "placed_m_from_point": 0.0,
    "place_label": "Derived; to confirm by a person",
    "verdict": "accepted",
-   "verdict_reason": "A closure record; it names its section"
+   "verdict_reason": "A closure record; it names its section",
+   "galileo_sentence": null,
+   "galileo_limits": null,
+   "place": "Нестинарка",
+   "hdop_used": null,
+   "hdop_without_galileo": null,
+   "counts": null
   },
   {
    "id": "veleka-bridge-sinemorets",
@@ -3493,7 +3671,13 @@
    "placed_m_from_point": null,
    "place_label": "Derived; to confirm by a person",
    "verdict": "accepted",
-   "verdict_reason": "A closure record; it names its section"
+   "verdict_reason": "A closure record; it names its section",
+   "galileo_sentence": null,
+   "galileo_limits": null,
+   "place": "Road III-9901 Ahtopol - Sinemorets at km 18, the entrance of Sinemorets (the bridge over the Veleka)",
+   "hdop_used": null,
+   "hdop_without_galileo": null,
+   "counts": null
   }
  ],
  "repair_order": null,
