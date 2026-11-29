@@ -2,7 +2,7 @@
 
 - Written: 29 Nov 2026, 08:50 EET, by Dimitar's assistant. **A draft: nobody of the team has read it.** It follows the list of what a submission holds in the Rules of Contest of 2024 (`context/cassini12-hackathon-facts.md`; whether the 12th edition asks for the same is to verify on the upload form).
 - Sections 1 to 5 are the summary of up to two pages (about 600 words). Section 6 holds the short fields of the form.
-- Marked **(to complete)**: what only the team knows.
+- Nothing is left "to complete" since 29 Nov, 10:55: the team, its roles and the coordinator are as Dimitar gave them. Still to do by a person: read it once, and check the fields against the upload form itself.
 
 ## 1. The problem
 
@@ -54,5 +54,6 @@ Our check of the flood data: for 19 Feb we measure 1.59, 0.52 and 4.86 km of flo
 - **AI:** parts of the code and the text were produced with Claude Code and reviewed by the team.
 - **Hardware:** an Android phone for the one measured position. Nothing else.
 - **Repository:** `https://github.com/DMzinev/Last-Hour` (MIT). **Private today: to be made public before the upload, at the team's word.**
-- **Video:** none **(to decide)**.
-- **Pitch deck:** **(to make from `docs/presentation/plan.md`)**.
+- **Video:** none.
+- **Pitch deck:** `docs/presentation/The-Next-Hour-pitch.pdf` (the same deck as a PowerPoint file: `The-Next-Hour-pitch.pptx`). Five slides, for 3 minutes.
+- **Space data and tools, the half page for the form:** `docs/presentation/stack-summary.md`.
