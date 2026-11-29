@@ -376,7 +376,7 @@ class WorkedExampleRun(unittest.TestCase):
         self.assertEqual({key: round(value, 6) for key, value in avoided.items()},
                          {"likely": 1323, "p10": 1323, "p50": 1323, "p90": 1323})
         self.assertEqual(options["O3"]["pays_for_itself_sentence"],
-                         "Saves 1,323 to 1,323 euros a day (most likely 1,323) against leaving the roads as they "
+                         "Saves 1,323 euros a day against leaving the roads as they "
                          "are on this date. Over the 10 days of this option, a measure that costs less than "
                          "10 x 1,323 = 13,230 euros pays for itself.")
         self.assertEqual(options["O1"]["pays_for_itself_sentence"],
@@ -400,7 +400,7 @@ class WorkedExampleRun(unittest.TestCase):
         option = next(option for option in run(folder, self.settings)["options"] if option["id"] == "O4")
         self.assertEqual(option["avoided_eur_per_day"], {"likely": 1470, "p10": 1470, "p50": 1470, "p90": 1470})
         self.assertEqual(option["pays_for_itself_sentence"],
-                         "Saves 1,470 to 1,470 euros a day (most likely 1,470) against leaving the roads as they "
+                         "Saves 1,470 euros a day against leaving the roads as they "
                          "are on this date. Over the 2 days of this option, a measure that costs less than "
                          "2 x 1,470 = 2,940 euros pays for itself.")
 
@@ -483,6 +483,53 @@ class WorkedExampleRun(unittest.TestCase):
             state = next(s for s in result["states"] if s["id"] == result["scenario"]["dates"][0]["state"])
             x1 = next(section for section in state["sections"] if section["id"] == "X1")
             self.assertEqual(x1["status"], expected, f"holds_on {holds_on}")
+
+    def test_a_record_that_holds_on_an_unknown_date_is_refused(self):
+        """Backlog, 29 Nov 2026: a holds_on that names a date the scenario does not have would make the record
+        hold on no date, silently. It is refused like every other id that does not fit."""
+        folder = folder_in_todays_form(self.target / "unknown-holds-on")
+        record = {**read(folder / "records.json")[0], "holds_on": ["day-9"]}
+        write(folder / "records.json", [])
+        scenario = read(folder / "scenario.json")
+        scenario["records_on_some_dates"] = [record]
+        write(folder / "scenario.json", scenario)
+        with self.assertRaisesRegex(ValueError, "does not fit together.*unknown date 'day-9'"):
+            read_folder(folder)
+
+    def test_a_traffic_row_carries_the_range_note_of_traffic_json(self):
+        """Review of 29 Nov 2026: the calculator showed 0 euros on Tsarevo with no word why, and the reason was
+        only in traffic.json's range_note. The row of the results carries it; a row without one has null."""
+        folder = folder_in_todays_form(self.target / "range-note")
+        traffic = read(folder / "traffic.json")
+        traffic[0]["range_note"] = "Made up for this test: why the range is what it is"
+        write(folder / "traffic.json", traffic)
+        notes = {row["corridor"]: row["range_note"] for row in run(folder, self.settings)["traffic"]}
+        self.assertEqual(notes, {"AB": "Made up for this test: why the range is what it is", "AC": None, "BC": None})
+
+    def test_an_option_from_all_open_names_the_closures_it_leaves_out(self):
+        """Review of 29 Nov 2026 (grade A, disclosed, no count changed): an option that starts from every road
+        open leaves out the closures of its date that none of its steps sets. Its row says which, by name; an
+        option that starts from the date's state, or that leaves nothing out, has null. In "check first" the
+        section being checked is in the figures (decision 033), so it is never named."""
+        folder = folder_in_todays_form(self.target / "all-open-note")
+        options = read(folder / "options.json")
+        step = {"name": "Reopen X2", "set": {"X2": "open"}, "days": 1, "label": "Assumed",
+                "source": "Made up for this test: one step that opens X2"}
+        options.append({"id": "O5", "name": "Reopen X2, every other road open", "steps_start_from": "all_open",
+                        "steps": [step]})
+        both = {"name": "Reopen both", "set": {"X1": "open", "X2": "open"}, "days": 1, "label": "Assumed",
+                "source": "Made up for this test: one step that opens X1 and X2"}
+        options.append({"id": "O6", "name": "Reopen both, every other road open", "steps_start_from": "all_open",
+                        "steps": [both]})
+        write(folder / "options.json", options)
+        result = run(folder, self.settings)
+        note = ("This option starts from every road open: the closures of this date that none of its steps names "
+                "(Road A - B (crossing X1)) are not in its figures.")
+        notes = {option["id"]: option["starts_from_note"] for option in result["options"]}
+        self.assertEqual(notes, {"O1": None, "O2": None, "O3": None, "O5": note, "O6": None})
+        for side in ("if_closed", "if_open"):
+            notes = {option["id"]: option["starts_from_note"] for option in result["check_first"][0][side]["options"]}
+            self.assertEqual(notes, {"O1": None, "O2": None, "O3": None, "O5": note, "O6": None}, side)
 
     def test_c4_a_neighbouring_count_gives_figures_marked_at_most(self):
         """Requirement C4: a count on a neighbouring section of the same road is only an upper limit. Every
@@ -744,8 +791,20 @@ class PaysForItselfSentence(unittest.TestCase):
         for likely in (0.999, 0, -0.999):
             self.assertEqual(_pays_for_itself_sentence(money(likely, -5, 5), 3, False),
                              f"Changes no detour cost {self.AGAINST}.")
-        self.assertTrue(_pays_for_itself_sentence(money(1, 1, 1), 3, False).startswith("Saves 1 to 1"))
+        self.assertTrue(_pays_for_itself_sentence(money(1, 1, 1), 3, False).startswith("Saves 1 euros a day"))
         self.assertTrue(_pays_for_itself_sentence(money(-1, -1, -1), 3, False).startswith("Saves nothing"))
+
+    def test_a_range_with_no_width_is_written_as_one_figure(self):
+        """Backlog, 29 Nov 2026: "1,323 to 1,323 euros a day (most likely 1,323)" reads as a mistake. Equal at the
+        precision shown (whole euros) is one figure; a range that differs there keeps its three figures."""
+        self.assertEqual(_pays_for_itself_sentence(money(1323.2, 1322.6, 1323.4), 1, False),
+                         f"Saves 1,323 euros a day {self.AGAINST}. A measure that costs less than 1,323 euros for "
+                         "each day the roads stay like this pays for itself.")
+        self.assertEqual(_pays_for_itself_sentence(money(1323, 1323, 1323), 2, True),
+                         f"Saves at most 1,323 euros a day {self.AGAINST}. The saving is an upper limit, so no "
+                         "pay-back figure is given.")
+        self.assertEqual(_pays_for_itself_sentence(money(-300, -300, -300), 3, False),
+                         f"Saves nothing: {self.AGAINST} it adds 300 euros a day.")
 
     def test_zero_says_why_it_is_zero(self):
         """Review of 29 Nov 2026: "wait" changes no road; a bridge off every counted road is not measured."""
@@ -1032,3 +1091,14 @@ class TsarevoRun(unittest.TestCase):
         result = run(TSAREVO, read(BULGARIA))
         cut_off = {(o["date"], o["id"]): o["person_days_cut_off"] for o in result["options"] if o["rank"]}
         self.assertEqual(set(cut_off.values()), {0}, cut_off)
+
+    def test_the_options_of_5_sep_say_that_the_veleka_closure_is_left_out(self):
+        """The 0 above is disclosed, not changed (review of 29 Nov 2026, the lead's cautious option): on 5 Sep every
+        option names the Veleka closure it leaves out; on 7 Sep there is none to leave out."""
+        result = run(TSAREVO, read(BULGARIA))
+        notes = {}
+        for option in result["options"]:
+            notes.setdefault(option["date"], set()).add(option["starts_from_note"])
+        self.assertEqual(notes["2023-09-07"], {None})
+        (note,) = notes["2023-09-05"]
+        self.assertRegex(note, r"^This option starts from every road open: .*Veleka.* are not in its figures\.$")

@@ -140,6 +140,9 @@ def read_folder(folder):
             # (Dimitar's task T2b). Until then a second record for a section is refused, not guessed between.
             problems.append(f"records.json has two records for section {record['section']!r}")
         reported.add(record["section"])
+        # A date the scenario does not have would make the record hold on no date at all, silently.
+        for date in record.get("holds_on", []):
+            must_be_known("date", date, dates, f"the record of section {record['section']!r}, holds_on,")
     for option in data["options"]:
         for step in option["steps"]:
             for section in step["set"]:
@@ -444,6 +447,13 @@ class _Run:
     def no_modelled_line(self, state_id):
         self.modelled_runs[state_id] = None
         return None
+
+    def names_for_a_reader(self, sections):
+        """Section id -> the words a reader can place: the network's name; else the "what" of the section's record
+        (Tsarevo's Veleka bridge has no name in OpenStreetMap, but its closure record says where it is); else
+        the id, the only name left."""
+        return {section: self.section_names.get(section) or (self.records.get(section) or {}).get("what") or section
+                for section in sections}
 
     def deciding_on(self, date, section):
         """The accepted report that decides a section on a date, or None."""
@@ -792,6 +802,7 @@ class _Run:
                 "label": weakest(labels),
                 "source": "Engine: the totals of the states of its steps x the days of each step",
                 "modelled": modelled,
+                "starts_from_note": _starts_from_note(option, statuses, checked, self.names_for_a_reader(statuses)),
             })
 
         _rank(rows, runs, shares)
@@ -823,6 +834,27 @@ class _Run:
             "label": weakest(labels),
             "source": REPAIR_ORDER_SOURCE,
         }
+
+
+def _starts_from_note(option, statuses, checked, section_names):
+    """The sentence that says what an option from every road open leaves out (review of 29 Nov 2026, grade A).
+
+    In:  option         an entry of options.json (or an order of repairs.json)
+         statuses       the statuses of the date (or of an answer of "check first") the option is costed on
+         checked        the section being checked in "check first", or None; it is in the figures (decision 033)
+         section_names  section id -> the words for a reader, for every section of `statuses` (names_for_a_reader)
+    Out: the sentence when the option starts from all_open and sections of the date that are not open are set by
+         none of its steps; None otherwise. The figures are not changed: this only discloses (the lead's choice).
+    """
+    if option.get("steps_start_from") != "all_open":
+        return None
+    named = {section for step in option["steps"] for section in step["set"]}
+    left_out = [section_names[section] for section, status in statuses.items()
+                if status not in ("open", "confirmed_open") and section not in named and section != checked]
+    if not left_out:
+        return None
+    return ("This option starts from every road open: the closures of this date that none of its steps names "
+            f"({', '.join(left_out)}) are not in its figures.")
 
 
 def _modelled_option(engine, steps, days):
@@ -897,8 +929,13 @@ def _pays_for_itself_sentence(avoided, days, at_most, vehicles_differ_by=None, f
                 "counted, not priced.")
     up_to = "at most " if at_most else ""
     likely, p10, p90 = avoided["likely"], avoided["p10"], avoided["p90"]
+    # A range with no width at the precision shown (whole euros) is one figure: "1,323 to 1,323" reads as a slip.
+    one_figure = f"{p10:,.0f}" == f"{p90:,.0f}" == f"{likely:,.0f}"
     if likely >= 1 and p10 >= 1:
-        saves = f"Saves {up_to}{p10:,.0f} to {p90:,.0f} euros a day (most likely {likely:,.0f}) {AGAINST}."
+        if one_figure:
+            saves = f"Saves {up_to}{likely:,.0f} euros a day {AGAINST}."
+        else:
+            saves = f"Saves {up_to}{p10:,.0f} to {p90:,.0f} euros a day (most likely {likely:,.0f}) {AGAINST}."
         if at_most:
             return f"{saves} The saving is an upper limit, so no pay-back figure is given."
         if days == 1:
@@ -917,8 +954,11 @@ def _pays_for_itself_sentence(avoided, days, at_most, vehicles_differ_by=None, f
             return ("Not measured here: no road with a traffic count runs over what this action changes, so its "
                     "detour cost is unknown, not zero.")
         return f"Changes no detour cost {AGAINST}."
-    sentence = (f"Saves nothing: {AGAINST} it adds {up_to}{-p90:,.0f} to {-p10:,.0f} euros a day "
-                f"(most likely {-likely:,.0f}).")
+    if one_figure:
+        sentence = f"Saves nothing: {AGAINST} it adds {up_to}{-likely:,.0f} euros a day."
+    else:
+        sentence = (f"Saves nothing: {AGAINST} it adds {up_to}{-p90:,.0f} to {-p10:,.0f} euros a day "
+                    f"(most likely {-likely:,.0f}).")
     if faster_but_longer:
         sentence += " The cost follows the fastest route; here that route saves time but is longer in kilometres."
     return sentence
@@ -1351,6 +1391,8 @@ def run(folder, settings):
                 "kind": row.get("kind"),
                 "provider": row.get("provider"),
                 "background_model": None,
+                # What the folder says about this count, e.g. why it gives no euros (Tsarevo); null without one.
+                "range_note": row.get("range_note"),
                 "label": row["label"],
                 "source": row["source"],
             }

@@ -201,7 +201,7 @@ test('C4: a step with no number of days is "not computed", never priced as zero'
   assert.equal(s.atRiskWhy, NO_DAYS);
   const shown = JSON.stringify(describe(results, unknown, pageForm()));
   assert.doesNotMatch(shown, /null|undefined|NaN/);
-  assert.match(shown, /this action has no number of days in the file/);
+  assert.match(shown, /this action has no number of days in the calculation/);
 });
 
 const evidence = (changes) => Object.assign({ document: '', page: '', checksum: '', confirmedBy: '' }, changes);
@@ -237,7 +237,70 @@ test('B3 and B5: the result names both factors and the level reached for the gro
   const o3 = describe(results, option('O3'), pageForm());
   assert.equal(o3.detour, '426 EUR');
   assert.match(o3.lines[1].join(' '), /20 trips a day \(your figure, Declared\).*= 426 EUR/);
-  assert.match(o3.lines[1].join(' '), /Our detour: Assumed/);
+  assert.match(o3.lines[1].join(' '), /How we know the detour: Assumed\./);
+});
+
+test('B3: the lines speak to a shop owner, with every number and label kept (review of 29 Nov 2026)', () => {
+  const o3 = describe(results, option('O3'), pageForm());
+  assert.deepEqual(o3.lines[1].slice(1), [
+    '20 trips a day (your figure, Declared) x (25 extra minutes / 60 x 12 EUR per vehicle-hour (the calculation\'s '
+      + 'value, Assumed) + 7 extra km x 0.3 EUR per km (the calculation\'s value, Assumed)) x 3 days = 426 EUR',
+    'How we know the detour: Assumed.',
+  ]);
+  // A step on the roads of a date says which date: that state's name is the date's label. The engine names the
+  // other states by their section ids, which a reader cannot place, and the step's own name heads the line.
+  const dated = JSON.parse(JSON.stringify(results));
+  dated.scenario.dates[0].state = 'S4';
+  const name = dated.states.find((s) => s.id === 'S4').name;
+  assert.equal(describe(dated, option('O3'), pageForm()).lines[1][2],
+    `How we know the detour: Assumed. Roads as on: ${name}.`);
+  assert.equal(o3.hourHint, 'Left empty: 12 EUR, the calculation\'s value.');
+  assert.equal(o3.kmHint, 'Left empty: 0.3 EUR, the calculation\'s value.');
+  // No state id, no "results file", no "the file", no field name, on any line a reader sees.
+  const unknownRoad = describe(results, option('O3'), Object.assign(pageForm(), { corridor: 'ZZ' }));
+  const noDays = describe(results, { steps: [{ name: 'Wait', state: 'S4', days: null }] }, pageForm());
+  for (const text of [o3, unknownRoad, noDays]) {
+    const shown = [text.detour, text.atRisk, text.atRiskHow, text.problems, text.hourHint, text.kmHint]
+      .concat(...text.lines).join(' ');
+    assert.doesNotMatch(shown, /\bS\d+\b|results file|the file|state S|extra_minutes|main_corridor/);
+  }
+});
+
+test('the note the calculation carries on the chosen road is shown, and nothing when it has none', () => {
+  // Tsarevo (review of 29 Nov 2026): the only road gives 0 EUR, and the reason is in its traffic row.
+  const noted = JSON.parse(JSON.stringify(results));
+  noted.traffic.find((row) => row.corridor === 'AC').range_note = 'Made up for this test: why this road gives no euros';
+  assert.equal(describe(noted, option('O3'), pageForm()).roadNote,
+    'What the calculation notes about this road: Made up for this test: why this road gives no euros.');
+  assert.equal(describe(results, option('O3'), pageForm()).roadNote, '');
+});
+
+test('the road that opens chosen is the counted road with the most extra minutes on the chosen day', () => {
+  // Made up for the test only: day d1 is state S1, day d2 is state S2.
+  const file = {
+    scenario: { dates: [{ id: 'd1', state: 'S1' }, { id: 'd2', state: 'S2' }, { id: 'd3', state: 'S3' }] },
+    traffic: [{ corridor: 'TP' }, { corridor: 'PQ' }, { corridor: 'XY' }],
+    states: [
+      { id: 'S1', totals: { main_corridor: 'TP' }, corridors: [
+        { corridor: 'TP', route: true, extra_minutes: 0 },
+        { corridor: 'PQ', route: true, extra_minutes: 12.5 },
+        { corridor: 'XY', route: false, extra_minutes: null },
+      ] },
+      { id: 'S2', totals: { main_corridor: 'PQ' }, corridors: [
+        { corridor: 'TP', route: true, extra_minutes: 0 },
+        { corridor: 'PQ', route: true, extra_minutes: 0 },
+      ] },
+      { id: 'S3', totals: { main_corridor: null }, corridors: [{ corridor: 'XY', route: false, extra_minutes: null }] },
+    ],
+  };
+  const { startingRoad } = require('../calc/business.js');
+  assert.equal(startingRoad(file, 'd1'), 'PQ');
+  // No road is longer that day: the main corridor of the calculation, then the first road.
+  assert.equal(startingRoad(file, 'd2'), 'PQ');
+  assert.equal(startingRoad(file, 'd3'), 'TP');
+  assert.equal(startingRoad(file, 'no-such-day'), 'TP');
+  assert.equal(startingRoad(file, null), 'TP');
+  assert.equal(startingRoad({ scenario: {}, traffic: [], states: [] }, null), null);
 });
 
 // The form as the page reads it: the B2 business, typed as text.

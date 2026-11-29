@@ -21,7 +21,7 @@
   'use strict';
 
   /** Said for every figure that needs the days of a step the results file gives no days for (review C4). */
-  const NO_DAYS = 'not computed: this action has no number of days in the file';
+  const NO_DAYS = 'not computed: this action has no number of days in the calculation';
 
   /** A figure counts as entered only if it is a finite number that is not negative. */
   function isAmount(value) {
@@ -138,6 +138,40 @@
   }
 
   /**
+   * The road that opens chosen: a starting point only, which the person changes freely. It computes no figure.
+   *
+   * In:  a results file and the chosen date id (null when the file names no dates).
+   * Out: the id of a counted road (countedCorridors), or null when there is none. In this order: the counted road
+   *      with the most extra minutes in the state of that date, among those with a route (the first in traffic
+   *      order of equal ones); else the date's main corridor (totals.main_corridor), when it is counted; else the
+   *      first counted road.
+   * Why: the main corridor is the road with the most traffic, not the most delay. On Evros, 24 Feb, it is a road
+   *      no closure touches, and the page opened on 0 EUR for every action (review of 29 Nov 2026). A road with
+   *      0 extra minutes is not "the most": where no road is longer, the main corridor stands.
+   */
+  function startingRoad(results, dateId) {
+    const roads = countedCorridors(results).map((road) => road.id);
+    const date = ((results.scenario && results.scenario.dates) || []).find((one) => one.id === dateId);
+    const state = date && (results.states || []).find((one) => one.id === date.state);
+    let longest = null;
+    for (const row of (state && state.corridors) || []) {
+      const longer = longest === null || row.extra_minutes > longest.extra_minutes;
+      if (row.route && Number.isFinite(row.extra_minutes) && row.extra_minutes > 0 && roads.includes(row.corridor)
+          && longer) {
+        longest = row;
+      }
+    }
+    if (longest) {
+      return longest.corridor;
+    }
+    const main = state && state.totals && state.totals.main_corridor;
+    if (roads.includes(main)) {
+      return main;
+    }
+    return roads.length > 0 ? roads[0] : null;
+  }
+
+  /**
    * The unit values that are used when the business does not enter its own.
    *
    * In:  a results file. Its `inputs` hold the value of time per person-hour, the people per car and the
@@ -224,7 +258,7 @@
       lines.push(line);
 
       if (!place) {
-        daysWhy = notComputed(daysWhy, 'your place is not in every state of this action');
+        daysWhy = notComputed(daysWhy, 'your place is not in every step of this action');
         problems.push(`The place ${business.place} is not in state ${step.state}.`);
       } else if (!place.route) {
         if (daysKnown) {
@@ -237,14 +271,14 @@
       }
 
       if (!corridor) {
-        line.why = 'not computed: your road has no row in this state of the results file';
+        line.why = 'not computed: the calculation has no row for your road in this step';
         problems.push(`The corridor ${business.corridor} is not in state ${step.state}.`);
       } else if (!corridor.route) {
         // The place has a road but this corridor has none: the trips cannot run, yet the place is not cut
         // off, so neither the detour nor the days with no road can price them. Shown, not counted as zero.
-        line.why = 'not computed: your road has no route in this state, so there is no detour to price';
+        line.why = 'not computed: your road has no route at all in this step, so there is no detour to price';
       } else if (!Number.isFinite(corridor.extra_minutes) || !Number.isFinite(corridor.extra_km)) {
-        line.why = 'not computed: the results file gives no extra minutes or kilometres for your road here';
+        line.why = 'not computed: the calculation gives no extra minutes or kilometres for your road here';
       } else if (!daysKnown) {
         line.why = NO_DAYS;
       } else if (!tripsEntered) {
@@ -293,7 +327,7 @@
   }
 
   function dayCount(count) {
-    return count === null ? 'days not in the file' : `${count} ${count === 1 ? 'day' : 'days'}`;
+    return count === null ? 'days not in the calculation' : `${count} ${count === 1 ? 'day' : 'days'}`;
   }
 
   /**
@@ -316,13 +350,31 @@
   }
 
   /**
+   * What the calculation notes about the chosen road, as one line, or '' when it notes nothing.
+   *
+   * In:  a results file and the chosen road's id. Its traffic row may carry `range_note`, the folder's own words
+   *      on that road's count (docs/SPEC.md, section 4.4).
+   * Why: on Tsarevo the only road gives 0 EUR over a 226-day closure, and the reason (no count, and the fastest
+   *      route between its ends does not cross the bridge) is only in that note (review of 29 Nov 2026). It is
+   *      shown as written, never reworded into a reason of our own.
+   */
+  function roadNote(results, corridorId) {
+    const row = (results.traffic || []).find((one) => one.corridor === corridorId);
+    const note = row && typeof row.range_note === 'string' ? row.range_note.trim() : '';
+    if (note === '') {
+      return '';
+    }
+    return `What the calculation notes about this road: ${note}${note.endsWith('.') ? '' : '.'}`;
+  }
+
+  /**
    * Everything the result block shows, as text.
    *
    * In:  the results file, the chosen option, and the form as the page read it:
    *      { place, corridor, figures: { trips, profit, stock, hour, km } (each a readFigure result),
    *        evidence: { document, page, checksum, confirmedBy } }.
-   * Out: { detour, atRisk, atRiskHow, lines: [[text, ...]], problems, levels, notes, hourHint, kmHint }.
-   *      `levels` and `notes` are those of fieldMarks.
+   * Out: { detour, atRisk, atRiskHow, lines: [[text, ...]], problems, levels, notes, roadNote, hourHint, kmHint }.
+   *      `levels` and `notes` are those of fieldMarks; `roadNote` is that of roadNote.
    */
   function describe(results, option, form) {
     const f = form.figures;
@@ -340,8 +392,9 @@
 
     const { levels, notes } = fieldMarks(f, form.evidence);
     const yours = (name) => `your figure, ${levels[name]}`;
-    // A unit value the business left out comes from the results file and keeps the label it has there.
-    const fromFile = (input) => `results file, ${results.inputs[input].label}`;
+    // A unit value the business left out comes from the results file and keeps the label it has there. The
+    // reader sees "the calculation's value": a shop owner has no use for the name of a file (review of 29 Nov).
+    const fromFile = (input) => `the calculation's value, ${results.inputs[input].label}`;
     const hourOrigin = f.hour.value === null ? fromFile('value_of_time_eur_per_person_hour') : yours('hour');
     const kmOrigin = f.km.value === null ? fromFile('cost_per_km_eur_per_car') : yours('km');
 
@@ -363,6 +416,9 @@
     }
 
     const stateById = new Map(results.states.map((state) => [state.id, state]));
+    // The state of a date is named by the date's label, which a reader can place. The engine names every other
+    // state by its section ids, so those lines say only how we know the detour; the step's name heads them.
+    const datedState = new Set(((results.scenario && results.scenario.dates) || []).map((date) => date.state));
     const lines = result.lines.map((line, index) => {
       const step = option.steps[index];
       const state = stateById.get(line.state);
@@ -384,7 +440,7 @@
         `${line.tripsPerDay} trips a day (${yours('trips')}) x (${line.extraMinutes} extra minutes / 60 x `
           + `${euros(line.costPerVehicleHourEur)} per vehicle-hour (${hourOrigin}) + ${line.extraKm} extra km x `
           + `${euros(line.costPerKmEur)} per km (${kmOrigin})) x ${dayCount(line.days)} = ${euros(line.costEur)}`,
-        `Our detour: ${corridor.label}. State ${state.id}: ${state.name}.`,
+        `How we know the detour: ${corridor.label}.${datedState.has(state.id) ? ` Roads as on: ${state.name}.` : ''}`,
       ];
     });
 
@@ -404,14 +460,15 @@
       problems: problems.join(' '),
       levels,
       notes,
-      hourHint: `Left empty: ${euros(defaults.costPerVehicleHourEur)}, the value of the results file.`,
-      kmHint: `Left empty: ${euros(defaults.costPerKmEur)}, the value of the results file.`,
+      roadNote: roadNote(results, form.corridor),
+      hourHint: `Left empty: ${euros(defaults.costPerVehicleHourEur)}, the calculation's value.`,
+      kmHint: `Left empty: ${euros(defaults.costPerKmEur)}, the calculation's value.`,
     };
   }
 
   const api = {
-    NO_DAYS, readFigure, levelOf, sha256Prefix, datesOf, optionsOn, findOption, countedCorridors,
-    defaultsFromResults, businessCost, fieldMarks, describe,
+    NO_DAYS, readFigure, levelOf, sha256Prefix, datesOf, optionsOn, findOption, countedCorridors, startingRoad,
+    defaultsFromResults, businessCost, fieldMarks, roadNote, describe,
   };
   root.NextHourBusiness = api;
   if (typeof module !== 'undefined' && module.exports) {

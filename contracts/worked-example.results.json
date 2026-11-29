@@ -92,6 +92,7 @@
    "kind": "given",
    "provider": "The team's worked example",
    "background_model": null,
+   "range_note": null,
    "label": "Assumed",
    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
   },
@@ -110,6 +111,7 @@
    "kind": "given",
    "provider": "The team's worked example",
    "background_model": null,
+   "range_note": null,
    "label": "Assumed",
    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
   },
@@ -128,6 +130,7 @@
    "kind": "given",
    "provider": "The team's worked example",
    "background_model": null,
+   "range_note": null,
    "label": "Assumed",
    "source": "docs/spec/2026-11-28-technical-proposal-refined.md, section 6"
   }
@@ -1645,6 +1648,7 @@
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
    "modelled": null,
+   "starts_from_note": null,
    "rank": 1,
    "ranked_by": [
     "vehicle-days with no route",
@@ -1699,6 +1703,7 @@
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
    "modelled": null,
+   "starts_from_note": null,
    "rank": 2,
    "ranked_by": [
     "vehicle-days with no route",
@@ -1753,6 +1758,7 @@
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
    "modelled": null,
+   "starts_from_note": null,
    "rank": 3,
    "ranked_by": [
     "vehicle-days with no route",
@@ -1851,6 +1857,7 @@
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "modelled": null,
+      "starts_from_note": null,
       "rank": 1,
       "ranked_by": [
        "vehicle-days with no route",
@@ -1905,6 +1912,7 @@
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "modelled": null,
+      "starts_from_note": null,
       "rank": 2,
       "ranked_by": [
        "vehicle-days with no route",
@@ -1959,6 +1967,7 @@
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "modelled": null,
+      "starts_from_note": null,
       "rank": 3,
       "ranked_by": [
        "vehicle-days with no route",
@@ -2054,11 +2063,12 @@
        "p50": 1323.0,
        "p90": 1323.0
       },
-      "pays_for_itself_sentence": "Saves 1,323 to 1,323 euros a day (most likely 1,323) against leaving the roads as they are on this date. Over the 10 days of this option, a measure that costs less than 10 x 1,323 = 13,230 euros pays for itself.",
+      "pays_for_itself_sentence": "Saves 1,323 euros a day against leaving the roads as they are on this date. Over the 10 days of this option, a measure that costs less than 10 x 1,323 = 13,230 euros pays for itself.",
       "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "modelled": null,
+      "starts_from_note": null,
       "rank": 1,
       "ranked_by": [
        "vehicle-days with no route",
@@ -2113,11 +2123,12 @@
        "p50": 790.0,
        "p90": 790.0
       },
-      "pays_for_itself_sentence": "Saves 790 to 790 euros a day (most likely 790) against leaving the roads as they are on this date. Over the 9 days of this option, a measure that costs less than 9 x 790 = 7,110 euros pays for itself.",
+      "pays_for_itself_sentence": "Saves 790 euros a day against leaving the roads as they are on this date. Over the 9 days of this option, a measure that costs less than 9 x 790 = 7,110 euros pays for itself.",
       "at_most": false,
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "modelled": null,
+      "starts_from_note": null,
       "rank": 2,
       "ranked_by": [
        "vehicle-days with no route",
@@ -2177,6 +2188,7 @@
       "label": "Assumed",
       "source": "Engine: the totals of the states of its steps x the days of each step",
       "modelled": null,
+      "starts_from_note": null,
       "rank": 3,
       "ranked_by": [
        "vehicle-days with no route",

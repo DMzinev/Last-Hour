@@ -75,18 +75,13 @@
   }
 
   /**
-   * The road that opens chosen: the one the calculation calls the main corridor on the chosen day, when it is
-   * among the counted roads. Without this the first road of the file opens, and on Evros that is a road no
-   * closure touches, so every action read 0 euros (review of 29 Nov 2026). It chooses a starting point only:
-   * the person changes it freely, and no figure is computed here.
+   * Selects the road that opens chosen on the day chosen. The choice is calculator.startingRoad's (tested
+   * there); this only sets the list. A starting point: the person changes it freely, and no figure is computed.
    */
   function chooseMainRoad() {
-    const date = calculator.datesOf(results).find((one) => one.id === chosenDate());
-    const state = date && results.states.find((one) => one.id === date.state);
-    const main = state && state.totals && state.totals.main_corridor;
-    const select = byId('corridor');
-    if (main && Array.from(select.options).some((one) => one.value === main)) {
-      select.value = main;
+    const road = calculator.startingRoad(results, chosenDate());
+    if (road !== null) {
+      byId('corridor').value = road;
     }
   }
 
@@ -169,9 +164,12 @@
     for (const parts of text.lines) {
       paragraph(lines, 'calc__line', parts);
     }
+    byId('road-note').textContent = text.roadNote;
+    byId('road-note').hidden = text.roadNote === '';
     byId('problems').textContent = text.problems;
     byId('labels').textContent = 'Declared: typed in by you. Documented: the document, its page and its '
-      + 'checksum are named. Confirmed: also signed off by a named third party. The word after "Our detour" '
+      + 'checksum are named. Confirmed: also signed off by a named third party. '
+      + 'The word after "How we know the detour" '
       + 'says how we know the extra minutes and kilometres. A figure you did not enter reads "not entered", and '
       + 'one the calculation cannot give reads "not computed". Neither is ever shown as zero.';
   }
