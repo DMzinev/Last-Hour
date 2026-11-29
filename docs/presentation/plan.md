@@ -21,7 +21,7 @@ Dimitar asked for five slides, a good look, and a map that reads like a common r
 |---|---|---|
 | 1 | "A flood closes a road. Everyone drives around it." The map of 24 Feb 2026: the usual route on road 51 from Soufli to Didymoteicho, the detour (+28.8 min, +19.7 km a trip), at most 4,954 vehicles a day, at most 46,634 EUR per day | 1 and 2 |
 | 2 | "One check on the ground moves the number." The map of 26 Feb: one bridge piece of road 51; counted as closed at most 36,265 EUR per day (+21.9 min), confirmed open at most 5,675 (+4.8 min) | 2 and 3 |
-| 3 | "Built this weekend, running on a real flood" (the organisers' "progress"): a picture of the page; a real flood end to end; three cases; 362 automatic tests (217 + 96 + 49); the four dates | 3 |
+| 3 | "Built this weekend, running on a real flood" (the organisers' "progress"): a picture of the page; a real flood end to end; three cases; 373 automatic tests (218 data + 45 engine + 98 page + 12 calculator, counted on 29 Nov); the four dates | 3 |
 | 4 | "EU space data: measured, modelled, and not claimed" (relevance, Challenge 2); the three limits | 4 and 5 |
 | 5 | "Who it is for, what comes next, and who we are": an institution (per event report or a yearly plan), a company, residents later; the first 6 months, then, after that; the team: Dimitar Mizinev (data and the page), Ivan Bardukov (the calculation and the look), Simeon Andreev (the business model), Natalia Stefanova (economist, experience in disasters), as Dimitar gave them in chat on 29 Nov. The coordinator of the team is Dimitar (for the upload form; the slide does not name a coordinator) | 6 and 7 |
 
@@ -83,7 +83,7 @@ Speaker notes: "Our check of the flood data: for 19 February we measure 1.59, 0.
 - Detour cost only. Not counted, and said on the page: stopped business, supply chains, vehicles with no route (they are counted, not priced).
 - Tsarevo 2023 and Gabrovo (hypothetical) show the map and the records, no euros: no traffic count exists there, and we fill in no number of our own.
 
-Speaker notes: "An independent audit recomputed every Evros figure with code written anew: the arithmetic is right to the cent. The same audit showed how much rests on the unclear roads: with all of them open the four days would cost 1,547, 0, 0 and 18,054 euros in place of 2,665, 46,634, 36,265 and 55,740. That gap is the reason for 'check first': a field check moves a road from unclear to known."
+Speaker notes: "An independent audit recomputed every Evros figure with code written anew: the arithmetic is right to the cent. The same audit showed how much rests on the unclear roads: with all of them open the four days would cost 1,547, 0, 0 and 22,129 euros in place of 2,665, 46,634, 36,265 and 46,634 (the engine now writes this other end of the range for every date, and the page says it under \"What this number rests on\"). That gap is the reason for 'check first': a field check moves a road from unclear to known."
 
 ### Slide 6. Value and next steps
 
@@ -112,7 +112,7 @@ Before the pitch: open `dimitar/web/index.html` from disk in Chrome or Edge, ful
 | Step | Do | The screen shows | Say |
 |---|---|---|---|
 | 1 | The page opens on Evros 2026, 19 Feb | The map with the flood water in blue; the lead number "at most 2,665 EUR per day" | "Evros, 19 February 2026. The blue is the water of the Copernicus map. This is what the closed roads cost per day in detours." |
-| 2 | Press Space ("Play the dates") | The dates run 19, 24, 26, 27 Feb; the number changes: at most 2,665, 46,634, 36,265, 55,740 | "Four satellite maps in nine days. The cost goes from under three thousand to over fifty thousand euros a day." |
+| 2 | Press Space ("Play the dates") | The dates run 19, 24, 26, 27 Feb; the number changes: at most 2,665, 46,634, 36,265, 46,634 | "Four satellite maps in nine days. The cost goes from under three thousand to about forty-six thousand euros a day." |
 | 3 | Press the date 26 Feb, then the tab "Check first" (key 2) | The rows whose answer changes a number stand first: 6 of 54 unclear sections | "For 54 road sections the map cannot say whether they can be driven: they are unclear. Six of them change the number." |
 | 4 | In the sixth row, 'Ardaniou - Orestiadas', press "Show on the map", then "Confirmed open" | A ring on the bridge piece of road 51; the lead number goes from at most 36,265 to at most 5,675 EUR per day | "One car sent to this bridge. If it is open, the cost of the day falls from thirty-six thousand to under six thousand. That is the check worth making first." |
 | 5 | Press "Take the answer back"; press the date 24 Feb, then the tab "Options" (key 3) | Three options, each over 1 day: reopen the main road at most 4,717; keep the bypass street passable at most 35,739; wait at most 46,634 | "The same day, three actions compared." |

@@ -100,18 +100,27 @@
 
   // A number that changed rolls to its new value instead of jumping. It is
   // motion only: the last frame writes exactly the text that the view state
-  // prepared, and a text that is not a plain whole number (with commas) does
-  // not roll at all. Nothing is rounded or recomputed for the result.
+  // prepared. A text rolls when it is a plain whole number (with commas),
+  // alone or after words ("at most 46,634"): the words stay as they are and
+  // only the digits move, and only when both texts begin with the same words.
+  // Any other text does not roll at all. Nothing is rounded or recomputed.
   var ROLL_MS = 350;
+  var WORDS_AND_NUMBER = /^(\D*?)(\d{1,3}(?:,\d{3})*|\d+)$/;
+  function wordsOf(text) {
+    var found = typeof text === "string" ? WORDS_AND_NUMBER.exec(text) : null;
+    return found ? found[1] : null;
+  }
   function wholeNumber(text) {
-    return typeof text === "string" && /^\d{1,3}(,\d{3})*$|^\d+$/.test(text) ? Number(text.replace(/,/g, "")) : null;
+    var found = typeof text === "string" ? WORDS_AND_NUMBER.exec(text) : null;
+    return found ? Number(found[2].replace(/,/g, "")) : null;
   }
   function roll(node, fromText, toText) {
     var from = wholeNumber(fromText);
     var to = wholeNumber(toText);
+    var words = wordsOf(toText);
     var frameOf = root.requestAnimationFrame;
     var less = typeof root.matchMedia === "function" && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!node || from === null || to === null || from === to || typeof frameOf !== "function" || less) {
+    if (!node || from === null || to === null || from === to || words !== wordsOf(fromText) || typeof frameOf !== "function" || less) {
       return;
     }
     var began = null;
@@ -121,7 +130,7 @@
       var part = Math.min(1, (now - began) / ROLL_MS);
       var eased = 1 - Math.pow(1 - part, 3);
       if (part < 1) {
-        node.textContent = String(Math.round(from + (to - from) * eased)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        node.textContent = words + String(Math.round(from + (to - from) * eased)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
         frameOf(frame);
       } else {
         node.textContent = toText;

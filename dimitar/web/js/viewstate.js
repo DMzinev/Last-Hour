@@ -80,6 +80,7 @@
     dateId: "id",
     dateLabel: "label",
     dateState: "state",          // the id of the state of the date
+    dateAllUnclearOpen: "state_all_unclear_open", // the state of the date with every unclear section open (the best end of the range)
     scenarioMainTown: "main_town",
 
     // block "inputs": an object by the id of the input
@@ -448,6 +449,8 @@
     restsAtMost: "\"At most\": no count exists on the stretch that carries this cost. It is priced with the count of a neighbouring stretch of the same road. Read it as a worst case, not as a proven ceiling: the range beside it comes from the count's own range and can lie above it.",
     // What "check first" holds for the unclear sections, said as a count of
     // rows whose two prepared results differ. Nothing is promised beyond it.
+    restsBestEndStart: "If every unclear section turned out to be open, the detour cost would be ",
+    restsBestEndEnd: " The real figure lies between the two, and only reports from the ground can say where.",
     restsCheckSome: ", one answer alone changes the numbers shown for this date: see \"Check first\".",
     restsCheckEach: " An answer changes the numbers shown for this date: see \"Check first\".",
     restsCheckNone: " The file holds the result for one section answered at a time; on this date no single answer changes the numbers shown.",
@@ -1064,9 +1067,13 @@
         var id = read(entry, F.dateId);
         var label = read(entry, F.dateLabel);
         var state = read(entry, F.dateState);
-        return { id: id, label: isText(label) ? label : String(id), state: state === undefined ? null : state };
+        var allOpen = read(entry, F.dateAllUnclearOpen);
+        return {
+          id: id, label: isText(label) ? label : String(id), state: state === undefined ? null : state,
+          allUnclearOpen: allOpen === undefined ? null : allOpen
+        };
       }
-      return { id: entry, label: String(entry), state: null };
+      return { id: entry, label: String(entry), state: null, allUnclearOpen: null };
     });
     return dates;
   }
@@ -1114,6 +1121,8 @@
   //   places                the places of the date's own state (for the names)
   //   options               the option rows on show, or null ("not computed")
   //   baseOptions           the option rows of the date
+  //   bestEnd               the state of the date with every unclear section open
+  //                         (the other end of the range), or null
   //   checks                the "check first" entries of the date, as sorted by the engine
   //   answered, answer      the entry that was answered and the answer, or null
   function shownResult(results, date, answer) {
@@ -1138,6 +1147,7 @@
       sections: baseSections,
       baseSections: baseSections,
       places: list(read(baseState, F.statePlaces)).filter(isObject),
+      bestEnd: date !== null && date.allUnclearOpen !== null ? stateById(results, date.allUnclearOpen) : null,
       options: baseOptions,
       baseOptions: baseOptions,
       checks: checks,
@@ -1477,6 +1487,15 @@
         text += TEXT.restsCheckPlain;
       }
       notes.push(text);
+    }
+    // The other end of the range: the engine's result with every unclear
+    // section open. The page only reads it; it computes nothing.
+    var bestTotals = shown.answered === null && unclear.length > 0 ? read(shown.bestEnd, F.stateTotals) : undefined;
+    var bestCost = isObject(bestTotals) ? read(read(bestTotals, F.detourPerDay), F.likely) : undefined;
+    var worstCost = read(read(shown.totals, F.detourPerDay), F.likely);
+    if (isNumber(bestCost) && isNumber(worstCost)) {
+      notes.push(TEXT.restsBestEndStart + formatInteger(bestCost) + " EUR per day, against " + formatInteger(worstCost)
+        + " EUR per day with all of them closed." + TEXT.restsBestEndEnd);
     }
     if (shown.answered === null) {
       var longer = 0;

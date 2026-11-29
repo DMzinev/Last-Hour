@@ -9,7 +9,8 @@
    {
     "id": "day-0",
     "label": "The day after the flood",
-    "state": "S0"
+    "state": "S0",
+    "state_all_unclear_open": "S7"
    }
   ],
   "main_town": "A",

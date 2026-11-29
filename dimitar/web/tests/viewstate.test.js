@@ -2473,6 +2473,16 @@ test("what the lead number rests on: the unclear sections counted as closed, by 
   const note = screen.rests_on.notes.find((text) => /unclear/.test(text));
   assert.match(note, unclear.length === 1 ? /^1 section is unclear and is counted as closed/ : new RegExp("^" + unclear.length + " sections are unclear"));
   assert.match(note, /An answer changes the numbers shown for this date: see "Check first"\.$/);
+  // The other end of the range is read from the file's state "all unclear open"; it is never computed.
+  const bestId = results.scenario.dates[0].state_all_unclear_open;
+  assert.ok(bestId, "the worked example names the state with every unclear section open");
+  const bestCost = results.states.find((one) => one.id === bestId).totals.detour_cost_eur_per_day.likely;
+  const bestNote = screen.rests_on.notes.find((text) => /^If every unclear section turned out to be open/.test(text));
+  assert.ok(bestNote, "the other end of the range is said");
+  assert.ok(bestNote.includes(String(Math.round(bestCost)).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " EUR per day"));
+  assert.match(bestNote, /The real figure lies between the two/);
+  const noBest = screenWith((changed) => { delete changed.scenario.dates[0].state_all_unclear_open; });
+  assert.ok(!noBest.rests_on.notes.some((text) => /^If every unclear section/.test(text)), "no state, no claim");
   // The evidence is the file's: where the satellite saw no water on any unclear section, the note says so.
   const modelled = screenWith((changed) => {
     changed.states.forEach((one) => (one.sections || []).forEach((entry) => { if (entry.status === "unclear") { entry.evidence = "modelled"; } }));

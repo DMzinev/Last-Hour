@@ -209,9 +209,11 @@ class _Run:
         ]
         self.traffic_rows = {row["id"]: row for row in data["traffic"]}
         # Convention, not a requirement: "the main corridor" of requirement C6 is the one with the most
-        # traffic; of two equal ones, the first in traffic.json.
+        # traffic. Of several equal ones, a state shows the one with the most extra minutes (the first in
+        # traffic.json would show 0 minutes beside a cost that another equal corridor carries).
         counted = [row for row in self.traffic if row["vehicles_per_day"] is not None]
-        self.main_corridor = max(counted, key=lambda row: row["vehicles_per_day"])["corridor"] if counted else None
+        most = max((row["vehicles_per_day"] for row in counted), default=None)
+        self.main_corridors = [row["corridor"] for row in counted if row["vehicles_per_day"] == most]
 
         unit_values = VARIED + ("people_per_car", "slow_speed_kmh")
         self.unit_label = weakest([self.network["label"]] + [settings[name]["label"] for name in unit_values])
@@ -236,9 +238,11 @@ class _Run:
         self.flood_rows = {(row["date"], row["section"]): row for row in data["flood"]["rows"]}
         self.records = {record["section"]: record for record in data["records"]}
         self.section_names = {}
+        self.section_lengths = {}
         self.bridges = set()
         for piece in self.network["pieces"]:
             self.section_names.setdefault(piece["section"], piece["name"])
+            self.section_lengths[piece["section"]] = self.section_lengths.get(piece["section"], 0) + piece["length_m"]
             if piece["bridge"]:
                 self.bridges.add(piece["section"])
         self.set_by_an_option = {
@@ -303,7 +307,8 @@ class _Run:
         for section in self.touched(date):
             record = self.deciding.get(section)
             statuses[section] = section_status(
-                self.flood_rows.get((date, section)), self.scenario["kind"], record["status"] if record else None
+                self.flood_rows.get((date, section)), self.scenario["kind"], record["status"] if record else None,
+                length_m=self.section_lengths.get(section)
             )
         return statuses
 
@@ -363,7 +368,8 @@ class _Run:
         no_route_known = cost["totals"]["vehicles_per_day_with_no_route"] is not None
         self.runs[state_id] = (lost_time if priced else None, extra_km if priced else None,
                                no_route if no_route_known else None)
-        main = next((row for row in cost["corridors"] if row["corridor"] == self.main_corridor), None)
+        tied = [row for row in cost["corridors"] if row["corridor"] in self.main_corridors]
+        main = max(tied, key=lambda row: row["extra_minutes"] or 0) if tied else None
         labels = [row["label"] for row in corridors] + [place["label"] for place in self.places]
         if self.region["label"] is not None:
             labels.append(self.region["label"])
@@ -652,6 +658,16 @@ def run(folder, settings):
         check_first += engine.check_first(date["id"], statuses)
         sections += engine.date_sections(date["id"])
 
+    # The other end of every figure: the same date with every unclear section found open (the date itself
+    # counts them as closed, the worst case). Made last, so that no other state changes its number. A date
+    # with no unclear section has no such state: its figure is already that end.
+    for date in dates:
+        unclear = [section for section, status in engine.statuses_of(date["id"]).items() if status == "unclear"]
+        date["state_all_unclear_open"] = None
+        if unclear:
+            answered = {**engine.statuses_of(date["id"]), **{section: "confirmed_open" for section in unclear}}
+            date["state_all_unclear_open"] = engine.state(
+                date["id"], answered, planned=set(unclear), name=f"{date['label']}, every unclear section open")
     # The map draws the states of the dates, of the options and of the two "check first" answers. The states
     # that only cost an option under a "check first" answer keep their corridors and totals (requirement C10)
     # but not their sections and places: with them the Evros file was 150 MB (requirement X6: under 20 MB).

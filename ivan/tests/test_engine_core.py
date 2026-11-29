@@ -68,6 +68,30 @@ class SectionStatus(unittest.TestCase):
     def test_a_bridge_over_the_water_is_unclear(self):
         self.assertEqual(section_status(self.water(under_water_m=500, deep_m=500, bridge_over_water=True), "real"), "unclear")
 
+    def test_a_bridge_that_touches_the_water_at_one_end_follows_the_twenty_metre_rule(self):
+        # Finding 5 of the code audit: 6.8 m of 167.6 m in the water is no reason to call a bridge unclear.
+        touching = self.water(under_water_m=6.8, deep_m=6.8, bridge_over_water=True)
+        self.assertEqual(section_status(touching, "real", length_m=167.6), "open")
+
+    def test_a_bridge_that_lies_wholly_in_the_water_is_unclear_even_when_it_is_short(self):
+        wholly = self.water(under_water_m=12.1, deep_m=12.1, bridge_over_water=True)
+        self.assertEqual(section_status(wholly, "real", length_m=12.2), "unclear")
+
+    def test_a_bridge_with_twenty_metres_in_the_water_is_unclear(self):
+        self.assertEqual(
+            section_status(self.water(under_water_m=20, deep_m=20, bridge_over_water=True), "real", length_m=167.6), "unclear")
+
+    def test_a_bridge_of_unknown_length_stays_unclear(self):
+        touching = self.water(under_water_m=6.8, deep_m=6.8, bridge_over_water=True)
+        self.assertEqual(section_status(touching, "real"), "unclear")
+
+    def test_twenty_metres_of_water_of_unknown_depth_close_a_section(self):
+        # Finding 19: 159.2 m in the water, the depth known for 129.4 m, 19 m of them shallow: 29.8 m unknown.
+        row = self.water(under_water_m=159.2, deep_m=19, depth_known_m=129.4)
+        self.assertEqual(section_status(row, "real"), "closed")
+        shallow = self.water(under_water_m=50, deep_m=19, depth_known_m=50)
+        self.assertEqual(section_status(shallow, "real"), "slow")
+
     def test_water_that_only_the_model_shows_is_unclear_in_a_real_event(self):
         row = self.water(under_water_m=200, deep_m=200, evidence="modelled")
         self.assertEqual(section_status(row, "real"), "unclear")

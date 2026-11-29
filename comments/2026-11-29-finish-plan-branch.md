@@ -48,3 +48,24 @@ So it holds: the page (`dimitar/web`, with the two switches: light look, relief/
 Tests after the changes: page 97, calculator 12 (was 10), web-suggested 83, pytest 258 passed and 3 skipped. `dimitar/web/index.html#scenario=evros-2026&date=2026-02-24&tab=check` opened from disk in Chromium: no console error.
 
 Still for people or the team: decision 5 of the audit (the bridge with 6.8 m of water, 9,106 EUR a day), commit 88c00c0, `main` and the public repository, the page on the projector without a network, the 10-second test, the traffic table of Egnatia, the rehearsal, the upload.
+
+## Update 11:55: the engine fixes and the interface (A6, A7, audit 5, 15, 19)
+
+Done at the word "do all the full fixes". **The engine, the results file, the contract and the deck changed. Ivan and Dimitar must be told.**
+
+| Item | Result |
+|---|---|
+| Audit 5 (bridge with a few metres in water) | `ivan/engine/status.py`: a bridge over water is unclear from 20 m of water, or when the whole section is wet (0.5 m tolerance), or when its length is unknown; otherwise the 20 m rule. The engine gives the length (`section_lengths`). 5 new engine tests. **27 Feb: 55,740 becomes 46,634 EUR a day** |
+| Audit 19 (water of unknown depth) | 20 m or more of water of unknown depth now closes a section (it was "slow"). 27 Feb closed sections 14 to 23; 24 Feb 16 to 19 |
+| "0 minutes beside the cost" | The main corridor is now the tied corridor with the most extra minutes: 2.0 / 28.8 / 21.9 / 28.8 min (was 0.0 on every date) |
+| The other end of the range (A6) | New field of each date: `state_all_unclear_open`, the state with every unclear section open. Engine result, not computed by the page: 1,547 / 0 / 0 / 22,129 EUR a day (19, 24, 26, 27 Feb). The page says it under "What this number rests on": "If every unclear section turned out to be open ... The real figure lies between the two" |
+| Audit 15 | `dimitar/web/js/views/dom.js`: the lead number now rolls after the words "at most"; the words stay, the last frame is the prepared text. Test |
+| Contract | `contracts/worked-example.results.json` regenerated with the engine (it carries the new field). The agreement gained one field, optional for the page |
+| Results and pack | `ivan/results/evros-2026.json` 19,259,713 bytes; `data.js` 18,025,436 bytes (limit 20,000,000). States 1,347 to 1,335 |
+| Documents | `docs/presentation/summary.md`, `plan.md`, README (limits), the deck `.pptx` (slide 3: 27 Feb 46,634, bars to the new scale; "373 automatic tests" on slides 3 and 5) |
+
+Unchanged: 19 Feb 2,665; 24 Feb 46,634; 26 Feb 36,265 (check first: 5,675, +21.9 and +4.8 min). 27 Feb options: reopen 4,717, wait 46,634 (was 32,946 and 55,740).
+
+**Stale and for a person:** `The-Next-Hour-pitch.pdf` was exported by PowerPoint and still says 27 Feb 55,740 and 362 tests: export it again from the `.pptx`. Look at the screenshot on slide 3 for numbers of the old state. Not done: audit 18 (engine speed, about 2 minutes; no gain worth a risk today).
+
+Tests: page 98, calculator 12, web-suggested 83, pytest 263 passed and 3 skipped (data 218, engine 45). `index.html#scenario=evros-2026&date=2026-02-27&tab=check` from disk in Chromium: "at most 46,634", the note with 22,129, no console error.

@@ -472,20 +472,20 @@ test("the player and the keys: Space plays the dates of Evros to the last one an
   press(" ");
   assert.equal(player().playing, true, "Space starts the player");
   assert.match(lead(), /at most 2,665/, "the first date stays until the first step");
-  ["at most 46,634", "at most 36,265", "at most 55,740"].forEach((figure) => {
+  ["at most 46,634", "at most 36,265", "at most 46,634"].forEach((figure) => {
     tick();
     assert.ok(lead().includes(figure), "the next date shows " + figure);
     assert.equal(player().playing, true);
   });
   tick();
   assert.equal(player().playing, false, "the player stops after the last date");
-  assert.ok(lead().includes("at most 55,740"), "and the last date stays on show");
+  assert.ok(lead().includes("at most 46,634"), "and the last date stays on show");
   assert.equal(ofPlayer().length, 0, "no step of the player is left waiting");
 
   press("ArrowLeft");
   assert.ok(lead().includes("at most 36,265"), "the left arrow: the date before");
   press("ArrowRight");
-  assert.ok(lead().includes("at most 55,740"), "the right arrow: the date after");
+  assert.ok(lead().includes("at most 46,634"), "the right arrow: the date after");
   press("2");
   assert.equal(page.mounts["view-main"].getAttribute("data-panel"), "check", "the digit 2: the second tab");
   press(" ", { tagName: "BUTTON" });
@@ -576,4 +576,42 @@ test("check first: two equal prepared results are written as one line", () => {
   assert.equal(text.split("If it is closed or open: ").length, 2, "one line for the section with equal results");
   assert.equal(text.split("If it is open: ").length, 2, "two lines only for the section whose results differ");
   assert.ok(text.indexOf("Road A - C (crossing X2)") < text.indexOf("Further unclear sections"), "the section that changes a number stands first");
+});
+
+// ---- Audit finding 15 (29 Nov 2026): the lead number rolls also after the words "at most" ----
+
+test("roll: digits move after words that stay; other texts do not roll; the last frame is the prepared text", () => {
+  const frames = [];
+  const root = {
+    document: { getElementById() { return null; } },
+    requestAnimationFrame(callback) { frames.push(callback); },
+    matchMedia() { return { matches: false }; }
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(WEB, "js", "views", "dom.js"), "utf8"), root, { filename: "dom.js" });
+  const NextHour = root.NextHour || {};
+  assert.ok(NextHour.dom && typeof NextHour.dom.roll === "function", "dom.js gives roll");
+  const roll = NextHour.dom.roll;
+  const run = (from, to) => {
+    const node = { textContent: to };
+    frames.length = 0;
+    roll(node, from, to);
+    if (frames.length === 0) { return { started: false, node }; }
+    const seen = [];
+    let now = 0;
+    while (frames.length > 0) {
+      const next = frames.shift();
+      next(now);
+      seen.push(node.textContent);
+      now += 100;
+    }
+    return { started: true, node, seen };
+  };
+  const words = run("at most 2,665", "at most 46,634");
+  assert.equal(words.started, true, "a number after words rolls");
+  assert.ok(words.seen.every((text) => /^at most \d{1,3}(,\d{3})*$/.test(text)), "the words stay: " + words.seen.join(" | "));
+  assert.equal(words.node.textContent, "at most 46,634", "the last frame is the prepared text");
+  assert.equal(run("2,665", "46,634").node.textContent, "46,634");
+  assert.equal(run("at most 2,665", "46,634").started, false, "different words: no roll");
+  assert.equal(run("at most 2,665", "at most 2,665").started, false, "no change: no roll");
+  assert.equal(run("2,665 to 3,000", "4,000 to 5,000").started, false, "a range does not roll");
 });

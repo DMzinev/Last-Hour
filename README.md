@@ -92,6 +92,11 @@ Every source, its licence and its status is in [`docs/stack.md`](docs/stack.md).
 - **Evros prices one road.** Road 51 between Soufli and Didymoteicho uses the count of the next section of the
   same road (a worst case, not a proven ceiling), so its figures read "at most". The counts are ten years older than the flood.
   The flooded local roads have no traffic data: they show their detour but no euros.
+- **Unclear means closed, and the other end is shown.** A section whose state is not known is counted as closed, so
+  each Evros figure is a worst case. The engine also writes, for every date, the result with every unclear section
+  open (`state_all_unclear_open`), and the page says both ends under "What this number rests on". A bridge over
+  water is unclear only from 20 m of water or when the whole section is wet; water of unknown depth closes a section
+  from 20 m. Where two corridors carry the same traffic, the one with more extra minutes is the one named.
 - **Tsarevo 2023** has no traffic count on its road: it shows routes and people cut off, no euros.
 - **Gabrovo** is a flood that has not happened: every view says "Hypothetical scenario".
   Six road bridges are closed one at a time as a stated what-if; no flood map is laid over the roads (the JRC river
