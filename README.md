@@ -214,24 +214,31 @@ Every source, its licence and its status is in [`docs/stack.md`](docs/stack.md).
 |---|---|
 | Dimitar Mizinev | Data work, scenario folders, the page (`dimitar/`) |
 | Ivan | The engine, the look, the business calculator (`ivan/`) |
+| Simeon Andreev | Business Logic |
+| Natalia Stefanova | Socioeconomical Analysis, Project Management |
 
-Team coordinator and further members: (to complete).
+Team coordinator: (to complete).
 
 ## Licence and credits
 
 Code: MIT, see [`LICENSE`](LICENSE). The scenario folders and `data.js` hold roads and places taken from
 OpenStreetMap, which stay under OpenStreetMap's own licence (ODbL); the MIT licence covers the code. The data
-licences ask for the lines below. Each wording marked "to verify" is **not** confirmed in this repository; the
-full list with its terms is in [`docs/stack.md`](docs/stack.md):
+licences ask for the lines below; the full list with its terms is in [`docs/stack.md`](docs/stack.md):
 
 - Roads and places: © OpenStreetMap contributors, ODbL (the wording is in `docs/stack.md`).
-- Flood outlines of Evros: © Copernicus Emergency Management Service, activation EMSR868. The exact wording the
-  service asks for: to verify.
-- European flood hazard map (Copernicus Emergency Management Service, EFAS): the exact wording and terms: to verify.
-- Copernicus DEM GLO-30: the exact attribution wording and the address of the download: to verify
-  (`docs/stack.md`, decision 037).
-- Global Flood Monitoring (Copernicus): terms: to verify.
-- Population grid GHS-POP: © European Commission, Joint Research Centre; terms: to verify.
+- Flood outlines of Evros: Copernicus Emergency Management Service (© 2026 European Union), [EMSR868] Orestiada:
+  delineation products of 19, 24, 26 and 27 Feb 2026.
+- Flood hazard map of Gabrovo: © European Union, 1995-2026, Copernicus Emergency Management Service (EFAS), JRC,
+  River flood hazard maps for Europe and the Mediterranean Basin region v3.1.1,
+  doi:10.2905/1D128B6C-A4EE-4858-9E34-6210707F3C81, CC BY 4.0; sampled along OpenStreetMap roads (changed).
+- Elevation: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
+  2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in
+  charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the
+  Copernicus WorldDEM-30.
+- Global Flood Monitoring: Contains modified Copernicus Emergency Management Service information 2023 and 2026.
+- Population grid: Schiavina, M., Freire, S., Carioli, A., MacManus, K. (2023): GHS-POP R2023A - GHS population
+  grid multitemporal (1975-2030). European Commission, Joint Research Centre (JRC),
+  doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE. Reuse is authorised, provided the source is acknowledged.
 - Egnatia Odos SA traffic observatory (traffic counts).
 - Typeface Sofia Sans: Copyright 2019 The Sofia Sans Project Authors, SIL Open Font License 1.1
   ([`ivan/design/fonts/OFL.txt`](ivan/design/fonts/OFL.txt)).

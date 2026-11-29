@@ -59,3 +59,9 @@ Thumbs.db
 .idea/
 .vscode/
 .~lock.*#
+
+# Internal working documents, kept local by Ivan's word (29 Nov 2026)
+/docs/FOR-IVAN.md
+/docs/TASKS.md
+/docs/reviews/
+/howto/
