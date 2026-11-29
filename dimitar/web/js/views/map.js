@@ -119,7 +119,12 @@
     var first = box(k.chips) || box(k.info) || box(doc.getElementById("view-dates"));
     var side = doc.getElementById("view-side");
     var hidden = doc.documentElement.classList.contains("panel-hidden");
-    var dock = first ? Math.max(0, size.y - first.top) : 0;
+    // Both heights are counted from the map's own edges: the boxes are given
+    // from the top of the window, and the map may begin under the top bar.
+    var field = box(k.canvas);
+    var fieldTop = field ? field.top : 0;
+    var dock = first ? Math.max(0, fieldTop + size.y - first.top) : 0;
+    var over = top ? Math.max(0, top.bottom - fieldTop) : 0;
     doc.documentElement.style.setProperty("--dock-h", Math.round(dock) + "px");
     doc.documentElement.style.setProperty("--top-h", Math.round(top ? top.bottom : 0) + "px");
     // The dock's height is taken in steps, so that one more line of text in
@@ -127,7 +132,7 @@
     var room = {
       // The zoom buttons and the fit button stand at the left edge, right
       // under the top bar: the area starts right of the first and under the second.
-      topLeft: [64, Math.round((top ? top.bottom : 0) + 60)],
+      topLeft: [64, Math.round(over + 60)],
       bottomRight: [(!hidden && side ? side.offsetWidth + 24 : 0) + 24, Math.ceil(dock / 48) * 48 + 12]
     };
     // A window in which the floating parts leave almost nothing: the map
@@ -1026,6 +1031,9 @@
     if (!view.available) {
       return;
     }
+    // The coverage bar is a part of the dock: it is drawn before the fit,
+    // which measures how high the dock stands.
+    drawCoverage(k, view.coverage);
 
     k.bounds = view.fit.bounds;
     k.map.invalidateSize(false);
@@ -1050,7 +1058,6 @@
     drawPlaces(k, view.places);
     drawRoadLabels(k, view.road_labels);
     drawLegend(k, view);
-    drawCoverage(k, view.coverage);
   };
   // The roads that an option would change, shown while the pointer is over
   // its row; an empty list takes the preview away. The ids come from the
