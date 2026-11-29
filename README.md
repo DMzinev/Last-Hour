@@ -25,8 +25,8 @@ the page).
 tests) needs **only Python's standard library**: there is nothing to install for it.
 
 ```sh
-# 1. Compute the results of the Evros 2026 flood (73 s and 88 s measured on 28 Nov 2026; 161 s on 29 Nov on a busy computer;
-# 80 s on 29 Nov at 12:05 on the developer's laptop, from the run's own log)
+# 1. Compute the results of the Evros 2026 flood. Measured: 73 s and 88 s on 28 Nov 2026; 161 s on
+#    29 Nov on a busy computer; 80 s on 29 Nov at 12:05 on the developer's laptop (the run's own log).
 python3 -m ivan.engine.run dimitar/scenarios/evros-2026 --settings ivan/settings/greece.settings.json
 
 # 2. Pack the results for the page (rewrites dimitar/web/data/data.js), then open dimitar/web/index.html
@@ -53,27 +53,29 @@ in the top folder:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt requests pillow
+.venv/bin/pip install -r requirements.txt
 ```
 
-`requirements.txt` lists osmnx, geopandas, shapely, pyproj, pyogrio, rasterio, numpy, pandas, scipy, networkx and
-pytest; `requests` and `pillow` are not in it yet but are in the working environment of 29 Nov 2026
-(`.venv/bin/pip list`: numpy 2.5.5, rasterio 1.5.2, pyproj 3.8.0, shapely 2.2.0, geopandas 1.2.0, pytest 9.2.0,
-requests 2.34.2, pillow 13.0.0). (to be completed): the two install lines were not run on a clean computer; the
-existing `.venv` was built by hand today.
+`requirements.txt` lists osmnx, geopandas, shapely, pyproj, pyogrio, rasterio, numpy, pandas, scipy, networkx,
+pytest, requests and pillow, with the versions of the computers that built the data.
+
+(to be completed) The two install lines were not run on a clean computer; the existing `.venv` was built by hand
+on 29 Nov 2026.
 
 **The business calculator** is a page of its own: open `ivan/calc/business.html` and choose a results file. It has
 three steps: the flood (which flood, which day, which action), your business (where you are, the road your
 vehicles use, trips, gross profit, days of stock) and your own vehicle costs (optional). It reads the floods from
-`dimitar/web/data/data.js`, or a results file you choose. A business enters its own figures; it lists only the roads the engine counted; a negative or non-number entry
-reads "not a valid figure (left out)". Beside the gross profit it shows a level of verification: Declared,
-Documented or Confirmed. What a business types is used for the calculation only: it is not stored, saved or
-sent anywhere.
+`dimitar/web/data/data.js`, or a results file you choose. A business enters its own figures, and the calculator
+lists only the roads the engine counted. A negative or non-number entry reads "not a valid figure (left out)".
+Beside the gross profit it shows a level of verification: Declared, Documented or Confirmed. What a business
+types is used for the calculation only: it is not stored, saved or sent anywhere.
 
 **Tests.**
 
 ```sh
-python3 -m unittest ivan/tests/test_engine_core.py ivan/tests/test_engine_run.py ivan/tests/test_gravity.py ivan/tests/test_engine_repair.py ivan/tests/test_engine_elevation.py   # the engine (standard library)
+# the engine (standard library)
+python3 -m unittest ivan/tests/test_engine_core.py ivan/tests/test_engine_run.py ivan/tests/test_gravity.py \
+  ivan/tests/test_engine_repair.py ivan/tests/test_engine_elevation.py
 node --test ivan/tests/business.test.js dimitar/web/tests/    # calculator and page (Node.js)
 .venv/bin/python -m pytest -q dimitar/tests                   # the data work (needs the virtual environment)
 .venv/bin/python -m pytest -q ivan/tests                      # also the readers of ivan/sources/ (needs it)
@@ -101,21 +103,26 @@ flowchart LR
    field reports and the actions to compare. It measures; it decides nothing.
 2. **The engine** (`ivan/engine/`, Python standard library for the calculation core; the readers of
    Copernicus products in `ivan/sources/` use the libraries of the virtual environment, and only when a date
-   names products) decides the status of each section (closed,
-   slow, open, or unclear when a bridge is over the water), finds the fastest detour for each counted road,
-   and prices it: vehicles × people per car × extra hours × value of time, plus vehicles × extra km × cost per
-   km. The arithmetic is repeated 1,000 times over the published ranges of the inputs, so every euro is a
-   range. A road with no route is counted (vehicles, people cut off), never given a price. Apart from the detour cost, and
-   never added to it, the file holds a ceiling ("at most") for the repair cost of the flooded roads, from the
-   published tables of van Ginkel et al. (2021); the page does not show it yet. Each option row holds
-   what it avoids per day against no action, with one sentence; each cut section holds its importance (high,
-   medium or low, by rank, with no invented limit).
+   names products) decides the status of each section (closed, slow, open, or unclear when a bridge is over the
+   water), finds the fastest detour for each counted road, and prices it:
+
+   `vehicles × people per car × extra hours × value of time + vehicles × extra km × cost per km`
+
+   The arithmetic is repeated 1,000 times (a Monte Carlo simulation) over the published ranges of the inputs,
+   so every euro is a range; the main figure is the one from the most likely inputs, which a person can recompute
+   by hand. A road with no route is counted (vehicles, people cut off), never given a price. Roads with no count
+   get a gravity-model estimate of their traffic, kept as a separate Modelled line (see Limits). Apart from the
+   detour cost, and never added to it, the file holds a ceiling ("at most") for the repair cost of the flooded
+   roads, from the published tables of van Ginkel et al. (2021); the page does not show it yet. Each option row
+   holds what it avoids per day against no action, with one sentence; each cut section holds its importance
+   (high, medium or low, by rank, with no invented limit).
 3. **The page** (`dimitar/web/`, plain JavaScript and Leaflet) only shows the results file: the map (three line
    widths by importance, with a legend), the cost per day, the options and "check first". It computes nothing, and
    is built to open from disk with the network off (not yet verified by a person). Its stylesheet loads the
    typeface Sofia Sans from `ivan/design/fonts/`.
 
-The folder `contracts/worked-example` and the files `contracts/worked-example.results.json` and `contracts/worked-example.settings.json` hold a tiny example worked out by hand; the tests check the engine
+The folder `contracts/worked-example` and the files `contracts/worked-example.results.json` and
+`contracts/worked-example.settings.json` hold a tiny example worked out by hand; the tests check the engine
 against it. The full requirements are in [`docs/SPEC.md`](docs/SPEC.md), the decisions in
 [`docs/decisions/`](docs/decisions/).
 
@@ -153,18 +160,32 @@ Every source, its licence and its status is in [`docs/stack.md`](docs/stack.md).
 ## Limits
 
 - **Detour cost is one part of the indirect loss.** Not computed, and said so: businesses that enter no figures
-  of their own, and supply-chain effects.
+  of their own, and supply-chain effects. The business calculator shows the level of its gross-profit figure
+  (Declared unless evidence is entered); it does not verify anything itself.
+- **Not built:** access to hospitals (left out of the demo by decision 009), NACH (the road-network measure of the
+  team's first plan), damage to buildings and bridges, other hazards, a trained traffic model, and planning for
+  more than one repair crew.
+- **What the ranges cover.** The 1,000 repeats draw three inputs, each between its published low and high (a
+  triangle around the most likely value): the value of time, the cost per km and the traffic of each counted
+  road. People per car (1.7) and the 20 km/h speed on a flooded section stay fixed. A range shows the spread
+  of those three inputs, not all the uncertainty.
+- **The gravity estimate is a floor.** It keeps every trip inside the study area and leaves out trips inside one
+  zone of the national model, so it counts too few: on road I-5 it gives 993 vehicles a day where the AECOM
+  study has 4,379. It is not scaled to the counted road, and it is empty in the "check first" states. It is
+  never added to the counted figures and never used for the ranking.
 - **The output exposed is an upper bound**, never a loss: what a day of full standstill would be worth in the
   places cut off. It is not added to the detour cost.
 - **Evros prices one road.** Road 51 is counted between Didymoteicho and Thourio (4,954 vehicles a day, observed).
   The corridor from Soufli to Didymoteicho, the main corridor of the headline, uses that count as an upper limit,
   so its figures read "at most" (a derived figure). The counts are ten years older than the flood. The flooded
-  local roads have no traffic data: the map shows their status, with no detour and no euros. The headline of the Evros dates is the
-  extra minutes on that corridor: 2.0 (19 Feb), 28.8 (24 Feb), 21.9 (26 Feb) and 28.8 (27 Feb).
+  local roads have no traffic data: the map shows their status, with no detour and no euros. The headline of
+  the Evros dates is the extra minutes on that corridor: 2.0 (19 Feb), 28.8 (24 Feb), 21.9 (26 Feb) and
+  28.8 (27 Feb).
 - **Evros, unknown depth.** Water of unknown depth is never read as shallow: 20 m or more of it closes a section
-  (decision 033). On 27 Feb, "Keep the bypass street passable" costs at most 46,634 euros a day
-  (most likely value; about 39,458 to 57,167 over the ranges). Under "check first", a crossing found closed stays closed in the first step of an option.
-  Each "check first" sentence names the options by name and says "at most" for an upper limit.
+  (decision 033). On 27 Feb, "Keep the bypass street passable" costs at most 46,634 euros a day (most likely
+  value; about 39,458 to 57,167 over the ranges). Under "check first", a crossing found closed stays closed in
+  the first step of an option. Each "check first" sentence names the options by name and says "at most" for an
+  upper limit.
 - **Tsarevo 2023** has no traffic count on its road: it shows routes and people cut off (480 on 5 Sep 2023), no
   euros. The vehicles with no route are "not computed" (unknown), not 0. A separate gravity-model estimate
   (modelled, from Bulgaria's national transport model) is in the file; the ranking never uses it. Closures that
@@ -191,9 +212,6 @@ Every source, its licence and its status is in [`docs/stack.md`](docs/stack.md).
 - **Pay-back.** Where a saving is only "at most" (an upper limit), the page says so and gives no pay-back
   figure: a cost below an upper limit is not known to pay for itself. This is the cautious reading the assistant
   took on 29 Nov 2026; the owner has not yet read it.
-- **Not computed:** businesses that enter no figures of their own, and supply-chain effects. The business
-  calculator shows the level of its gross-profit figure (Declared unless evidence is entered); it does not verify
-  anything itself.
 - The value of time is in 2016 prices; the cost per km comes from a Bulgarian report and is used for Greece.
 - The 0.3 m depth limit and the 20 km/h speed on a flooded but passable section are assumptions, named on the page.
 
@@ -209,8 +227,9 @@ Team coordinator and further members: (to complete).
 ## Licence and credits
 
 Code: MIT, see [`LICENSE`](LICENSE). The scenario folders and `data.js` hold roads and places taken from
-OpenStreetMap, which stay under OpenStreetMap's own licence (ODbL); the MIT licence covers the code. The lines the data licences ask for; each wording marked "to verify" is
-**not** confirmed in this repository, and the full list with its terms is [`docs/stack.md`](docs/stack.md):
+OpenStreetMap, which stay under OpenStreetMap's own licence (ODbL); the MIT licence covers the code. The data
+licences ask for the lines below. Each wording marked "to verify" is **not** confirmed in this repository; the
+full list with its terms is in [`docs/stack.md`](docs/stack.md):
 
 - Roads and places: © OpenStreetMap contributors, ODbL (the wording is in `docs/stack.md`).
 - Flood outlines of Evros: © Copernicus Emergency Management Service, activation EMSR868. The exact wording the
