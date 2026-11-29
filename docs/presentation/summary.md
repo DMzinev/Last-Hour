@@ -1,7 +1,7 @@
 # The Next Hour: project summary for the upload
 
 - Written: 29 Nov 2026, 08:50 EET, by Dimitar's assistant. **A draft: nobody of the team has read it.** It follows the list of what a submission holds in the Rules of Contest of 2024 (`context/cassini12-hackathon-facts.md`; whether the 12th edition asks for the same is to verify on the upload form).
-- **Brought in line with Ivan's build `d77873b` (the final version) on 29 Nov, 12:50:** the figure of 27 Feb, the Gabrovo case, and three more uses of Copernicus data in section 3.
+- **Brought in line with Ivan's build `b4df351` (the final version, his push of 12:55) on 29 Nov, 13:05:** the figure of 27 Feb, the Gabrovo case, and three more uses of Copernicus data in section 3.
 - Sections 1 to 5 are the summary of up to two pages (about 600 words). Section 6 holds the short fields of the form.
 - Nothing is left "to complete" since 29 Nov, 10:55: the team, its roles and the coordinator are as Dimitar gave them. Still to do by a person: read it once, and check the fields against the upload form itself.
 

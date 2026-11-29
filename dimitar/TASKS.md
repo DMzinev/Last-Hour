@@ -7,7 +7,7 @@
 
 ## Now
 
-- **29 Nov, 12:50: Ivan's full version is on `build` (`d77873b`) and is the final one; `build-dimitar` stands on it.** The deck is built again from his results (27 Feb is at most 46,634). What was checked and what waits: point 19 of the message to Ivan in `docs/TASKS.md`. The blocks below describe the page as it was on our side before his push.
+- **29 Nov, 13:05: Ivan's full version is on `build` (`b4df351`, his push of 12:55) and is the final one; `build-dimitar` stands on it.** The deck is built again from his results (27 Feb is at most 46,634). What was checked and what waits: point 19 of the message to Ivan in `docs/TASKS.md`. The blocks below describe the page as it was on our side before his push.
 - **29 Nov, 09:23: the deck and the code review, local only (nothing pushed, nothing of the product changed).**
   - **The deck:** `docs/presentation/The-Next-Hour-pitch.pptx`, five slides at Dimitar's word, with two maps drawn for the slides only (a light road-map style, from our own data; routes equal to the engine's figures). What each slide holds: `docs/presentation/plan.md`, section 1a. The team slide waits for the names.
   - **The code review** by the rules of the plugin ponytail, three independent readers: `docs/reviews/2026-11-29-code-audit-by-ponytail-rules.md`. No wrong number in the engine or on the page; 20 findings. For the demonstration: Space after a click presses the focused button again (finding 2, one line, not fixed; the script says to press Space first). For both developers: one bridge with 6.8 m of water counts as unclear and carries 9,106 EUR a day of the 27 Feb figure (finding 5). For Ivan: findings 1, 6 to 10, 18, 19 (the calculator takes the first date of an option); not yet written into the message to him.

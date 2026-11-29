@@ -237,41 +237,42 @@ what the demo needs:
    tests), the traps of a final build, nine yes or no questions for one message, and what is open in your code
    and your documents with what to skip until after the pitch. Two bugs of your calculator are already fixed with
    tests on the branch `finish-plan` (gpenchev, commit `4f32082`): cherry-pick it.
-19. **Added 29 Nov, 12:50: your push `d77873b` is taken as the final version, and `build-dimitar` now stands on
-    it.**
-    - **Checked on it (Dimitar's computer, Windows):** the engine and its readers 368 pass, 2 skipped; the
-      calculator 41 pass; the data work 239 pass and 3 are skipped in a copy without the raw downloads (with
-      them 241 pass and 1 fails: point 4 below); the page opens from disk in about two seconds (`data.js` is
-      43.7 MB). The figures of the pitch equal your results file: 27 Feb is at most 46,634; the range
-      of 24 Feb is now 39,460 to 57,170.
+19. **Added 29 Nov, 13:05: your pushes of 12:19 and 12:55 (`b4df351`) are taken as the final version, and
+    `build-dimitar` now stands on it.**
+    - **Checked on it (Dimitar's computer, Windows):** the page 194 pass (the 8 that failed in your push of 12:19
+      pass since `2e05a6e`); the calculator 41 pass; the engine and its readers 368 pass, 2 skipped; the data work
+      239 pass and 3 are skipped in a copy without the raw downloads (with them 241 pass and 1 fails: point 2
+      below). The page opens from disk in about two seconds (`data.js` is 43.7 MB). The figures of the pitch equal
+      your results file: 27 Feb is at most 46,634; the range of 24 Feb is now 39,460 to 57,170.
     - **For you, in this order:**
-      1. **8 of the 193 page tests fail** (`node --test dimitar/web/tests/`): 6 in `water-evidence.test.js`, 1 in
-         `what-if.test.js`, 1 in `field-report.test.js`. Six of them compare a screen with its form "before the
-         change" and now meet the new sentence "If every unclear section turned out to be open ..."; the one in
-         `field-report.test.js` expects "An unnamed road section" and gets "Road A - B (crossing X1)"; the eighth we
-         did not read. They look stale after your commit `c020ce2`, not wrong in the page: your call.
-      2. `dimitar/tests/test_elevation_file.py` and `test_river_rise.py` do not load without the library pillow,
-         which `requirements.txt` does not name yet (your README says so).
-      3. In a window of 1600 by 900 px the dock, now taller, lies over the south of the Evros map: Soufli and the
-         cut road are behind it. Seen in pictures taken without a window: to verify on the projector.
-      4. On a computer that has the raw downloads, `dimitar/tests/test_map_extras.py` fails for Evros: the note
+      1. **The dock lies over the south of the Evros map when the page opens:** Didymoteicho, Soufli and the cut
+         road, where the cost arises, are behind it in a window of 1600 by 900 px (your version of 12:55, a picture
+         taken without a window) and of 1440 by 900 px (your version of 12:19, in a browser); at 1920 by 1080 px
+         Soufli is still behind it. To verify on the projector before the pitch.
+      2. On a computer that has the raw downloads, `dimitar/tests/test_map_extras.py` fails for Evros: the note
          of the map file in the folder ("Only the state border is drawn ...") is not what
          `dimitar/data/map_extras.py` writes ("Background: only the state border is drawn ..."), so a rebuild
          of the folder brings the old words back. Words only: no number is touched.
-      5. The demonstration holds on your page: 26 Feb, "Check first", the first row ('Ardaniou - Orestiadas'),
+      3. `dimitar/tests/test_elevation_file.py` and `test_river_rise.py` do not load without the library pillow,
+         which `requirements.txt` does not name yet (your README says so).
+      4. The demonstration holds on your page: 26 Feb, "Check first", the first row ('Ardaniou - Orestiadas'),
          "Confirmed open" takes the lead number from at most 36,265 to at most 5,675 (read with motion reduced;
          the roll of the number needs frames, so a hidden window shows a half-way figure until it is in sight).
-    - **On top of your version on `build-dimitar` (five commits; of your files one declaration changed):**
-      `docs/presentation/` (the deck built again from your results, its PDF, the plan, the summary and the half
-      page on space data, all brought in line with your Gabrovo and your figures); one declaration in
-      `dimitar/web/css/page.css` (finding 3 of the code review: in the wide layout the map column took part in a
-      glide and covered the panel for 180 ms); this message; `docs/FOR-IVAN.md`, overtaken and kept as a record.
-    - **Left out:** the two switches of point 17 (your page has none). Their record is now decision 046 (it was
-      031 on our side; your 031 keeps its number); the code is at commit `5326e10`. The test of the player and the
-      keys is not carried over either.
-    - **Yours and Dimitar's to decide:** whether `build-dimitar` is brought into `build`. Its files are those of `build`
-      plus what those five commits change; its history also holds our sixteen commits of this morning, so for
-      `build` it is a plain move forward.
+         Gabrovo now opens on the 10-year flood: its field report is in sight under "Check first" on the date
+         "All open".
+    - **On top of your version on `build-dimitar` (of your files one declaration changed):** `docs/presentation/`
+      (the deck built again from your results, its PDF, the plan, the summary and the half page on space data, all
+      brought in line with your Gabrovo and your figures); one declaration in `dimitar/web/css/page.css` (finding
+      3 of the code review: in the wide layout the map column took part in a glide and covered the panel for
+      180 ms); this message; `docs/FOR-IVAN.md`, overtaken and kept as a record.
+    - **Left out:** the two switches of point 17, as your note of 12:32 says from your side (the change to
+      `map.js` does not apply to today's map code). Their record is now decision 046 (it was 031 on our side; your
+      031 keeps its number); the code is at commit `5326e10`. The test of the player and the keys is not carried
+      over either.
+    - **Yours and Dimitar's to decide:** whether `build-dimitar` is brought into `build`. Its files are those of
+      `build` at `b4df351` plus the pitch documents, the deck, this message and that one declaration. Its history
+      also holds our commits of this morning, so for `build` it is a plain move forward as long as `build` has not
+      moved again.
 
 ## Rules that keep us moving
 

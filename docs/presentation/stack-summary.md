@@ -2,7 +2,7 @@
 
 Written on 29 Nov 2026 by Dimitar's assistant with the team's command `/hk-stack-summary`, from `docs/stack.md` and the code. Before it is pasted into the form: the register still has rows marked "to verify" (owners, and the terms of Eurostat, of the Egnatia Odos counts and of two reports); see `docs/reviews/2026-11-29-stack-check-and-licences.md`.
 
-Brought in line with Ivan's build `d77873b` (the final version) on 29 Nov 2026, 12:50: three more uses of Copernicus data, two for the hypothetical Gabrovo case and one as evidence.
+Brought in line with Ivan's build `b4df351` (the final version, his push of 12:55) on 29 Nov 2026, 13:05: three more uses of Copernicus data, two for the hypothetical Gabrovo case and one as evidence.
 
 ## Space data, information, services and signals
 
