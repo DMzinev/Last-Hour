@@ -5,6 +5,8 @@ Purpose:  let the engine itself read the Copernicus products (the Emergency Mana
           build outside it.
 Data in:  a scenario folder's road pieces (steps.py) and one LAYER per product (one reader module per product).
 Data out: flood rows in the form of flood.json (combine.py), the same form dimitar/data/water.py writes.
+How the engine uses them: ivan/engine/products.py, for a date of scenario.json that names its products in
+          "water" (docs/SPEC.md, section 4.3, requirement P5); it registers one reader per source name.
 
 The common form, a LAYER: {piece id: [one reading per step of the piece, in the order of steps.piece_steps]}.
 A reading is a dict:

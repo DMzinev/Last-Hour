@@ -6,11 +6,14 @@ Purpose:  the one command of requirement V4. It reads a scenario folder, decides
 Data in:  a scenario folder in the form of agreement A (docs/SPEC.md, section 4.3), with an optional
           repairs.json for the best order of repairs (requirement O2), an optional elevation.json for the dates that
           state a what-if river rise (requirement P4, ivan/engine/elevation.py), and a settings file with every
-          unit value, its range, label and source.
+          unit value, its range, label and source. A date may instead name its Copernicus water products
+          ("water" in scenario.json, requirement P5): the engine then reads them itself from the data folder
+          (ivan/engine/products.py, ivan/sources/); only that path needs the readers' libraries.
 Data out: a results file in the form of agreement B (docs/SPEC.md, section 4.4). The example of the form is
           contracts/worked-example.results.json.
-Run:      python3 -m ivan.engine.run <scenario folder> --settings <settings file> [--out <results file>]
-          (from the repository root; the default output is ivan/results/<scenario id>.json)
+Run:      python3 -m ivan.engine.run <scenario folder> --settings <settings file> [--data <data folder>]
+          [--out <results file>] (from the repository root; the default output is ivan/results/<scenario id>.json;
+          --data is needed only when a date names water products)
 
 "Most likely" in every range is the figure computed from the most likely inputs, so that a person can recompute
 it by hand (C10); p10, p50 and p90 come from the 1,000 repeats (Ivan, in chat on 28 Nov 2026). Options are
@@ -32,6 +35,7 @@ from typing import Any
 from ivan.engine.cost import corridor_euros, state_cost
 from ivan.engine.elevation import file_problems, flood_rows, is_number
 from ivan.engine.gravity import gravity_corridors
+from ivan.engine import products
 from ivan.engine.repair import road_repair
 from ivan.engine.status import section_status
 
@@ -101,10 +105,13 @@ def _read_json(path):
         return json.load(file)
 
 
-def read_folder(folder):
+def read_folder(folder, data_folder=None):
     """Read the files of a scenario folder and check that they name each other's ids correctly.
 
-    Out: {"scenario": ..., "network": ..., ..., "sources": ...}, each as it stands in its file.
+    In:  folder  the scenario folder; data_folder  the folder that holds the water products that dates name
+         ("water", requirement P5), or None when no date names any
+    Out: {"scenario": ..., "network": ..., ..., "sources": ...}, each as it stands in its file, plus "products":
+         {date id: {"labels", "water"}} for the dates whose rows the engine read from products.
     A missing sources.json gives None: the origin of the raw files is a goal for the proof of concept, not a
     gate (docs/SPEC.md, section 3.8, V1). A missing repairs.json gives None too (requirement O2). Every other file
     must be there.
@@ -160,6 +167,7 @@ def read_folder(folder):
     elevation_file = folder / "elevation.json"
     data["elevation"] = _read_json(elevation_file) if elevation_file.exists() else None
     problems += _what_if_problems(data)
+    problems += products.problems(folder, data, data_folder)
 
     # Decision 024: a number about the world labelled Assumed is made up, and is refused. Rough but real data
     # passes; a value nobody knows is null. Only the worked example, a test fixture of toy values, is exempt.
@@ -180,6 +188,10 @@ def read_folder(folder):
             data["flood"]["rows"] = data["flood"]["rows"] + flood_rows(
                 data["elevation"], date["id"], date["what_if"]["river_rise_m"], data["flood"]["depth_limit_m"],
                 data["network"])
+    # Requirement P5: the water of a date that names its products is read by the engine itself, and its rows join
+    # flood.json's in the same way.
+    rows, data["products"] = products.date_rows(folder, data, data_folder)
+    data["flood"]["rows"] = data["flood"]["rows"] + rows
     return data
 
 
@@ -386,6 +398,14 @@ class _Run:
                          f"{premise['source']}")
                 self.what_if[date["id"]] = {"label": weakest([premise["label"], elevation["label"]]),
                                             "water": water, "elevation_source": elevation["source"]}
+        # Requirement P5: the water of a date read from its products carries, where flood.json's label is used (the
+        # sections of the date, the repair block), the weakest of the products' labels and flood.json's own: the rows
+        # still use its depth_limit_m, so a date read from products is never labelled stronger than flood.json.
+        # Its source text names the products.
+        self.products = {
+            date: {"label": weakest(about["labels"] + [data["flood"]["label"]]), "water": about["water"]}
+            for date, about in (data.get("products") or {}).items()
+        }
         self.records = {record["section"]: record for record in data["records"]}
         self.section_names = {}
         self.bridges = set()
@@ -617,6 +637,8 @@ class _Run:
         if date in self.what_if:
             labels.append(self.what_if[date]["label"])
             source += "; " + self.what_if[date]["water"]
+        if date in self.products:
+            source += "; " + self.products[date]["water"]
         totals = {
             "lost_time_eur": _range(lost_time) if priced else None,
             "extra_km_eur": _range(extra_km) if priced else None,
@@ -712,6 +734,8 @@ class _Run:
         if date in self.what_if:
             label = self.what_if[date]["label"]
             source = f"Engine: {self.what_if[date]['water']}. elevation.json: {self.what_if[date]['elevation_source']}"
+        if date in self.products:
+            label, source = self.products[date]["label"], f"Engine: {self.products[date]['water']}"
         rows = []
         for section in self.touched(date):
             flood_row = self.flood_rows.get((date, section))
@@ -1378,15 +1402,16 @@ def _repair_order_sentence(orders_tried, repairs, best, ahead_names):
     return sentence + f" Listed ahead of it: {names}; they use a step that is not among the repairs."
 
 
-def run(folder, settings):
+def run(folder, settings, data_folder=None):
     """Compute the results of one scenario.
 
     In:   folder    the path of a scenario folder (agreement A)
           settings  the content of a settings file: one entry per unit value with low, likely, high, label
                     and source, plus "repeats" and "seed"
+          data_folder  the folder that holds the water products the dates name (requirement P5), or None
     Out:  the results file as a dict (agreement B). The same inputs give the same dict.
     """
-    data = read_folder(folder)
+    data = read_folder(folder, data_folder)
     # The gravity estimate runs only when the settings name its two published values (requirement C4); the
     # worked example's settings do not, so its results stay those of requirement C7.
     gravity = None
@@ -1449,6 +1474,11 @@ def run(folder, settings):
             what_if = engine.what_if[entry["date"]]
             entry["label"] = weakest([entry["label"], what_if["label"]])
             entry["source"] = f"{entry['source']}. On this date {what_if['water']}"
+        # A date read from its products: its flooded metres are the products', not flood.json's map (P5).
+        if entry["date"] in engine.products:
+            about = engine.products[entry["date"]]
+            entry["label"] = weakest([entry["label"], about["label"]])
+            entry["source"] = f"{entry['source']}. On this date {about['water']}"
 
     return _tidy({
         "contract_version": CONTRACT_VERSION,
@@ -1506,10 +1536,12 @@ def main(arguments=None):
     parser = argparse.ArgumentParser(description="Compute the results file of one scenario folder.")
     parser.add_argument("folder", type=Path, help="a scenario folder (docs/SPEC.md, section 4.3)")
     parser.add_argument("--settings", type=Path, required=True, help="the settings file with the unit values")
+    parser.add_argument("--data", type=Path, help="the folder that holds the Copernicus products that dates name "
+                                                  "in scenario.json ('water'); needed only then")
     parser.add_argument("--out", type=Path, help="default: ivan/results/<scenario id>.json")
     chosen = parser.parse_args(arguments)
 
-    results = run(chosen.folder, _read_json(chosen.settings))
+    results = run(chosen.folder, _read_json(chosen.settings), chosen.data)
     out = chosen.out or Path(__file__).resolve().parents[1] / "results" / f"{results['scenario']['id']}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8") as file:
