@@ -5,7 +5,7 @@ Written on 29 Nov 2026 by Dimitar's assistant with the team's command `/hk-stack
 ## Space data, information, services and signals
 
 - **Copernicus Emergency Management Service, rapid mapping, activation EMSR868 (Evros, Greece, area Orestiada):** the four map products of 19, 24, 26 and 27 February 2026. We lay their flood outlines and depth over the roads to find which road sections are under water on each date. This is the input of every Evros result.
-- **Galileo:** one field report from a bridge over the Yantra in Gabrovo, measured with an Android phone on 28 Nov 2026. The phone's position used 5 Galileo satellites among the 26 in the fix (with GPS, GLONASS and BeiDou); the phone reports an error of 3.6 m. The report shows where the person who checked a crossing stood.
+- **Galileo:** one field report from a bridge over the Yantra in Gabrovo, measured with an Android phone on 28 Nov 2026. The phone's position used 5 Galileo satellites among the 26 in the fix (with GPS, GLONASS and BeiDou; the satellite table the page reads counts 6 of 29, and the page says why); the phone reports an error of 3.6 m. The report shows where the person who checked a crossing stood.
 - **Global Human Settlement Layer, GHS-POP R2023A (European Commission, Joint Research Centre):** the population grid gives the people of the places that have no population figure in OpenStreetMap.
 - **Copernicus DEM (GLO-30):** used for the relief on the maps of the pitch slides only. It is not in the product.
 

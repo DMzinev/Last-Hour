@@ -565,6 +565,8 @@ test("the lead block of a cost: under the range what the euros are, then the lab
   const results = data.results[WORKED];
   // A second date on state S2, which cuts nobody off: its lead number is the detour cost.
   results.scenario.dates.push({ id: "day-1", label: "A later day", state: "S2" });
+  // The strip counts what the leads count: no people cut off on the first date either, so the cost.
+  results.states.find((one) => one.id === "S0").totals.people_cut_off = 0;
   const page = openPage(data);
   page.button("Date:day-1").click();
   noRubbish(page, "the worked example on its second date");

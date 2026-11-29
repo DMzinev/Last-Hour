@@ -68,7 +68,10 @@ CONTRACTS_DIR = ROOT / "contracts"
 SCENARIOS_DIR = HERE / "scenarios"
 FIXTURES_DIR = HERE / "web" / "fixtures"
 OUT_FILE = HERE / "web" / "data" / "data.js"
-SIZE_LIMIT = 20_000_000  # bytes; docs/SPEC.md, requirement X6
+# bytes. Requirement X6 of docs/SPEC.md no longer holds the packed file to 20 MB (the owner's word of 29 Nov 2026:
+# the Gabrovo results make it 43.7 MB). The guard stays against a pack that grows unnoticed: GitHub warns at 50 MB and
+# refuses a file over 100 MB.
+SIZE_LIMIT = 60_000_000
 GLOBAL_NAME = "NEXT_HOUR_DATA"
 
 # The files of a scenario folder that are packed when the folder has no results
@@ -330,7 +333,7 @@ def main():
     size = OUT_FILE.stat().st_size
     print("Written: %s (%d bytes)" % (relative(OUT_FILE), size))
     if size > SIZE_LIMIT:
-        # Requirement X6 of docs/SPEC.md: no file of 20 MB or more in the repository.
+        # The guard against a pack that grows unnoticed (see SIZE_LIMIT).
         print("TOO LARGE: %s is over %d bytes. Do not commit it: pack fewer scenarios." % (relative(OUT_FILE), SIZE_LIMIT))
         return 1
     return 0

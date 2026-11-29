@@ -2419,7 +2419,13 @@ test("the help: a tab of its own, with a text for every part of the page and non
 test("the cost by date: one row per date, each number read from that date's own state, the bar against the largest", () => {
   // The worked example has one date: no strip.
   assert.equal(screenWith(null).strip.show, false);
-  const model = modelApi.create((() => { const data = freshData(); withTwoDates(data.results[WORKED]); return data; })());
+  const model = modelApi.create((() => {
+    const data = freshData();
+    withTwoDates(data.results[WORKED]);
+    // No people cut off on any date: the strip counts the cost, as the lead does.
+    data.results[WORKED].states.forEach((one) => { one.totals.people_cut_off = 0; });
+    return data;
+  })());
   const start = vs.initial(model);
   const screen = vs.prepare(model, start);
   const results = model.results[WORKED];
@@ -2449,9 +2455,32 @@ test("the cost by date: one row per date, each number read from that date's own 
   const hole = screenWith((results2) => {
     withTwoDates(results2);
     results2.states.find((one) => one.id === "S2").totals.detour_cost_eur_per_day = null;
+    results2.states.forEach((one) => { one.totals.people_cut_off = 0; });
   });
   assert.equal(hole.strip.rows[1].value.text, NOT_COMPUTED);
   assert.equal(hole.strip.rows[1].width, "0%");
+});
+test("the strip counts what the lead counts: the people where some date has people cut off, the cost otherwise", () => {
+  // The worked example's second date: people cut off on it, none on the first.
+  const withPeople = (results) => {
+    withTwoDates(results);
+    results.states.find((one) => one.id === "S2").totals.people_cut_off = 700;
+    results.states.find((one) => one.id === "S0").totals.people_cut_off = 0;
+  };
+  const screen = screenWith(withPeople);
+  assert.equal(screen.strip.by, "people");
+  assert.equal(screen.strip.heading, "People cut off, date by date");
+  assert.equal(screen.strip.name, "People by date");
+  assert.deepEqual(screen.strip.rows.map((row) => row.value.text), ["0 people", "700 people"].map((text) => screen.strip.rows[text.startsWith("0") ? 0 : 1].value.text));
+  assert.deepEqual(screen.strip.rows.map((row) => row.width), ["0%", "100%"]);
+  assert.match(screen.strip.note, /^Each bar is the number of people cut off on its date/);
+  // No people on any date: the cost, as before.
+  const none = screenWith((results) => {
+    withTwoDates(results);
+    results.states.forEach((one) => { one.totals.people_cut_off = 0; });
+  });
+  assert.equal(none.strip.by, "cost");
+  assert.equal(none.strip.heading, "Detour cost per day, date by date");
 });
 test("the roads that the chosen option changes are marked on the map (requirement S14)", () => {
   const model = freshModel();

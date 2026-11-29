@@ -627,6 +627,10 @@
     stripHeading: "Detour cost per day, date by date",
     stripNote: "Each bar is the detour cost per day of its date, drawn against the largest of the dates. Press a date to choose it.",
     stripName: "Cost by date",
+    // Where people are cut off on some date, the lead number is the people and the strip follows it.
+    stripHeadingPeople: "People cut off, date by date",
+    stripNotePeople: "Each bar is the number of people cut off on its date, drawn against the largest of the dates. Where a road counts as closed until someone checks it, the number is a worst case: the text above says how much of it depends on that. Press a date to choose it.",
+    stripNamePeople: "People by date",
     stripWithoutAnswer: " The strip shows every date as the calculation gives it, without your answer to \"check first\"; your answer changes the number above.",
     optionRing: "Dashed yellow ring: a road whose status the chosen option changes",
     optionRingAnswered: "While an answer to \"check first\" is on show, the roads that the chosen option changes are not marked.",
@@ -1731,12 +1735,20 @@
   // number against the largest of the dates (the same scaling as the bars of
   // the options: the one scaling of numbers on the page). A press on a row
   // chooses its date. A scenario with one date, or without a results file,
-  // has no such strip.
+  // has no such strip. The strip counts what the lead counts: the people cut
+  // off when there are any on some date of the scenario, otherwise
+  // the detour cost per day. Where the lead of a date is
+  // the people and the detour cost is the same for several dates, a strip of
+  // cost would show nothing; the people tell the dates apart.
   function buildStrip(results, dates, chosenId, calculated, answered) {
     var numbers = [];
+    var byPeople = dates.some(function (date) {
+      var people = read(read(stateById(results, date.state), F.stateTotals), F.peopleCutOff);
+      return isNumber(people) && people > 0;
+    });
     var rows = dates.map(function (date) {
       var totals = read(stateById(results, date.state), F.stateTotals);
-      numbers.push(central(read(totals, F.detourPerDay)));
+      numbers.push(central(read(totals, byPeople ? F.peopleCutOff : F.detourPerDay)));
       return {
         id: date.id,
         // The short name of the date where the file gives one: seven long
@@ -1744,7 +1756,9 @@
         main: date.short !== null ? date.short : twoLines(date.label).main,
         label: date.label,
         chosen: date.id === chosenId,
-        value: held(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger),
+        value: byPeople
+          ? held(totals, F.peopleCutOff, TEXT.unitPeople, formatPlain)
+          : held(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger),
         action: dateAction(date.id, chosenId)
       };
     });
@@ -1758,11 +1772,12 @@
     });
     return {
       show: calculated && rows.length > 1 && numbers.some(isNumber),
-      name: TEXT.stripName,
-      heading: TEXT.stripHeading,
+      name: byPeople ? TEXT.stripNamePeople : TEXT.stripName,
+      heading: byPeople ? TEXT.stripHeadingPeople : TEXT.stripHeading,
+      by: byPeople ? "people" : "cost",
       // Under an answer the lead number is the answer's; the strip stays the
       // dates as the file gives them, and says so.
-      note: TEXT.stripNote + (answered ? TEXT.stripWithoutAnswer : ""),
+      note: (byPeople ? TEXT.stripNotePeople : TEXT.stripNote) + (answered ? TEXT.stripWithoutAnswer : ""),
       rows: rows
     };
   }
