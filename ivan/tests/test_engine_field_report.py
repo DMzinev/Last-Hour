@@ -55,8 +55,7 @@ class HandMadeSky(unittest.TestCase):
         self.assertEqual(fields["galileo_sentence"],
                          "3 of the 7 satellites the phone used at 12:00 were Galileo. Without them the spread of "
                          "the satellites across the sky would be about 41 % weaker (horizontal dilution of "
-                         "precision 1.15 against 0.82, computed here from whole-degree angles; the phone itself "
-                         "showed 0.8).")
+                         "precision 1.15 against 0.82; the phone itself showed 0.8).")
 
     def test_removing_galileo_raises_the_figure(self):
         with_galileo, without_galileo = hdop_pair(BASE_FOUR + THREE_GALILEO)
@@ -70,7 +69,8 @@ class HandMadeSky(unittest.TestCase):
     def test_the_limits_sentence_names_the_one_frequency_and_what_is_not_checked(self):
         fields = galileo_fields(report(BASE_FOUR + THREE_GALILEO))
         self.assertEqual(fields["galileo_limits"],
-                         "This is geometry, not accuracy in metres. All Galileo signals were on one frequency "
+                         "This is geometry, not accuracy in metres. The dilution figures are computed here from "
+                         "whole-degree angles. All Galileo signals were on one frequency "
                          "(E1). Nothing here checks that a signal was genuine, and the high-accuracy service was "
                          "not used.")
 
@@ -80,7 +80,7 @@ class HandMadeSky(unittest.TestCase):
 
     def test_without_the_phone_figure_the_sentence_says_nothing_of_it(self):
         sentence = galileo_fields(report(BASE_FOUR + THREE_GALILEO, receiver_hdop=None))["galileo_sentence"]
-        self.assertTrue(sentence.endswith("computed here from whole-degree angles)."), sentence)
+        self.assertTrue(sentence.endswith("precision 1.15 against 0.82)."), sentence)
 
     def test_a_cut_off_table_says_so_in_the_limits(self):
         limits = galileo_fields(report(BASE_FOUR + THREE_GALILEO, complete=False))["galileo_limits"]
@@ -108,7 +108,7 @@ class HandMadeSky(unittest.TestCase):
         self.assertEqual(fields["galileo_sentence"],
                          "1 of the 5 satellites the phone used at 12:00 was Galileo. Without them the spread of "
                          "the satellites across the sky would be about the same (horizontal dilution of precision "
-                         "1.15 against 1.15, computed here from whole-degree angles; the phone itself showed 0.8).")
+                         "1.15 against 1.15; the phone itself showed 0.8).")
 
 
 class ReportFields(unittest.TestCase):
@@ -150,15 +150,20 @@ class ReportFields(unittest.TestCase):
     def test_a_record_count_from_another_screen_is_explained(self):
         record = report(BASE_FOUR + THREE_GALILEO, time="14:07", record_time="2026-11-28 14:07:01")
         record["galileo_satellites"] = 2
-        self.assertIn("were Galileo (the complete table of 14:07; the record's 2 Galileo satellites were counted on "
-                      "the screen of the fix at 14:07:01, whose table is cut off). Without",
-                      galileo_fields(record)["galileo_sentence"])
+        fields = galileo_fields(record)
+        self.assertIn("were Galileo. Without", fields["galileo_sentence"])
+        self.assertTrue(fields["galileo_limits"].endswith(
+            "The record's 2 Galileo satellites were counted on the screen of the fix at 14:07:01, whose table is cut "
+            "off; the 3 counted here are from the complete table of 14:07."), fields["galileo_limits"])
 
     def test_a_differing_count_without_a_complete_table_of_another_moment_claims_no_reason(self):
         record = report(BASE_FOUR + THREE_GALILEO, complete=False)
         record["galileo_satellites"] = 2
-        self.assertIn("were Galileo (the record says 2 Galileo satellites; this count is from the table of 12:00). "
-                      "Without", galileo_fields(record)["galileo_sentence"])
+        fields = galileo_fields(record)
+        self.assertIn("were Galileo. Without", fields["galileo_sentence"])
+        self.assertTrue(fields["galileo_limits"].endswith(
+            "The record says 2 Galileo satellites; the 3 counted here are from the table of 12:00."),
+            fields["galileo_limits"])
 
 
 class NullCases(unittest.TestCase):
@@ -203,11 +208,17 @@ class RealRecord(unittest.TestCase):
         # The record says 5 Galileo satellites (the screen of the fix, 14:07:01); the sentence counts the complete
         # table of 14:07 and says why the two differ, so that the card does not show 5 beside an unexplained 6.
         self.assertEqual(self.fields["galileo_sentence"],
-                         "6 of the 29 satellites the phone used at 14:07 were Galileo (the complete table of 14:07; "
-                         "the record's 5 Galileo satellites were counted on the screen of the fix at 14:07:01, whose "
-                         "table is cut off). Without them the spread of the satellites across the sky would be "
-                         "about 14 % weaker (horizontal dilution of precision 0.56 against 0.49, computed here from "
-                         "whole-degree angles; the phone itself showed 0.4).")
+                         "6 of the 29 satellites the phone used at 14:07 were Galileo. Without them the spread of "
+                         "the satellites across the sky would be about 14 % weaker (horizontal dilution of "
+                         "precision 0.56 against 0.49; the phone itself showed 0.4).")
+        for left_out in ("whole-degree", "cut off"):
+            self.assertNotIn(left_out, self.fields["galileo_sentence"])
+        limits = self.fields["galileo_limits"]
+        self.assertIn("This is geometry, not accuracy in metres. The dilution figures are computed here from "
+                      "whole-degree angles. ", limits)
+        self.assertTrue(limits.endswith(
+            "The record's 5 Galileo satellites were counted on the screen of the fix at 14:07:01, whose table is "
+            "cut off; the 6 counted here are from the complete table of 14:07."), limits)
 
     def test_the_real_record_gets_its_counts_figures_and_place(self):
         fields = report_fields(self.record, None)
