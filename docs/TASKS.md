@@ -134,6 +134,39 @@ what the demo needs:
    hidden) and the dates float over it. Smaller windows and paper are as before. No word, number or label changed;
    your stylesheet tokens and `docs/design/` are not touched. A link between the page and a local server was
    planned and put off: the page still asks no server and opens from disk.
+16. **Added 29 Nov, 10:12: a code review of the whole repository; eight findings are in your files and one needs
+   us both.** Three independent readers, read only, each finding with a case that was run or read:
+   `docs/reviews/2026-11-29-code-audit-by-ponytail-rules.md` (the numbers below are its numbers). **No wrong
+   number was found in the engine:** a fresh run gives the stored Evros figures, and one corridor recomputed by
+   hand matches. Nothing in `ivan/` was changed. On the side branch `build-dimitar-design` (not in `build`) three
+   small fixes of the page are pushed (findings 2, 3 and 4); if you are merging the page now, they touch
+   `dimitar/web/js/views/dom.js`, `js/views/headline.js` and `css/page.css`, a few lines each.
+   - **1, the one a user can see today: the business calculator always takes the first date.**
+     `ivan/calc/business-page.js`, lines 58 and 70: the Evros file has 12 option rows (3 ids on each of 4 dates);
+     the list shows them without a date and the lookup finds by id, so it always uses 19 Feb. 20 trips a day on
+     Soufli - Didymoteicho under "wait": 10.76 EUR shown, 225.03 EUR for 27 Feb. Fix: the index of the row as the
+     value, and the date in the label. Two lines.
+   - **5, for both of us: a bridge that touches water for a few metres counts as "a bridge over the water".**
+     On 27 Feb the bridge piece `1306748042-1306748337-0` (Agias Paraskevis street, 167.6 m) has 6.8 m in water;
+     `bridge_over_water` alone makes it unclear, so it counts as closed. Without that one flag the day costs
+     46,634 in place of 55,740 EUR (the engine was run three times). It is right by rule P1 as written, and the
+     page already lists this piece under "check first" with these two figures. Either I set the flag only from
+     20 m of water or when the whole piece is in water (`dimitar/data/water.py`, line 328), or you test the 20 m
+     before the bridge rule (`ivan/engine/status.py`, lines 47 to 50; then four short bridges that lie wholly in
+     water turn open). It changes the largest number on the page: I change nothing until you say which.
+   - 6: `ivan/calc/business.js`, lines 113 to 127: a step with `days: null` (Tsarevo, the announced metal bridge)
+     is counted as 0 days and shows "0 EUR".
+   - 7: `ivan/engine/run.py`, lines 573 to 595 and 615 to 631: "check first" stops with an error on an empty
+     `options.json` with one unclear section (`IndexError`), and on one corridor of unknown traffic with two
+     options (`TypeError`). No real folder triggers it today; the branch "check this one first" runs in no test.
+   - 8: the corridor list of the calculator shows a raw id for the main town ("node-273488674 to Ahtopol"),
+     because the results file leaves the main town out of `places` and drops the names of the two ends.
+   - 9: a negative figure typed into the calculator is rightly ignored but is still labelled "your figure".
+   - 10: a total that leaves out a corridor without traffic does not say so (`corridors_without_traffic` is
+     computed and never written to the file). No real folder has that mix today.
+   - 18: about half the run time builds the network with every road open again for each of the 1,347 states.
+   - 19: twelve pieces are "slow" with 20 m or more of water of unknown depth (`ivan/engine/status.py`, lines 54
+     to 57; the engine does not read `depth_known_m`). With them closed no euro of any date changes.
 
 ## Rules that keep us moving
 
