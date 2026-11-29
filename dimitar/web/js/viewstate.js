@@ -1967,11 +1967,14 @@
       }
       // The other end of the detour cost: two figures of the file side by
       // side. The page reads both and computes nothing. Not said while an
-      // answer is on show (the figure on show is then neither end), and not
-      // when the two ends are the same figure.
+      // answer is on show (the figure on show is then neither end). Said
+      // only where the other end is the lower figure: where a closed road
+      // leaves vehicles with no route, they are counted and not priced, so
+      // opening it can raise the priced cost, and "between the two" would
+      // then be false.
       var bestCost = shown.answered === null ? read(read(read(shown.bestEnd, F.stateTotals), F.detourPerDay), F.likely) : undefined;
       var worstCost = read(read(shown.totals, F.detourPerDay), F.likely);
-      if (isNumber(bestCost) && isNumber(worstCost) && formatInteger(bestCost) !== formatInteger(worstCost)) {
+      if (isNumber(bestCost) && isNumber(worstCost) && Math.round(bestCost) < Math.round(worstCost)) {
         notes.push(TEXT.restsBestEndStart + formatInteger(bestCost) + " EUR per day, against " + formatInteger(worstCost)
           + TEXT.restsBestEndEnd);
       }

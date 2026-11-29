@@ -115,17 +115,19 @@ test("the satellite plot of a field report has a key in words", () => {
 
 // ---- The other end of the detour cost (the engine's state_all_unclear_open; first written by gpenchev) ----
 
-function otherEnd(results, pick) {
+function otherEnd(results, lower) {
+  // The figures are set here, so that the test does not rest on which states the example happens to hold.
   const own = results.states.find((state) => state.id === results.scenario.dates[0].state);
-  const ownCost = own.totals.detour_cost_eur_per_day.likely;
-  const other = results.states.find((state) => pick(state.totals.detour_cost_eur_per_day.likely, ownCost) && state.id !== own.id);
+  const other = results.states.find((state) => state.id !== own.id);
+  own.totals.detour_cost_eur_per_day.likely = lower ? 4500 : 1200;
+  other.totals.detour_cost_eur_per_day.likely = lower ? 1200 : 4500;
   results.scenario.dates[0].state_all_unclear_open = other.id;
-  return { own: ownCost, other: other.totals.detour_cost_eur_per_day.likely };
+  return { own: own.totals.detour_cost_eur_per_day.likely, other: other.totals.detour_cost_eur_per_day.likely };
 }
 
 test("the other end of the detour cost is said from the file's two figures; the page computes neither", () => {
   let figures = null;
-  const screen = screenWith((results) => { figures = otherEnd(results, (cost, own) => Math.round(cost) !== Math.round(own)); });
+  const screen = screenWith((results) => { figures = otherEnd(results, true); });
   const note = screen.rests_on.notes.find((text) => /every unclear section turned out to be open/.test(text));
   assert.ok(note, "the note is there: " + screen.rests_on.notes.join(" | "));
   const whole = (number) => String(Math.round(number)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -133,15 +135,15 @@ test("the other end of the detour cost is said from the file's two figures; the 
   assert.match(note, /lies between the two/);
 });
 
-test("no other end is said when the file names none, when both ends are one figure, or while an answer is on show", () => {
+test("no other end is said when the file names none, when it is not the lower figure, or while an answer is on show", () => {
   const none = screenWith((results) => { delete results.scenario.dates[0].state_all_unclear_open; });
-  const same = screenWith((results) => { otherEnd(results, (cost, own) => Math.round(cost) === Math.round(own)); });
+  const same = screenWith((results) => { otherEnd(results, false); });
   const said = (screen) => screen.rests_on.notes.some((text) => /turned out to be open/.test(text));
   assert.equal(said(none), false);
   assert.equal(said(same), false);
   let section = null;
   const answered = screenWith((results) => {
-    otherEnd(results, (cost, own) => Math.round(cost) !== Math.round(own));
+    otherEnd(results, true);
     section = results.check_first[0].section;
   });
   assert.equal(said(answered), true, "before the answer it is said");
@@ -151,6 +153,6 @@ test("no other end is said when the file names none, when both ends are one figu
 
 function vsAnswered(section) {
   return screenWith((results) => {
-    otherEnd(results, (cost, own) => Math.round(cost) !== Math.round(own));
+    otherEnd(results, true);
   }, [{ type: "answer_check_first", section: section, answer: "open" }]);
 }
