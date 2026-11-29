@@ -133,6 +133,7 @@ class OneSectionByHand(unittest.TestCase):
                        [{"section": "S3", "under_water_m": 250, "deep_m": 50, "depth_known_m": 150},
                         {"section": "S1", "under_water_m": 100, "deep_m": 40, "depth_known_m": 100},
                         {"section": "S2", "under_water_m": 100, "deep_m": 100, "depth_known_m": 100}])
+        assert result is not None, "a folder with flood rows must give a block"
         rows = result[0]["rows"]
         self.assertEqual([row["road_type"] for row in rows], ["secondary", "other"])
         self.assertEqual(rows[1]["sections"], 2)
@@ -156,6 +157,7 @@ class LeftOut(unittest.TestCase):
                         {"section": "U", "under_water_m": 25, "deep_m": None},
                         {"section": "K", "under_water_m": 10, "deep_m": 10},
                         {"section": "R", "under_water_m": 100, "deep_m": 40, "depth_known_m": 100}])
+        assert result is not None, "a folder with flood rows must give a block"
         entry = result[0]
         self.assertEqual(entry["left_out"], {"bridge_sections": 2, "bridge_m": 150, "no_damage_type_sections": 2,
                                              "no_damage_type_m": 75, "mixed_type_sections": 1})
@@ -178,6 +180,7 @@ class LeftOut(unittest.TestCase):
         result = block([("S1", "residential", False)],
                        [{"section": "S1", "under_water_m": 100, "deep_m": 40, "depth_known_m": 100}],
                        dates=("day-0", "day-1"))
+        assert result is not None, "a folder with flood rows must give a block"
         self.assertEqual([entry["date"] for entry in result], ["day-0", "day-1"])
         self.assertEqual(result[1]["rows"], [])
         self.assertEqual(result[1]["total_eur_at_most"], 0)

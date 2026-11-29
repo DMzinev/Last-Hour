@@ -22,6 +22,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 @pytest.fixture(scope="module")
 def address():
     spec = importlib.util.spec_from_file_location("serve", ROOT / "dimitar" / "serve.py")
+    # A missing or unreadable serve.py gives no spec or no loader: stop here with that, not an AttributeError.
+    assert spec is not None and spec.loader is not None, "dimitar/serve.py could not be loaded"
     serve = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(serve)
     server = serve.make_server(0)

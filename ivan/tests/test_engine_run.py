@@ -248,6 +248,21 @@ class WorkedExampleRun(unittest.TestCase):
                          "closed, 10,470 euros if open) and its vehicle-days with no route (500 if closed, 0 if "
                          "open) but not the choice: \"Temporary X1, then X2, then repair X1\" is best either way.")
 
+    def test_o4_a_section_with_no_name_is_not_named_by_its_id(self):
+        """Review of 29 Nov 2026: "Checking the unnamed section 1306748047-1306748830-0 ..." showed a reader a
+        database id. The page's row already shows which section it is, so the sentence says "this unnamed road
+        section". A copy of the example whose pieces of X2 have no name."""
+        folder = folder_in_todays_form(self.target / "unnamed-x2")
+        network = read(folder / "network.json")
+        for piece in network["pieces"]:
+            if piece["section"] == "X2":
+                piece["name"] = None
+        write(folder / "network.json", network)
+        entry = run(folder, self.settings)["check_first"][0]
+        self.assertEqual(entry["section"], "X2")
+        self.assertTrue(entry["sentence"].startswith("Checking this unnamed road section changes the cost of the "
+                                                     "best plan"), entry["sentence"])
+
     def test_o4_the_options_under_both_answers_keep_their_figures(self):
         """Decision 033 changes no figure of the example: its steps that open or slow X2 are not first steps.
         Detour cost, vehicle-days with no route, person-days cut off, output exposed, as before the decision."""
@@ -697,7 +712,9 @@ class CheckFirstSentence(unittest.TestCase):
         closed_rows = [plan("A", 1, 0, 100.0), plan("B", 2, 0, 300.0)]
         open_rows = [plan("B", 1, 0, 50.0), plan("A", None, None, 200.0)]
         self.assertIsNone(_regret(closed_rows, open_rows))
-        self.assertEqual(_regret(open_rows, closed_rows)["detour_cost_eur"], 200.0)
+        regret = _regret(open_rows, closed_rows)
+        assert regret is not None, "every plan has a rank under the true answer here"
+        self.assertEqual(regret["detour_cost_eur"], 200.0)
         # With one regret known, the sentence reads that one.
         self.assertIn('("Reopen B" instead of "Reopen A") adds 0 vehicle-days',
                       _check_first_sentence("the bridge", answered(closed_rows, open_rows)))
@@ -791,8 +808,10 @@ class PaysForItselfSentence(unittest.TestCase):
         for likely in (0.999, 0, -0.999):
             self.assertEqual(_pays_for_itself_sentence(money(likely, -5, 5), 3, False),
                              f"Changes no detour cost {self.AGAINST}.")
-        self.assertTrue(_pays_for_itself_sentence(money(1, 1, 1), 3, False).startswith("Saves 1 euros a day"))
-        self.assertTrue(_pays_for_itself_sentence(money(-1, -1, -1), 3, False).startswith("Saves nothing"))
+        for likely, start in ((1, "Saves 1 euros a day"), (-1, "Saves nothing")):
+            sentence = _pays_for_itself_sentence(money(likely, likely, likely), 3, False)
+            assert sentence is not None, likely
+            self.assertTrue(sentence.startswith(start), sentence)
 
     def test_a_range_with_no_width_is_written_as_one_figure(self):
         """Backlog, 29 Nov 2026: "1,323 to 1,323 euros a day (most likely 1,323)" reads as a mistake. Equal at the
@@ -814,7 +833,9 @@ class PaysForItselfSentence(unittest.TestCase):
                          "Not measured here: no road with a traffic count runs over what this action changes, so "
                          "its detour cost is unknown, not zero.")
         # A real saving is said as a saving whatever the flags.
-        self.assertTrue(_pays_for_itself_sentence(money(50, 40, 60), 1, False, not_measured=True).startswith("Saves"))
+        sentence = _pays_for_itself_sentence(money(50, 40, 60), 1, False, not_measured=True)
+        assert sentence is not None, "a known saving has a sentence"
+        self.assertTrue(sentence.startswith("Saves"), sentence)
 
     def test_a_cost_that_rises_is_said_as_added(self):
         added = f"Saves nothing: {self.AGAINST} it adds 250 to 400 euros a day (most likely 300)."
@@ -827,7 +848,9 @@ class PaysForItselfSentence(unittest.TestCase):
         self.assertEqual(_pays_for_itself_sentence(None, 10, False, vehicles_differ_by=-450.0),
                          "No saving in euros is given: this action also changes how many vehicles have no route at "
                          f"all (450 fewer a day on average {self.AGAINST}), and those are counted, not priced.")
-        self.assertIn("(1,234 more a day", _pays_for_itself_sentence(None, 10, False, vehicles_differ_by=1234.4))
+        sentence = _pays_for_itself_sentence(None, 10, False, vehicles_differ_by=1234.4)
+        assert sentence is not None, "a difference in vehicles has a sentence"
+        self.assertIn("(1,234 more a day", sentence)
 
     def test_an_unknown_part_gives_no_sentence(self):
         self.assertIsNone(_pays_for_itself_sentence(None, None, False))

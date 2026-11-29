@@ -215,7 +215,7 @@ def lines_out(lines_lonlat, simplify_m, decimals, to_metric, to_lonlat, bounds):
 
 # ---------------------------------------------------------------- roads and places
 
-def latin_ref(ref, prefixes_dropped=()):
+def latin_ref(ref: str, prefixes_dropped=()):
     """One road number in Latin letters and digits.
 
     Input: the number as network.json writes it ("ΕΟ51", "Α21", "9901"); prefixes_dropped = the
@@ -435,7 +435,7 @@ def polygon_parts(geometry):
     """The polygons of any shape, as a list (lines, points and empty shapes are left out)."""
     if geometry is None or geometry.is_empty:
         return []
-    if geometry.geom_type == "Polygon":
+    if isinstance(geometry, Polygon):           # the same test as geom_type == "Polygon" in shapely 2
         return [geometry] if geometry.area > 0 else []
     if hasattr(geometry, "geoms"):
         return [part for g in geometry.geoms for part in polygon_parts(g)]
@@ -513,7 +513,7 @@ def settled_areas(grid_path, bounds, min_people, min_area_m2, simplify_m, decima
     rings = []
     for part in polygon_parts(shapely.union_all(filled)) if filled else []:
         outer = Polygon(part.exterior).simplify(simplify_m)
-        if outer.is_empty or outer.geom_type != "Polygon":
+        if outer.is_empty or not isinstance(outer, Polygon):
             continue
         lon, lat = to_lonlat.transform(*np.asarray(outer.exterior.coords).T)
         points = []

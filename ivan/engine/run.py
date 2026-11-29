@@ -746,6 +746,9 @@ class _Run:
             if status != "unclear":
                 continue
             name = self.section_names[section] or f"the unnamed section {section}"
+            # The sentence is read on the page next to the section's own row (with "Show on the map"), so an
+            # unnamed section is not named there by its database id. `name`, which names the states, keeps it.
+            sentence_name = self.section_names[section] or "this unnamed road section"
             entry = {"date": date, "section": section}
             sides = (("if_closed", "confirmed_closed"), ("if_open", "confirmed_open"))
             # Both answer states first, then the options: the states that the options' steps add (decision 033)
@@ -762,7 +765,7 @@ class _Run:
                 "planned_for_open_found_closed": _regret(entry["if_open"]["options"], entry["if_closed"]["options"]),
             }
             entry.update(_answer_changes(entry["if_closed"]["totals"], entry["if_open"]["totals"]))
-            entry["sentence"] = _check_first_sentence(name, entry)
+            entry["sentence"] = _check_first_sentence(sentence_name, entry)
             entry["label"] = weakest([entry["if_closed"]["totals"]["label"], entry["if_open"]["totals"]["label"]])
             entry["source"] = ("Engine: the same state and options costed twice, with this section closed and "
                                "with it open")
@@ -812,7 +815,9 @@ class _Run:
             lost_time, extra_km, no_route = (
                 _weighted([self.runs[step["state"]][part] for step in steps], days) for part in range(3)
             )
-            detour = None if lost_time is None else [time + km for time, km in zip(lost_time, extra_km)]
+            # Lost time and extra km are unknown together (_Run.state: both None when nothing is priced).
+            detour = (None if lost_time is None or extra_km is None
+                      else [time + km for time, km in zip(lost_time, extra_km)])
             runs[option["id"]] = None if no_route is None or detour is None else list(zip(no_route, detour))
             modelled = _modelled_option(self, steps, days)
 
@@ -829,7 +834,10 @@ class _Run:
             avoided = _range_or_none(avoided)
             # Requirement C3 measures the cost on the fastest route; the sentence says so where the option's route
             # loses no more time than leaving the roads as they are, but costs more in kilometres.
-            faster_but_longer = avoided is not None and (
+            # A known `avoided` implies known lost time, km and days (_avoided); they are named so it reads so.
+            faster_but_longer = (
+                avoided is not None and lost_time is not None and extra_km is not None and total_days is not None
+            ) and (
                 round(lost_time[0] / total_days, 6) <= round(base_lost[0], 6)
                 and round(extra_km[0] / total_days, 6) > round(base_km[0], 6)
             )
@@ -931,7 +939,7 @@ def _modelled_option(engine, steps, days):
     lost_time, extra_km, no_route = (
         _weighted([engine.modelled_runs[step["state"]][part] for step in steps], days) for part in range(3)
     )
-    if lost_time is None:
+    if lost_time is None or extra_km is None or no_route is None:
         return None  # a step of unknown length
     return {
         "detour_cost_eur": _range([time + km for time, km in zip(lost_time, extra_km)]),

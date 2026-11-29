@@ -80,8 +80,10 @@ def elevation(steps=STEPS, max_rise=5):
             "step_m": 5, "max_rise_m": max_rise, "pieces": steps}
 
 
-def what_if_folder(target, rise=2.0, steps=STEPS, keep_flood=False, with_elevation=True):
-    """The worked example with its record of X1 removed and a second date whose water is a river rise."""
+def what_if_folder(target, rise: object = 2.0, steps=STEPS, keep_flood=False, with_elevation=True):
+    """The worked example with its record of X1 removed and a second date whose water is a river rise.
+
+    `rise` is any JSON value, not only a number: the refusal tests write wrong ones on purpose."""
     folder = folder_in_todays_form(target)
     write(folder / "records.json", [])
     scenario = read(folder / "scenario.json")
@@ -134,7 +136,7 @@ class WhatIfRun(unittest.TestCase):
             seen.append(statuses["X1"])
             self.assertEqual(statuses["X2"], "unclear", rise)
         self.assertEqual(seen, ["open", "slow", "closed", "closed", "closed"])
-        self.assertEqual(seen, sorted(seen, key=worse.get))
+        self.assertEqual(seen, sorted(seen, key=worse.__getitem__))
 
     def test_the_results_show_the_premise(self):
         date = next(date for date in self.result["scenario"]["dates"] if date["id"] == "rise")

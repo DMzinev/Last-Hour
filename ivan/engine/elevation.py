@@ -13,6 +13,7 @@ so every figure here is Modelled, and the rise itself is a premise. No figure is
 Standard library only, like the rest of the engine.
 """
 import math
+from typing import TypeGuard
 
 # Rule P1, step 2 (ivan/engine/status.py) knows two kinds of water: "observed" (seen by a satellite) and
 # "modelled" (only a model shows it). Water computed from heights and a stated rise is the second kind.
@@ -22,8 +23,10 @@ EVIDENCE = "modelled"
 DECIMALS = 1
 
 
-def is_number(value):
-    """A finite int or float. bool is an int in Python, and true must not pass as 1 metre."""
+def is_number(value: object) -> TypeGuard[int | float]:
+    """A finite int or float. bool is an int in Python, and true must not pass as 1 metre.
+
+    A TypeGuard, not a TypeIs: False does not mean "not a float", since inf, nan and True are refused too."""
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
