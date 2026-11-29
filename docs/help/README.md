@@ -60,7 +60,7 @@ your date, your option and your answers.
 | Button | What it is | Banner |
 |---|---|---|
 | Evros 2026 | A real flood in Greece. The flood input is the flood maps of the Copernicus Emergency Management Service, activation EMSR868, at four dates | "Real event" |
-| Gabrovo (hypothetical) | A what-if in Bulgaria. No flood has happened here. Today it compares closing one bridge of the centre at a time | "Hypothetical scenario: no flood has happened here; each option closes one bridge as a what-if" |
+| Gabrovo (hypothetical) | A what-if in Bulgaria. No flood has happened here. It has seven dates: a baseline, three floods of a published map and three river rises (see "The dates"). Its options close one bridge of the centre at a time | "Hypothetical scenario: modelled floods and river rises, none of them a flood that happened" |
 | Tsarevo 2023 | A real flood in Bulgaria, in September 2023 | "Real event" |
 | Worked example | A tiny example worked out by hand, used to test the page. It is not a place | "Hypothetical scenario: worked example, all numbers are illustrative" |
 
@@ -82,11 +82,19 @@ Under the map, the row **Date** has one button per date, in two lines: for examp
 - Evros 2026 has four dates, one per flood map: 19, 24, 26 and 27 Feb 2026.
 - Tsarevo 2023 has two: "5 Sep 2023, the day of the flood", and the period "From 7 Sep 2023 until the temporary
   crossing opened on 27 Sep 2023".
-- Gabrovo and the worked example have one date each, so the row is not drawn. The Gabrovo date is "What-if: every
-  bridge open; each option closes one bridge": a day that did not happen.
-- A date that is a what-if of a river rise carries the mark **What-if** on its button, and a line under the lead
-  number says what the premise is. (to be completed): no scenario of the packed data has such a date yet, so this
-  help does not describe one.
+- The worked example has one date, so the row is not drawn.
+- Gabrovo has seven dates, in three groups. None of them is a day that happened.
+  1. **Baseline:** every bridge open.
+  2. **Floods of a published map:** the 10-, 100- and 500-year floods of the Copernicus flood hazard map (EFAS,
+     "River flood hazard maps for Europe", version 3.1.1). A hazard map is a model of a flood that may come, not a
+     record of one.
+  3. **River rises:** the river Yantra 1, 2 and 3 m above its usual level, computed from an elevation model
+     (Copernicus DEM GLO-30). It is an illustration that failed its checks on two real floods, so the page tags
+     it **Illustration, not validated**.
+- A date that is a what-if carries the mark **What-if** on its button, and a line under the lead number says what
+  the premise is. "What-if" means: this is a stated case, not a flood that happened and not a forecast.
+  "Illustration, not validated" means that the method behind the water was tried on real floods and did not
+  reproduce them well enough; read such a date to see what the page can do, not as a prediction.
 
 A new date forgets an answer you gave in "Check first".
 
@@ -120,7 +128,7 @@ that one section alone is reopened (decision 034):
 
 An open section has no importance. It is drawn in the middle width, as wide as "Medium importance"; its solid
 white line tells it apart. Importance is a ranking of the sections of that date, not a limit measured in
-the field. When a results file gives no importance (Gabrovo today), every section is drawn in the same width and
+the field. When a results file gives no importance, every section is drawn in the same width and
 the legend says "Importance of the sections: not computed, so every section is drawn in the same width."
 
 **Water.** Two hatches show the water of the chosen date: "Deep water: closes a road" and "Shallow water: slows
@@ -128,7 +136,8 @@ a road". For Evros the outline of the water comes from the Copernicus Emergency 
 water the satellites saw together with water added by the service's model. The split into deep and shallow is
 modelled by the service. The shallow hatch also holds water with no depth value, and the calculation counts a
 section with enough such water as closed, not slowed (decision 033). The page notes "Water as mapped for <date>." When the map holds no water for the date
-it says so. Gabrovo, as packed today, has no flood water at all: it is a what-if of closed bridges.
+it says so. On Gabrovo the water is a model: the floods of the hazard map, and the river rises that the elevation model
+gives. No date of Gabrovo shows water that was seen.
 
 **Places.** Small dots with names, the main town first. Where two names would meet, the earlier one is written.
 Where the file gives no name, you see an unnamed dot, or "Main town".
@@ -438,8 +447,8 @@ through a local server with the worked example and with Tsarevo; it was not trie
   local roads have no traffic count. The results file also holds a modelled estimate of the trips between places, listed under "Traffic of each corridor", but the page puts no euros and no detour on it.
 - **Tsarevo 2023** has no traffic count on its road: it shows routes and people cut off, no euros ("not
   computed").
-- **Gabrovo** is a flood that has not happened. As packed today, its closures are a stated what-if of bridges.
-  It shows no depth and no flood water. A bridge with no counted road over it reads "Not measured here": its cost
+- **Gabrovo** is a flood that has not happened. Its dates are stated what-ifs: a baseline, floods of a published
+  hazard map and river rises that are not validated. Its water is modelled, never seen. A bridge with no counted road over it reads "Not measured here": its cost
   is unknown, not zero.
 - **Closures that could not be placed** on the road network are named on the page, and the figures of that date
   are then a lower bound ("at least"). **An option that starts from every road open** says which closures of its

@@ -13,8 +13,9 @@
   Tests on Ivan's machine: 122 of the engine, 94 of the page and the calculator, all passing. **Dimitar's data
   tests were not run there** (no pytest). **Nothing of this is pushed yet.**
 - **Both space programmes are in what is delivered (X7).** Copernicus: the EMS flood maps of EMSR868 are the
-  flood input of Evros, four dates. Galileo: one measured field report in the Gabrovo results, accepted by
-  the engine. Nothing else is claimed.
+  flood input of Evros, four dates; the flood hazard map and the elevation model are inputs of Gabrovo. Galileo:
+  one real phone fix of 28 Nov is shown in the Gabrovo scenario, accepted by the engine, with its sky plot; 6 of
+  the 29 satellites used were Galileo (29 Nov, `galileo_sentence` of the Gabrovo results). Nothing else is claimed.
 - **Still a person's work before the upload:** the page and the calculator opened from disk with the network
   off (S1); a look at table 5.1 of the AECOM report (decision 032); the pitch rehearsed; the backup video;
   the organisers' answers (N4); the merge into the main branch and the repository made public (T7b, T7c).

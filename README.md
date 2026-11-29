@@ -116,9 +116,9 @@ against it. The full requirements are in [`docs/SPEC.md`](docs/SPEC.md), the dec
 | Programme | What we use | For | How it is known | Status |
 |---|---|---|---|---|
 | Copernicus | Emergency Management Service, Rapid Mapping activation EMSR868 (Evros, Greece): the flood outlines of 19, 24, 26 and 27 Feb 2026 (products made from radar images: Sentinel-1 on 19 and 24 Feb, TerraSAR-X on 26 Feb, ICEYE on 27 Feb) | Which road sections are under water, per date. The committed Evros results use the finished rows of the data build (`dimitar/data/water.py`); a reader of the packages themselves (`ivan/sources/cems_rapid_mapping.py`) is being written and is not yet the source of any committed result | Water: Observed by the satellites. Depth: Modelled by the service | Used |
-| Copernicus | Emergency Management Service, European flood hazard map (EFAS), the 10-, 100- and 500-year floods, for Gabrovo | The Gabrovo what-if flood, first part: a published map | Modelled (a hazard map, not an event) | In progress. Not in the committed Gabrovo folder yet (to be completed) |
-| Copernicus | Copernicus DEM GLO-30 (elevation model, 30 m) | The Gabrovo what-if flood, second part: the water and its depth from a stated river rise of 1, 2 and 3 m (requirement P4, `ivan/engine/elevation.py`, decision 037). An illustration, **not validated**: on Evros the same method did not reproduce the depth that the Copernicus rapid-mapping product gives (about half the deep road metres), so no depth is filled from it there | Modelled; the rise is Assumed | In progress. Not in the committed Gabrovo folder yet: `dimitar/scenarios/gabrovo-hypothetical/` holds no `elevation.json` (to be completed) |
-| Copernicus | Global Flood Monitoring (GFM), Sentinel-1 | A reader exists (`ivan/sources/gfm.py`, tested). It is not the input of any committed result. Whether water that it sees counts as Observed waits for a before-and-after check on Evros (to be completed) | Observed by the satellite if used; not decided | Reader only |
+| Copernicus | Emergency Management Service, European flood hazard map (EFAS), the 10-, 100- and 500-year floods, for Gabrovo | The Gabrovo what-if flood, first part: a published map | Modelled (a hazard map, not an event) | Used (the 10-, 100- and 500-year dates of the Gabrovo folder) |
+| Copernicus | Copernicus DEM GLO-30 (elevation model, 30 m) | The Gabrovo what-if flood, second part: the water and its depth from a stated river rise of 1, 2 and 3 m (requirement P4, `ivan/engine/elevation.py`, decision 037). An illustration, **not validated**: on Evros the same method did not reproduce the depth that the Copernicus rapid-mapping product gives (about half the deep road metres), so no depth is filled from it there | Modelled; the rise is Assumed | Used (the +1, +2 and +3 m dates of the Gabrovo folder) |
+| Copernicus | Global Flood Monitoring (GFM), Sentinel-1 | Read by `ivan/sources/gfm.py` (tested). An input of the committed Evros and Tsarevo results as evidence only: it changes no figure (decision 044) | Observed by the satellite; shown, not counted | Used as evidence |
 | EU, Joint Research Centre | Global Human Settlement Layer, GHS-POP R2023A | The people of places that have no population figure in OpenStreetMap | Modelled (a population grid) | Used |
 | EU, Joint Research Centre | European river flood hazard map, 100-year return period (the older version) | Checked for Gabrovo: no water on any road of the city, so **not used** (decision 030). The newer Copernicus EMS map above does show water in Gabrovo | Modelled; our reading of it is Derived | Not used |
 | Galileo | One field report: a footbridge over the Yantra in Gabrovo, measured on 28 Nov 2026 with a phone that used Galileo satellites (5 in the fix, 3.6 m position error), typed in from screenshots ([record](docs/experiments/2026-11-28-galileo-report-yantra-bridge.md)). A reader for raw receiver logs exists (`ivan/sources/galileo_fix.py`); it has read no real log yet and is tested on made-up logs only | Where the person who checked a crossing stood | Observed, and the phone's own estimate. Galileo gives no road or damage data, and we do not check whether a signal is genuine | Used (one report) |
@@ -152,7 +152,7 @@ Every source, its licence and its status is in [`docs/stack.md`](docs/stack.md).
   The corridor from Soufli to Didymoteicho, the main corridor of the headline, uses that count as an upper limit,
   so its figures read "at most" (a derived figure). The counts are ten years older than the flood. The flooded
   local roads have no traffic data: the map shows their status, with no detour and no euros. The headline of the Evros dates is the
-  extra minutes on that corridor: 2.0 (19 Feb), 28.8 (24 Feb), 21.9 (26 Feb) and 34.1 (27 Feb).
+  extra minutes on that corridor: 2.0 (19 Feb), 28.8 (24 Feb), 21.9 (26 Feb) and 28.8 (27 Feb).
 - **Evros, unknown depth.** Water of unknown depth is never read as shallow: 20 m or more of it closes a section
   (decision 033). On 27 Feb, "Keep the bypass street passable" costs at most 46,634 euros a day
   (most likely value; about 39,458 to 57,167 over the ranges). Under "check first", a crossing found closed stays closed in the first step of an option.
@@ -163,16 +163,23 @@ Every source, its licence and its status is in [`docs/stack.md`](docs/stack.md).
   were reported but could not be placed on the road network are named on the page, and the figures are then a
   lower bound. An option that starts from every road open says in words which closures of its date it leaves
   out (for example the bridge over the Veleka at the entrance of Sinemorets); no count changes because of it.
-- **Gabrovo** is a flood that has not happened: every view says "Hypothetical scenario". Its one committed date
-  reads "What-if: every bridge open; each option closes one bridge". The traffic of road I-5 is 4,379 vehicles a
-  day (4,379 to 4,723), from the study's table 5.1 (modelled, 2008; decision 032). Closing the Hemus boulevard
-  bridge (on I-5) adds about 266 euros a day (226 to 304). For the six other bridges of the centre the result says
-  "not measured": no counted road runs over them, so their cost is unknown, not zero. The water-based floods of
-  Gabrovo (a published hazard map and a river rise from the elevation model, decision 037) are **in progress and
-  not in this folder yet**; when they are, the river rise is an illustration that is not validated: on Evros the
-  same method did not reproduce the depth of the Copernicus product, and on Tsarevo it agrees with the three
-  recorded closures but also floods 157 road pieces nobody reported, which is consistent with the records and
-  not a validation.
+- **Gabrovo** is a flood that has not happened: every view says "Hypothetical scenario: modelled floods and river
+  rises, none of them a flood that happened". Every date is a **what-if**, not a forecast. It has seven dates in
+  three groups: a baseline with every bridge open; the 10-, 100- and 500-year floods of the Copernicus EMS flood
+  hazard map (CEMS-EFAS, River flood hazard maps for Europe, version 3.1.1); and river rises of +1, +2 and +3 m
+  computed from the Copernicus DEM GLO-30. The river rises are an illustration that failed its checks on two real
+  floods, so they are **not validated**. People cut off (most likely detour cost per day): baseline 0 (0 euros);
+  10-year 26,829 (1,840 euros); 100-year 26,829 (1,840); 500-year 26,829 (2,499); +1 m 128 (817); +2 m 1,384 (817);
+  +3 m 1,716 (2,499). Most of the people of the 10-year flood (24,706 of 26,829) are "in doubt": they are cut off
+  only if sections that no one has checked are closed. The traffic of road I-5 is 4,379 vehicles a day (4,379 to
+  4,723), from the study's table 5.1 (modelled, 2008; decision 032). For bridges with no counted road over them
+  the result says "not measured": their cost is unknown, not zero.
+- **A bridge over water** is "unclear" (counted as closed until someone checks it) when 20 m or more of water is
+  under it, when the whole bridge is wet, or when its length is unknown (decision 045). A short touch of water
+  does not make a long bridge unclear.
+- **The other end of the range.** Each date also holds its figures with every unclear section found open: the
+  other end of the range. The page shows both ends under "What this number rests on". A figure marked "at most" is
+  a worst case, not a proven ceiling.
 - **Pay-back.** Where a saving is only "at most" (an upper limit), the page says so and gives no pay-back
   figure: a cost below an upper limit is not known to pay for itself. This is the cautious reading the assistant
   took on 29 Nov 2026; the owner has not yet read it.
@@ -208,67 +215,5 @@ Code: MIT, see [`LICENSE`](LICENSE). The lines the data licences ask for; each w
 - Typeface Sofia Sans: Copyright 2019 The Sofia Sans Project Authors, SIL Open Font License 1.1
   ([`ivan/design/fonts/OFL.txt`](ivan/design/fonts/OFL.txt)).
 - Leaflet 1.9.4: BSD-2-Clause ([`dimitar/web/vendor/LICENSE-leaflet.txt`](dimitar/web/vendor/LICENSE-leaflet.txt)).
-
-Parts of the code and the text were produced with AI and reviewed by the team |
-
-Every source, its licence and its status is in [`docs/stack.md`](docs/stack.md).
-
-## Limits
-
-- **Detour cost is one part of the indirect loss.** Not computed, and said so: businesses that enter no figures
-  of their own, and supply-chain effects.
-- **The output exposed is an upper bound**, never a loss: what a day of full standstill would be worth in the
-  places cut off. It is not added to the detour cost.
-- **Evros prices one road.** Road 51 is counted between Didymoteicho and Thourio (4,954 vehicles a day, observed).
-  The corridor from Soufli to Didymoteicho, the main corridor of the headline, uses that count as an upper limit,
-  so its figures read "at most" (a derived figure). The counts are ten years older than the flood. The flooded
-  local roads have no traffic data: the map shows their status, with no detour and no euros. The headline of the Evros dates is the
-  extra minutes on that corridor: 2.0 (19 Feb), 28.8 (24 Feb), 21.9 (26 Feb) and 34.1 (27 Feb).
-- **Evros, unknown depth.** Water of unknown depth is never read as shallow: 20 m or more of it closes a section
-  (decision 033). On 27 Feb, "Keep the bypass street passable" costs at most 46,634 euros a day
-  (most likely value; about 39,458 to 57,167 over the ranges). Under "check first", a crossing found closed stays closed in the first step of an option.
-  Each "check first" sentence names the options by name and says "at most" for an upper limit.
-- **Tsarevo 2023** has no traffic count on its road: it shows routes and people cut off (480 on 5 Sep 2023), no
-  euros. The vehicles with no route are "not computed" (unknown), not 0. A separate gravity-model estimate
-  (modelled, from Bulgaria's national transport model) is in the file; the ranking never uses it. Closures that
-  were reported but could not be placed on the road network are named on the page, and the figures are then a
-  lower bound. An option that starts from every road open says in words which closures of its date it leaves
-  out (for example the bridge over the Veleka at the entrance of Sinemorets); no count changes because of it.
-- **Gabrovo** is a flood that has not happened: every view says "Hypothetical scenario". Its one committed date
-  reads "What-if: every bridge open; each option closes one bridge". The traffic of road I-5 is 4,379 vehicles a
-  day (4,379 to 4,723), from the study's table 5.1 (modelled, 2008; decision 032). Closing the Hemus boulevard
-  bridge (on I-5) adds about 266 euros a day (226 to 304). For the six other bridges of the centre the result says
-  "not measured": no counted road runs over them, so their cost is unknown, not zero. The water-based floods of
-  Gabrovo (a published hazard map and a river rise from the elevation model, decision 037) are **in progress and
-  not in this folder yet**; when they are, the river rise is an illustration that is not validated: on Evros the
-  same method did not reproduce the depth of the Copernicus product, and on Tsarevo it agrees with the three
-  recorded closures but also floods 157 road pieces nobody reported, which is consistent with the records and
-  not a validation.
-- **Pay-back.** Where a saving is only "at most" (an upper limit), the page says so and gives no pay-back
-  figure: a cost below an upper limit is not known to pay for itself. This is the cautious reading the assistant
-  took on 29 Nov 2026; the owner has not yet read it.
-- **Not computed:** businesses that enter no figures of their own, and supply-chain effects. The business
-  calculator shows the level of its gross-profit figure (Declared unless evidence is entered); it does not verify
-  anything itself.
-- The value of time is in 2016 prices; the cost per km comes from a Bulgarian report and is used for Greece.
-- The 0.3 m depth limit and the 20 km/h speed on a flooded but passable section are assumptions, named on the page.
-
-## Team
-
-| Person | Role |
-|---|---|
-| Dimitar Mizinev | Data work, scenario folders, the page (`dimitar/`) |
-| Ivan | The engine, the look, the business calculator (`ivan/`) |
-
-Team coordinator and further members: (to complete).
-
-## Licence and credits
-
-Code: MIT, see [`LICENSE`](LICENSE). Data credits: © Copernicus Emergency Management Service (EMSR868);
-© OpenStreetMap contributors, ODbL; GHS-POP and the flood hazard map: © European Commission, Joint Research
-Centre (licence terms to verify, [`docs/stack.md`](docs/stack.md)); Egnatia Odos SA traffic observatory.
-Typeface: Sofia Sans, Copyright 2019 The Sofia Sans Project Authors, SIL Open Font License 1.1
-([`ivan/design/fonts/OFL.txt`](ivan/design/fonts/OFL.txt)). Leaflet 1.9.4: BSD-2-Clause
-([`dimitar/web/vendor/LICENSE-leaflet.txt`](dimitar/web/vendor/LICENSE-leaflet.txt)).
 
 Parts of the code and the text were produced with AI (Claude Code) and reviewed by the team.
