@@ -163,3 +163,22 @@ function vsAnswered(section) {
     otherEnd(results, true);
   }, [{ type: "answer_check_first", section: section, answer: "open" }]);
 }
+
+// ---- A scenario with what-if dates opens on the first of them (a reviewer of 29 Nov 2026 opened the
+// ---- hypothetical scenario on its baseline, read 0 EUR, and took the whole scenario for zeros) ----
+
+test("a scenario opens on its first what-if date where it has one; an address that names a date still wins", () => {
+  const twoDates = (results) => {
+    results.scenario.dates.push({
+      id: "later", label: "A what-if day", state: results.scenario.dates[0].state,
+      what_if: { kind: "flood-map", premise: "A stated what-if.", label: "Assumed", source: "the test" }
+    });
+  };
+  assert.equal(screenWith(twoDates).chosen.date, "later");
+  const first = screenWith(null).chosen.date;
+  assert.equal(screenWith(twoDates, [{ type: "choose_date", id: first }]).chosen.date, first);
+  // No what-if date: the first date, as before.
+  assert.equal(screenWith((results) => {
+    results.scenario.dates.push({ id: "later", label: "Another day", state: results.scenario.dates[0].state });
+  }).chosen.date, first);
+});

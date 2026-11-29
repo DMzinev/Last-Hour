@@ -4443,6 +4443,16 @@
     dates.forEach(function (entry) {
       if (date === null && entry.id === asked.date) { date = entry; }
     });
+    // With no date asked for, a scenario that has what-if dates opens on the
+    // first of them: its baseline shows 0 everywhere, and a reader who sees
+    // only that takes the whole scenario for empty (seen on 29 Nov 2026). The
+    // business calculator opens the same way. Any other scenario opens on its
+    // first date.
+    if (date === null) {
+      dates.forEach(function (entry) {
+        if (date === null && entry.hasWhatIf) { date = entry; }
+      });
+    }
     if (date === null && dates.length > 0) {
       date = dates[0];
     }
