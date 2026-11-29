@@ -148,7 +148,10 @@
       dates.items.forEach(function (item, index) { if (item.chosen) { slider.value = String(index); } });
       slider.setAttribute("aria-label", dates.name);
       slider.setAttribute("data-key", "player:slider");
-      slider.addEventListener("input", function () {
+      // "change", not "input": the page moves when the slider is let go. A
+      // redraw at every step would take the slider from under the pointer
+      // and end the drag at the next date.
+      slider.addEventListener("change", function () {
         var item = dates.items[Number(slider.value)];
         if (item && !item.chosen) {
           send(item.action);

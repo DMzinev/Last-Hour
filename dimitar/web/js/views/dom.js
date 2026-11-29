@@ -149,7 +149,13 @@
     if (pressed === true || pressed === false) {
       node.setAttribute("aria-pressed", String(pressed));
     }
-    node.addEventListener("click", function () {
+    node.addEventListener("click", function (event) {
+      // A press with the pointer leaves no focus on the button: Space then
+      // plays the dates instead of pressing this button a second time. A
+      // press from the keyboard (its count of clicks is 0) keeps the focus.
+      if (event && event.detail > 0 && typeof node.blur === "function") {
+        node.blur();
+      }
       send(action);
     });
     return node;
