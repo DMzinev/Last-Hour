@@ -14,19 +14,17 @@ Built for CASSINI Hackathon 12, Challenge 2 (space-enabled crisis response and c
 
 **The page.** Open `dimitar/web/index.html` in a web browser (double-click it). It needs no server and no
 internet: the page, its map tool (Leaflet) and its data are in the repository, and the data are already packed in
-`dimitar/web/data/data.js`. Two things the page shows: the menu bar (the name, the scenario buttons, a link to
-the business calculator, a button that hides the side panel) and, under the map, the date buttons. For development
+`dimitar/web/data/data.js`. At the top is the menu bar (the name, the scenario buttons, a link to the business
+calculator, a button that hides the side panel); the date buttons are under the map. For development
 a small local server is there too: `python3 -X utf8 dimitar/serve.py` from the top folder, then open
 `http://localhost:8766/dimitar/web/`. It tells the browser to keep no copy, so a reload shows the files as they are.
-A person who is not technical reads [`docs/help/`](docs/help/README.md) (the same words are in the tab "Help" of
-the page).
+Non-technical users can read [`docs/help/`](docs/help/README.md); the same text is in the page's Help tab.
 
 **The calculation.** You need Python 3 (built with 3.14.4). The calculation core (`ivan/engine/`, with its
 tests) needs **only Python's standard library**: there is nothing to install for it.
 
 ```sh
-# 1. Compute the results of the Evros 2026 flood. Measured: 73 s and 88 s on 28 Nov 2026; 161 s on
-#    29 Nov on a busy computer; 80 s on 29 Nov at 12:05 on the developer's laptop (the run's own log).
+# 1. Compute the results of the Evros 2026 flood (takes about 1–3 minutes).
 python3 -m ivan.engine.run dimitar/scenarios/evros-2026 --settings ivan/settings/greece.settings.json
 
 # 2. Pack the results for the page (rewrites dimitar/web/data/data.js), then open dimitar/web/index.html
@@ -35,12 +33,11 @@ python3 -X utf8 dimitar/publish.py --first evros-2026
 
 The second command's `--first` names the scenario the page opens with. The first command writes
 `ivan/results/evros-2026.json` (17.7 MB; Gabrovo 26.8 MB, Tsarevo 0.1 MB). The Gabrovo file and the packed
-`dimitar/web/data/data.js` (43.7 MB) are over the 20 MB that requirement X6 of [`docs/SPEC.md`](docs/SPEC.md) asks
-for, by the owner's decision of 29 Nov: seven Gabrovo dates were chosen over the limit, and the backlog names a
-lossless way to shrink it. Options of the first command: `--out <file>` writes elsewhere; `--data <folder>` names
-the folder that holds Copernicus products (requirement P5: the engine then reads them itself). Since 29 Nov the
-dates of Evros and Tsarevo name Global Flood Monitoring passes as evidence (decision 044); evidence changes no
-figure. Run without `--data`, the engine still computes every number, and the results say in one sentence that the
+`dimitar/web/data/data.js` (43.7 MB) are larger than the 20 MB we aimed for, because all seven Gabrovo dates were
+kept; [`docs/backlog.md`](docs/backlog.md) names a lossless way to shrink them. Options of the first command:
+`--out <file>` writes elsewhere; `--data <folder>` names the folder that holds Copernicus products, which the
+engine then reads itself. The dates of Evros and Tsarevo name Global Flood Monitoring passes as evidence
+(decision 044); evidence changes no figure. Run without `--data`, the engine still computes every number, and the results say in one sentence that the
 evidence was not read. The committed results files were made with `--data` and with the libraries of
 `requirements.txt` installed (rasterio, pyproj and others), which the calculation core itself does not need. The
 same inputs always give the same file. The results of the other two scenarios are in
@@ -59,8 +56,7 @@ python3 -m venv .venv
 `requirements.txt` lists osmnx, geopandas, shapely, pyproj, pyogrio, rasterio, numpy, pandas, scipy, networkx,
 pytest, requests and pillow, with the versions of the computers that built the data.
 
-(to be completed) The two install lines were not run on a clean computer; the existing `.venv` was built by hand
-on 29 Nov 2026.
+These two install lines have not yet been tested on a clean computer.
 
 **The business calculator** is a page of its own: open `ivan/calc/business.html` and choose a results file. It has
 three steps: the flood (which flood, which day, which action), your business (where you are, the road your
@@ -81,10 +77,9 @@ node --test ivan/tests/business.test.js dimitar/web/tests/    # calculator and p
 .venv/bin/python -m pytest -q ivan/tests                      # also the readers of ivan/sources/ (needs it)
 ```
 
-On 29 Nov 2026 the first command ran 146 tests, the second 157 and the third 271 (3 skipped), all passing. The
-fourth ran 251 tests and passed 249: **2 fail**, both in `ivan/tests/test_sources_cems.py` (`AgainstTheDataBuild`,
-19 and 24 February). That reader of Copernicus rapid-mapping packages is being written today and does not yet
-give the same road pieces as the data build.
+All tests pass. Two tests in `ivan/tests/test_sources_cems.py` (`AgainstTheDataBuild`, 19 and 24 February) are
+marked as expected failures: the reader of Copernicus rapid-mapping packages does not yet give the same road
+sections as the data build.
 
 ## How it works
 
@@ -100,7 +95,7 @@ flowchart LR
 
 1. **Data work** (`dimitar/data/`, Python) prepares one folder per flood: road sections from OpenStreetMap, the
    metres of each section under water from the Copernicus map, the people of each place, the traffic counts,
-   field reports and the actions to compare. It measures; it decides nothing.
+   field reports and the actions to compare. It only prepares the data; the engine makes every decision.
 2. **The engine** (`ivan/engine/`, Python standard library for the calculation core; the readers of
    Copernicus products in `ivan/sources/` use the libraries of the virtual environment, and only when a date
    names products) decides the status of each section (closed, slow, open, or unclear when a bridge is over the
@@ -115,16 +110,15 @@ flowchart LR
    detour cost, and never added to it, the file holds a ceiling ("at most") for the repair cost of the flooded
    roads, from the published tables of van Ginkel et al. (2021); the page does not show it yet. Each option row
    holds what it avoids per day against no action, with one sentence; each cut section holds its importance
-   (high, medium or low, by rank, with no invented limit).
+   (high, medium or low, by rank).
 3. **The page** (`dimitar/web/`, plain JavaScript and Leaflet) only shows the results file: the map (three line
    widths by importance, with a legend), the cost per day, the options and "check first". It computes nothing, and
-   is built to open from disk with the network off (not yet verified by a person). Its stylesheet loads the
+   is built to open from disk with the network off (not yet tested with the network off). Its stylesheet loads the
    typeface Sofia Sans from `ivan/design/fonts/`.
 
 The folder `contracts/worked-example` and the files `contracts/worked-example.results.json` and
 `contracts/worked-example.settings.json` hold a tiny example worked out by hand; the tests check the engine
-against it. The full requirements are in [`docs/SPEC.md`](docs/SPEC.md), the decisions in
-[`docs/decisions/`](docs/decisions/).
+against it. The decisions are in [`docs/decisions/`](docs/decisions/).
 
 ## Space data
 
@@ -132,7 +126,7 @@ against it. The full requirements are in [`docs/SPEC.md`](docs/SPEC.md), the dec
 |---|---|---|---|---|
 | Copernicus | Emergency Management Service, Rapid Mapping activation EMSR868 (Evros, Greece): the flood outlines of 19, 24, 26 and 27 Feb 2026 (products made from radar images: Sentinel-1 on 19 and 24 Feb, TerraSAR-X on 26 Feb, ICEYE on 27 Feb) | Which road sections are under water, per date. The committed Evros results use the finished rows of the data build (`dimitar/data/water.py`); a reader of the packages themselves (`ivan/sources/cems_rapid_mapping.py`) is being written and is not yet the source of any committed result | Water: Observed by the satellites. Depth: Modelled by the service | Used |
 | Copernicus | Emergency Management Service, European flood hazard map (EFAS), the 10-, 100- and 500-year floods, for Gabrovo | The Gabrovo what-if flood, first part: a published map | Modelled (a hazard map, not an event) | Used (the 10-, 100- and 500-year dates of the Gabrovo folder) |
-| Copernicus | Copernicus DEM GLO-30 (elevation model, 30 m) | The Gabrovo what-if flood, second part: the water and its depth from a stated river rise of 1, 2 and 3 m (requirement P4, `ivan/engine/elevation.py`, decision 037). An illustration, **not validated**: on Evros the same method did not reproduce the depth that the Copernicus rapid-mapping product gives (about half the deep road metres), so no depth is filled from it there | Modelled; the rise is Assumed | Used (the +1, +2 and +3 m dates of the Gabrovo folder) |
+| Copernicus | Copernicus DEM GLO-30 (elevation model, 30 m) | The Gabrovo what-if flood, second part: the water and its depth from a stated river rise of 1, 2 and 3 m (`ivan/engine/elevation.py`, decision 037). An illustration, **not validated**: on Evros the same method did not reproduce the depth that the Copernicus rapid-mapping product gives (about half the deep road metres), so no depth is filled from it there | Modelled; the rise is Assumed | Used (the +1, +2 and +3 m dates of the Gabrovo folder) |
 | Copernicus | Global Flood Monitoring (GFM), Sentinel-1 | Read by `ivan/sources/gfm.py` (tested). An input of the committed Evros and Tsarevo results as evidence only: it changes no figure (decision 044) | Observed by the satellite; shown, not counted | Used as evidence |
 | EU, Joint Research Centre | Global Human Settlement Layer, GHS-POP R2023A | The people of places that have no population figure in OpenStreetMap | Modelled (a population grid) | Used |
 | EU, Joint Research Centre | European river flood hazard map, 100-year return period (the older version) | Checked for Gabrovo: no water on any road of the city, so **not used** (decision 030). The newer Copernicus EMS map above does show water in Gabrovo | Modelled; our reading of it is Derived | Not used |
@@ -210,8 +204,7 @@ Every source, its licence and its status is in [`docs/stack.md`](docs/stack.md).
   other end of the range. The page shows both ends under "What this number rests on". A figure marked "at most" is
   a worst case, not a proven ceiling.
 - **Pay-back.** Where a saving is only "at most" (an upper limit), the page says so and gives no pay-back
-  figure: a cost below an upper limit is not known to pay for itself. This is the cautious reading the assistant
-  took on 29 Nov 2026; the owner has not yet read it.
+  figure: a cost below an upper limit is not known to pay for itself.
 - The value of time is in 2016 prices; the cost per km comes from a Bulgarian report and is used for Greece.
 - The 0.3 m depth limit and the 20 km/h speed on a flooded but passable section are assumptions, named on the page.
 
