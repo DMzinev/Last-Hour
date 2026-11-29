@@ -888,7 +888,8 @@ test("prepare() does not change the model (deep-compare before and after)", () =
   assert.doesNotThrow(() => vs.prepare(frozen, vs.reduce(vs.initial(frozen), { type: "answer_check_first", section: "X2", answer: "open" })));
 });
 
-test("the model holds the files exactly as loaded", () => {
+// A results file with shared lists is held expanded instead: shared-lists.test.js.
+test("the model holds a file without shared lists exactly as loaded", () => {
   const data = freshData();
   const copy = clone(data);
   const model = modelApi.create(data);

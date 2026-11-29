@@ -64,5 +64,27 @@
     "checksum_kind": "SHA-256",
     "checksum_of": "eurostat-nama_10r_3popgdp.json",
     "note": "Downloaded by the teammate; address, date and checksum as in docs/experiments/data/sources.json."
+  },
+  {
+    "what": "Flood depth of the 10-, 100- and 500-year river floods and the layer of permanent water (river channel): River flood hazard maps for Europe and the Mediterranean Basin region, version 3.1.1, the 9 tiles of 256 x 256 cells that cover the road network, of each of four files",
+    "provider": "European Commission, Joint Research Centre, for the Copernicus Emergency Management Service (EFAS)",
+    "address": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-EFAS/flood_hazard/ (Europe_RP10_filled_depth.tif, Europe_RP100_filled_depth.tif, Europe_RP500_filled_depth.tif, Europe_permanent_water_bodies.tif), read as byte ranges; DOI 10.2905/1D128B6C-A4EE-4858-9E34-6210707F3C81",
+    "licence": "Stated two ways in the dataset's own folder; both are quoted from copies of the two files read on 29 Nov 2026; which one applies is to verify. copyright.txt: '(c) European Union, 1995-2026 The Commission's reuse policy is implemented by the Commission Decision of 12 December 2011 on the reuse of Commission documents [1]. Any copyright and/or sui generis right on the dataset is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) licence [2]. Reuse is allowed provided appropriate credit is given and any changes are indicated. [1] https://eur-lex.europa.eu/eli/dec/2011/833/oj [2] https://creativecommons.org/licenses/by/4.0'. README.txt, A02: 'Open Data Commons Open Database License v1.0'. Attribution line (composed by the team from copyright.txt and README.txt, to verify): Flood depth: (c) European Union, 1995-2026, Copernicus Emergency Management Service (EFAS), JRC, River flood hazard maps for Europe and the Mediterranean Basin region v3.1.1, doi:10.2905/1D128B6C-A4EE-4858-9E34-6210707F3C81, CC BY 4.0 / ODbL v1.0; sampled along OSM roads (changes made). Citation (README.txt, A01): Baugh, C., Colonese, J., D'Angelo, C., Dottori, F., Neal, J., Prudhomme, C., Salamon, P. (2024): An updated dataset of global and European flood hazard maps",
+    "downloaded": "2026-11-29",
+    "checksum": "7e5b6de46b19b883734476ef5c07defba5790abf52a360e1ff365b952871b882",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "148 saved byte ranges of the four files: the SHA-256 of the list of their checksums and paths, sorted by path",
+    "note": "Only byte ranges were read (the header, the tile index entries and the tiles; about 190 KB of four files of 100 to 350 MB), with the owner's yes of 29 Nov 2026. The ranges, their offsets and the tile indexes are listed in manifest.json beside them, outside the repository (local-work/data/cems-efas-hazard/). Read and laid over the roads by dimitar/data/hazard_map.py, without GDAL."
+  },
+  {
+    "what": "Ground heights for the what-if river rises (elevation.json): Copernicus DEM GLO-30, 1 arc-second (about 30 m), tiles Copernicus_DSM_COG_10_N42_00_E025_00_DEM.tif and Copernicus_DSM_COG_10_N43_00_E025_00_DEM.tif",
+    "provider": "European Space Agency (ESA) and the European Union, Copernicus programme; data by DLR e.V. and Airbus Defence and Space GmbH",
+    "address": "to verify: the Copernicus DEM GLO-30 is published in the bucket s3://copernicus-dem-30m/ (https://registry.opendata.aws/copernicus-dem/); where the team's two tiles were downloaded from is not recorded",
+    "licence": "Free of charge under the Copernicus DEM licence (to verify on the licence page). Attribution (from memory, to verify): produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+    "downloaded": "to verify (the files on disk are dated 29 Nov 2026, 08:52 and 09:00 EET)",
+    "checksum": "N42_00_E025_00: 6dd221abac0c3d98807cbca47c9d53bd41fd72cdae94d4220af134799327693e; N43_00_E025_00: f9b2ea075184a43481138ea64615749211a02846ac296298f7b87d2dc663131d",
+    "checksum_kind": "SHA-256",
+    "checksum_of": "each of the two downloaded tiles, as named",
+    "note": "A surface model, not bare ground. Used only through elevation.json for the what-if dates (requirement P4); checked on 29 Nov 2026 against Evros and Tsarevo, it did not pass as a depth source."
   }
 ]

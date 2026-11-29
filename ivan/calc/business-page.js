@@ -1,17 +1,19 @@
 /*
- * The form of the business section: it reads the fields, calls the calculator and writes the result.
+ * The business page: it reads the fields, calls the calculator and writes the table of actions.
  *
  * Purpose:  the glue between business.html and business.js.
  * Data in:  the results files of the map page (window.NEXT_HOUR_DATA, set by dimitar/web/data/data.js when that
- *           file is there), or a results file chosen by the person (agreement B); the fields of the form; and
+ *           file is there), or a results file chosen by the person (agreement B); either may hold shared lists,
+ *           which calculator.expandShared puts back before anything reads the file. The fields of the form; and
  *           optionally a document file whose checksum shows that the gross profit is documented (requirement B5).
  *           The part of the address after "#" may name the flood and the day to open with
  *           ("#scenario=<id>&date=<id>", as the map page writes its own address).
- * Data out: text on the page.
+ * Data out: text on the page: one table row per action of the chosen day, each with a button that opens the
+ *           lines of how its figures are made.
  *
- * It decides nothing of its own: which dates, options and roads are offered, every sum and every word of the
- * result come from NextHourBusiness (business.js), which is tested (ivan/tests/business.test.js). This file
- * only moves values between the form and those functions.
+ * It decides nothing of its own: which dates, actions and roads are offered, every sum and every word of the
+ * table come from NextHourBusiness (business.js), which is tested (ivan/tests/business.test.js). This file only
+ * moves values between the form and those functions, and builds the table's elements.
  * Text from the results file is written with textContent, never as HTML: the file comes from a disk.
  * Nothing is sent, and nothing is stored: no storage, no cookies, no network (requirement B4, decision 027).
  * The evidence document is read in memory for its checksum only; the file itself is kept nowhere.
@@ -26,36 +28,31 @@
   let checksum = '';
   // Each chosen evidence file gets a number, so that a slow digest of an earlier file cannot overwrite a later one.
   let checksumRun = 0;
+  // The actions whose lines are open, by id. Several may be open at once (to compare two side by side, and so
+  // that a printout shows every row the person opened); kept while the figures change, so typing never folds them.
+  const open = new Set();
+  // The flood of the map page now on show ('' for a file from the disk), to put the list back after a bad one.
+  let shownFlood = '';
 
   function fill(select, rows) {
     select.replaceChildren(...rows.map(([value, text]) => new Option(text, value)));
     select.disabled = rows.length === 0;
   }
 
-  function paragraph(parent, className, parts) {
-    const element = document.createElement('p');
-    element.className = className;
-    for (const part of parts) {
-      const span = document.createElement('span');
-      span.textContent = part;
-      element.append(span);
+  function element(tag, className, text) {
+    const made = document.createElement(tag);
+    if (className) {
+      made.className = className;
     }
-    parent.append(element);
+    if (text !== undefined) {
+      made.textContent = text;
+    }
+    return made;
   }
 
-  /** The date chosen, or null when the file names no dates (then every option is shown). */
+  /** The date chosen, or null when the file names no dates (then every action is shown). */
   function chosenDate() {
     return calculator.datesOf(results).length === 0 ? null : byId('date').value;
-  }
-
-  /** The options of the chosen date; the action looked at before stays chosen if that date has it too. */
-  function fillOptions() {
-    const before = byId('option').value;
-    const options = calculator.optionsOn(results, chosenDate());
-    fill(byId('option'), options.map((option) => [option.id, option.name]));
-    if (options.some((option) => option.id === before)) {
-      byId('option').value = before;
-    }
   }
 
   /** The floods of the map page, by id: empty when data.js was not found next to the map page. */
@@ -86,18 +83,21 @@
   }
 
   /**
-   * Shows a results file. The lists are built from local values first, and "results" is set only when all of
-   * them could be built: a file that is not a results file then leaves the page as it was (review of 29 Nov
-   * 2026: such a file used to leave the old result on screen, frozen).
+   * Shows a results file. Its shared lists are expanded and the lists are built from local values first, and
+   * "results" is set only when all of them could be built: a file that is not a results file then leaves the
+   * page as it was (review of 29 Nov 2026: such a file used to leave the old result on screen, frozen).
    */
-  function load(file, wantedDate) {
+  function load(raw, wantedDate) {
+    const file = calculator.expandShared(raw);
+    if (!file || !file.scenario || !Array.isArray(file.states) || !Array.isArray(file.options)
+        || !Array.isArray(file.places)) {
+      throw new Error('it has no flood, roads or actions in it');
+    }
     const dates = calculator.datesOf(file);
     const places = file.places.map((place) => [place.id, place.name]);
     const roads = calculator.countedCorridors(file).map((corridor) => [corridor.id, corridor.name]);
-    if (!file.scenario || !Array.isArray(file.states) || !Array.isArray(file.options)) {
-      throw new Error('it has no scenario, states or options');
-    }
     results = file;
+    open.clear();
     fill(byId('place'), places);
     fill(byId('corridor'), roads);
     fill(byId('date'), dates.map((date) => [date.id, date.label]));
@@ -107,12 +107,22 @@
     // One date: shown so that the person knows which day the actions start from, but there is nothing to choose.
     byId('date').disabled = dates.length < 2;
     byId('date-field').hidden = dates.length === 0;
-    fillOptions();
     chooseMainRoad();
     byId('scenario').hidden = false;
-    byId('start').hidden = true;
     byId('file-problem').textContent = '';
     show();
+  }
+
+  /** Loads a file and, when it cannot be read, says so under the inputs; the table keeps the flood shown before. */
+  function tryLoad(raw, wantedDate) {
+    try {
+      load(raw, wantedDate);
+      return true;
+    } catch (error) {
+      byId('file-problem').textContent = `This calculation could not be read (${error.message}). `
+        + 'The table still shows the flood chosen before.';
+      return false;
+    }
   }
 
   function readForm() {
@@ -134,6 +144,79 @@
     };
   }
 
+  /** One figure cell: the value, and the reason under it when the calculation cannot give the figure. */
+  function figureCell(figure, className, extra) {
+    const td = element('td');
+    const missing = figure.value === 'not entered' || figure.value === 'not computed';
+    td.append(element('span', `value ${className}${missing ? ' value--missing' : ''}`, figure.value));
+    for (const text of [figure.reason, extra]) {
+      if (text) {
+        td.append(element('span', 'sub', text));
+      }
+    }
+    return td;
+  }
+
+  /** The chevron of a row's button: drawn, so that it turns with the row and follows the text colour. */
+  function chevron() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 22 22');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M8 5l6 6-6 6');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '2');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.append(path);
+    return svg;
+  }
+
+  /** The two table rows of one action: its figures, and the lines of how they are made (open or folded). */
+  function actionRow(row, index) {
+    const isOpen = open.has(row.id);
+    const howId = `how-${index}`;
+    const tr = element('tr', `row${isOpen ? ' is-open' : ''}`);
+    const th = element('th');
+    th.scope = 'row';
+    const button = element('button', 'toggle');
+    button.type = 'button';
+    button.dataset.action = row.id;
+    button.setAttribute('aria-expanded', String(isOpen));
+    button.setAttribute('aria-controls', howId);
+    const words = element('span');
+    words.append(element('span', 'toggle__name', row.name), element('span', 'toggle__span', row.span));
+    button.append(chevron(), words);
+    th.append(button);
+    tr.append(
+      th,
+      figureCell(row.noRoad, 'value--days', row.noRoad.stock),
+      figureCell(row.detour, ''),
+      figureCell(row.atRisk, ''),
+    );
+
+    const how = element('tr', 'how-row');
+    how.id = howId;
+    how.hidden = !isOpen;
+    const td = element('td');
+    td.colSpan = 4;
+    const box = element('div', 'how');
+    box.append(element('p', 'how__title', 'How these figures are made, step by step'));
+    for (const parts of row.how.lines) {
+      const line = element('p', 'line');
+      for (const part of parts) {
+        line.append(element('span', '', part));
+      }
+      box.append(line);
+    }
+    box.append(element('p', 'how__risk', `Gross profit at risk: ${row.how.atRiskHow}`));
+    box.append(element('p', 'how__note', row.how.roadNote));
+    td.append(box);
+    how.append(td);
+    return [tr, how];
+  }
+
   function show() {
     const form = readForm();
     const marks = calculator.fieldMarks(form.figures, form.evidence);
@@ -145,34 +228,37 @@
       return;
     }
     byId('scenario').textContent = results.scenario.banner;
-    const option = calculator.findOption(results, byId('option').value, chosenDate());
-    byId('result').hidden = !option;
-    byId('start').hidden = Boolean(option);
-    if (!option) {
+    byId('what-if').textContent = calculator.whatIfNote(results, chosenDate());
+    const table = calculator.actionRows(results, chosenDate(), form);
+    const any = table.rows.length > 0;
+    byId('result').hidden = !any;
+    byId('start').hidden = any;
+    if (!any) {
       byId('start').textContent = `No actions are compared ${chosenDate() === null ? 'for this flood yet' : 'for this day'}, `
         + 'so there is nothing to cost.';
       return;
     }
-    const text = calculator.describe(results, option, form);
-    byId('hour-hint').textContent = text.hourHint;
-    byId('km-hint').textContent = text.kmHint;
-    byId('detour').textContent = text.detour;
-    byId('at-risk').textContent = text.atRisk;
-    byId('at-risk-how').textContent = text.atRiskHow;
-    const lines = byId('lines');
-    lines.replaceChildren();
-    for (const parts of text.lines) {
-      paragraph(lines, 'line', parts);
-    }
-    byId('road-note').textContent = text.roadNote;
-    byId('road-note').hidden = text.roadNote === '';
-    byId('problems').textContent = text.problems;
-    byId('labels').textContent = 'Declared: typed in by you. Documented: the document, its page and its '
-      + 'checksum are named. Confirmed: also signed off by a named third party. '
-      + 'The word after "How we know the detour" '
-      + 'says how we know the extra minutes and kilometres. A figure you did not enter reads "not entered", and '
-      + 'one the calculation cannot give reads "not computed". Neither is ever shown as zero.';
+    byId('hour-hint').textContent = table.hourHint;
+    byId('km-hint').textContent = table.kmHint;
+    byId('rows').replaceChildren(...table.rows.flatMap(actionRow));
   }
+
+  // A row's button opens or folds its lines in place, so that the focus stays on the button it was on.
+  byId('rows').addEventListener('click', (event) => {
+    const button = event.target.closest('button.toggle');
+    if (!button) {
+      return;
+    }
+    const isOpen = button.getAttribute('aria-expanded') !== 'true';
+    if (isOpen) {
+      open.add(button.dataset.action);
+    } else {
+      open.delete(button.dataset.action);
+    }
+    button.setAttribute('aria-expanded', String(isOpen));
+    button.closest('tr').classList.toggle('is-open', isOpen);
+    byId(button.getAttribute('aria-controls')).hidden = !isOpen;
+  });
 
   byId('results-file').addEventListener('change', (event) => {
     const chosen = event.target.files[0];
@@ -180,12 +266,17 @@
       return;
     }
     chosen.text().then((text) => {
-      load(JSON.parse(text));
-      // The list of floods no longer says what is on show.
-      byId('flood').selectedIndex = -1;
-    }).catch((error) => {
-      byId('file-problem').textContent = `This file could not be read as a results file (${error.message}). `
-        + 'The result on the right is still that of the flood chosen before.';
+      let raw;
+      try {
+        raw = JSON.parse(text);
+      } catch (error) {
+        raw = null;
+      }
+      if (tryLoad(raw)) {
+        // The list of floods no longer says what is on show.
+        byId('flood').selectedIndex = -1;
+        shownFlood = '';
+      }
     });
   });
 
@@ -224,34 +315,41 @@
 
   byId('business').addEventListener('input', (event) => {
     if (event.target.id === 'flood') {
-      load(packed[event.target.value]);
+      // A flood that cannot be read leaves the list on the flood still shown, so that the list never lies.
+      if (tryLoad(packed[event.target.value])) {
+        shownFlood = event.target.value;
+      } else {
+        event.target.value = shownFlood;
+      }
       return;
     }
-    // The file chooser has its own "change" listener.
-    if (event.target.id === 'results-file') {
+    // The file choosers have their own "change" listeners.
+    if (event.target.type === 'file') {
       return;
     }
-    // A new date changes which actions exist, so the list is refilled before the result is shown.
+    // A new date changes which actions exist and which road is longest, so the road is chosen again.
     if (event.target.id === 'date') {
-      fillOptions();
+      open.clear();
       chooseMainRoad();
     }
     show();
   });
   byId('business').addEventListener('submit', (event) => event.preventDefault());
 
-  // The floods of the map page, when its data file was found; otherwise the page asks for a results file.
+  // The floods of the map page, when its data file was found; otherwise the page asks for a file.
   if (packedOrder.length > 0) {
     fill(byId('flood'), packedOrder.map((id) => [id, (packed[id].scenario && packed[id].scenario.name) || id]));
     const named = fromAddress();
     if (packed[named.scenario]) {
       byId('flood').value = named.scenario;
     }
-    load(packed[byId('flood').value], named.date);
+    if (tryLoad(packed[byId('flood').value], named.date)) {
+      shownFlood = byId('flood').value;
+    }
   } else {
     byId('flood-field').hidden = true;
     byId('other-file').open = true;
-    byId('other-file').querySelector('summary').textContent = 'Choose a results file from your disk';
-    byId('start').textContent = 'Choose a results file in step 1 to begin.';
+    byId('other-file').querySelector('summary').textContent = 'Choose a file of the calculation from your disk';
+    byId('start').textContent = 'Choose a file of the calculation below the inputs to begin.';
   }
 })();

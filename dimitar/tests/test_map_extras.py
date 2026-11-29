@@ -50,7 +50,8 @@ SCENARIOS = ROOT / "dimitar" / "scenarios"
 # sha256 of map.json as it was before this step, its line ends written as "\n" (29 Nov 2026).
 BEFORE = {
     "evros-2026": "fddf6417b8254370b76efead22fdc06643f843d0205b96a73c1b87bc0d2db252",
-    "gabrovo-hypothetical": "2918a2fc6bc168a2a67fba37b477fea645d4ef6d791e634ffee8e478ce22bebd",
+    # Renewed on 29 Nov 2026 for the seven dates of Gabrovo (water of the flood map in map.json).
+    "gabrovo-hypothetical": "d74028cb8809e8d8bb854b65e48ab15c9670edc537b9e2a1d7e522df7b04bfbd",
     "tsarevo-2023": "ab4ce9d334e69068fee026987cf47addb210249138dbe3a1d2a908f35162a6d1",
 }
 NAMES = sorted(BEFORE)
@@ -59,7 +60,8 @@ NAMES = sorted(BEFORE)
 # "settled" and "settled_note" were added, its line ends written as "\n" (29 Nov 2026, 00:50).
 BEFORE_SETTLED = {
     "evros-2026": "19a881f8d8f522a303eb65ee006f063f566478979f7eb765d76f6e6859c85416",
-    "gabrovo-hypothetical": "ef6a079753d05aae736b977bb03827c265af264af715c740af27a711f8f1be98",
+    # Renewed on 29 Nov 2026 with the first one, for the seven dates of Gabrovo.
+    "gabrovo-hypothetical": "4f1552f34345bfa07e25490bc92e41daec5430d5bfc0126d81b2908e65d80304",
     "tsarevo-2023": "6934c4e76476b3389bde605bfd9d2a7131e03063b4a1933e1abbcc816bc9d7ff",
 }
 SETTLED_KEYS = ("settled", "settled_note")

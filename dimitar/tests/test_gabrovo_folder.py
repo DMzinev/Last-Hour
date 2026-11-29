@@ -10,7 +10,9 @@ What they prove:
 - requirement X7: the folder holds one field report of kind "measured" with Galileo satellites above
   zero, on a section of the network, and the engine accepts it;
 - the what-if: each option closes the bridge pieces of one street (six of the centre, and Hemus on road I-5), nothing else;
-- decision 024: no number of people, no traffic value and no end of a corridor is labelled Assumed.
+- decision 024: no number of people, no traffic value and no end of a corridor is labelled Assumed;
+- the seven dates: flood rows only on the three flood dates, none on a river-rise date, and
+  elevation.json fits the engine's check.
 
 Run from the repository folder:  python -I -X utf8 -m pytest dimitar/tests -q -p no:cacheprovider
 """
@@ -131,9 +133,25 @@ def test_the_gabrovo_folder_passes_the_check_and_says_that_it_is_hypothetical(da
     scenario = data["scenario"]
     assert (scenario["id"], scenario["kind"], scenario["country"]) == ("gabrovo-hypothetical", "hypothetical", "BG")
     assert scenario["banner"].startswith("Hypothetical scenario")
-    assert data["flood"]["rows"] == [], "no flood map puts water on these roads: the closures are a what-if"
-    assert [date["id"] for date in scenario["dates"]] == ["what-if"]
+    # Seven dates (29 Nov 2026): the baseline, three return periods of the published Copernicus EMS flood
+    # hazard map, and three river rises that the engine computes from elevation.json.
+    assert [date["id"] for date in scenario["dates"]] == [
+        "what-if", "flood-10-year", "flood-100-year", "flood-500-year", "rise-1m", "rise-2m", "rise-3m"]
+    assert {row["date"] for row in data["flood"]["rows"]} == {"flood-10-year", "flood-100-year", "flood-500-year"}, \
+        "rows only on the three flood dates: the baseline has no water by premise, a river rise is computed"
     assert any("never 'the most fragile bridge'" in note for note in scenario["notes"])
+
+
+@built
+def test_a_river_rise_date_has_no_flood_rows_and_the_elevation_file_fits(data):
+    """Requirement P4: the water of a river-rise date comes from elevation.json, never from flood.json."""
+    rise_dates = {date["id"] for date in data["scenario"]["dates"] if "what_if" in date}
+    assert rise_dates == {"rise-1m", "rise-2m", "rise-3m"}
+    assert not [row for row in data["flood"]["rows"] if row["date"] in rise_dates]
+    sys.path.insert(0, str(ROOT))
+    from ivan.engine.elevation import file_problems
+    elevation = json.loads((FOLDER / "elevation.json").read_text(encoding="utf-8"))
+    assert file_problems(elevation, set(data["piece"])) == []
 
 
 @built

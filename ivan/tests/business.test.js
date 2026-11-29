@@ -312,3 +312,88 @@ function pageForm(_id, typed, proof) {
   }
   return { place: 'C', corridor: 'AC', figures, evidence: evidence(proof) };
 }
+
+// ---- Shared lists (the form fixed for the writer and the readers, 29 Nov 2026) ----
+
+const { expandShared } = require('../calc/business.js');
+
+test('a results file without "shared" comes back as it is', () => {
+  assert.equal(expandShared(results), results);
+});
+
+test('every reference in a state is replaced by the very same shared value, and "shared" is dropped', () => {
+  // Made up for the test only.
+  const places = [{ id: 'P', route: true }];
+  const modelled = { likely: 1 };
+  const file = {
+    scenario: { id: 'x' },
+    shared: { b1: places, b2: modelled, b3: [] },
+    states: [
+      { id: 'S1', places: { $shared: 'b1' }, corridors: { $shared: 'b3' }, sections: [{ id: 'X' }],
+        totals: { modelled: { $shared: 'b2' }, main_corridor: 'TP' } },
+      { id: 'S2', places: { $shared: 'b1' }, corridors: { $shared: 'b3' }, sections: [{ id: 'X' }],
+        totals: { modelled: { $shared: 'b2' }, main_corridor: 'TP' } },
+    ],
+    options: [{ id: 'a', steps: [] }],
+  };
+  const out = expandShared(file);
+  assert.equal('shared' in out, false);
+  assert.equal(out.states[0].places, places);
+  assert.equal(out.states[1].places, places);
+  assert.equal(out.states[0].totals.modelled, modelled);
+  assert.equal(out.options, file.options);
+  assert.deepEqual(out.states[0], {
+    id: 'S1', places, corridors: [], sections: [{ id: 'X' }], totals: { modelled, main_corridor: 'TP' },
+  });
+});
+
+test('a reference to an id that "shared" does not hold is an error that names the id', () => {
+  const file = { shared: { b1: [] }, states: [{ id: 'S1', sections: { $shared: 'b9' } }] };
+  assert.throws(() => expandShared(file), /b9/);
+});
+
+// ---- One row per action of the chosen day (direction C, 29 Nov 2026) ----
+
+const { actionRows, whatIfNote } = require('../calc/business.js');
+
+test('B2: one row per action in the order of the calculation, with the hand-worked figures', () => {
+  const { rows } = actionRows(results, 'day-0', pageForm());
+  assert.deepEqual(rows.map((row) => row.id), ['O3', 'O1', 'O2']);
+  assert.deepEqual(rows.map((row) => [row.detour.value, row.atRisk.value]),
+    [['426 EUR', '0 EUR'], ['0 EUR', '1,000 EUR'], ['246 EUR', '4,000 EUR']]);
+  assert.deepEqual(rows.map((row) => [row.span, row.noRoad.value, row.noRoad.stock]), [
+    ['over 10 days', '1 day', 'covered by your stock'],
+    ['over 9 days', '3 days', '1 day at risk after your 2 days of stock'],
+    ['over 9 days', '6 days', '4 days at risk after your 2 days of stock'],
+  ]);
+  // The lines that say how a figure is made are those of describe, unchanged (B3).
+  assert.deepEqual(rows[0].how.lines, describe(results, option('O3'), pageForm()).lines);
+  assert.equal(rows[0].name, 'Temporary X1, then X2, then repair X1');
+});
+
+test('a figure not entered reads "not entered" and one the calculation cannot give reads "not computed", never 0', () => {
+  const { rows } = actionRows(results, 'day-0', pageForm('', { profit: '', trips: '', stock: '' }));
+  assert.deepEqual(rows.map((row) => row.atRisk.value), ['not entered', 'not entered', 'not entered']);
+  assert.deepEqual(rows.map((row) => row.detour.value), ['not entered', 'not entered', 'not entered']);
+  assert.equal(rows[0].noRoad.stock, '1 day at risk (no stock entered, so none counted)');
+  const noDays = JSON.parse(JSON.stringify(results));
+  noDays.options[0].days = null;
+  noDays.options[0].steps[1].days = null;
+  const row = actionRows(noDays, 'day-0', pageForm()).rows[0];
+  assert.equal(row.span, 'days not in the calculation');
+  assert.deepEqual(row.detour, { value: 'not computed', reason: 'this action has no number of days in the calculation' });
+  assert.doesNotMatch(JSON.stringify(row), /null|undefined|NaN/);
+});
+
+test('a what-if day is said to be one, in the list of days and in one sentence', () => {
+  const file = {
+    scenario: { dates: [
+      { id: 'd1', label: 'Day one' },
+      { id: 'w', label: 'Bridges at risk', what_if: { river_rise_m: 2, label: 'Assumed', source: 'Made up for the test' } },
+    ] },
+  };
+  assert.deepEqual(datesOf(file).map((date) => date.label), ['Day one', 'Bridges at risk (What-if)']);
+  assert.equal(whatIfNote(file, 'd1'), '');
+  assert.equal(whatIfNote(file, 'w'), 'The roads of this day are a what-if, not a flood that happened: '
+    + 'the river is taken to rise 2 m (Assumed; Made up for the test).');
+});

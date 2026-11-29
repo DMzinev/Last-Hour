@@ -1,13 +1,15 @@
 /*
  * The business calculator (docs/SPEC.md, section 3.9; decisions 021 and 027).
  *
- * Purpose:  a business types in its own figures and sees what an option costs that business:
+ * Purpose:  a business types in its own figures and sees what each action of a day costs that business:
  *           the detour cost of its own trips, and the days and the amount at risk while its place has no road.
- * Data in:  what the business typed (label: Declared, or the level its evidence reaches), one option and the
- *           states of a results file (agreement B, docs/SPEC.md section 4.4).
- * Data out: the two amounts, the day counts, and one line per step of the option with the factors behind it,
+ *           The flood, the cut roads, the detours and the days come from the project's results file; the
+ *           business's own figures are private and stay in the page (that is why this is not done in the engine).
+ * Data in:  what the business typed (label: Declared, or the level its evidence reaches), and a results file
+ *           (agreement B, docs/SPEC.md section 4.4), whose shared lists expandShared puts back first.
+ * Data out: per action, the two amounts, the day counts, and one line per step with the factors behind it,
  *           so that a person can recompute every line with a calculator (requirement B3); and the text the page
- *           shows for them.
+ *           shows for them (actionRows: one table row per action).
  *
  * This is the one place where the page does arithmetic, and it also holds every choice the page makes about
  * what to show (which options, which roads, which words), so that the tests can check them without a browser.
@@ -89,10 +91,89 @@
     );
   }
 
-  /** The dates of the file, { id, label }, in the file's order. Empty when the file names none. */
+  /** The keys of a state that may hold a reference to a shared list, and the one inside its totals. */
+  const SHAREABLE = ['sections', 'places', 'corridors'];
+
+  /**
+   * A results file with its shared lists put back in place (the form fixed on 29 Nov 2026 for files with many
+   * dates, which repeat the same lists in thousands of states: Gabrovo's was 43.8 MB against a limit of 20 MB).
+   *
+   * In:  a results file, as written by the engine or with a top-level "shared" { id: value } and, inside
+   *      `states` only, {"$shared": id} in place of a state's sections, places or corridors, or of its
+   *      totals.modelled.
+   * Out: the file without "shared", each reference replaced by the very value under its id (the same object,
+   *      not a copy: a list shared by 3,000 states is held once in memory). A file without "shared" is returned
+   *      as it is. Nothing of the input is changed.
+   * Throws: an Error naming the id, for a reference that "shared" does not hold. An empty list in its place
+   *      would read as "no closed road", a claim the calculation never made.
+   */
+  function expandShared(results) {
+    if (!results || !Object.prototype.hasOwnProperty.call(results, 'shared')) {
+      return results;
+    }
+    const shared = results.shared;
+    if (!shared || typeof shared !== 'object' || Array.isArray(shared)) {
+      throw new Error('its "shared" part is not a list of named values');
+    }
+    const resolve = (value) => {
+      const isReference = value && typeof value === 'object' && !Array.isArray(value)
+        && Object.keys(value).length === 1 && typeof value.$shared === 'string';
+      if (!isReference) {
+        return value;
+      }
+      if (!Object.prototype.hasOwnProperty.call(shared, value.$shared)) {
+        throw new Error(`it refers to a shared list "${value.$shared}" that it does not hold`);
+      }
+      return shared[value.$shared];
+    };
+    const out = Object.assign({}, results);
+    delete out.shared;
+    if (Array.isArray(results.states)) {
+      out.states = results.states.map((state) => {
+        const copy = Object.assign({}, state);
+        for (const key of SHAREABLE) {
+          if (key in copy) {
+            copy[key] = resolve(copy[key]);
+          }
+        }
+        if (copy.totals && typeof copy.totals === 'object' && 'modelled' in copy.totals) {
+          copy.totals = Object.assign({}, copy.totals, { modelled: resolve(copy.totals.modelled) });
+        }
+        return copy;
+      });
+    }
+    return out;
+  }
+
+  /**
+   * The dates of the file, { id, label }, in the file's order. Empty when the file names none.
+   * A date with a `what_if` block (a stated river rise, requirement P4) has "(What-if)" after its label, so that
+   * the list of days never shows a what-if as a flood that happened.
+   */
   function datesOf(results) {
     const dates = (results.scenario && results.scenario.dates) || [];
-    return dates.map((date) => ({ id: date.id, label: date.label || date.id }));
+    return dates.map((date) => ({
+      id: date.id,
+      label: `${date.label || date.id}${date.what_if ? ' (What-if)' : ''}`,
+    }));
+  }
+
+  /**
+   * The sentence shown under the inputs on a what-if day, or '' on a day of a real flood map.
+   *
+   * In:  a results file and a date id. The date's `what_if` holds river_rise_m, label and source (SPEC 4.3).
+   * Out: one sentence that names the rise with its label and its source, as the file gives them.
+   */
+  function whatIfNote(results, dateId) {
+    const date = ((results.scenario && results.scenario.dates) || []).find((one) => one.id === dateId);
+    const whatIf = date && date.what_if;
+    if (!whatIf) {
+      return '';
+    }
+    const rise = isAmount(whatIf.river_rise_m) ? `${whatIf.river_rise_m} m` : 'a height not in the calculation';
+    const origin = [whatIf.label, whatIf.source].filter(filled).join('; ');
+    return 'The roads of this day are a what-if, not a flood that happened: '
+      + `the river is taken to rise ${rise}${origin ? ` (${origin})` : ''}.`;
   }
 
   /**
@@ -376,10 +457,10 @@
    * Out: { detour, atRisk, atRiskHow, lines: [[text, ...]], problems, levels, notes, roadNote, hourHint, kmHint }.
    *      `levels` and `notes` are those of fieldMarks; `roadNote` is that of roadNote.
    */
-  function describe(results, option, form) {
+  /** The business of businessCost, from the form as the page reads it (see describe). */
+  function businessOf(form) {
     const f = form.figures;
-    const defaults = defaultsFromResults(results);
-    const business = {
+    return {
       place: form.place,
       corridor: form.corridor,
       tripsPerDay: f.trips.value,
@@ -388,7 +469,12 @@
       costPerVehicleHourEur: f.hour.value,
       costPerKmEur: f.km.value,
     };
-    const result = businessCost(business, option, results.states, defaults);
+  }
+
+  function describe(results, option, form) {
+    const f = form.figures;
+    const defaults = defaultsFromResults(results);
+    const result = businessCost(businessOf(form), option, results.states, defaults);
 
     const { levels, notes } = fieldMarks(f, form.evidence);
     const yours = (name) => `your figure, ${levels[name]}`;
@@ -466,9 +552,76 @@
     };
   }
 
+  /**
+   * A figure of describe as the two parts a table cell shows: the value, and the reason when it is not computed.
+   * 'not computed: <reason>' becomes { value: 'not computed', reason }; anything else is the value itself.
+   */
+  function cell(text) {
+    const prefix = 'not computed: ';
+    return text.startsWith(prefix)
+      ? { value: 'not computed', reason: text.slice(prefix.length) }
+      : { value: text, reason: '' };
+  }
+
+  /**
+   * How the days with no road stand against the stock, in words: the second line of the days cell.
+   * In: the businessCost result and the stock field as read (readFigure). Only called when the days are known.
+   */
+  function againstStock(cost, stock) {
+    if (cost.daysWithNoRoad === 0) {
+      return 'no day at risk';
+    }
+    if (cost.daysAtRisk === 0) {
+      return 'covered by your stock';
+    }
+    const atRisk = `${dayCount(cost.daysAtRisk)} at risk`;
+    if (stock.status === 'invalid') {
+      return `${atRisk} (days of stock not a valid figure, so none counted)`;
+    }
+    if (stock.value === null) {
+      return `${atRisk} (no stock entered, so none counted)`;
+    }
+    return `${atRisk} after your ${dayCount(stock.value)} of stock`;
+  }
+
+  /**
+   * One row per action of the chosen day, for the table that sets every action side by side.
+   *
+   * In:  a results file (shared lists already expanded), the chosen date id (null when the file names no
+   *      dates), and the form as the page reads it (see describe).
+   * Out: { rows, hourHint, kmHint }. Each row: { id, name, span ('over 10 days'), noRoad: { value, reason,
+   *      stock }, detour: { value, reason }, atRisk: { value, reason }, how: { lines, atRiskHow, roadNote } }.
+   * The order is the calculation's (optionsOn), and nothing here ranks, marks or compares the rows: the map
+   * ranks the actions by the cost to everyone, which is not the cost to this business. Every figure comes from
+   * businessCost and describe, so the table and the lines under it can never disagree.
+   */
+  function actionRows(results, dateId, form) {
+    const defaults = defaultsFromResults(results);
+    const business = businessOf(form);
+    let hints = { hourHint: '', kmHint: '' };
+    const rows = optionsOn(results, dateId).map((option) => {
+      const cost = businessCost(business, option, results.states, defaults);
+      const text = describe(results, option, form);
+      hints = { hourHint: text.hourHint, kmHint: text.kmHint };
+      const noRoad = cost.daysWithNoRoad === null
+        ? Object.assign(cell(cost.daysWhy), { stock: '' })
+        : { value: dayCount(cost.daysWithNoRoad), reason: '', stock: againstStock(cost, form.figures.stock) };
+      return {
+        id: option.id,
+        name: option.name,
+        span: isAmount(option.days) ? `over ${dayCount(option.days)}` : dayCount(null),
+        noRoad,
+        detour: cell(text.detour),
+        atRisk: cell(text.atRisk),
+        how: { lines: text.lines, atRiskHow: text.atRiskHow, roadNote: text.roadNote },
+      };
+    });
+    return Object.assign({ rows }, hints);
+  }
+
   const api = {
-    NO_DAYS, readFigure, levelOf, sha256Prefix, datesOf, optionsOn, findOption, countedCorridors, startingRoad,
-    defaultsFromResults, businessCost, fieldMarks, roadNote, describe,
+    NO_DAYS, readFigure, levelOf, sha256Prefix, expandShared, datesOf, whatIfNote, optionsOn, findOption,
+    countedCorridors, startingRoad, defaultsFromResults, businessCost, fieldMarks, roadNote, describe, actionRows,
   };
   root.NextHourBusiness = api;
   if (typeof module !== 'undefined' && module.exports) {
