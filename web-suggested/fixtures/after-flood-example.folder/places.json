@@ -1,0 +1,8 @@
+[
+  {"id": "FW", "name": "Far West Village", "kind": "village", "junction": "j-fw", "people": 150, "label": "Assumed", "source": "Made up for this test folder"},
+  {"id": "N", "name": "North Hamlet", "kind": "hamlet", "junction": "j-n", "people": 90, "label": "Assumed", "source": "Made up for this test folder"},
+  {"id": "T", "name": "Old Bridge Town", "kind": "town", "junction": "j-t", "people": 5200, "label": "Assumed", "source": "Made up for this test folder"},
+  {"id": "V", "name": "East Village", "kind": "village", "junction": "j-v", "people": 600, "label": "Assumed", "source": "Made up for this test folder"},
+  {"id": "W", "name": "South Village", "kind": "village", "junction": "j-w", "people": 300, "label": "Assumed", "source": "Made up for this test folder"},
+  {"id": "H", "name": "Hill Village", "kind": "village", "junction": "j-h", "people": null, "label": "Assumed", "source": "Made up for this test folder; the number of people is left empty on purpose"}
+]

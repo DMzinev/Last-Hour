@@ -1,0 +1,3346 @@
+// What it does: the VIEW STATE layer of the page. It remembers the choices
+//   (scenario, date, option, the answer to "check first", which part of the
+//   map to fit) and, from the model and the choices, prepares ONE plain
+//   object, "the screen": every text, number, bar share, line style, label and
+//   source that will be shown.
+//   It holds no drawing code and never touches the page or the map tool.
+//   It adds up no money and no days, and it ranks nothing: it only picks,
+//   formats and scales numbers that the files hold. Every sum and every rank
+//   is the engine's. A value the files do not hold becomes "not computed".
+//   The results file is read in the form of the example of agreement B (the
+//   results file in the folder contracts/, with its README): a state is found
+//   by its id, never by its position, and a
+//   number takes the label and the source of the object it sits in when it
+//   has none of its own.
+//   A scenario that has a scenario folder but no results file yet is shown
+//   from the folder: its records, its options with their steps and days, its
+//   traffic and its sources, and the line that no cost is shown.
+//   The only arithmetic on positions is display work: the smallest and the
+//   largest coordinate of what the map file holds, and a margin around them.
+//   The only scaling of numbers is the width of a bar: a number divided by
+//   the largest such number among the rows on show.
+// What it reads: the model of js/model.js
+//   ({ packed, order, results: {<id>: results file}, maps: {<id>: map file},
+//      folders: {<id>: {scenario, records, options, counts, traffic, places}},
+//      stories: {<id>: story block of the test data} }).
+// What it gives: NextHour.viewstate with
+//   initial(model)            -> the first choices
+//   reduce(choices, action)   -> the choices after one click (a new object)
+//   prepare(model, choices)   -> the screen object; its exact shape is written
+//                                down in dimitar/web/SCREEN.md
+//   All three are plain: the same input always gives the same output.
+// Works as a classic browser script and in Node.js.
+
+(function (root) {
+  "use strict";
+
+  var NextHour = root.NextHour = root.NextHour || {};
+
+  // ===========================================================================
+  // FIELD NAMES. This is the ONE place where the names of the results file and
+  // of the map file are written. If the engine's file uses another name, change
+  // it here and run the tests again. Nothing below spells a field name.
+  // ===========================================================================
+  var F = {
+    // top of the results file (the example of agreement B in contracts/)
+    fixture: "fixture",          // only a test file or a test folder carries it
+    scenario: "scenario",
+    inputs: "inputs",
+    sources: "sources",
+    traffic: "traffic",
+    states: "states",
+    options: "options",
+    checkFirst: "check_first",
+    reports: "field_reports",
+
+    // every number: a range, or one value. The main figure of a range is
+    // "likely" (computed from the most likely inputs: the one a person
+    // recomputes by hand); low and high are the range of the repeats. Its
+    // label and source are its own or, where it has none, those of the object
+    // it sits in.
+    low: "p10",
+    likely: "likely",
+    high: "p90",
+    value: "value",
+    label: "label",
+    source: "source",
+
+    // an entry that belongs to one date (used when a block is a plain list)
+    entryDate: "date",
+
+    // block "scenario"
+    scenarioName: "name",
+    scenarioKind: "kind",
+    scenarioBanner: "banner",
+    scenarioDates: "dates",
+    dateId: "id",
+    dateLabel: "label",
+    dateState: "state",          // the id of the state of the date
+    scenarioMainTown: "main_town",
+
+    // block "inputs": an object by the id of the input
+    inputLow: "low",
+    inputLikely: "likely",
+    inputHigh: "high",
+    inputNote: "note",
+    inputValueOfTime: "value_of_time_eur_per_person_hour",
+    inputCostPerKm: "cost_per_km_eur_per_car",
+    inputPeoplePerCar: "people_per_car",
+    inputSlowSpeed: "slow_speed_kmh",
+    inputDepthLimit: "depth_limit_m",
+    inputOutputPerPerson: "output_per_person_per_day_eur",
+
+    // block "sources": where the data come from
+    sourceProvider: "provider",
+    sourceAddress: "address",
+    sourceLicence: "licence",
+    sourceDownloaded: "downloaded",
+    sourceChecksum: "checksum",
+
+    // block "traffic": one entry per corridor
+    trafficCorridor: "corridor",
+    trafficFrom: "from",
+    trafficTo: "to",
+    trafficVehicles: "vehicles_per_day",
+    trafficValue: "value",
+    trafficLow: "low",
+    trafficHigh: "high",
+    trafficKind: "kind",
+    trafficProvider: "provider",
+    trafficYear: "year",
+    trafficMonth: "month",
+
+    // block "states": one entry per state, found by its id
+    stateId: "id",
+    stateName: "name",
+    stateTotals: "totals",
+    stateSections: "sections",
+    statePlaces: "places",
+
+    // the totals of a state
+    lostTime: "lost_time_eur",
+    extraKm: "extra_km_eur",
+    detourPerDay: "detour_cost_eur_per_day",
+    noRoutePerDay: "vehicles_per_day_with_no_route",
+    peopleCutOff: "people_cut_off",
+    exposedPerDay: "output_exposed_eur_per_day",
+    mainCorridorMinutes: "extra_minutes_main_corridor",
+    // true on the totals of a state, on a corridor and on an option when a
+    // corridor behind the figure is priced from an upper limit (a count on a
+    // neighbouring stretch of the same road): its money reads "at most"
+    atMost: "at_most",
+
+    // the sections of a state
+    sectionId: "id",
+    sectionName: "name",
+    sectionStatus: "status",
+    sectionEvidence: "evidence",
+    sectionDepthClass: "depth_class",
+    sectionBridge: "bridge",
+    sectionImportance: "importance",
+
+    // the places of a state
+    placeId: "id",
+    placeName: "name",
+
+    // block "options": one list over all dates; a row names its date and is
+    // ranked among the options of that date
+    optionId: "id",
+    optionName: "name",
+    optionSteps: "steps",
+    optionStepName: "name",
+    optionStepState: "state",
+    optionStepDays: "days",
+    optionDays: "days",
+    optionRank: "rank",
+    optionDetour: "detour_cost_eur",
+    optionNoRoute: "vehicle_days_with_no_route",
+    optionCutOff: "person_days_cut_off",
+    optionExposed: "output_exposed_eur",
+    ranksAhead: "ranks_ahead_of_share_pct",
+    avoided: "avoided_eur_per_day",
+    paysForItself: "pays_for_itself_sentence",
+
+    // block "check_first": one list, sorted by the engine (the first entry of
+    // a date is the one to check first); an entry names its date and its section
+    checkSection: "section",
+    checkSentence: "sentence",
+    checkLoss: "loss_if_wrong",
+    lossClosedFoundOpen: "planned_for_closed_found_open",
+    lossOpenFoundClosed: "planned_for_open_found_closed",
+    lossPlan: "plan",
+    lossBestPlan: "best_plan",
+    lossNoRoute: "vehicle_days_with_no_route",
+    lossDetour: "detour_cost_eur",
+    checkIfOpen: "if_open",
+    checkIfClosed: "if_closed",
+    branchState: "state",        // the id of the state of that answer
+    branchTotals: "totals",      // a copy of the totals of that state
+    branchOptions: "options",    // the ranked option rows under that answer
+
+    // block "field_reports": the records of records.json with the engine's verdict
+    reportSection: "section",
+    reportStatus: "status",
+    reportKind: "kind",
+    reportTime: "time",
+    reportError: "position_error_m",
+    reportInterference: "interference",
+    reportSystems: "satellite_systems",
+    reportGalileo: "galileo_satellites",
+    reportVerdict: "verdict",
+    reportVerdictReason: "verdict_reason",
+
+    // the map file
+    mapSections: "sections",
+    mapWater: "water",
+    mapDeep: "deep",
+    mapShallow: "shallow",
+    mapPlaces: "places",
+    mapArea: "mapped_area",
+
+    // the optional block "story" of the map file (the page alone reads it)
+    mapStory: "story",
+    storyPillar: "pillar",
+    storyMoment: "moment",
+    storyQuestion: "question",
+    storyText: "text",
+    storyFacts: "facts",
+    factText: "text",
+
+    // a scenario folder without a results file (docs/SPEC.md, section 4.3)
+    folderScenario: "scenario",
+    folderRecords: "records",
+    folderOptions: "options",
+    folderCounts: "counts",
+    folderTraffic: "traffic",
+    folderPlaces: "places",
+    dateWhat: "what",
+    // scenario.json of a folder: its source list, each row with a label
+    scenarioSources: "sources",
+    sourceWhat: "what",
+    sourceNote: "note",
+    // scenario.json of a folder: the notes that are written for the reader of
+    // the screen. The list "notes" of a folder is the working notes of the data
+    // build and is NOT put on the screen.
+    scenarioScreenNotes: "screen_notes",
+    // traffic.json of a folder: as the block "traffic" of a results file, but
+    // the corridor is named by "id", and the two ends may carry their names
+    trafficId: "id",
+    trafficFromName: "from_name",
+    trafficToName: "to_name",
+    trafficUpperLimit: "upper_limit",
+    // scenario.json of a folder: the records that hold on some dates only
+    // (records.json then keeps the records that hold on every date), and what
+    // each date says about the records.
+    scenarioRecordsSomeDates: "records_on_some_dates",
+    dateRecordsThatHold: "records_that_hold",
+    dateClosedNotPlaced: "closed_but_not_placed",
+    dateStateNotStated: "state_not_stated",
+    // the block "packed" of data.js: true when dimitar/publish.py was told
+    // which scenario the page opens with
+    packedFirstGiven: "first_given",
+
+    // records.json
+    recordId: "id",
+    recordSection: "section",
+    recordLat: "lat",
+    recordLon: "lon",
+    recordStatus: "status",
+    recordKind: "kind",
+    recordWhat: "what",
+    recordReliability: "reliability",
+    recordTime: "time",
+    recordHoldsOn: "holds_on",
+    recordEvents: "events",
+    eventDate: "date",
+    eventText: "event",
+    recordDays: "days",
+    recordPlanned: "planned_but_not_found_to_have_happened",
+    recordError: "position_error_m",
+    recordInterference: "interference",
+    recordSystems: "satellite_systems",
+    recordGalileo: "galileo_satellites",
+    recordPlacedHow: "placed_how",
+    recordPlaceLabel: "place_label",
+
+    // options.json
+    planId: "id",
+    planName: "name",
+    planSteps: "steps",
+    stepName: "name",
+    stepSet: "set",
+    stepDays: "days",
+
+    // counts.json
+    folderCountWhere: "where",
+    folderCountStation: "station",
+    folderCountVehicles: "vehicles_per_day",
+    folderCountRange: "range_vehicles_per_day",
+    folderCountYear: "year",
+    folderCountMonth: "month",
+    folderCountUse: "use",
+    folderCountUseNote: "use_note",
+
+    // places.json (only the names and the order of the names on the map)
+    folderPlaceId: "id",
+    folderPlaceName: "name",
+    folderPlacePeople: "people"
+  };
+
+  // The values of the results file that the view state compares with.
+  var V = {
+    kindReal: "real",
+    kindHypothetical: "hypothetical",
+    statusUnclear: "unclear",
+    // The kinds of a traffic value that begin with these words rest on a
+    // count: "count", "count_on_the_road"; "upper_limit", "upper_limit_from_neighbour".
+    // The parts of the right side of the page, in the order of their tabs.
+    // One is on show at a time; the map stays in sight beside it.
+    panels: ["now", "check", "options", "records", "numbers", "help"],
+    trafficKindCount: "count",
+    trafficKindUpperLimit: "upper_limit",
+    statuses: ["open", "slow", "closed", "unclear", "confirmed_open", "confirmed_closed"],
+    importances: ["low", "medium", "high"],
+    reportKinds: {
+      measured: "Measured with a phone",
+      replay_of_record: "Replayed from a record",
+      simulated: "Simulated report"
+    },
+    // The verdict of the engine on a field report is shown as written; this
+    // word only tells the view which verdict accepts the report.
+    verdictAccepted: "accepted",
+    // The three pillars of the demo, in the order of the scenario switch.
+    pillars: ["past", "present", "future"],
+    pillarText: { past: "Past", present: "Present", future: "Future" },
+    // The kinds of a record of a scenario folder: what the card says, and what
+    // the map says about a section that such a record names.
+    recordKinds: {
+      replay_of_record: "A written record, replayed",
+      simulated: "A simulated what-if",
+      measured: "A measured field report"
+    },
+    recordFrom: {
+      replay_of_record: "from a written record",
+      simulated: "from a simulated what-if",
+      measured: "from a measured field report"
+    },
+    recordFromOther: "from a record",
+    fitWhole: "whole",
+    fitAffected: "affected"
+  };
+
+  // ===========================================================================
+  // FIXED WORDS OF THE SCREEN (English, requirement S2)
+  // ===========================================================================
+  var TEXT = {
+    title: "The Next Hour",
+    notComputed: "not computed",
+    scopeShort: "detour cost, one part of the indirect loss",
+    scope: "The euros of the cost on this page are the detour cost, one part of the indirect loss: the lost time "
+      + "and the extra kilometres of the traffic on the roads that are cut. Vehicles with no route are counted, "
+      + "not priced. Lost working time and stopped business are not counted. Output exposed is an upper bound "
+      + "(what a day of full standstill would be worth) and is never added to the detour cost.",
+    hypothetical: "Hypothetical scenario",
+    real: "Real event",
+    kindUnknown: "Kind of scenario: not computed",
+    noScenario: "No results file is packed. Run dimitar/publish.py and open the page again.",
+    testData: "Test data",
+    testDataSentence: "Test data: these numbers only try the page out. They are not results of the calculation.",
+    storyTestData: "This text is test data of the page, not a finding.",
+    noCalculation: "No cost has been calculated for this scenario yet, so the page shows no cost. "
+      + "It is a what-if: the map, the records and the planned options are shown as the team wrote them.",
+    whyNoCalculation: "the calculation has not run for this scenario yet",
+    // The answer in one line, and the plain words that stand beside the lead number.
+    answerHeading: "The answer in one line",
+    answerBest: "Best option by the calculation:",
+    answerNext: "Next best:",
+    answerMore: "See all options",
+    answerNote: "The order is the calculation's own: fewest vehicle-days with no route first, then the lowest detour cost. "
+      + "Each cost is the detour cost of the option over its own days.",
+    atMostPlain: "\"At most\": the traffic behind this cost was counted on a neighbouring stretch of the same road, "
+      + "so the number is an upper limit, not an exact figure.",
+    howKnown: "How we know this number:",
+    labelNotGiven: "Label not given in the file",
+    sourceWord: "Source:",
+    checkPart: "(part {n} of {of})",
+    checkUnitPeople: "people cut off",
+    checkUnitNoRoute: "vehicles a day with no route",
+    planFollowed: "Plan followed:",
+    planBest: "Best plan:",
+    lossAdded: "Vehicle-days with no route added",
+    lossChange: "Change of the detour cost",
+    lowToHigh: "Low to high",
+    rangeWord: "Range",
+    checkSectionId: "Section",
+    checkSame: "Either answer leaves the numbers on top unchanged.",
+    checkSummary: "{all} unclear sections on this date. For {changing} of them the answer changes the numbers on top; "
+      + "for the rest it changes only the details below.",
+    optionsNotCalculated: "Each step is shown with the number of days it is counted for, as the data give it. "
+      + "That is not always how long the step lasts: the source of the number, under the pointer, says which. "
+      + "No total is computed and nothing is added up.",
+    stepNoDays: "No number of days in the data for this step.",
+    stepDaysUnreadable: "The number of days of this step is not in a form the page reads.",
+    stepStatus: "Road status in this step: ",
+    recordNoName: "Record without a name",
+    recordNoLabel: "Label of this record: not given in the file",
+    recordsNotPlaced: "Closed on this date, without a place on the map: ",
+    recordsNotStated: "State on this date not stated in the records: ",
+    daysOfRecord: "Number of days",
+    daysOfRecordMore: "A further number of days",
+    ringRecord: "Ring: a record that says ",
+    ringRecordUnknown: "Ring: a record, status not computed",
+    countsNoFile: "Traffic counts: not computed (the folder has no counts file).",
+    optionsNoneInFolder: "The scenario folder holds no options.",
+    recordsHeading: "Closure records and field reports",
+    recordsIntro: "What the scenario folder holds, before any calculation. A written record that is replayed "
+      + "is not a field report. A section that a record names is drawn on the map with the status the record gives.",
+    recordsNone: "No record in this scenario folder.",
+    countsHeading: "Traffic counts",
+    countsNote: "Counted traffic as the scenario folder holds it. The calculation has not run.",
+    countsNone: "No traffic count in this scenario folder.",
+    notesHeading: "Notes of the scenario",
+    fitWhole: "Whole area",
+    fitAffected: "Affected part",
+    fitNoteAffected: "The map opens on the affected part: the sections that are not open, the records and the water of the date.",
+    fitNoteWhole: "The map shows the whole area.",
+    roadNoStatus: "Road (no status yet)",
+    recordsNotDrawn: "Some records name a section that has no line in the map file; that section is not drawn.",
+    leadHeading: "Detour cost per day",
+    leadHeadingPeople: "People cut off",
+    leadMeaningPeople: "The people of the places that have no route to the main town.",
+    leadMeaningCost: "The lost time and the extra kilometres of the traffic on the roads that are cut.",
+    unitPerDay: "EUR per day",
+    unitEur: "EUR",
+    unitPeople: "people",
+    unitVehiclesPerDay: "vehicles per day",
+    unitMinutes: "minutes",
+    unitVehicleDays: "vehicle-days",
+    unitPersonDays: "person-days",
+    // The second numbers, beside the lead number (requirement C6).
+    namePeople: "People cut off: the people of the places with no route to the main town",
+    nameNoRoute: "Vehicles a day with no route: counted, not priced",
+    nameExposed: "Output exposed",
+    nameDetour: "Detour cost per day: lost time and extra kilometres",
+    nameMinutes: "Extra minutes on the main corridor",
+    // The short words that stand beside a second number. The phrases that the
+    // rules want in sight stay in them ("counted, not priced", "upper bound");
+    // the full sentence is the hover text of the words.
+    shortPeople: "cut off from the main town",
+    shortNoRoute: "with no route: counted, not priced",
+    shortExposed: "of output exposed (an upper bound, never added to the detour cost)",
+    shortDetour: "detour cost: lost time and extra kilometres",
+    shortMinutes: "extra on the main corridor",
+    checkDetails: "Details",
+    checkUnnamed: "Unnamed road",
+    planRoads: "Roads in this step",
+    // Requirement H5: these words, and never another name for this number.
+    exposedNote: "An upper bound: what a day of full standstill would be worth. It is never added to the detour cost.",
+    whyNoMinutes: "the results file holds no value. The file leaves it empty also when the main corridor "
+      + "has no route, and does not say which of the two it is",
+    unclearCounted: " A section that is unclear is counted as closed until a report arrives.",
+    mainTown: "Main town",
+    // Requirement O1: the order is the engine's, and the heading says its rule.
+    optionsHeading: "Options, best first: fewest vehicle-days with no route, then lowest detour cost",
+    optionsHeadingNoOrder: "Options",
+    optionsNoneForAnswer: "The options are not computed for this answer.",
+    optionsNone: "The options are not computed.",
+    optionsNoRank: "The results file gives these options no rank: they stand in the order of the file.",
+    optionsScale: "A vehicle-day is one vehicle that has no route for one day. The first bar of an option is its vehicle-days with no route, drawn against the largest such "
+      + "number among the options. The second bar is its detour cost (lost time, then extra kilometres), drawn "
+      + "against the largest detour cost among the options. The two bars count different things and are never added.",
+    optionNoRoute: "Vehicle-days with no route",
+    optionCutOff: "Person-days cut off",
+    optionExposed: "Output exposed (an upper bound)",
+    optionDetour: "Detour cost",
+    legendNoRoute: "Vehicle-days with no route (a count, not euros)",
+    stepLasts: "Days counted",
+    stepState: "The roads in this step: ",
+    tableCaption: "The numbers: now and for each option",
+    tableNow: "Now",
+    tableFirstColumn: "What is counted",
+    tablePerDay: "per day",
+    tableNote: "The first three rows stand beside the detour cost and are never added to it. "
+      + "Output exposed is an upper bound: what a day of full standstill would be worth.",
+    // The help of the page: what each part is, how it is reached, what its
+    // results mean and where its limits are. It describes only what the page
+    // has; a part that is added or taken away is added or taken away here too.
+    helpHeading: "Help: how to read this page",
+    helpItems: [
+      ["What the page shows", "A flood closes roads. This page shows what the closures cost per day as detour cost: the lost time and the extra kilometres of the traffic on the roads that are cut. Detour cost is one part of the indirect loss; lost working time and stopped business are not counted. People cut off and vehicles with no route are counted, never priced."],
+      ["Scenario and date", "Choose a scenario at the top. A scenario with several dates has them under the map: the map and every number follow the chosen date. A hypothetical scenario is marked as such beside its name. The address of the page keeps the scenario, the date and the tab, so a reload or a copied address opens the same view."],
+      ["The map", "A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open \"Legend\" under the map). Hatching is the water of the chosen date. A ring marks the place of a record or of a field report; a dashed yellow ring marks a road whose status the chosen option changes. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - zoom; with a mouse the map can be dragged."],
+      ["Now", "The top line names the option ranked first and the next one, with the detour cost of each. The number that leads is the people cut off when there are any, otherwise the detour cost per day. \"At most\" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. \"Low to high\" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below \"low\" and 1 in 10 exceeds \"high\". A strip under the numbers shows the cost per day of each date; press a date to choose it."],
+      ["Check first", "The roads whose status is unclear. Each is counted as closed until a report arrives. \"Confirmed open\" or \"Confirmed closed\" switches the whole page to the result that the calculation prepared for that answer. One answer is kept at a time, and \"Take the answer back\" returns to the result of the date. \"Show on the map\" marks the road. An answer on this page is not a field report."],
+      ["Options", "The options stand in the order the calculation gave them: fewest vehicle-days with no route first, then lowest detour cost. Press the name of an option to see its steps. The two bars of an option count different things and are never added."],
+      ["Numbers and sources", "The table holds the numbers for now and for each option. Under it stand the sources of the data, the inputs of the calculation and the traffic of each corridor. Point at any number on the page to read its label and its source."],
+      ["The five labels", "Every number says how we know it. Observed: seen or measured. Derived: computed from observed data. Modelled: produced by someone's computer model. Declared: typed in by a user from their own records (the business calculator, a page of its own). Assumed: our own assumption. A number computed from several inputs carries the label of its weakest input."],
+      ["What the page does not do", "It computes nothing: every number is read from a results file made by the calculation. \"Not computed\" means that the file holds no value; it never means zero. A scenario without a results file shows its map, its records and its options, and no cost."],
+      ["For a business", "The link at the top right opens the business calculator, a page of its own, where a business enters its own figures. It opens when this page is opened from the folder of the repository."]
+    ],    legendHeading: "Legend",
+    datesName: "Date",
+    stripHeading: "Detour cost per day, date by date",
+    stripNote: "Each bar is the detour cost per day of its date, drawn against the largest of the dates. Press a date to choose it.",
+    stripName: "Cost by date",
+    optionRing: "Dashed yellow ring: a road whose status the chosen option changes",
+    calculatorText: "For a business: the calculator",
+    calculatorHref: "../ivan/calc/business.html",
+    calculatorHint: "Opens the business calculator, a page of its own (ivan/calc/business.html). It opens when this page is opened from the folder of the repository.",
+    pickShow: "Show on the map",
+    pickHide: "Shown on the map",
+    mapInfoEmpty: "Press a marked road on the map, or \"Show on the map\" in the list, to read what we know about it.",
+    panelsName: "Show",
+    panelNames: {
+      now: "Now",
+      check: "Check first",
+      options: "Options",
+      records: "Records",
+      numbers: "Numbers and sources",
+      help: "Help"
+    },
+    checkHeading: "Check first",
+    checkIntro: "These sections are unclear. Each is shown as closed until a report arrives. "
+      + "An answer here switches the page to the result that the calculation prepared for it.",
+    // The same two sentences for test data: nothing there is a result of the calculation.
+    checkIntroTestData: "These sections are unclear. Each is shown as closed until a report arrives. "
+      + "An answer here switches the page to the numbers that the test file holds for it.",
+    caseAnswered: " This is a result prepared by the calculation for that answer, not a field report.",
+    caseAnsweredTestData: " These numbers are prepared in the test file for that answer. "
+      + "They are not a field report and not a result of the calculation.",
+    checkNone: "No section needs a check on this date.",
+    checkOrder: "The sections stand in the order the calculation gave them: the first one is the one to check first.",
+    // Where the calculation found no loss in acting on the wrong status of
+    // its first section, its order ranks nothing, and the page claims none.
+    checkOrderPlain: "The sections stand in the order the calculation gave them.",
+    tableRounding: " Each figure is rounded on its own, so two parts can differ from their total by 1.",
+    trafficLimitKind: " (a count on a neighbouring stretch of the same road)",
+    checkMore: "Further unclear sections",
+    checkShownAs: "Shown as closed until a report arrives.",
+    checkLoss: "What we lose if we act on its wrong status",
+    checkLossClosedFoundOpen: "Planned for closed, found open",
+    checkLossOpenFoundClosed: "Planned for open, found closed",
+    checkIfOpen: "If it is open",
+    checkIfClosed: "If it is closed",
+    confirmedOpen: "Confirmed open",
+    confirmedClosed: "Confirmed closed",
+    takeBack: "Take the answer back",
+    reportsHeading: "Field reports",
+    reportsNone: "No field report in this results file.",
+    reportsNotComputed: "Field reports: not computed in this results file.",
+    reportNoLabel: "Label of this report: not given in the file",
+    reportsHonesty: "A report is marked as measured, replayed from a record, or simulated. "
+      + "Nothing here says that a satellite signal was checked as genuine.",
+    sourcesHeading: "Where the numbers come from",
+    sourceRowsHeading: "Sources of the data",
+    sourceRowsHeadingFolder: "Labels and sources",
+    sourceNotGiven: "not given in the file",
+    inputsHeading: "Inputs of the calculation",
+    trafficHeading: "Traffic of each corridor",
+    trafficNone: "This results file holds no traffic.",
+    trafficNoneFolder: "No corridor in the traffic file of this scenario folder.",
+    trafficNoValue: "the file holds no traffic value for this corridor, so it gets no euros",
+    trafficAtMost: "At most (counted on a neighbouring stretch of the same road; it prices nothing)",
+    atMost: "at most",
+    atMostWhy: "At most: the traffic of a corridor behind this figure is a count on a neighbouring stretch of the same road, taken as an upper limit",
+    widthsNone: "Importance of the sections: not computed, so every section is drawn in the same width.",
+    mapNone: "No map file for this scenario.",
+    mapPositionOrder: "longitude, latitude"
+  };
+
+  // The two parts of the detour cost (docs/SPEC.md, requirement C1), in the
+  // order of the bar and of its legend. The same field names serve a state's
+  // totals (per day) and an option (over its days).
+  var PARTS = [
+    { id: "time", field: F.lostTime, name: "Lost time", cssClass: "part-time", token: "c-time" },
+    { id: "km", field: F.extraKm, name: "Extra kilometres", cssClass: "part-km", token: "c-km" }
+  ];
+  // The bar of the vehicle-days with no route: a count, drawn apart from the
+  // bar of the detour cost and never added to it.
+  var NO_ROUTE_BAR = { id: "no_route", cssClass: "part-noroute", token: "c-cannot" };
+  // More sections to check than this are folded behind one line.
+  var CHECKS_SHOWN = 5;
+  // The engine names a state that it made for an answer by listing every
+  // section with its status: thousands of characters for a real scenario. A
+  // name longer than this is such a listing and is not written as a sentence.
+  var STATE_NAME_LONGEST = 120;
+  // The inputs of the calculation: the page's own words and unit for each id.
+  // An id that is not listed here is shown by its id, without a unit.
+  var INPUT_WORDS = {};
+  INPUT_WORDS[F.inputValueOfTime] = { name: "Value of one hour of one person's travel", unit: "EUR per person-hour" };
+  INPUT_WORDS[F.inputCostPerKm] = { name: "Cost of driving one kilometre, per car", unit: "EUR per km" };
+  INPUT_WORDS[F.inputPeoplePerCar] = { name: "People per car", unit: "" };
+  INPUT_WORDS[F.inputSlowSpeed] = { name: "Speed on a slow section", unit: "km/h" };
+  INPUT_WORDS[F.inputDepthLimit] = { name: "Water depth from which a road is closed", unit: "m" };
+  INPUT_WORDS[F.inputOutputPerPerson] = { name: "Output per person per day (behind the output exposed)", unit: "EUR" };
+
+  // Line style of a section by its status, and line width by its importance
+  // (docs/design/DESIGN.md, section 7). These are names and sizes for the view;
+  // no drawing happens here.
+  var LINE = {
+    open: { text: "Open", pattern: "solid", token: "white", colour: "#FFFFFF" },
+    slow: { text: "Slow", pattern: "long_dashes", token: "sign-yellow", colour: "#FFD500" },
+    closed: { text: "Closed", pattern: "short_dashes", token: "sign-yellow", colour: "#FFD500" },
+    unclear: { text: "Unclear", pattern: "dots", token: "sign-yellow", colour: "#FFD500" },
+    confirmed_open: { text: "Confirmed open", pattern: "solid", token: "white", colour: "#FFFFFF" },
+    confirmed_closed: { text: "Confirmed closed", pattern: "short_dashes", token: "sign-yellow", colour: "#FFD500" },
+    // a section of the results file whose status is empty or not one of the six
+    unknown: { text: "Status not computed", pattern: "solid", token: "white", colour: "#FFFFFF" }
+  };
+  var WIDTH = { low: 2, medium: 4, high: 6 };
+  var WIDTH_BASE = 1.5; // a road of the map file that the results file does not mention
+  // The width of a section whose importance is not computed, and of a section
+  // that a record of a scenario folder names (a folder holds no importance:
+  // that is the engine's). One width for all of them; the legend then shows
+  // no widths, so the width claims nothing.
+  var WIDTH_NOT_COMPUTED = "medium";
+  var WIDTH_OF_RECORD = WIDTH_NOT_COMPUTED;
+  // The margin around the affected part of the map, as a share of its own
+  // width and height on each side. Display work: it changes no result.
+  var FIT_MARGIN = 0.08;
+  // More notes of a scenario than this are folded behind one line.
+  var NOTES_SHOWN = 3;
+  // A source text longer than this is folded behind one line on a record card.
+  var SOURCE_SHOWN = 220;
+  var EVIDENCE_TEXT = {
+    observed: "Water the satellite saw",
+    modelled: "Water only in the model",
+    field: "A field report",
+    record: "A closure record"
+  };
+
+  // ===========================================================================
+  // SMALL HELPERS
+  // ===========================================================================
+  function isObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function isNumber(value) {
+    return typeof value === "number" && isFinite(value);
+  }
+
+  function isText(value) {
+    return typeof value === "string" && value.length > 0;
+  }
+
+  function read(holder, key) {
+    return isObject(holder) && Object.prototype.hasOwnProperty.call(holder, key) ? holder[key] : undefined;
+  }
+
+  function list(value) {
+    return Array.isArray(value) ? value : [];
+  }
+
+  function capital(text) {
+    return isText(text) ? text.charAt(0).toUpperCase() + text.slice(1) : "";
+  }
+
+  // The entries of a block for one date. A block is either an object keyed by
+  // the date id or a plain list whose entries name their date. For a list the
+  // answer is a list, empty when no entry is of the date; for an object it is
+  // the list under the date, or null when there is none; anything else gives
+  // null.
+  function perDate(block, dateId) {
+    if (Array.isArray(block)) {
+      return block.filter(function (entry) {
+        var entryDate = read(entry, F.entryDate);
+        return entryDate === undefined || entryDate === null || entryDate === dateId;
+      });
+    }
+    if (isObject(block)) {
+      var keys = Object.keys(block);
+      var key = dateId !== null ? dateId : (keys.length > 0 ? keys[0] : null);
+      var entries = key !== null ? read(block, key) : undefined;
+      return Array.isArray(entries) ? entries : null;
+    }
+    return null;
+  }
+
+  // ===========================================================================
+  // NUMBER FORMATS: 12,360 EUR; 100 %; ranges as "255 to 657"
+  // ===========================================================================
+  function formatInteger(number) {
+    var rounded = Math.round(number);
+    var digits = String(Math.abs(rounded)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (rounded < 0 ? "-" : "") + digits;
+  }
+
+  // A number that is not money: whole numbers with thousands commas, others as held.
+  function formatPlain(number) {
+    if (Math.round(number) === number) {
+      return formatInteger(number);
+    }
+    var text = String(Math.round(number * 10000) / 10000);
+    var pieces = text.split(".");
+    var whole = pieces[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return pieces.length > 1 ? whole + "." + pieces[1] : whole;
+  }
+
+  function formatShareOfRepeats(number) {
+    return formatPlain(number) + " %";
+  }
+
+  function formatCssPercent(share) {
+    return (Math.round(share * 10000) / 100) + "%";
+  }
+
+  // ===========================================================================
+  // FIGURES. Every number of the screen is a "figure": its text, its unit, and
+  // the label and source that the results file gives it.
+  // ===========================================================================
+  function labelOf(holder) {
+    var label = read(holder, F.label);
+    return isText(label) ? label : null;
+  }
+
+  function sourceOf(holder) {
+    var source = read(holder, F.source);
+    return isText(source) ? source : null;
+  }
+
+  function figure(text, unit, holder, prefix) {
+    var label = labelOf(holder);
+    var source = sourceOf(holder);
+    var full = (prefix ? prefix + " " : "") + text + (unit ? " " + unit : "");
+    return {
+      figure: true,
+      computed: true,
+      text: text,
+      unit: unit || "",
+      full: full,
+      label: label,
+      source: source,
+      title: (label || "Label not given in the file") + ". Source: "
+        + (source || "not given in the file")
+    };
+  }
+
+  function hasOwn(holder, key) {
+    return isObject(holder) && Object.prototype.hasOwnProperty.call(holder, key);
+  }
+
+  function textOf(value) {
+    return isText(value) ? value : "";
+  }
+
+  // "12 days", "1 day": the unit follows the number, nothing else.
+  function unitOfDays(number) {
+    return number === 1 ? "day" : "days";
+  }
+
+  function notComputed(holder, reason) {
+    var source = sourceOf(holder);
+    return {
+      figure: true,
+      computed: false,
+      text: TEXT.notComputed,
+      unit: "",
+      full: TEXT.notComputed,
+      label: labelOf(holder),
+      source: source,
+      title: capital(TEXT.notComputed) + ": " + (reason || "the results file holds no value") + "."
+        + (source ? " Note in the file: " + source : "")
+    };
+  }
+
+  // The main value of a number of the files: the number itself; for a range,
+  // the figure computed from the most likely inputs (F.likely); for a count of
+  // traffic, its one value. Nothing stands in for a value that is not there.
+  function central(holder) {
+    if (isNumber(holder)) {
+      return holder;
+    }
+    var likely = read(holder, F.likely);
+    if (isNumber(likely)) {
+      return likely;
+    }
+    var value = read(holder, F.value);
+    return isNumber(value) ? value : null;
+  }
+
+  // The label and the source of a number: its own, or else those of the
+  // object it sits in (contracts/README.md, "How to read a number").
+  function cover(value, parent) {
+    var by = {};
+    by[F.label] = labelOf(value) !== null ? labelOf(value) : labelOf(parent);
+    by[F.source] = sourceOf(value) !== null ? sourceOf(value) : sourceOf(parent);
+    return by;
+  }
+
+  // The number that "parent" holds under "key", as a figure: its main value,
+  // with the label and the source that cover it.
+  function held(parent, key, unit, format, reason) {
+    var value = read(parent, key);
+    var by = cover(value, parent);
+    var main = central(value);
+    if (main === null) {
+      return notComputed(by, reason);
+    }
+    return markedAtMost(figure(atMostWords(parent, key) + (format || formatInteger)(main), unit, by), parent, key);
+  }
+
+  // The money figures of a state's totals, of a corridor and of an option
+  // that the engine marks as resting on an upper limit: the words "at most"
+  // stand before the number, as the engine's mark asks. Counts of vehicles,
+  // people and days are not marked: the upper limit prices, it does not count.
+  function isAtMost(parent, key) {
+    return read(parent, F.atMost) === true
+      && [F.lostTime, F.extraKm, F.detourPerDay, F.optionDetour].indexOf(key) !== -1;
+  }
+
+  function atMostWords(parent, key) {
+    return isAtMost(parent, key) ? TEXT.atMost + " " : "";
+  }
+
+  function markedAtMost(made, parent, key) {
+    if (isAtMost(parent, key)) {
+      made.at_most = true;
+      made.title = TEXT.atMostWhy + ". " + made.title;
+    }
+    return made;
+  }
+
+  // The same number as its range, low to high.
+  function heldRange(parent, key, unit, format, reason) {
+    var value = read(parent, key);
+    var by = cover(value, parent);
+    var low = read(value, F.low);
+    var high = read(value, F.high);
+    if (!isNumber(low) || !isNumber(high)) {
+      return notComputed(by, reason || "the results file holds no range for this number");
+    }
+    var show = format || formatInteger;
+    return markedAtMost(figure(atMostWords(parent, key) + show(low) + " to " + show(high), unit, by), parent, key);
+  }
+
+  function sentenceFigure(sentence, holder, reason) {
+    return isText(sentence) ? figure(sentence, "", holder) : notComputed(holder, reason);
+  }
+
+  // A value of an object that may carry no label (a field report of the
+  // results file does not). With a label it is a figure like every other
+  // number. Without one it is plain text, drawn the same way, beside a line
+  // that says the label is missing: the page gives no label of its own.
+  function valueOf(text, unit, holder) {
+    var made = figure(text, unit, holder);
+    if (made.label === null) {
+      made.figure = false;
+    }
+    return made;
+  }
+
+  // ===========================================================================
+  // CHOICES
+  // ===========================================================================
+  // The scenario the page opens with. When dimitar/publish.py was told one
+  // (--first <id>), it is the first id of the packed order. Otherwise it is
+  // the first scenario of the switch: past before present before future, then
+  // the scenarios without a story; inside a group the packed order. A pack
+  // without any story therefore opens with the first id of its order.
+  function firstScenario(model) {
+    var order = list(read(model, "order"));
+    if (order.length === 0) {
+      return null;
+    }
+    if (read(read(model, "packed"), F.packedFirstGiven) === true) {
+      return order[0];
+    }
+    var first = order[0];
+    var firstRank = pillarRank(model, first);
+    order.forEach(function (id) {
+      var rank = pillarRank(model, id);
+      if (rank < firstRank) {
+        first = id;
+        firstRank = rank;
+      }
+    });
+    return first;
+  }
+
+  function initial(model) {
+    return { scenario: firstScenario(model), date: null, option: null, check_first: null };
+  }
+
+  function copyChoices(choices) {
+    var answer = read(choices, "check_first");
+    var scenario = read(choices, "scenario");
+    var date = read(choices, "date");
+    var option = read(choices, "option");
+    var fit = read(choices, "map_fit");
+    var panel = read(choices, "panel");
+    var picked = read(choices, "picked");
+    var copy = {
+      scenario: scenario === undefined ? null : scenario,
+      date: date === undefined ? null : date,
+      option: option === undefined ? null : option,
+      check_first: isObject(answer) ? { section: answer.section, answer: answer.answer } : null
+    };
+    // The fit of the map is in the choices only after the user pressed its
+    // button. Without it the map opens on the affected part.
+    if (fit === V.fitWhole || fit === V.fitAffected) {
+      copy.map_fit = fit;
+    }
+    // The part of the page on show is in the choices only after the user
+    // pressed a tab. Without it the first part that the scenario has opens.
+    if (V.panels.indexOf(panel) !== -1) {
+      copy.panel = panel;
+    }
+    // The section that the user picked, in a list or on the map: it is marked
+    // on the map and in the list, and the map says what we know about it.
+    if (isText(picked)) {
+      copy.picked = picked;
+    }
+    return copy;
+  }
+
+  // Actions:
+  //   { type: "choose_scenario", id }
+  //   { type: "choose_date", id }
+  //   { type: "choose_option", id }
+  //   { type: "answer_check_first", section, answer: "open" | "closed" }
+  //   { type: "clear_check_first", section }      (section may be left out)
+  //   { type: "choose_map_fit", fit: "whole" | "affected" }
+  //   { type: "choose_panel", id: one of V.panels }
+  //   { type: "pick_section", id }        (the same id again takes the pick back)
+  // One answer is kept at a time: the results file prepares one result per
+  // crossing, not one per combination of crossings.
+  function reduce(choices, action) {
+    var next = copyChoices(choices);
+    var type = read(action, "type");
+    if (type === "choose_scenario") {
+      if (next.scenario !== action.id) {
+        next.scenario = action.id;
+        next.date = null;
+        next.option = null;
+        next.check_first = null;
+        delete next.map_fit;
+        delete next.panel;
+        delete next.picked;
+      }
+    } else if (type === "pick_section") {
+      if (isText(action.id) && next.picked !== action.id) {
+        next.picked = action.id;
+      } else {
+        delete next.picked;
+      }
+    } else if (type === "choose_panel") {
+      if (V.panels.indexOf(action.id) !== -1) {
+        next.panel = action.id;
+      }
+    } else if (type === "choose_map_fit") {
+      if (action.fit === V.fitWhole || action.fit === V.fitAffected) {
+        next.map_fit = action.fit;
+      }
+    } else if (type === "choose_date") {
+      if (next.date !== action.id) {
+        next.date = action.id;
+        next.check_first = null;
+        delete next.picked;
+      }
+    } else if (type === "choose_option") {
+      next.option = action.id;
+    } else if (type === "answer_check_first") {
+      if (action.answer === "open" || action.answer === "closed") {
+        next.check_first = { section: action.section, answer: action.answer };
+      }
+    } else if (type === "clear_check_first") {
+      if (action.section === undefined || action.section === null
+          || (next.check_first !== null && next.check_first.section === action.section)) {
+        next.check_first = null;
+      }
+    }
+    return next;
+  }
+
+  // ===========================================================================
+  // PICKING FROM THE RESULTS FILE
+  // ===========================================================================
+  function datesOf(results) {
+    var dates = list(read(read(results, F.scenario), F.scenarioDates)).map(function (entry) {
+      if (isObject(entry)) {
+        var id = read(entry, F.dateId);
+        var label = read(entry, F.dateLabel);
+        var state = read(entry, F.dateState);
+        return { id: id, label: isText(label) ? label : String(id), state: state === undefined ? null : state };
+      }
+      return { id: entry, label: String(entry), state: null };
+    });
+    return dates;
+  }
+
+  // A state is found by its id, never by its position in the file.
+  function stateById(results, id) {
+    if (id === undefined || id === null) {
+      return null;
+    }
+    var states = list(read(results, F.states));
+    for (var i = 0; i < states.length; i += 1) {
+      if (read(states[i], F.stateId) === id) {
+        return states[i];
+      }
+    }
+    return null;
+  }
+
+  // The option rows of a block for one date: a list with at least one row, or
+  // null when the file holds none (the options are then "not computed").
+  function optionsOf(block, dateId) {
+    var rows = perDate(block, dateId);
+    return (Array.isArray(rows) && rows.length > 0) ? rows.filter(isObject) : null;
+  }
+
+  // The entries of a list by their id.
+  function byIdOf(entries, idKey) {
+    var found = {};
+    list(entries).forEach(function (entry) {
+      var id = read(entry, idKey);
+      if (id !== undefined && id !== null) {
+        found[id] = entry;
+      }
+    });
+    return found;
+  }
+
+  // What is on show: the state of the date with the options of the date, or
+  // the prepared state and options of the answer to "check first".
+  //   state, totals, name   the state on show, its totals and its name
+  //   sections              its sections; under an answer, the sections of the
+  //                         date's own state with those of the answer's state
+  //                         laid over them by id
+  //   baseSections          the sections of the date's own state
+  //   places                the places of the date's own state (for the names)
+  //   options               the option rows on show, or null ("not computed")
+  //   baseOptions           the option rows of the date
+  //   checks                the "check first" entries of the date, as sorted by the engine
+  //   answered, answer      the entry that was answered and the answer, or null
+  function shownResult(results, date, answer) {
+    var dateId = date !== null ? date.id : null;
+    var baseState = date !== null ? stateById(results, date.state) : null;
+    var baseSections = list(read(baseState, F.stateSections)).filter(isObject);
+    var baseOptions = optionsOf(read(results, F.options), dateId);
+    var checks = (perDate(read(results, F.checkFirst), dateId) || []).filter(isObject);
+    var answered = null;
+    if (answer !== null) {
+      for (var i = 0; i < checks.length; i += 1) {
+        if (read(checks[i], F.checkSection) === answer.section) {
+          answered = checks[i];
+          break;
+        }
+      }
+    }
+    var shown = {
+      state: baseState,
+      totals: read(baseState, F.stateTotals),
+      name: read(baseState, F.stateName),
+      sections: baseSections,
+      baseSections: baseSections,
+      places: list(read(baseState, F.statePlaces)).filter(isObject),
+      options: baseOptions,
+      baseOptions: baseOptions,
+      checks: checks,
+      answered: null,
+      answer: null
+    };
+    if (answered === null) {
+      return shown;
+    }
+    var branch = read(answered, answer.answer === "open" ? F.checkIfOpen : F.checkIfClosed);
+    var branchState = stateById(results, read(branch, F.branchState));
+    // The totals of the answer: those of its state, found by id; where the
+    // file does not hold that state, the copy that the entry itself carries.
+    var totals = read(branchState, F.stateTotals);
+    var over = byIdOf(read(branchState, F.stateSections), F.sectionId);
+    shown.state = branchState;
+    shown.totals = isObject(totals) ? totals : read(branch, F.branchTotals);
+    shown.name = read(branchState, F.stateName);
+    shown.sections = baseSections.map(function (entry) {
+      var id = read(entry, F.sectionId);
+      // The answer's entry holds only what the answer changes (id, status,
+      // evidence): it is laid over the date's own entry, which keeps the
+      // name, the bridge and the rest of the section's description.
+      return hasOwn(over, id) ? Object.assign({}, entry, over[id]) : entry;
+    });
+    shown.options = optionsOf(read(branch, F.branchOptions), dateId);
+    shown.answered = answered;
+    shown.answer = answer.answer;
+    return shown;
+  }
+
+  // The option rows in the order of the engine's rank. The page ranks
+  // nothing: rows without a rank keep the order of the file, and the screen
+  // then claims no order.
+  function inOrder(options) {
+    var ranked = options.length > 0 && options.every(function (option) {
+      return isNumber(read(option, F.optionRank));
+    });
+    if (!ranked) {
+      return { rows: options.slice(), ranked: false };
+    }
+    var withIndex = options.map(function (option, index) { return { option: option, index: index }; });
+    withIndex.sort(function (a, b) {
+      var first = read(a.option, F.optionRank);
+      var second = read(b.option, F.optionRank);
+      return first === second ? a.index - b.index : (first < second ? -1 : 1);
+    });
+    return { rows: withIndex.map(function (item) { return item.option; }), ranked: true };
+  }
+
+  // ===========================================================================
+  // THE PARTS OF THE SCREEN
+  // ===========================================================================
+  // The banner always says what kind of scenario this is. The kind is read
+  // without regard to capitals and spaces around it. A kind that the file does
+  // not give, or gives as another word, is said to be "not computed": the page
+  // never guesses whether a scenario is real or hypothetical.
+  function buildBanner(results) {
+    var scenario = read(results, F.scenario);
+    var held = read(scenario, F.scenarioKind);
+    var kind = isText(held) ? held.trim().toLowerCase() : "";
+    var banner = read(scenario, F.scenarioBanner);
+    var hypothetical = kind === V.kindHypothetical;
+    var real = kind === V.kindReal;
+    var kindText = hypothetical ? TEXT.hypothetical : (real ? TEXT.real : TEXT.kindUnknown);
+    var text = isText(banner) ? banner : kindText;
+    if (text.toLowerCase().indexOf(kindText.toLowerCase()) === -1) {
+      text = kindText + ((hypothetical || real) ? ": " : ". ") + text;
+    }
+    return {
+      kind: hypothetical ? "hypothetical" : (real ? "real" : "unknown"),
+      kind_text: kindText,
+      text: text,
+      hypothetical: hypothetical,
+      name: isText(read(scenario, F.scenarioName)) ? read(scenario, F.scenarioName) : ""
+    };
+  }
+
+  // The notice of test data: one short plain sentence. The long note that a
+  // test file carries about itself is for the people who read the file; it is
+  // not put on the screen.
+  function buildNotice(results) {
+    var on = read(results, F.fixture) === true;
+    return {
+      on: on,
+      heading: on ? TEXT.testData : "",
+      text: on ? TEXT.testDataSentence : ""
+    };
+  }
+
+  // The "story" of a scenario: the block of its map file, or, where the map
+  // file has none, the block that the test data add for it.
+  function storyOf(model, id) {
+    var own = read(read(read(model, "maps"), id), F.mapStory);
+    if (isObject(own)) {
+      return { story: own, testData: false };
+    }
+    var added = read(read(model, "stories"), id);
+    if (isObject(added)) {
+      return { story: added, testData: true };
+    }
+    return { story: null, testData: false };
+  }
+
+  function pillarOf(story) {
+    var held = read(story, F.storyPillar);
+    var word = isText(held) ? held.trim().toLowerCase() : "";
+    return V.pillars.indexOf(word) !== -1 ? word : null;
+  }
+
+  // The place of a scenario in the order of the demo: 0 past, 1 present,
+  // 2 future, 3 for a scenario without a pillar.
+  function pillarRank(model, id) {
+    var pillar = pillarOf(storyOf(model, id).story);
+    return pillar === null ? V.pillars.length : V.pillars.indexOf(pillar);
+  }
+
+  function buildStory(found) {
+    var story = found.story;
+    if (!isObject(story)) {
+      return {
+        on: false, pillar: null, pillar_text: "", heading: "", moment: "", question: "",
+        text: [], facts: [], test_data: false, test_data_text: ""
+      };
+    }
+    var pillar = pillarOf(story);
+    var pillarText = pillar !== null ? V.pillarText[pillar] : "";
+    var moment = textOf(read(story, F.storyMoment));
+    return {
+      on: true,
+      pillar: pillar,
+      pillar_text: pillarText,
+      heading: [pillarText, moment].filter(isText).join(". "),
+      moment: moment,
+      question: textOf(read(story, F.storyQuestion)),
+      text: list(read(story, F.storyText)).filter(isText),
+      facts: list(read(story, F.storyFacts)).filter(function (fact) {
+        return isText(read(fact, F.factText));
+      }).map(function (fact) {
+        return figure(read(fact, F.factText), "", fact);
+      }),
+      test_data: found.testData,
+      test_data_text: found.testData ? TEXT.storyTestData : ""
+    };
+  }
+
+  // The scenario switch: past, present, future, then the scenarios without a
+  // story, each group in the packed order. No scenario is named in this code:
+  // the pillar is the word that the story of the scenario holds.
+  function buildScenarios(model, chosenId) {
+    var items = list(read(model, "order")).map(function (id, index) {
+      var results = read(read(model, "results"), id);
+      var calculated = isObject(results);
+      var scenario = calculated ? read(results, F.scenario)
+        : read(read(read(model, "folders"), id), F.folderScenario);
+      var name = read(scenario, F.scenarioName);
+      var pillar = pillarOf(storyOf(model, id).story);
+      return {
+        index: index,
+        rank: pillar === null ? V.pillars.length : V.pillars.indexOf(pillar),
+        item: {
+          id: id,
+          name: isText(name) ? name : String(id),
+          pillar: pillar,
+          pillar_text: pillar !== null ? V.pillarText[pillar] : "",
+          test_data: read(calculated ? results : scenario, F.fixture) === true,
+          calculated: calculated,
+          chosen: id === chosenId,
+          action: { type: "choose_scenario", id: id }
+        }
+      };
+    });
+    items.sort(function (a, b) {
+      return a.rank !== b.rank ? a.rank - b.rank : a.index - b.index;
+    });
+    return items.map(function (entry) { return entry.item; });
+  }
+
+  // The label of a date in two lines, for the timeline under the map: the
+  // words before a bracket and the words inside it ("19 Feb 2026 (Sentinel-1,
+  // 16:07 UTC)"). A label without a bracket is one line. Nothing is added to
+  // the label of the file and nothing of it is left out.
+  function twoLines(label) {
+    var text = isText(label) ? label : "";
+    var open = text.indexOf(" (");
+    if (open > 0 && text.charAt(text.length - 1) === ")") {
+      return { main: text.slice(0, open), sub: text.slice(open + 2, -1) };
+    }
+    return { main: text, sub: "" };
+  }
+
+  function buildDates(dates, chosenId) {
+    return {
+      show: dates.length > 1,
+      name: TEXT.datesName,
+      items: dates.map(function (date) {
+        var lines = twoLines(date.label);
+        return {
+          id: date.id,
+          label: date.label,
+          main: lines.main,
+          sub: lines.sub,
+          chosen: date.id === chosenId,
+          action: { type: "choose_date", id: date.id }
+        };
+      })
+    };
+  }
+
+  // The detour cost per day of every date of the scenario, side by side: one
+  // row per date, with a bar. Each number is read from the totals of that
+  // date's own state, as the lead number of that date is; the bar is that
+  // number against the largest of the dates (the same scaling as the bars of
+  // the options: the one scaling of numbers on the page). A press on a row
+  // chooses its date. A scenario with one date, or without a results file,
+  // has no such strip.
+  function buildStrip(results, dates, chosenId, calculated) {
+    var numbers = [];
+    var rows = dates.map(function (date) {
+      var totals = read(stateById(results, date.state), F.stateTotals);
+      numbers.push(central(read(totals, F.detourPerDay)));
+      return {
+        id: date.id,
+        main: twoLines(date.label).main,
+        label: date.label,
+        chosen: date.id === chosenId,
+        value: held(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger),
+        action: { type: "choose_date", id: date.id }
+      };
+    });
+    var largest = null;
+    numbers.forEach(function (number) {
+      if (isNumber(number) && (largest === null || number > largest)) { largest = number; }
+    });
+    rows.forEach(function (row, index) {
+      row.share = shareOf(numbers[index], largest !== null && largest > 0 ? largest : null);
+      row.width = row.share === null ? "0%" : formatCssPercent(row.share);
+    });
+    return {
+      show: calculated && rows.length > 1 && numbers.some(isNumber),
+      name: TEXT.stripName,
+      heading: TEXT.stripHeading,
+      note: TEXT.stripNote,
+      rows: rows
+    };
+  }
+
+  // The lead number (requirement C6): the people cut off lead when there are
+  // any; otherwise the detour cost per day leads. Choosing which number
+  // stands first is not arithmetic: both numbers are the engine's.
+  // "why" is given only for a scenario whose calculation has not run: the
+  // reason that every figure of the lead then carries.
+  function buildLead(shown, dateLabel, why) {
+    var totals = shown.totals;
+    var people = read(totals, F.peopleCutOff);
+    var peopleLead = isNumber(people) && people > 0;
+    var value = peopleLead
+      ? held(totals, F.peopleCutOff, TEXT.unitPeople, formatPlain, why)
+      : held(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger, why);
+    // A count has no range; the detour cost has one.
+    var range = peopleLead ? null : heldRange(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger, why);
+    var stateName = shown.name;
+    var pieces = [];
+    if (dateLabel) { pieces.push(dateLabel + "."); }
+    if (!isText(stateName)) {
+      pieces.push(capital(TEXT.notComputed) + ".");
+    } else if (stateName !== dateLabel && stateName.length <= STATE_NAME_LONGEST) {
+      pieces.push(stateName + ".");
+    }
+    var rangeText = "";
+    if (range !== null) {
+      rangeText = range.computed ? TEXT.lowToHigh + ": " + range.full : TEXT.rangeWord + ": " + TEXT.notComputed;
+    }
+    return {
+      kind: peopleLead ? "people" : "cost",
+      heading: peopleLead ? TEXT.leadHeadingPeople : TEXT.leadHeading,
+      meaning: peopleLead ? TEXT.leadMeaningPeople : TEXT.leadMeaningCost,
+      scope: TEXT.scopeShort,
+      calculated: true,
+      no_calculation_text: "",
+      value: value,
+      // In plain sight, not only as hover text: what "at most" means, and how
+      // we know the number (its label of the five, and its source).
+      at_most_note: value.at_most === true ? TEXT.atMostPlain : "",
+      how_known: value.computed === true
+        ? TEXT.howKnown + " " + (value.label || TEXT.labelNotGiven) + ". " + TEXT.sourceWord + " " + (value.source || TEXT.sourceNotGiven) + "."
+        : "",
+      unit: peopleLead ? TEXT.unitPeople : TEXT.unitPerDay,
+      sentence: pieces.join(" "),
+      range: range,
+      range_text: rangeText
+    };
+  }
+
+  // The second numbers, beside the lead number: the headline numbers of
+  // requirement C6 that do not lead. None of them is added to another.
+  function buildSecond(shown, leadKind, why) {
+    var totals = shown.totals;
+    var items = {
+      people: {
+        id: "people", name: TEXT.namePeople, note: "", label: TEXT.shortPeople, hint: TEXT.namePeople,
+        value: held(totals, F.peopleCutOff, TEXT.unitPeople, formatPlain, why),
+        range: null
+      },
+      no_route: {
+        id: "no_route", name: TEXT.nameNoRoute, note: "", label: TEXT.shortNoRoute, hint: TEXT.nameNoRoute,
+        value: held(totals, F.noRoutePerDay, TEXT.unitVehiclesPerDay, formatPlain, why),
+        range: null
+      },
+      exposed: {
+        id: "exposed", name: TEXT.nameExposed, note: TEXT.exposedNote, label: TEXT.shortExposed,
+        hint: TEXT.nameExposed + ". " + TEXT.exposedNote,
+        value: held(totals, F.exposedPerDay, TEXT.unitPerDay, formatInteger, why),
+        range: null
+      },
+      detour: {
+        id: "detour", range_name: TEXT.lowToHigh, name: TEXT.nameDetour, note: "", label: TEXT.shortDetour, hint: TEXT.nameDetour,
+        value: held(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger, why),
+        range: heldRange(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger, why)
+      },
+      minutes: {
+        id: "minutes", name: TEXT.nameMinutes, note: "", label: TEXT.shortMinutes, hint: TEXT.nameMinutes,
+        value: held(totals, F.mainCorridorMinutes, TEXT.unitMinutes, formatPlain, why || TEXT.whyNoMinutes),
+        range: null
+      }
+    };
+    var order = leadKind === "people"
+      ? ["no_route", "exposed", "detour", "minutes"]
+      : ["people", "no_route", "exposed", "minutes"];
+    return order.map(function (id) { return items[id]; });
+  }
+
+  // "names" are the names of the sections of the date, by id. "testData" is
+  // true when the results file is test data: the sentence then does not call
+  // its numbers a result of the calculation.
+  function buildCaseLine(shown, names, testData) {
+    // The name of the state on show; a name that is a listing of every
+    // section (see STATE_NAME_LONGEST) is left out.
+    var about = capital(TEXT.notComputed) + ".";
+    if (isText(shown.name)) {
+      about = shown.name.length <= STATE_NAME_LONGEST ? shown.name + "." : "";
+    }
+    if (shown.answered === null) {
+      var unclear = shown.sections.some(function (entry) {
+        return read(entry, F.sectionStatus) === V.statusUnclear;
+      });
+      return {
+        answered: false,
+        text: ("On show: " + about + (unclear ? TEXT.unclearCounted : "")).replace(/ {2,}/g, " ")
+      };
+    }
+    var section = read(shown.answered, F.checkSection);
+    return {
+      answered: true,
+      text: ("On show: your answer, '" + (isText(names[section]) ? names[section] : String(section))
+        + "' " + (shown.answer === "open" ? "confirmed open" : "confirmed closed") + ". " + about
+        + (testData ? TEXT.caseAnsweredTestData : TEXT.caseAnswered)).replace(/ {2,}/g, " ")
+    };
+  }
+
+  // The widths of the bars: the one scaling of numbers on the page. A number
+  // is divided by the largest such number among the rows on show.
+  function largestOf(options, pick) {
+    var largest = null;
+    options.forEach(function (option) {
+      pick(option).forEach(function (value) {
+        if (isNumber(value) && (largest === null || value > largest)) {
+          largest = value;
+        }
+      });
+    });
+    return (largest !== null && largest > 0) ? largest : null;
+  }
+
+  function shareOf(value, scale) {
+    return (isNumber(value) && scale !== null) ? value / scale : null;
+  }
+
+  // How many days an option lasts: the engine's own number, never a sum made here.
+  function periodOfOption(option) {
+    var days = read(option, F.optionDays);
+    var by = cover(null, option);
+    return isNumber(days)
+      ? figure(formatPlain(days), unitOfDays(days), by, "over")
+      : notComputed(by, "the results file does not say how many days the option lasts");
+  }
+
+  // Requirement O3: in how many repeats this option ranks ahead of each other one.
+  function buildSureness(option, names, reason) {
+    var shares = read(option, F.ranksAhead);
+    var by = cover(null, option);
+    var why = reason || "the results file does not say in how many repeats this option ranks ahead of another";
+    var ids = isObject(shares) ? Object.keys(shares) : [];
+    if (ids.length === 0) {
+      return [notComputed(by, why)];
+    }
+    return ids.map(function (otherId) {
+      var share = shares[otherId];
+      return isNumber(share)
+        ? figure("Ranks ahead of '" + (isText(names[otherId]) ? names[otherId] : otherId) + "' in "
+          + formatShareOfRepeats(share) + " of the repeats.", "", by)
+        : notComputed(by, why);
+    });
+  }
+
+  // The steps of an option of a results file: the name of the step, its days,
+  // and the name of the state of that step (found by its id).
+  function stepsOfOption(option, results) {
+    return list(read(option, F.optionSteps)).filter(isObject).map(function (step) {
+      var days = read(step, F.optionStepDays);
+      var by = cover(step, option);
+      var stateName = read(stateById(results, read(step, F.optionStepState)), F.stateName);
+      return {
+        name: textOf(read(step, F.optionStepName)),
+        days_name: TEXT.stepLasts,
+        days: isNumber(days)
+          ? figure(formatPlain(days), unitOfDays(days), by)
+          : notComputed(by, "the results file holds no number of days for this step"),
+        sets_text: isText(stateName) ? TEXT.stepState + stateName + "." : "",
+          // A long list of roads is folded behind this line; a short one is shown.
+          sets_heading: TEXT.planRoads,
+          sets_folded: isText(stateName) && stateName.length > STATE_NAME_LONGEST,
+        note: ""
+      };
+    });
+  }
+
+  // "about" holds: scale (the largest detour cost), noRouteScale (the largest
+  // number of vehicle-days with no route), chosenId, names (of the options, by
+  // id), computed, ranked, results.
+  function buildOptionRow(option, index, about) {
+    var id = read(option, F.optionId);
+    var name = read(option, F.optionName);
+    var computed = about.computed;
+    var reason = computed ? null : "the results file holds no options for this answer";
+    var blank = computed ? option : null;
+    var by = cover(null, blank);
+    var detour = read(blank, F.optionDetour);
+    var low = read(detour, F.low);
+    var high = read(detour, F.high);
+    var fromShare = shareOf(low, about.scale);
+    var toShare = shareOf(high, about.scale);
+    var hasLine = fromShare !== null && toShare !== null;
+    var noRoute = read(blank, F.optionNoRoute);
+    var noRouteShare = shareOf(central(noRoute), about.noRouteScale);
+    var rank = read(blank, F.optionRank);
+    var avoided = read(blank, F.avoided);
+    var plan = stepsOfOption(option, about.results);
+    return {
+      id: id,
+      name: isText(name) ? name : String(id),
+      chosen: id === about.chosenId,
+      // The first row of the engine's order.
+      first: computed && about.ranked && index === 0,
+      rank: (about.ranked && isNumber(rank)) ? figure(formatPlain(rank), "", by) : null,
+      computed: computed && central(detour) !== null,
+      // An option of a results file can be chosen; the chosen one is open and
+      // shows the lines of its result.
+      selectable: true,
+      expanded: id === about.chosenId,
+      result_lines: true,
+      action: { type: "choose_option", id: id },
+      steps: plan.map(function (step) { return step.name; }).filter(isText),
+      plan: plan,
+      unit: TEXT.unitEur,
+      period: computed ? periodOfOption(option) : null,
+      // The three numbers that stand beside the detour cost. They are counted
+      // over the days of the option by the engine and are never added in.
+      no_route: {
+        id: NO_ROUTE_BAR.id,
+        name: TEXT.optionNoRoute,
+        css_class: NO_ROUTE_BAR.cssClass,
+        colour_token: NO_ROUTE_BAR.token,
+        value: held(blank, F.optionNoRoute, TEXT.unitVehicleDays, formatPlain, reason),
+        share: noRouteShare,
+        width: noRouteShare === null ? "0%" : formatCssPercent(noRouteShare)
+      },
+      cut_off: {
+        id: "cut_off",
+        name: TEXT.optionCutOff,
+        value: held(blank, F.optionCutOff, TEXT.unitPersonDays, formatPlain, reason)
+      },
+      exposed: {
+        id: "exposed",
+        name: TEXT.optionExposed,
+        value: held(blank, F.optionExposed, TEXT.unitEur, formatInteger, reason)
+      },
+      // The detour cost and its two parts.
+      total_name: TEXT.optionDetour,
+      total: held(blank, F.optionDetour, TEXT.unitEur, formatInteger, reason),
+      range: heldRange(blank, F.optionDetour, TEXT.unitEur, formatInteger, reason),
+      parts: PARTS.map(function (part) {
+        var share = shareOf(central(read(blank, part.field)), about.scale);
+        return {
+          id: part.id,
+          name: part.name,
+          css_class: part.cssClass,
+          colour_token: part.token,
+          value: held(blank, part.field, TEXT.unitEur, formatInteger, reason),
+          share: share,
+          width: share === null ? "0%" : formatCssPercent(share)
+        };
+      }),
+      range_line: {
+        computed: hasLine,
+        from_share: hasLine ? fromShare : null,
+        to_share: hasLine ? toShare : null,
+        left: hasLine ? formatCssPercent(fromShare) : "0%",
+        width: hasLine ? formatCssPercent(toShare - fromShare) : "0%",
+        text: hasLine ? formatInteger(low) + " to " + formatInteger(high) + " " + TEXT.unitEur : TEXT.notComputed
+      },
+      sureness: buildSureness(blank, about.names, reason),
+      avoided: isObject(avoided)
+        ? heldRange(blank, F.avoided, TEXT.unitPerDay, formatInteger, reason)
+        : notComputed(by, reason || "the results file does not say what this option avoids per day"),
+      pays_for_itself: sentenceFigure(read(blank, F.paysForItself), by,
+        reason || "the results file holds no such sentence for this option")
+    };
+  }
+
+  function optionsLegend() {
+    return [{ id: NO_ROUTE_BAR.id, name: TEXT.legendNoRoute, css_class: NO_ROUTE_BAR.cssClass, colour_token: NO_ROUTE_BAR.token }]
+      .concat(PARTS.map(function (part) {
+        return { id: part.id, name: part.name, css_class: part.cssClass, colour_token: part.token };
+      }));
+  }
+
+  function buildOptions(shown, chosenOptionId, results) {
+    var computed = Array.isArray(shown.options);
+    // Without options for what is on show (an answer to "check first" whose
+    // result holds none), the rows keep their names in the order they had
+    // before the answer, so that nothing moves and the same option stays
+    // chosen. The heading then claims no order: no number is on show.
+    var ordered = inOrder(computed ? shown.options : list(shown.baseOptions));
+    var source = ordered.rows;
+    var names = {};
+    source.forEach(function (option) {
+      names[read(option, F.optionId)] = read(option, F.optionName);
+    });
+    var ids = source.map(function (option) { return read(option, F.optionId); });
+    var about = {
+      computed: computed,
+      ranked: ordered.ranked,
+      results: results,
+      names: names,
+      chosenId: ids.indexOf(chosenOptionId) !== -1 ? chosenOptionId : (ids.length > 0 ? ids[0] : null),
+      // The largest detour cost among the rows (its high end, where the file
+      // holds one) and the largest number of vehicle-days with no route.
+      scale: computed ? largestOf(source, function (option) {
+        var detour = read(option, F.optionDetour);
+        return [central(detour), read(detour, F.high)];
+      }) : null,
+      noRouteScale: computed ? largestOf(source, function (option) {
+        return [central(read(option, F.optionNoRoute))];
+      }) : null
+    };
+    var rows = source.map(function (option, index) {
+      return buildOptionRow(option, index, about);
+    });
+    var note = "";
+    if (!computed) {
+      note = shown.answered !== null ? TEXT.optionsNoneForAnswer : TEXT.optionsNone;
+    } else if (!ordered.ranked) {
+      note = TEXT.optionsNoRank;
+    }
+    return {
+      heading: (computed && ordered.ranked) ? TEXT.optionsHeading : TEXT.optionsHeadingNoOrder,
+      computed: computed,
+      ranked: computed && ordered.ranked,
+      calculated: true,
+      note: note,
+      chosen: about.chosenId,
+      scale_note: (computed && rows.length > 0) ? TEXT.optionsScale : "",
+      legend: (computed && rows.length > 0) ? optionsLegend() : [],
+      rows: rows
+    };
+  }
+
+  // The answer in one line, at the top of the first screen: the option that
+  // the engine ranks first and, beside it, the one ranked second, each with
+  // the detour cost that the engine gives it over its own days. Nothing is
+  // computed or compared here: the order is the engine's rank, and the
+  // numbers are the rows of the options. Without ranked options there is no
+  // answer line, and the page claims none.
+  function buildAnswerLine(options, folderOnly) {
+    var none = { show: false, heading: TEXT.answerHeading };
+    if (folderOnly || !options.computed || !options.ranked || options.rows.length === 0) {
+      return none;
+    }
+    var best = options.rows[0];
+    if (!best.computed) {
+      return none;
+    }
+    var next = options.rows.length > 1 && options.rows[1].computed ? options.rows[1] : null;
+    return {
+      show: true,
+      heading: TEXT.answerHeading,
+      best_label: TEXT.answerBest,
+      no_route_name: TEXT.optionNoRoute,
+      best: { name: best.name, cost: best.total, period: best.period, no_route: best.no_route.value },
+      next_label: TEXT.answerNext,
+      next: next === null ? null : { name: next.name, cost: next.total, period: next.period, no_route: next.no_route.value },
+      note: TEXT.answerNote,
+      action: { type: "choose_panel", id: "options" },
+      action_text: TEXT.answerMore
+    };
+  }
+
+  // --- a scenario folder without a results file --------------------------------
+  // The files of the folder in the form that the builders of the results file
+  // read: the block "scenario" (name, kind, banner, dates, sources, notes) has
+  // the same field names in both. Nothing else is taken over: a folder holds
+  // no state, no cost and no "check first".
+  function folderAsResults(folder) {
+    var scenario = read(folder, F.folderScenario);
+    var stand = {};
+    stand[F.scenario] = isObject(scenario) ? scenario : {};
+    stand[F.fixture] = read(scenario, F.fixture);
+    return stand;
+  }
+
+  // The road status of a step, in words and without a number: the statuses
+  // that the step names. A step that names none gets no such line.
+  function setsText(step) {
+    var set = read(step, F.stepSet);
+    var statuses = [];
+    Object.keys(isObject(set) ? set : {}).forEach(function (id) {
+      if (isText(set[id]) && statuses.indexOf(set[id]) === -1) {
+        statuses.push(set[id]);
+      }
+    });
+    return statuses.length > 0 ? TEXT.stepStatus + statuses.join(" and ") + "." : "";
+  }
+
+  // The options of options.json, as the file gives them: the steps in order,
+  // each with its days. The days of the steps are NOT added up, and no option
+  // has a total, a bar or a rank: those are results of the calculation.
+  function buildFolderOptions(options) {
+    var why = TEXT.whyNoCalculation;
+    var rows = list(options).filter(isObject).map(function (option) {
+      var id = read(option, F.planId);
+      var name = read(option, F.planName);
+      var plan = list(read(option, F.planSteps)).filter(isObject).map(function (step) {
+        var days = read(step, F.stepDays);
+        // Days that are there but are not a plain number (a text, an object)
+        // are not read, and the page says so instead of "holds no number".
+        var unreadable = days !== undefined && days !== null && !isNumber(days);
+        return {
+          name: textOf(read(step, F.stepName)),
+          days_name: TEXT.stepLasts,
+          days: isNumber(days)
+            ? figure(formatPlain(days), unitOfDays(days), step)
+            : notComputed(step, unreadable
+              ? "the number of days is not in a form the page reads"
+              : "the scenario folder holds no number of days for this step"),
+          sets_text: setsText(step),
+          sets_heading: TEXT.planRoads,
+          sets_folded: setsText(step).length > STATE_NAME_LONGEST,
+          // A step without days gets one fixed sentence of the page. The text
+          // that the file gives as its source is the working note of the data
+          // build: it stays under the pointer (days.title) and is not printed.
+          note: isNumber(days) ? "" : (unreadable ? TEXT.stepDaysUnreadable : TEXT.stepNoDays)
+        };
+      });
+      return {
+        id: id,
+        name: isText(name) ? name : String(id),
+        chosen: false,
+        first: false,
+        rank: null,
+        computed: false,
+        selectable: false,
+        expanded: true,
+        result_lines: false,
+        action: { type: "choose_option", id: id },
+        steps: plan.map(function (step) { return step.name; }).filter(isText),
+        plan: plan,
+        unit: "",
+        period: null,
+        no_route: {
+          id: NO_ROUTE_BAR.id, name: TEXT.optionNoRoute, css_class: NO_ROUTE_BAR.cssClass,
+          colour_token: NO_ROUTE_BAR.token, value: notComputed(null, why), share: null, width: "0%"
+        },
+        cut_off: { id: "cut_off", name: TEXT.optionCutOff, value: notComputed(null, why) },
+        exposed: { id: "exposed", name: TEXT.optionExposed, value: notComputed(null, why) },
+        total_name: TEXT.optionDetour,
+        total: notComputed(null, why),
+        range: notComputed(null, why),
+        parts: PARTS.map(function (part) {
+          return {
+            id: part.id, name: part.name, css_class: part.cssClass, colour_token: part.token,
+            value: notComputed(null, why), share: null, width: "0%"
+          };
+        }),
+        range_line: { computed: false, from_share: null, to_share: null, left: "0%", width: "0%", text: TEXT.notComputed },
+        sureness: [notComputed(null, why)],
+        avoided: notComputed(null, why),
+        pays_for_itself: notComputed(null, why)
+      };
+    });
+    return {
+      heading: TEXT.optionsHeadingNoOrder,
+      computed: false,
+      ranked: false,
+      calculated: false,
+      note: rows.length > 0 ? TEXT.optionsNotCalculated : TEXT.optionsNoneInFolder,
+      chosen: null,
+      scale_note: "",
+      legend: [],
+      rows: rows
+    };
+  }
+
+  // The records of a scenario folder: those of records.json (they hold on every
+  // date, or name their dates themselves), then those that scenario.json keeps
+  // in its list of records that hold on some dates only. A record of the
+  // second list whose id is already in the first is left out.
+  function recordsOfFolder(folder) {
+    var found = list(read(folder, F.folderRecords)).filter(isObject);
+    var ids = found.map(function (record) { return read(record, F.recordId); });
+    list(read(read(folder, F.folderScenario), F.scenarioRecordsSomeDates)).filter(isObject).forEach(function (record) {
+      var id = read(record, F.recordId);
+      if (id === undefined || id === null || ids.indexOf(id) === -1) {
+        found.push(record);
+        ids.push(id);
+      }
+    });
+    return found;
+  }
+
+  // The entries of the dates of scenario.json, by date id, as the file has them.
+  function dateEntriesOf(results) {
+    var entries = {};
+    list(read(read(results, F.scenario), F.scenarioDates)).forEach(function (entry) {
+      if (isObject(entry)) {
+        entries[read(entry, F.dateId)] = entry;
+      }
+    });
+    return entries;
+  }
+
+  // Does a record hold on a date? Where the date itself lists the records that
+  // hold on it, that list decides. Otherwise the record's own list of dates
+  // decides, and a record without such a list (the agreed form of
+  // records.json) holds on every date.
+  function holdsOn(record, dateId, dateEntries) {
+    var named = read(read(dateEntries, dateId), F.dateRecordsThatHold);
+    if (Array.isArray(named)) {
+      return named.indexOf(read(record, F.recordId)) !== -1;
+    }
+    var on = read(record, F.recordHoldsOn);
+    return Array.isArray(on) ? on.indexOf(dateId) !== -1 : true;
+  }
+
+  // The status of a record, read without regard to capitals and spaces around it.
+  function statusOfRecord(record) {
+    var held = read(record, F.recordStatus);
+    return isText(held) ? held.trim().toLowerCase() : held;
+  }
+
+  function recordFromText(record) {
+    return V.recordFrom[read(record, F.recordKind)] || V.recordFromOther;
+  }
+
+  // The ids that a date lists under one of its keys, as one line of text
+  // without a count; "" when the date lists none.
+  function idsLine(entry, key, words) {
+    var ids = list(read(entry, key)).filter(isText);
+    return ids.length > 0 ? words + ids.join("; ") + "." : "";
+  }
+
+  // "closed_until_temporary_crossing" -> "Closed until temporary crossing".
+  function wordsOfKey(key) {
+    return capital(String(key).replace(/_/g, " "));
+  }
+
+  // The records of records.json as cards: what the file says and no more.
+  function buildRecords(records, dates, dateId, map, dateEntries) {
+    var lines = read(map, F.mapSections);
+    var cards = list(records).filter(isObject).map(function (record) {
+      var id = read(record, F.recordId);
+      var section = read(record, F.recordSection);
+      var what = read(record, F.recordWhat);
+      var kind = read(record, F.recordKind);
+      var status = statusOfRecord(record);
+      var time = read(record, F.recordTime);
+      var reliability = read(record, F.recordReliability);
+      var source = sourceOf(record);
+      var measured = kind === "measured";
+      // The page gives a record no label of its own: where the file gives
+      // none, the card says so in a line that is always in sight.
+      var labelled = labelOf(record) !== null;
+
+      // On which dates of the scenario the record holds.
+      var heldOn = dates.filter(function (date) {
+        return holdsOn(record, date.id, dateEntries);
+      }).map(function (date) { return date.label; });
+      var holdsText;
+      if (!Array.isArray(read(record, F.recordHoldsOn)) && heldOn.length === dates.length) {
+        holdsText = "Holds on every date of the scenario.";
+      } else if (heldOn.length === 0) {
+        holdsText = "Holds on none of the dates of this scenario.";
+      } else {
+        holdsText = "Holds on: " + heldOn.join("; ") + ".";
+      }
+
+      // The numbers of days. A number gets the words of its key in the file.
+      // The keys whose number is empty are not printed as words (a key is a
+      // name for a program, not for a reader): together they give one line
+      // "not computed", with the file's reason under the pointer.
+      var daysHeld = read(record, F.recordDays);
+      var days = [];
+      if (isNumber(daysHeld)) {
+        days.push({ name: "Days", value: figure(formatPlain(daysHeld), unitOfDays(daysHeld), record) });
+      } else if (isObject(daysHeld)) {
+        var emptyDays = false;
+        Object.keys(daysHeld).forEach(function (key) {
+          var number = daysHeld[key];
+          if (key === F.label || key === F.source) {
+            return;
+          }
+          if (isNumber(number)) {
+            days.push({ name: wordsOfKey(key), value: figure(formatPlain(number), unitOfDays(number), daysHeld) });
+          } else if (number === null) {
+            emptyDays = true;
+          }
+        });
+        if (emptyDays) {
+          days.push({
+            name: days.length > 0 ? TEXT.daysOfRecordMore : TEXT.daysOfRecord,
+            value: notComputed(daysHeld, "the record holds no number of days here")
+          });
+        }
+      }
+
+      // What a phone reports: shown for a measured report always, and for
+      // another kind of record only where the record holds the value.
+      var error = read(record, F.recordError);
+      var systems = list(read(record, F.recordSystems)).filter(isText);
+      var galileo = read(record, F.recordGalileo);
+      var interference = read(record, F.recordInterference);
+      var phone = [];
+      if (measured || isNumber(error)) {
+        phone.push({
+          name: "Reported position error",
+          value: isNumber(error) ? figure(formatPlain(error), "m", record)
+            : notComputed(record, "the record holds no position error")
+        });
+      }
+      if (measured || systems.length > 0) {
+        phone.push({
+          name: "Satellite systems used",
+          value: systems.length > 0 ? figure(systems.join(", "), "", record)
+            : notComputed(record, "the record names no satellite system")
+        });
+      }
+      if (measured || isNumber(galileo)) {
+        phone.push({
+          name: "Galileo satellites",
+          value: isNumber(galileo) ? figure(formatPlain(galileo), "", record)
+            : notComputed(record, "the record holds no number of Galileo satellites")
+        });
+      }
+      var interferenceText = "";
+      if (interference === true) {
+        interferenceText = "The phone reported signal interference";
+      } else if (interference === false) {
+        interferenceText = "No signal interference reported";
+      } else if (measured) {
+        interferenceText = "Signal interference: " + TEXT.notComputed;
+      }
+
+      var planned = read(record, F.recordPlanned);
+      var placeLabel = read(record, F.recordPlaceLabel);
+      var hasLine = hasOwn(lines, section) && Array.isArray(lines[section]);
+      var title = TEXT.recordNoName;
+      [id, section, what].forEach(function (name) {
+        if (isText(name) || isNumber(name)) {
+          title = String(name);
+        }
+      });
+      // The date or time of a record is a figure when the record has a label.
+      // Without a label it is plain text, as the record writes it, next to
+      // the line that says the label is missing: the page guesses no label.
+      var timeFigure = null;
+      if (!isText(time)) {
+        timeFigure = notComputed(record, "the record states no date or time");
+      } else if (labelled) {
+        timeFigure = figure(time, "", record);
+      }
+      return {
+        id: id === undefined ? null : id,
+        section: section === undefined ? null : section,
+        title: title,
+        kind: isText(kind) ? kind : "unknown",
+        kind_text: V.recordKinds[kind] || "Kind of record: " + TEXT.notComputed,
+        status: isText(status) ? status : "unknown",
+        status_text: isText(status) ? "Recorded as " + status : "Status: " + TEXT.notComputed,
+        holds_now: holdsOn(record, dateId, dateEntries),
+        holds_text: holdsText,
+        on_map: hasLine,
+        on_map_text: hasLine ? "" : "Its section has no line in the map file.",
+        time_name: "Date or time",
+        time: timeFigure,
+        time_text: isText(time) ? time : "",
+        label_text: labelled ? "" : TEXT.recordNoLabel,
+        reliability_text: isText(reliability) ? "Who speaks: " + reliability : "",
+        events: list(read(record, F.recordEvents)).filter(isObject).map(function (event) {
+          var date = read(event, F.eventDate);
+          return {
+            date_text: isText(date) ? date : "Date not stated",
+            dated: isText(date),
+            text: textOf(read(event, F.eventText))
+          };
+        }),
+        days: days,
+        phone: phone,
+        interference_text: interferenceText,
+        notes: isText(planned) ? [{ name: "Announced, not found to have happened", text: planned }] : [],
+        place_text: isText(placeLabel) ? "Place on the map: " + placeLabel : "",
+        place_title: textOf(read(record, F.recordPlacedHow)),
+        source_name: "Source",
+        source_text: textOf(source),
+        source_folded: isText(source) && source.length > SOURCE_SHOWN,
+        label: labelOf(record)
+      };
+    });
+    // What the chosen date itself says: the closures that no record could be
+    // placed on the map for, and the records whose state it does not state.
+    // The ids are shown as the file writes them; nothing is counted.
+    var entryOfDate = read(dateEntries, dateId);
+    return {
+      show: true,
+      heading: TEXT.recordsHeading,
+      intro: cards.length > 0 ? TEXT.recordsIntro : "",
+      honesty_note: TEXT.reportsHonesty,
+      empty_text: cards.length > 0 ? "" : TEXT.recordsNone,
+      not_placed_text: idsLine(entryOfDate, F.dateClosedNotPlaced, TEXT.recordsNotPlaced),
+      not_stated_text: idsLine(entryOfDate, F.dateStateNotStated, TEXT.recordsNotStated),
+      cards: cards
+    };
+  }
+
+  // The traffic counts of counts.json, as the file gives them. A folder
+  // without a counts file is not the same as a file with no count in it.
+  function buildCounts(counts) {
+    if (counts === undefined) {
+      return { show: true, heading: TEXT.countsHeading, note: "", empty_text: TEXT.countsNoFile, rows: [] };
+    }
+    var rows = list(counts).filter(isObject).map(function (entry) {
+      var where = read(entry, F.folderCountWhere);
+      var station = read(entry, F.folderCountStation);
+      var vehicles = read(entry, F.folderCountVehicles);
+      var range = read(entry, F.folderCountRange);
+      var use = read(entry, F.folderCountUse);
+      var when = [read(entry, F.folderCountMonth), read(entry, F.folderCountYear)].filter(function (piece) {
+        return piece !== undefined && piece !== null;
+      }).join(" ");
+      var hasRange = Array.isArray(range) && range.length === 2 && isNumber(range[0]) && isNumber(range[1]);
+      var stationText = (isText(station) || isNumber(station)) ? "Station " + station : "";
+      return {
+        name: isText(where) ? where : stationText,
+        station_text: isText(where) ? stationText : "",
+        counted_name: "Counted",
+        counted: isNumber(vehicles)
+          ? figure(formatPlain(vehicles), "vehicles per day", entry)
+          : notComputed(entry, "the scenario folder holds no number of vehicles here"),
+        range_name: "Range in the file",
+        range: hasRange
+          ? figure(formatPlain(range[0]) + " to " + formatPlain(range[1]), "vehicles per day", entry)
+          : null,
+        when_text: when ? "Counted in " + when : "",
+        use_text: isText(use) ? "Use: " + use.replace(/_/g, " ") : "",
+        use_title: textOf(read(entry, F.folderCountUseNote))
+      };
+    });
+    return {
+      show: true,
+      heading: TEXT.countsHeading,
+      note: rows.length > 0 ? TEXT.countsNote : "",
+      empty_text: rows.length > 0 ? "" : TEXT.countsNone,
+      rows: rows
+    };
+  }
+
+  // The table: the state on show ("Now", per day), then each option (over its
+  // days). First the three numbers that stand beside the detour cost and are
+  // never added to it; then the two parts of the detour cost and the detour
+  // cost itself, which is the engine's own total, not a sum made here.
+  function buildTable(shown, options, why) {
+    var totals = shown.totals;
+    var head = [
+      { text: TEXT.tableFirstColumn, unit: "", period: null, option: null, chosen: false },
+      { text: TEXT.tableNow, unit: TEXT.tablePerDay, period: null, option: null, chosen: false }
+    ];
+    options.rows.forEach(function (row) {
+      head.push({ text: row.name, unit: "", period: row.period, option: row.id, chosen: row.chosen });
+    });
+    function cellsOf(now, pick) {
+      return [now].concat(options.rows.map(pick));
+    }
+    var rows = [
+      {
+        id: "no_route", name: "Vehicles with no route",
+        unit_text: "vehicles a day now; vehicle-days for an option",
+        css_class: NO_ROUTE_BAR.cssClass, beside: true, is_total: false,
+        cells: cellsOf(held(totals, F.noRoutePerDay, TEXT.unitVehiclesPerDay, formatPlain, why),
+          function (row) { return row.no_route.value; })
+      },
+      {
+        id: "cut_off", name: "People cut off",
+        unit_text: "people now; person-days for an option",
+        css_class: "", beside: true, is_total: false,
+        cells: cellsOf(held(totals, F.peopleCutOff, TEXT.unitPeople, formatPlain, why),
+          function (row) { return row.cut_off.value; })
+      },
+      {
+        id: "exposed", name: "Output exposed (an upper bound)",
+        unit_text: "EUR",
+        css_class: "", beside: true, is_total: false,
+        cells: cellsOf(held(totals, F.exposedPerDay, TEXT.unitPerDay, formatInteger, why),
+          function (row) { return row.exposed.value; })
+      }
+    ];
+    PARTS.forEach(function (part) {
+      rows.push({
+        id: part.id, name: part.name, unit_text: "EUR",
+        css_class: part.cssClass, beside: false, is_total: false,
+        cells: cellsOf(held(totals, part.field, TEXT.unitPerDay, formatInteger, why), function (row) {
+          var found = null;
+          row.parts.forEach(function (rowPart) {
+            if (rowPart.id === part.id) { found = rowPart.value; }
+          });
+          return found;
+        })
+      });
+    });
+    rows.push({
+      id: "detour", name: "Detour cost: lost time and extra kilometres", unit_text: "EUR",
+      css_class: "", beside: false, is_total: true,
+      cells: cellsOf(held(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger, why),
+        function (row) { return row.total; })
+    });
+    return {
+      show: true, caption: TEXT.tableCaption, scope: TEXT.scopeShort, note: TEXT.tableNote + TEXT.tableRounding,
+      head: head, rows: rows
+    };
+  }
+
+  // The totals of one answer to "check first": those of its state, found by
+  // its id; where the file does not hold that state, the copy in the entry.
+  function totalsOfBranch(results, branch) {
+    var totals = read(stateById(results, read(branch, F.branchState)), F.stateTotals);
+    return isObject(totals) ? totals : read(branch, F.branchTotals);
+  }
+
+  function branchOfCheck(results, entry, key, name, dateId) {
+    var branch = read(entry, key);
+    var totals = totalsOfBranch(results, branch);
+    return {
+      name: name,
+      state_name: textOf(read(stateById(results, read(branch, F.branchState)), F.stateName)),
+      total: held(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger),
+      people: held(totals, F.peopleCutOff, TEXT.checkUnitPeople, formatPlain),
+      no_route: held(totals, F.noRoutePerDay, TEXT.checkUnitNoRoute, formatPlain),
+      has_options: optionsOf(read(branch, F.branchOptions), dateId) !== null
+    };
+  }
+
+  // What we lose if we act on the wrong status of a section: the engine gives
+  // two sides, each with the plan that was followed, the plan that would have
+  // been best, and what following the first one adds.
+  function lossOfCheck(entry, optionNames) {
+    var loss = read(entry, F.checkLoss);
+    var by = cover(null, entry);
+    if (!isObject(loss)) {
+      return {
+        name: TEXT.checkLoss, computed: false, sides: [],
+        missing: notComputed(by, "the results file holds no loss for this section")
+      };
+    }
+    function planName(id) {
+      if (id === undefined || id === null) { return TEXT.notComputed; }
+      return isText(optionNames[id]) ? "'" + optionNames[id] + "'" : String(id);
+    }
+    var sides = [
+      { key: F.lossClosedFoundOpen, name: TEXT.checkLossClosedFoundOpen },
+      { key: F.lossOpenFoundClosed, name: TEXT.checkLossOpenFoundClosed }
+    ].map(function (side) {
+      var heldSide = read(loss, side.key);
+      var sideBy = cover(heldSide, entry);
+      var wrap = {};
+      wrap[F.label] = sideBy[F.label];
+      wrap[F.source] = sideBy[F.source];
+      wrap[F.lossNoRoute] = read(heldSide, F.lossNoRoute);
+      wrap[F.lossDetour] = read(heldSide, F.lossDetour);
+      return {
+        id: side.key,
+        name: side.name,
+        computed: isObject(heldSide),
+        plan_text: isObject(heldSide)
+          ? TEXT.planFollowed + " " + planName(read(heldSide, F.lossPlan)) + ". " + TEXT.planBest + " "
+            + planName(read(heldSide, F.lossBestPlan)) + "."
+          : "",
+        added_name: TEXT.lossAdded,
+        added: held(wrap, F.lossNoRoute, TEXT.unitVehicleDays, formatPlain),
+        change_name: TEXT.lossChange,
+        change: held(wrap, F.lossDetour, TEXT.unitEur, formatInteger)
+      };
+    });
+    return { name: TEXT.checkLoss, computed: true, sides: sides, missing: null };
+  }
+
+  // Greek names written in Latin letters (a simple transliteration, display
+  // only): a reader who does not read Greek can say and find the name. A
+  // name without Greek letters comes back as it is.
+  var GREEK_LETTERS = {
+    "α": "a", "β": "v", "γ": "g", "δ": "d", "ε": "e", "ζ": "z", "η": "i", "θ": "th",
+    "ι": "i", "κ": "k", "λ": "l", "μ": "m", "ν": "n", "ξ": "x", "ο": "o", "π": "p",
+    "ρ": "r", "σ": "s", "ς": "s", "τ": "t", "υ": "y", "φ": "f", "χ": "ch", "ψ": "ps", "ω": "o"
+  };
+  var GREEK_PAIRS = { "ου": "ou", "αι": "ai", "ει": "ei", "οι": "oi", "μπ": "b", "ντ": "d", "γγ": "ng", "γκ": "gk" };
+
+  function hasGreek(text) {
+    return isText(text) && /[\u0370-\u03FF\u1F00-\u1FFF]/.test(text);
+  }
+
+  function latinOf(text) {
+    if (!hasGreek(text)) {
+      return text;
+    }
+    var plain = text.normalize("NFD").replace(/[\u0300-\u036F]/g, "").toLowerCase();
+    var out = "";
+    var at = 0;
+    while (at < plain.length) {
+      var pair = plain.slice(at, at + 2);
+      if (hasOwn(GREEK_PAIRS, pair)) {
+        out += GREEK_PAIRS[pair];
+        at += 2;
+      } else {
+        var letter = plain.charAt(at);
+        out += hasOwn(GREEK_LETTERS, letter) ? GREEK_LETTERS[letter] : letter;
+        at += 1;
+      }
+    }
+    // Each word starts with a capital, as the Greek name did.
+    return out.replace(/(^|[\s\-(])([a-z])/g, function (whole, before, letter) { return before + letter.toUpperCase(); });
+  }
+
+  // The name as the file gives it and, after it, the same name in Latin letters.
+  function withLatin(text) {
+    return hasGreek(text) ? text + " (" + latinOf(text) + ")" : text;
+  }
+
+  // Whether the two prepared answers of a section show the same numbers.
+  function sameNumbers(a, b) {
+    return ["total", "people", "no_route"].every(function (key) {
+      return a[key].computed === true && b[key].computed === true && a[key].full === b[key].full;
+    });
+  }
+
+  // "names" are the names of the sections of the date, by id; "optionNames"
+  // those of the options of the date. The entries stay in the order of the
+  // file: the engine sorts them, and its first one is the one to check first.
+  function buildCheckFirst(shown, answer, results, about) {
+    // How many of the sections to check carry each name: two sections of one
+    // road have the same name, and their cards could not be told apart.
+    var timesNamed = {};
+    var seenNamed = {};
+    shown.checks.forEach(function (entry) {
+      var named = about.names[read(entry, F.checkSection)];
+      if (isText(named)) {
+        timesNamed[named] = (hasOwn(timesNamed, named) ? timesNamed[named] : 0) + 1;
+      }
+    });
+    var all = shown.checks.map(function (entry) {
+      var section = read(entry, F.checkSection);
+      var sentence = read(entry, F.checkSentence);
+      var by = cover(null, entry);
+      var mine = answer !== null && answer.section === section ? answer.answer : null;
+      var clear = { type: "clear_check_first", section: section };
+      var named = about.names[section];
+      // A section without a name: the words say so, and its id tells it apart.
+      var heading = TEXT.checkUnnamed + " (section " + String(section) + ")";
+      if (isText(named)) {
+        // A name that several sections share is followed by its place among
+        // them; the id of the section stands in the details.
+        seenNamed[named] = (hasOwn(seenNamed, named) ? seenNamed[named] : 0) + 1;
+        heading = withLatin(named);
+        if (timesNamed[named] > 1) {
+          heading += " " + TEXT.checkPart.replace("{n}", String(seenNamed[named])).replace("{of}", String(timesNamed[named]));
+        }
+      }
+      var ifOpen = branchOfCheck(results, entry, F.checkIfOpen, TEXT.checkIfOpen, about.dateId);
+      var ifClosed = branchOfCheck(results, entry, F.checkIfClosed, TEXT.checkIfClosed, about.dateId);
+      return {
+        section: section,
+        section_text: TEXT.checkSectionId + " " + String(section),
+        same: sameNumbers(ifOpen, ifClosed),
+        same_text: TEXT.checkSame,
+        name: heading,
+        // The engine's own sentence, as written.
+        sentence: sentenceFigure(sentence, by, "the results file holds no sentence for this section"),
+        shown_as_text: TEXT.checkShownAs,
+        loss: lossOfCheck(entry, about.optionNames),
+        answer: mine,
+        answer_text: mine === null ? "No answer yet."
+          : "Your answer: " + (mine === "open" ? TEXT.confirmedOpen : TEXT.confirmedClosed).toLowerCase() + ".",
+        buttons: [
+          {
+            id: "open", text: TEXT.confirmedOpen, pressed: mine === "open",
+            action: mine === "open" ? clear : { type: "answer_check_first", section: section, answer: "open" }
+          },
+          {
+            id: "closed", text: TEXT.confirmedClosed, pressed: mine === "closed",
+            action: mine === "closed" ? clear : { type: "answer_check_first", section: section, answer: "closed" }
+          }
+        ],
+        undo: { show: mine !== null, text: TEXT.takeBack, action: clear },
+        if_open: ifOpen,
+        if_closed: ifClosed
+      };
+    });
+    // Many sections: the first ones are in sight, the rest is folded behind
+    // one line. An answer to a folded section keeps the fold open.
+    var more = all.slice(CHECKS_SHOWN);
+    var intro = "";
+    var summary = "";
+    if (all.length > 0) {
+      // "The first one is the one to check first" is said only where the file
+      // holds a loss above zero for its first section. Where every side of
+      // that loss is 0 or empty, the order ranks nothing that the page can show.
+      var firstLoss = read(shown.checks[0], F.checkLoss);
+      var ranked = [F.lossClosedFoundOpen, F.lossOpenFoundClosed].some(function (key) {
+        var side = read(firstLoss, key);
+        var noRoute = central(read(side, F.lossNoRoute));
+        var detour = central(read(side, F.lossDetour));
+        return (noRoute !== null && noRoute !== 0) || (detour !== null && detour !== 0);
+      });
+      intro = (about.testData ? TEXT.checkIntroTestData : TEXT.checkIntro) + " "
+        + (ranked ? TEXT.checkOrder : TEXT.checkOrderPlain);
+      // How many of the sections change the numbers on top at all: a count
+      // of sections, not of money.
+      var changing = all.filter(function (item) { return !item.same; }).length;
+      summary = TEXT.checkSummary.replace("{all}", String(all.length)).replace("{changing}", String(changing));
+    }
+    return {
+      show: true,
+      heading: TEXT.checkHeading,
+      details_heading: TEXT.checkDetails,
+      summary: summary,
+      intro: intro,
+      empty_text: all.length > 0 ? "" : TEXT.checkNone,
+      items: all.slice(0, CHECKS_SHOWN),
+      more: more,
+      more_heading: more.length > 0 ? TEXT.checkMore : "",
+      more_open: more.some(function (item) { return item.answer !== null; })
+    };
+  }
+
+  // The field reports: the records of the scenario folder with the engine's
+  // verdict and its reason, both shown as written. A results file that holds
+  // no list says "not computed"; an empty list says that there is no report.
+  function buildReports(results, names) {
+    var heldReports = read(results, F.reports);
+    var computed = Array.isArray(heldReports);
+    var cards = list(heldReports).filter(isObject).map(function (report) {
+      var kind = read(report, F.reportKind);
+      var status = read(report, F.reportStatus);
+      var systems = list(read(report, F.reportSystems)).filter(isText);
+      var galileo = read(report, F.reportGalileo);
+      var error = read(report, F.reportError);
+      var interference = read(report, F.reportInterference);
+      var verdict = read(report, F.reportVerdict);
+      var reason = read(report, F.reportVerdictReason);
+      var time = read(report, F.reportTime);
+      var section = read(report, F.reportSection);
+      var known = section !== undefined && section !== null;
+      return {
+        section: known ? section : null,
+        section_name: known ? (isText(names[section]) ? names[section] : String(section)) : "",
+        kind: isText(kind) ? kind : "unknown",
+        kind_text: V.reportKinds[kind] || (isText(kind) ? capital(kind) : capital(TEXT.notComputed)),
+        status_text: isText(status) ? "Reports the crossing as " + status : capital(TEXT.notComputed),
+        // The results file gives a report a source and, so far, no label:
+        // the card then says so in a line that is always in sight.
+        label_text: labelOf(report) !== null ? "" : TEXT.reportNoLabel,
+        time: isText(time) ? valueOf(time, "", report) : notComputed(report, "the report has no time"),
+        error: isNumber(error)
+          ? valueOf(formatPlain(error), "m", report)
+          : notComputed(report, "the report has no position error"),
+        error_name: "Reported position error",
+        satellites: systems.length > 0
+          ? valueOf(systems.join(", "), "", report)
+          : notComputed(report, "the report names no satellite system"),
+        satellites_name: "Satellite systems used",
+        galileo: isNumber(galileo)
+          ? valueOf(formatPlain(galileo), "", report)
+          : notComputed(report, "the report has no number of Galileo satellites"),
+        galileo_name: "Galileo satellites",
+        interference_text: interference === true ? "The phone reported signal interference"
+          : (interference === false ? "No signal interference reported" : "Signal interference: " + TEXT.notComputed),
+        verdict: {
+          kind: !isText(verdict) ? "none" : (verdict === V.verdictAccepted ? "accepted" : "second_report_needed"),
+          // The verdict and its reason are shown as the engine wrote them.
+          text: isText(verdict) ? verdict : TEXT.notComputed,
+          reason: isText(reason) ? reason : "",
+          label: labelOf(report),
+          source: sourceOf(report)
+        }
+      };
+    });
+    var emptyText = "";
+    if (!computed) {
+      emptyText = TEXT.reportsNotComputed;
+    } else if (cards.length === 0) {
+      emptyText = TEXT.reportsNone;
+    }
+    return {
+      show: true,
+      computed: computed,
+      heading: TEXT.reportsHeading,
+      honesty_note: TEXT.reportsHonesty,
+      empty_text: emptyText,
+      cards: cards
+    };
+  }
+
+  // --- the map ---------------------------------------------------------------
+  function dashOf(pattern, weight) {
+    if (pattern === "long_dashes") {
+      return Math.max(12, weight * 4) + " " + Math.max(6, weight * 2);
+    }
+    if (pattern === "short_dashes") {
+      return Math.max(4, weight * 1.5) + " " + Math.max(4, weight * 1.5);
+    }
+    if (pattern === "dots") {
+      return "1 " + (weight * 2 + 2);
+    }
+    return null;
+  }
+
+  function styleOf(status, importance, inResults) {
+    var known = Object.prototype.hasOwnProperty.call(LINE, status) ? status : "unknown";
+    var look = LINE[known];
+    var weight = inResults ? (WIDTH[importance] || WIDTH[WIDTH_NOT_COMPUTED]) : WIDTH_BASE;
+    return {
+      status: known,
+      pattern: look.pattern,
+      dash: dashOf(look.pattern, weight),
+      line_cap: look.pattern === "dots" || look.pattern === "solid" ? "round" : "butt",
+      colour_token: look.token,
+      colour: look.colour,
+      weight: weight,
+      css_class: "road road-" + known.replace(/_/g, "-")
+        + (inResults ? " road-w-" + (WIDTH[importance] ? importance : WIDTH_NOT_COMPUTED) : " road-base")
+    };
+  }
+
+  function hoverOfSection(entry, status, answered) {
+    var pieces = [];
+    var name = read(entry, F.sectionName);
+    var evidence = read(entry, F.sectionEvidence);
+    var depth = read(entry, F.sectionDepthClass);
+    var importance = read(entry, F.sectionImportance);
+    if (isText(name)) { pieces.push(name); }
+    var statusText = LINE[status] ? LINE[status].text : "Status " + TEXT.notComputed;
+    if (answered) {
+      statusText += " (your answer on this page, not a field report)";
+    } else if (status === V.statusUnclear) {
+      // Requirement P2: an unclear section is shown as closed, and the page says so.
+      statusText += ", shown as closed";
+    }
+    pieces.push(statusText);
+    if (EVIDENCE_TEXT[evidence]) {
+      pieces.push(EVIDENCE_TEXT[evidence]);
+    }
+    // The depth class and the importance are said also when the file leaves
+    // them empty: the gap is named, not hidden.
+    pieces.push("Depth class: " + (isText(depth) ? depth : TEXT.notComputed));
+    if (read(entry, F.sectionBridge) === true) { pieces.push("Has a bridge"); }
+    pieces.push("Importance: " + (isText(importance) ? importance : TEXT.notComputed));
+    return pieces.join(". ") + ".";
+  }
+
+  // Widens the box [[minLon, minLat], [maxLon, maxLat]] by every position
+  // found in a nest of lists. Positions stay [longitude, latitude].
+  function widen(box, nest) {
+    if (!Array.isArray(nest)) {
+      return;
+    }
+    if (nest.length >= 2 && isNumber(nest[0]) && isNumber(nest[1])) {
+      if (box.empty) {
+        box.min = [nest[0], nest[1]];
+        box.max = [nest[0], nest[1]];
+        box.empty = false;
+      } else {
+        if (nest[0] < box.min[0]) { box.min[0] = nest[0]; }
+        if (nest[1] < box.min[1]) { box.min[1] = nest[1]; }
+        if (nest[0] > box.max[0]) { box.max[0] = nest[0]; }
+        if (nest[1] > box.max[1]) { box.max[1] = nest[1]; }
+      }
+      return;
+    }
+    for (var i = 0; i < nest.length; i += 1) {
+      widen(box, nest[i]);
+    }
+  }
+
+  function newBox() {
+    return { empty: true, min: null, max: null };
+  }
+
+  // The affected part with a margin of its own width and height around it,
+  // never reaching beyond the whole area. Display work only.
+  function withMargin(part, whole) {
+    var marginLon = (part.max[0] - part.min[0]) * FIT_MARGIN;
+    var marginLat = (part.max[1] - part.min[1]) * FIT_MARGIN;
+    return [
+      [Math.max(part.min[0] - marginLon, whole.min[0]), Math.max(part.min[1] - marginLat, whole.min[1])],
+      [Math.min(part.max[0] + marginLon, whole.max[0]), Math.min(part.max[1] + marginLat, whole.max[1])]
+    ];
+  }
+
+  function sameBounds(a, b) {
+    return a[0][0] === b[0][0] && a[0][1] === b[0][1] && a[1][0] === b[1][0] && a[1][1] === b[1][1];
+  }
+
+  function hoverOfRecord(record, status) {
+    var pieces = [];
+    var what = read(record, F.recordWhat);
+    var placeLabel = read(record, F.recordPlaceLabel);
+    if (isText(what)) { pieces.push(what); }
+    pieces.push((LINE[status] ? LINE[status].text : "Status " + TEXT.notComputed) + ", " + recordFromText(record));
+    if (isText(placeLabel)) { pieces.push("Place on the map: " + placeLabel); }
+    return pieces.join(". ") + ".";
+  }
+
+  // "about" holds what the map file is joined with:
+  //   entries      the sections of the state on show (a list)
+  //   heldStatus   the status that the date's own state gives each section,
+  //                by id: it decides the affected part, so that an answer on
+  //                this page does not move the map
+  //   records      the records of a scenario folder that hold on the date
+  //   names        the names of the places, by id
+  //   placeOrder   the ids of the places whose names are written first
+  //   calculated   true when a results file stands behind the map
+  //   fitChoice    "whole", "affected" or undefined (the user's choice)
+  //   shown        what is on show (for an answer to "check first")
+  // The sections whose status the chosen option changes (requirement S14):
+  // those that a state of one of its steps lists with another status than the
+  // date's own state has. Statuses are compared, nothing is computed.
+  // "heldStatus" are the statuses of the date's own state, by id.
+  function changedByOption(results, optionRows, optionId, heldStatus) {
+    var ids = [];
+    list(optionRows).filter(isObject).forEach(function (option) {
+      if (read(option, F.optionId) !== optionId) {
+        return;
+      }
+      list(read(option, F.optionSteps)).filter(isObject).forEach(function (step) {
+        var state = stateById(results, read(step, F.optionStepState));
+        list(read(state, F.stateSections)).filter(isObject).forEach(function (entry) {
+          var id = read(entry, F.sectionId);
+          if (hasOwn(heldStatus, id) && read(entry, F.sectionStatus) !== heldStatus[id] && ids.indexOf(id) === -1) {
+            ids.push(id);
+          }
+        });
+      });
+    });
+    return ids;
+  }
+
+  // The picked section of the map, for its mark and for the line under the
+  // map: its id, what we know about it (the words of its hover text) and the
+  // place of the mark (the middle point of its line as the map file gives it).
+  function pickedOf(sections) {
+    var found = null;
+    sections.forEach(function (section) {
+      if (section.picked && found === null) {
+        found = {
+          id: section.id,
+          text: section.hover,
+          position: section.line[Math.floor(section.line.length / 2)]
+        };
+      }
+    });
+    return found;
+  }
+
+  function buildMap(map, dateId, dateLabel, about) {
+    var empty = {
+      available: false,
+      empty_text: TEXT.mapNone,
+      position_order: TEXT.mapPositionOrder,
+      bounds: null,
+      fit: {
+        choice: V.fitWhole,
+        bounds: null,
+        note: "",
+        button: { show: false, key: "map:fit", text: "", action: null }
+      },
+      affected: { available: false, bounds: null },
+      area_outline: null,
+      sections: [],
+      picked: null,
+      info_empty_text: "",
+      option_marks: [],
+      option_marks_text: "",
+      markers: [],
+      markers_legend: { show: false, text: "", css_class: "record-mark record-mark-sample" },
+      legend_heading: TEXT.legendHeading,
+      water: { date: dateId, note: "", deep: [], shallow: [], has_water: false, classes: [] },
+      places: [],
+      legend: [],
+      widths: [],
+      widths_text: "",
+      not_drawn_text: ""
+    };
+    if (!isObject(map)) {
+      return empty;
+    }
+
+    var shown = about.shown;
+    var entries = about.entries;
+    var byId = {};
+    entries.forEach(function (entry) {
+      byId[read(entry, F.sectionId)] = entry;
+    });
+    // The first record that names a section speaks for it on the map.
+    var recordOf = {};
+    about.records.forEach(function (record) {
+      var named = read(record, F.recordSection);
+      if (named !== undefined && named !== null && !hasOwn(recordOf, named)) {
+        recordOf[named] = record;
+      }
+    });
+    var answeredIds = shown.answered !== null ? [read(shown.answered, F.checkSection)] : [];
+    var importanceGiven = false;
+    var lines = read(map, F.mapSections);
+    lines = isObject(lines) ? lines : {};
+    var box = newBox();    // the whole area
+    var part = newBox();   // the affected part
+    var present = {};
+    var plainRoads = false;
+    var sections = [];
+    var drawn = {};
+    Object.keys(lines).forEach(function (id) {
+      var line = lines[id];
+      if (!Array.isArray(line)) {
+        return;
+      }
+      var entry = hasOwn(byId, id) ? byId[id] : null;
+      var record = entry === null && hasOwn(recordOf, id) ? recordOf[id] : null;
+      var answered = answeredIds.indexOf(id) !== -1;
+      // A road of the map file that the state does not list is not flooded:
+      // it is drawn as an open road.
+      var status = "open";
+      if (entry !== null) {
+        status = read(entry, F.sectionStatus);
+      } else if (record !== null) {
+        status = statusOfRecord(record);
+      }
+      // The status in the date's own state, before any answer on this page.
+      var heldBefore = (entry !== null && hasOwn(about.heldStatus, id)) ? about.heldStatus[id] : status;
+      if (answered) {
+        status = shown.answer === "open" ? "confirmed_open" : "confirmed_closed";
+      }
+      var importance = read(entry, F.sectionImportance);
+      if (V.importances.indexOf(importance) !== -1) {
+        importanceGiven = true;
+      }
+      var marked = entry !== null || record !== null;
+      var style = styleOf(status, record !== null ? WIDTH_OF_RECORD : importance, marked);
+      if (marked || about.calculated) {
+        present[style.status] = true;
+      } else {
+        plainRoads = true;
+      }
+      drawn[id] = true;
+      widen(box, line);
+      // The affected part: what a record names, and what the file gives as not
+      // open. The status of the file counts, not an answer on this page, so
+      // that an answer does not move the map.
+      var heldStatus = styleOf(heldBefore, null, true).status;
+      if (record !== null || (entry !== null && heldStatus !== "open" && heldStatus !== "confirmed_open")) {
+        widen(part, line);
+      }
+      var hover = "";
+      if (entry !== null) {
+        hover = hoverOfSection(entry, style.status, answered);
+      } else if (record !== null) {
+        hover = hoverOfRecord(record, style.status);
+      }
+      sections.push({
+        id: id,
+        name: isText(read(entry, F.sectionName)) ? read(entry, F.sectionName) : "",
+        in_results: entry !== null,
+        from_record: record !== null,
+        status: style.status,
+        status_text: record !== null
+          ? LINE[style.status].text + ", " + recordFromText(record)
+          : LINE[style.status].text,
+        importance: V.importances.indexOf(importance) !== -1 ? importance : null,
+        answered: answered,
+        line: line,
+        style: style,
+        hover: hover,
+        // A section that the results or a record name can be picked: a press
+        // on it marks it and writes what we know about it under the map.
+        picked: marked && about.picked === id,
+        pick_action: marked ? { type: "pick_section", id: id } : null
+      });
+    });
+    var missing = entries.filter(function (entry) {
+      return !hasOwn(drawn, read(entry, F.sectionId));
+    }).length;
+
+    // A ring at the place of each record that holds on the date: a bridge is a
+    // short piece and would be lost on the map without it. The place is the
+    // position the record states, or else the start of its section's line.
+    var markers = [];
+    var recordsNotDrawn = false;
+    about.records.forEach(function (record) {
+      var named = read(record, F.recordSection);
+      var lon = read(record, F.recordLon);
+      var lat = read(record, F.recordLat);
+      var hasLine = hasOwn(drawn, named);
+      var position = null;
+      if (isNumber(lon) && isNumber(lat)) {
+        position = [lon, lat];
+      } else if (hasLine && Array.isArray(lines[named][0])) {
+        position = lines[named][0];
+      }
+      if (!hasLine) {
+        recordsNotDrawn = true;
+      }
+      if (position === null) {
+        return;
+      }
+      var look = styleOf(statusOfRecord(record), WIDTH_OF_RECORD, true);
+      var recordId = read(record, F.recordId);
+      widen(box, position);
+      widen(part, position);
+      markers.push({
+        id: recordId === undefined ? null : recordId,
+        section: named === undefined ? null : named,
+        position: position,
+        status: look.status,
+        colour_token: look.colour_token,
+        colour: look.colour,
+        css_class: "record-mark record-mark-" + look.status.replace(/_/g, "-"),
+        hover: hoverOfRecord(record, look.status)
+      });
+    });
+
+    // The legend of the rings: what the records behind them say.
+    var ringWords = [];
+    markers.forEach(function (marker) {
+      var words = marker.status === "unknown"
+        ? TEXT.ringRecordUnknown
+        : TEXT.ringRecord + LINE[marker.status].text.toLowerCase();
+      if (ringWords.indexOf(words) === -1) {
+        ringWords.push(words);
+      }
+    });
+
+    var waterOfDate = read(read(map, F.mapWater), dateId === null ? "" : dateId);
+    var deep = list(read(waterOfDate, F.mapDeep));
+    var shallow = list(read(waterOfDate, F.mapShallow));
+    widen(part, deep);
+    widen(part, shallow);
+
+    // The places. Their order decides whose name is written where two names
+    // would meet: first the ids of "placeOrder", then the rest as the map file
+    // has them.
+    var names = about.names;
+    var positions = read(map, F.mapPlaces);
+    positions = isObject(positions) ? positions : {};
+    var placeIds = about.placeOrder.filter(function (id, index, all) {
+      return hasOwn(positions, id) && all.indexOf(id) === index;
+    });
+    Object.keys(positions).forEach(function (id) {
+      if (placeIds.indexOf(id) === -1) {
+        placeIds.push(id);
+      }
+    });
+    var places = placeIds.map(function (id) {
+      widen(box, positions[id]);
+      return {
+        id: id,
+        name: isText(names[id]) ? latinOf(names[id]) : "",
+        name_original: isText(names[id]) && hasGreek(names[id]) ? names[id] : "",
+        named: isText(names[id]),
+        position: positions[id]
+      };
+    });
+
+    var outline = read(map, F.mapArea);
+    widen(box, outline);
+
+    // The two fits of the map. Finding the smallest and the largest coordinate
+    // of what the map file holds is display work, not a result.
+    var whole = box.empty ? null : [box.min, box.max];
+    var affected = (part.empty || box.empty) ? null : withMargin(part, box);
+    var canChoose = whole !== null && affected !== null && !sameBounds(whole, affected);
+    var choice = (canChoose && about.fitChoice !== V.fitWhole) ? V.fitAffected : V.fitWhole;
+    var fitNote = "";
+    if (canChoose) {
+      fitNote = choice === V.fitAffected ? TEXT.fitNoteAffected : TEXT.fitNoteWhole;
+    }
+
+    var legend;
+    if (about.calculated) {
+      legend = V.statuses.concat(["unknown"]).filter(function (status) { return present[status] === true; }).map(function (status) {
+        return { status: status, text: LINE[status].text, style: styleOf(status, "medium", true) };
+      });
+    } else {
+      // No results file: a plain road has no status, and a status on the map
+      // comes from a record.
+      legend = plainRoads ? [{ status: "none", text: TEXT.roadNoStatus, style: styleOf("open", null, false) }] : [];
+      V.statuses.concat(["unknown"]).forEach(function (status) {
+        if (present[status] === true) {
+          legend.push({
+            status: status,
+            text: LINE[status].text + ", " + V.recordFromOther,
+            style: styleOf(status, WIDTH_OF_RECORD, true)
+          });
+        }
+      });
+    }
+    var notDrawn = "";
+    if (missing > 0) {
+      notDrawn = "Some sections of the results file have no line in the map file and are not drawn.";
+    } else if (recordsNotDrawn) {
+      notDrawn = TEXT.recordsNotDrawn;
+    }
+
+    return {
+      available: true,
+      empty_text: "",
+      position_order: TEXT.mapPositionOrder,
+      bounds: whole,
+      fit: {
+        choice: choice,
+        bounds: choice === V.fitAffected ? affected : whole,
+        note: fitNote,
+        button: {
+          show: canChoose,
+          key: "map:fit",
+          // The button names the fit it switches to.
+          text: choice === V.fitAffected ? TEXT.fitWhole : TEXT.fitAffected,
+          action: { type: "choose_map_fit", fit: choice === V.fitAffected ? V.fitWhole : V.fitAffected }
+        }
+      },
+      affected: { available: affected !== null, bounds: affected },
+      area_outline: Array.isArray(outline) && outline.length > 0 ? outline : null,
+      sections: sections,
+      picked: pickedOf(sections),
+      info_empty_text: TEXT.mapInfoEmpty,
+      // A dashed ring on every drawn section that the chosen option changes.
+      option_marks: sections.filter(function (section) {
+        return list(about.optionSections).indexOf(section.id) !== -1;
+      }).map(function (section) {
+        return { id: section.id, position: section.line[Math.floor(section.line.length / 2)] };
+      }),
+      option_marks_text: TEXT.optionRing,
+      markers: markers,
+      // The ring of the legend is drawn as the rings on the map are: where
+      // all records say the same, in the class of that status; where they
+      // differ, in the plain sample class.
+      markers_legend: {
+        show: markers.length > 0,
+        text: ringWords.join("; "),
+        css_class: ringWords.length === 1 ? markers[0].css_class + " record-mark-in-legend" : "record-mark record-mark-sample"
+      },
+      water: {
+        date: dateId,
+        note: (deep.length > 0 || shallow.length > 0)
+          ? "Water as mapped" + (dateLabel ? " for " + dateLabel : "") + "."
+          : "The map file holds no water" + (dateLabel ? ": " + dateLabel : "") + ".",
+        deep: deep,
+        shallow: shallow,
+        has_water: deep.length > 0 || shallow.length > 0,
+        classes: [
+          { id: "deep", text: "Deep water: closes a road", css_class: "water water-deep", pattern: "dense_hatch", colour_token: "water" },
+          { id: "shallow", text: "Shallow water: slows a road", css_class: "water water-shallow", pattern: "light_hatch", colour_token: "water" }
+        ]
+      },
+      places: places,
+      legend: legend,
+      legend_heading: TEXT.legendHeading,
+      // The width of a line shows the importance of a section. Only a results
+      // file can hold it; where it holds none, there is no legend of widths
+      // and one sentence says why.
+      widths: importanceGiven ? V.importances.map(function (importance) {
+        return { importance: importance, text: capital(importance) + " importance", weight: WIDTH[importance] };
+      }) : [],
+      widths_text: (about.calculated && entries.length > 0 && !importanceGiven) ? TEXT.widthsNone : "",
+      not_drawn_text: notDrawn
+    };
+  }
+
+  // The names of the places and the order in which they are written on the
+  // map: the main town of the scenario first, then, where the scenario folder
+  // gives the number of people, the larger places before the smaller ones.
+  // Putting names in an order is display work; no number of it is shown.
+  // "statePlaces" are the places of the state of the date (a results file).
+  function placesOf(results, folder, statePlaces) {
+    var names = {};
+    var order = [];
+    var scenario = read(results, F.scenario);
+    if (isObject(folder)) {
+      var heldPlaces = list(read(folder, F.folderPlaces)).filter(isObject);
+      heldPlaces.forEach(function (place) {
+        names[read(place, F.folderPlaceId)] = read(place, F.folderPlaceName);
+      });
+      order = heldPlaces.map(function (place, index) {
+        return { id: read(place, F.folderPlaceId), people: read(place, F.folderPlacePeople), index: index };
+      }).sort(function (a, b) {
+        var first = isNumber(a.people) ? a.people : null;
+        var second = isNumber(b.people) ? b.people : null;
+        if (first === second) { return a.index - b.index; }
+        if (first === null) { return 1; }
+        if (second === null) { return -1; }
+        return first > second ? -1 : 1;
+      }).map(function (item) { return item.id; });
+    } else {
+      statePlaces.forEach(function (place) {
+        names[read(place, F.placeId)] = read(place, F.placeName);
+      });
+    }
+    // The main town is given by its id or, in an older file, by its name.
+    var mainTown = read(scenario, F.scenarioMainTown);
+    if (isText(mainTown)) {
+      var mainId = hasOwn(names, mainTown) ? mainTown : null;
+      if (mainId === null) {
+        Object.keys(names).forEach(function (id) {
+          if (mainId === null && names[id] === mainTown) {
+            mainId = id;
+          }
+        });
+      }
+      // A results file lists the places of a state without the main town, so
+      // it holds no name for it. The page then writes what the file does say
+      // about that place: that it is the main town. It makes up no name.
+      if (mainId === null && !isObject(folder)) {
+        names[mainTown] = TEXT.mainTown;
+      }
+      order.unshift(mainId !== null ? mainId : mainTown);
+    }
+    return { names: names, order: order };
+  }
+
+  // --- the sources -------------------------------------------------------------
+  // The source list of a results file (and of sources.json): who provides the
+  // data, where, under which licence, and when it was downloaded. A row has
+  // no label of the five: the labels sit on the numbers.
+  function sourceRowsOfResults(results) {
+    return list(read(results, F.sources)).filter(isObject).map(function (entry) {
+      var provider = read(entry, F.sourceProvider);
+      var address = read(entry, F.sourceAddress);
+      var licence = read(entry, F.sourceLicence);
+      var downloaded = read(entry, F.sourceDownloaded);
+      var checksum = read(entry, F.sourceChecksum);
+      // What the source is and the file's own note on it, where the file
+      // gives them: the first line then says what it is, and the address
+      // follows. Without them the address is the first line, as before.
+      var what = read(entry, F.sourceWhat);
+      var note = read(entry, F.sourceNote);
+      var addressText = isText(address) ? address : "Address " + TEXT.sourceNotGiven;
+      var details = ["Downloaded: " + (isText(downloaded) ? downloaded : TEXT.sourceNotGiven)];
+      if (isText(what)) {
+        details.unshift("Address: " + addressText);
+      }
+      if (isText(note)) {
+        details.push("Note: " + note);
+      }
+      return {
+        label: isText(provider) ? provider : "Provider " + TEXT.sourceNotGiven,
+        what: isText(what) ? what : addressText,
+        source: "Licence: " + (isText(licence) ? licence : TEXT.sourceNotGiven),
+        details: details,
+        title: isText(checksum) ? "Checksum of the download: " + checksum : "",
+        provider: isText(provider) ? provider : "",
+        address: isText(address) ? address : ""
+      };
+    });
+  }
+
+  // The source list of scenario.json of a scenario folder: each row with one
+  // of the labels, what it covers and the source.
+  function sourceRowsOfFolder(scenario) {
+    return list(read(scenario, F.scenarioSources)).filter(isObject).map(function (entry) {
+      var label = labelOf(entry);
+      var source = sourceOf(entry);
+      var what = read(entry, F.sourceWhat);
+      return {
+        label: label || capital(TEXT.notComputed),
+        what: isText(what) ? what : "",
+        source: source || "",
+        details: [],
+        title: (label || "Label not given in the file") + ". Source: " + (source || "not given in the file"),
+        provider: "",
+        address: ""
+      };
+    });
+  }
+
+  // The inputs of the calculation: an object by the id of the input. The name
+  // and the unit are the page's own words for the id; the three values, the
+  // label, the source and the note are the file's.
+  function buildInputs(results) {
+    var heldInputs = read(results, F.inputs);
+    return Object.keys(isObject(heldInputs) ? heldInputs : {}).map(function (id) {
+      var entry = heldInputs[id];
+      var words = hasOwn(INPUT_WORDS, id) ? INPUT_WORDS[id] : { name: capital(id.replace(/_/g, " ")), unit: "" };
+      var likely = read(entry, F.inputLikely);
+      var low = read(entry, F.inputLow);
+      var high = read(entry, F.inputHigh);
+      return {
+        id: id,
+        name: words.name,
+        note: textOf(read(entry, F.inputNote)),
+        value: isNumber(likely)
+          ? figure(formatPlain(likely), words.unit, entry)
+          : notComputed(entry, "the results file holds no most likely value for this input"),
+        range: (isNumber(low) && isNumber(high))
+          ? figure(formatPlain(low) + " to " + formatPlain(high), words.unit, entry)
+          : notComputed(entry, "the results file holds no low and high value for this input")
+      };
+    });
+  }
+
+  // The traffic of each corridor: the block "traffic" of a results file, or
+  // traffic.json of a scenario folder. A corridor without a value says "not
+  // computed" and gets no euros; a count on a neighbouring stretch is only an
+  // upper limit and is shown as "at most".
+  // "placeNames" are the names of the places of the file, by id: a results
+  // file gives the two ends of a corridor as ids of places.
+  function buildTraffic(entries, emptyText, placeNames) {
+    var known = isObject(placeNames) ? placeNames : {};
+    var rows = list(entries).filter(isObject).map(function (entry) {
+      var corridor = read(entry, F.trafficCorridor);
+      if (corridor === undefined || corridor === null) {
+        corridor = read(entry, F.trafficId);
+      }
+      var from = read(entry, F.trafficFromName);
+      var to = read(entry, F.trafficToName);
+      var name;
+      if (isText(from) && isText(to)) {
+        name = from + " to " + to;
+      } else {
+        from = read(entry, F.trafficFrom);
+        to = read(entry, F.trafficTo);
+        if (isText(from) && isText(to) && hasOwn(known, from) && hasOwn(known, to)
+            && isText(known[from]) && isText(known[to])) {
+          // Both ends are places of the file: their names, not their ids.
+          name = known[from] + " to " + known[to];
+        } else {
+          name = [corridor, [from, to].filter(isText).join(" to ")].filter(isText).join(": ");
+        }
+      }
+      var vehicles = read(entry, F.trafficVehicles);
+      var by = cover(vehicles, entry);
+      var value = read(vehicles, F.trafficValue);
+      var low = read(vehicles, F.trafficLow);
+      var high = read(vehicles, F.trafficHigh);
+      var limit = read(entry, F.trafficUpperLimit);
+      var limitLow = read(limit, F.trafficLow);
+      var limitHigh = read(limit, F.trafficHigh);
+      var kind = read(entry, F.trafficKind);
+      var provider = read(entry, F.trafficProvider);
+      var when = [read(entry, F.trafficMonth), read(entry, F.trafficYear)].filter(function (piece) {
+        return isText(piece) || isNumber(piece);
+      }).join(" ");
+      // A results file marks a corridor priced from the count of a
+      // neighbouring stretch with the kind "upper_limit" and gives that count
+      // as its value: the value is then written with "at most", as the euros
+      // that rest on it are. (A scenario folder leaves the value empty and
+      // gives the limit in its own block, shown in the "At most" line below.)
+      var isLimit = kind === V.trafficKindUpperLimit && isNumber(value);
+      var atMost = isLimit ? TEXT.atMost + " " : "";
+      // "Counted in" is said of a count only. A value from a study, a model
+      // or the team's own example is not a count: it gets "Year of the value".
+      var counted = !isText(kind) || kind.indexOf(V.trafficKindCount) === 0
+        || kind.indexOf(V.trafficKindUpperLimit) === 0;
+      var kindText = "";
+      if (isText(kind)) {
+        kindText = "Kind of value: " + kind.replace(/_/g, " ") + (isLimit ? TEXT.trafficLimitKind : "");
+      }
+      return {
+        corridor: (isText(corridor) || isNumber(corridor)) ? String(corridor) : "",
+        name: name,
+        vehicles_name: "Vehicles per day",
+        vehicles: isNumber(value)
+          ? figure(atMost + formatPlain(value), TEXT.unitVehiclesPerDay, by)
+          : notComputed(by, TEXT.trafficNoValue),
+        range_name: TEXT.lowToHigh,
+        range: (isNumber(low) && isNumber(high))
+          ? figure(atMost + formatPlain(low) + " to " + formatPlain(high), TEXT.unitVehiclesPerDay, by)
+          : null,
+        at_most_name: TEXT.trafficAtMost,
+        at_most: (isNumber(limitLow) && isNumber(limitHigh))
+          ? figure(formatPlain(limitLow) + " to " + formatPlain(limitHigh), TEXT.unitVehiclesPerDay, cover(limit, entry))
+          : null,
+        kind_text: kindText,
+        provider_text: isText(provider) ? "Provider: " + provider : "",
+        when_text: when ? (counted ? "Counted in " : "Year of the value: ") + when : ""
+      };
+    });
+    return {
+      show: true,
+      heading: TEXT.trafficHeading,
+      available: rows.length > 0,
+      empty_text: rows.length > 0 ? "" : emptyText,
+      rows: rows
+    };
+  }
+
+  // The help: the same words for every scenario.
+  function buildHelp() {
+    return {
+      heading: TEXT.helpHeading,
+      items: TEXT.helpItems.map(function (pair) {
+        return { title: pair[0], text: pair[1] };
+      })
+    };
+  }
+
+  function buildSources(results, placeNames) {
+    return {
+      heading: TEXT.sourcesHeading,
+      rows_heading: TEXT.sourceRowsHeading,
+      rows: sourceRowsOfResults(results),
+      // A results file has no notes of the scenario: the note of each input
+      // stands with that input. A scenario folder may hold notes for the
+      // screen (see prepare()).
+      notes: [],
+      notes_heading: TEXT.notesHeading,
+      notes_folded: false,
+      inputs: { show: true, heading: TEXT.inputsHeading, rows: buildInputs(results) },
+      traffic: buildTraffic(read(results, F.traffic), TEXT.trafficNone, placeNames),
+      // The traffic counts of counts.json: filled only for a scenario folder
+      // without a results file that has no traffic file.
+      counts: { show: false, heading: TEXT.countsHeading, note: "", empty_text: "", rows: [] }
+    };
+  }
+
+  // ===========================================================================
+  // PREPARE: the model and the choices in, the whole screen out
+  // ===========================================================================
+  function prepare(model, choices) {
+    var asked = copyChoices(choices);
+    var order = list(read(model, "order"));
+    var scenarioId = order.indexOf(asked.scenario) !== -1 ? asked.scenario : (order.length > 0 ? order[0] : null);
+    var results = scenarioId !== null ? read(read(model, "results"), scenarioId) : undefined;
+    var map = scenarioId !== null ? read(read(model, "maps"), scenarioId) : undefined;
+    var folder = scenarioId !== null ? read(read(model, "folders"), scenarioId) : undefined;
+    var has = isObject(results);
+    // A scenario with a results file is shown from it, as always. A scenario
+    // that has only its folder is shown from the folder, without any cost.
+    var folderOnly = !has && isObject(folder);
+    if (!has) {
+      results = folderOnly ? folderAsResults(folder) : {};
+    }
+    var why = folderOnly ? TEXT.whyNoCalculation : undefined;
+    var testData = read(results, F.fixture) === true;
+
+    var dates = datesOf(results);
+    var date = null;
+    dates.forEach(function (entry) {
+      if (date === null && entry.id === asked.date) { date = entry; }
+    });
+    if (date === null && dates.length > 0) {
+      date = dates[0];
+    }
+    var dateId = date !== null ? date.id : null;
+    var dateLabel = date !== null ? date.label : "";
+
+    var shown = shownResult(results, date, asked.check_first);
+    var answer = shown.answered !== null ? { section: asked.check_first.section, answer: shown.answer } : null;
+    // The names of the sections of the date and of its options, by id.
+    var sectionNames = {};
+    shown.baseSections.forEach(function (entry) {
+      sectionNames[read(entry, F.sectionId)] = read(entry, F.sectionName);
+    });
+    var optionNames = {};
+    list(shown.baseOptions).forEach(function (option) {
+      optionNames[read(option, F.optionId)] = read(option, F.optionName);
+    });
+    var heldStatus = {};
+    shown.baseSections.forEach(function (entry) {
+      heldStatus[read(entry, F.sectionId)] = read(entry, F.sectionStatus);
+    });
+
+    var options = folderOnly
+      ? buildFolderOptions(read(folder, F.folderOptions))
+      : buildOptions(shown, asked.option, results);
+    var banner = buildBanner(results);
+    if (!has && !folderOnly) {
+      banner.text = TEXT.noScenario;
+    }
+
+    var lead = buildLead(shown, dateLabel, why);
+    var caseLine = buildCaseLine(shown, sectionNames, testData);
+    var table = buildTable(shown, options, why);
+    var checkFirst = buildCheckFirst(shown, answer, results, {
+      names: sectionNames, optionNames: optionNames, dateId: dateId, testData: testData
+    });
+    var reports = buildReports(results, sectionNames);
+    // The names of the places of the date's state, by id: the two ends of a
+    // corridor of a results file are ids of places.
+    var placeNames = {};
+    list(shown.places).filter(isObject).forEach(function (place) {
+      placeNames[read(place, F.placeId)] = read(place, F.placeName);
+    });
+    var sources = buildSources(results, placeNames);
+    var records = {
+      show: false, heading: TEXT.recordsHeading, intro: "", honesty_note: "", empty_text: "",
+      not_placed_text: "", not_stated_text: "", cards: []
+    };
+    var recordsOfDate = [];
+    if (folderOnly) {
+      var folderScenario = read(results, F.scenario);
+      var dateEntries = dateEntriesOf(results);
+      // What the scenario folder says about the chosen date, in its own words.
+      var whatOfDate = read(read(dateEntries, dateId), F.dateWhat);
+      lead.calculated = false;
+      lead.no_calculation_text = TEXT.noCalculation;
+      lead.sentence = [dateLabel ? dateLabel + "." : "", whatOfDate].filter(isText).join(" ");
+      caseLine = { answered: false, text: "" };
+      table.show = false;
+      checkFirst.show = false;
+      checkFirst.empty_text = "";
+      reports.show = false;
+      reports.empty_text = "";
+      // The sources of a folder are the labelled rows of its scenario.json.
+      sources.rows_heading = TEXT.sourceRowsHeadingFolder;
+      sources.rows = sourceRowsOfFolder(folderScenario);
+      // Only the notes that were written for the screen are shown. The list
+      // "notes" of a folder is the working notes of the data build.
+      sources.notes = list(read(folderScenario, F.scenarioScreenNotes)).filter(isText);
+      sources.notes_folded = sources.notes.length > NOTES_SHOWN;
+      sources.inputs.show = false;
+      // The traffic file of the folder where it has one; otherwise its counts file.
+      var folderTraffic = read(folder, F.folderTraffic);
+      if (Array.isArray(folderTraffic)) {
+        sources.traffic = buildTraffic(folderTraffic, TEXT.trafficNoneFolder);
+      } else {
+        sources.traffic.show = false;
+        sources.traffic.empty_text = "";
+        sources.counts = buildCounts(read(folder, F.folderCounts));
+      }
+      var allRecords = recordsOfFolder(folder);
+      records = buildRecords(allRecords, dates, dateId, map, dateEntries);
+      recordsOfDate = allRecords.filter(function (record) { return holdsOn(record, dateId, dateEntries); });
+    }
+
+    var placed = placesOf(results, folderOnly ? folder : null, shown.places);
+    var mapScreen = buildMap(map, dateId, dateLabel, {
+      entries: shown.sections,
+      heldStatus: heldStatus,
+      records: recordsOfDate,
+      names: placed.names,
+      placeOrder: placed.order,
+      calculated: !folderOnly,
+      fitChoice: asked.map_fit,
+      picked: asked.picked,
+      optionSections: folderOnly ? [] : changedByOption(results, shown.options, options.chosen, heldStatus),
+      shown: shown
+    });
+
+    // A row of "check first" can show its section on the map where the map
+    // file draws that section; the row of the picked section is marked, and a
+    // picked row of the folded part keeps the fold open.
+    var canPick = {};
+    mapScreen.sections.forEach(function (section) {
+      if (section.pick_action !== null) { canPick[section.id] = true; }
+    });
+    var pickedId = mapScreen.picked !== null ? mapScreen.picked.id : null;
+    checkFirst.items.concat(checkFirst.more).forEach(function (item) {
+      item.picked = item.section === pickedId;
+      item.pick = {
+        show: hasOwn(canPick, item.section),
+        text: item.picked ? TEXT.pickHide : TEXT.pickShow,
+        action: { type: "pick_section", id: item.section }
+      };
+    });
+    if (checkFirst.more.some(function (item) { return item.picked; })) {
+      checkFirst.more_open = true;
+    }
+
+    // The tabs: the parts that this scenario has, and the one on show. A part
+    // with nothing in it gets no tab; a choice of a part that the scenario
+    // does not have falls back to the first tab.
+    var hasPart = {
+      now: true,
+      check: checkFirst.show || reports.show,
+      options: true,
+      records: records.show,
+      numbers: true,
+      help: true
+    };
+    var tabIds = V.panels.filter(function (id) { return hasPart[id]; });
+    var panelId = tabIds.indexOf(asked.panel) !== -1 ? asked.panel : tabIds[0];
+    var panels = {
+      name: TEXT.panelsName,
+      chosen: panelId,
+      items: tabIds.map(function (id) {
+        return { id: id, text: TEXT.panelNames[id], chosen: id === panelId, action: { type: "choose_panel", id: id } };
+      })
+    };
+
+    return {
+      page: {
+        title: TEXT.title,
+        scope_short: TEXT.scopeShort,
+        scope_sentence: TEXT.scope,
+        has_scenario: has || folderOnly,
+        calculated: has,
+        no_calculation_text: folderOnly ? TEXT.noCalculation : "",
+        calculator: { text: TEXT.calculatorText, href: TEXT.calculatorHref, hint: TEXT.calculatorHint }
+      },
+      chosen: {
+        scenario: scenarioId, date: dateId, option: options.chosen, check_first: answer,
+        map_fit: mapScreen.fit.choice, panel: panelId, picked: pickedId
+      },
+      panels: panels,
+      help: buildHelp(),
+      banner: banner,
+      notice: buildNotice(results),
+      scenarios: buildScenarios(model, scenarioId),
+      dates: buildDates(dates, dateId),
+      strip: buildStrip(results, dates, dateId, has),
+      story: buildStory(scenarioId !== null ? storyOf(model, scenarioId) : { story: null, testData: false }),
+      lead: lead,
+      answer_line: buildAnswerLine(options, folderOnly),
+      second: buildSecond(shown, lead.kind, why),
+      case_line: caseLine,
+      options: options,
+      table: table,
+      check_first: checkFirst,
+      reports: reports,
+      records: records,
+      map: mapScreen,
+      sources: sources
+    };
+  }
+
+  // The view as a piece of the address of the page (after "#"), so that a
+  // reload or a link opens the same scenario, date and tab. Only these three
+  // choices are written: ids of the data and a word of the page.
+  function toAddress(choices) {
+    var copy = copyChoices(choices);
+    var pieces = [];
+    [["scenario", copy.scenario], ["date", copy.date], ["tab", copy.panel]].forEach(function (pair) {
+      if (isText(pair[1])) {
+        pieces.push(pair[0] + "=" + encodeURIComponent(pair[1]));
+      }
+    });
+    return pieces.join("&");
+  }
+
+  // The choices that a piece of an address names, laid over the opening
+  // choices. A scenario that the data do not hold is ignored, and with it the
+  // date; an unknown date or tab falls back when the screen is prepared.
+  function fromAddress(text, model) {
+    var choices = initial(model);
+    var held = {};
+    String(text || "").replace(/^#/, "").split("&").forEach(function (piece) {
+      var at = piece.indexOf("=");
+      if (at > 0) {
+        try {
+          held[piece.slice(0, at)] = decodeURIComponent(piece.slice(at + 1));
+        } catch (error) {
+          // A broken piece of the address is left out.
+        }
+      }
+    });
+    if (isText(held.scenario) && list(read(model, "order")).indexOf(held.scenario) !== -1) {
+      choices = reduce(choices, { type: "choose_scenario", id: held.scenario });
+      if (isText(held.date)) {
+        choices = reduce(choices, { type: "choose_date", id: held.date });
+      }
+    }
+    if (isText(held.tab)) {
+      choices = reduce(choices, { type: "choose_panel", id: held.tab });
+    }
+    return choices;
+  }
+
+  var api = {
+    initial: initial,
+    reduce: reduce,
+    prepare: prepare,
+    toAddress: toAddress,
+    fromAddress: fromAddress,
+    FIELDS: F,
+    TEXT: TEXT,
+    format: {
+      integer: formatInteger,
+      plain: formatPlain
+    }
+  };
+
+  NextHour.viewstate = api;
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);

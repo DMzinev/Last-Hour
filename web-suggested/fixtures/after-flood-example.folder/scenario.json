@@ -1,0 +1,54 @@
+{
+  "fixture": true,
+  "fixture_note": "Test data, written by hand for the page: a scenario folder that has no results file. It lets the page be tried and tested for a scenario whose calculation has not run. It matches no real place and no real event; every name, date and number in it is made up.",
+  "contract_version": 3,
+  "id": "after-flood-example",
+  "name": "After-the-flood example (test data)",
+  "kind": "hypothetical",
+  "banner": "Hypothetical scenario: a made-up town, to try the page before the calculation has run",
+  "country": "EX",
+  "main_town": "T",
+  "dates": [
+    {
+      "id": "day-1",
+      "label": "Day 1, the day of the flood",
+      "what": "Every closure that the made-up records report for day 1, taken together.",
+      "records_that_hold": ["main-bridge", "east-road-what-if"]
+    },
+    {
+      "id": "day-3",
+      "label": "From day 3 until the temporary crossing",
+      "what": "The water has gone. The main bridge is still closed; the south bridge was measured as open.",
+      "records_that_hold": ["main-bridge", "south-bridge-check", "east-road-what-if"]
+    }
+  ],
+  "sources": [
+    {
+      "what": "Closure records: which road or bridge, the status, the dated events",
+      "label": "Assumed",
+      "source": "Made up for this test folder (records.json). No page, no person and no phone stands behind them"
+    },
+    {
+      "what": "Numbers of days of a record and of a step of an option",
+      "label": "Assumed",
+      "source": "Made up for this test folder. A number that is empty in the files stays empty on the page"
+    },
+    {
+      "what": "Roads, water areas, place names and positions",
+      "label": "Assumed",
+      "source": "Made up for this test folder (map.json, places.json); the shapes match no real place"
+    },
+    {
+      "what": "The traffic count",
+      "label": "Assumed",
+      "source": "Made up for this test folder (counts.json)"
+    }
+  ],
+  "notes": [
+    "This folder has no results file on purpose: the page must say that the calculation has not run and show no cost.",
+    "A record holds only on the dates named in its field holds_on. A record without that field holds on every date. A record with an empty list holds on no date of the scenario.",
+    "The first option has two steps of 12 and of 30 days. The page shows each as it is and adds nothing up.",
+    "The third option has an empty number of days: it is shown as 'not computed'.",
+    "The water areas of day 3 are two empty lists: the map file holds no water for that date."
+  ]
+}
