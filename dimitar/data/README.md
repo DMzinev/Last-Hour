@@ -8,6 +8,7 @@ Written on 28 Nov 2026, 19:40 EET. Everything here was run on that day; where so
 |---|---|---|
 | Build a scenario folder from its recipe | `python -X utf8 dimitar/data/build_scenario.py dimitar/data/recipes/<scenario>.json` | 3 to 25 s |
 | Build into another folder, to compare with the stored one | the same, with a folder as the second argument | the same |
+| Add the background of the map to `map.json` of a built folder (section 4) | `python -X utf8 dimitar/data/map_extras.py dimitar/scenarios/<scenario>` | 1 to 3 s |
 | Check a folder against the agreement | `python -I -X utf8 dimitar/data/check_folder.py dimitar/scenarios/<scenario>` | 1 s |
 | Can it be built with no request to a map server? | `python -X utf8 dimitar/data/check_cache.py dimitar/data/recipes/<scenario>.json` | 5 to 20 s |
 | The tests of the data work | `python -I -X utf8 -m pytest dimitar/tests -q -p no:cacheprovider` | 5 s |
@@ -47,3 +48,31 @@ The address, the licence and the checksum of each are in `sources.json` of the s
 5. For an area that was never downloaded there are two ways left, **neither tried by us**: another server of the same service (the library's setting `overpass_url`; on 28 Nov `overpass.private.coffee` accepted connections but its status request timed out), or the extract of the whole country from `download.geofabrik.de` (about 170 MB for Bulgaria, 328 MB for Greece), which needs other tools to read and a yes before the download.
 
 **What it costs.** The kept answers are the map of the hour they were downloaded: a road changed since is not in them. `sources.json` says the day of the download, and its checksum identifies our copy. The Gabrovo area is larger than the city needs (it reaches from Sevlievo to Shipka), because it is the outline of the earlier download.
+
+## 4. The background of the map (added on 29 Nov 2026)
+
+`python -X utf8 dimitar/data/map_extras.py dimitar/scenarios/<scenario>` adds keys to `map.json` of a folder that is already built. It finds the recipe by the name of the folder and reads its block `map_extras`. It asks no server.
+
+**Run it after every build of a folder, before `publish.py`:** `build_scenario.py` writes `map.json` without these keys.
+
+| New key of `map.json` | What it holds | From |
+|---|---|---|
+| `road_classes` | road type: the ids of the drawn sections of that type (each section once) | `network.json`, `road_type` |
+| `road_refs`, `road_refs_original` | road number in Latin letters: section ids; and the number as the file writes it, where it differs ("51" for "ΕΟ51") | `network.json`, `ref` |
+| `bridges` | the drawn sections that are bridges | `network.json`, `bridge` |
+| `place_info` | name, local name and kind of every place of the map | `places.json` |
+| `road_labels` | one point about every 10 km of a road number of 1 km or more, each on a drawn section of that number | the lines of `map.json`, the lengths of `network.json` |
+| `rivers` | rivers and streams, grouped by name and kind, cut to the box of the map, simplified to about 10 m | saved answers of OpenStreetMap in `raw/cache/` and `raw/gabrovo/cache/` |
+| `border` | the state border inside the box | the saved outlines of Greece and Bulgaria in `raw/cache/` |
+| `backdrop_note` | what is drawn, what is not, source and licence | the recipe |
+| `settled` | closed rings of longitude and latitude: the outer lines of the areas where a 100 m cell of the population grid holds at least 5 people; touching cells are one area, areas under 20,000 m2 are left out, outlines simplified by 40 m, cut to the box | the tile of the population grid in `raw/ghsl/` (Evros: R5_C21; Gabrovo and Tsarevo: R4_C21); the three values are in the block `map_extras.settled` of the recipe |
+| `settled_note` | one sentence: what `settled` is (a model, the threshold is the team's own choice for drawing, not a map of buildings); its numbers come from the recipe and the tile | written by the step |
+
+What it does not do:
+
+- It never touches another file of the folder, and the keys `map.json` already had keep their text byte for byte; the step checks this before it writes and stops if it cannot keep it.
+- It draws only what is on the computer. Evros: no river at all (none was ever downloaded), only the state border. Gabrovo: the river Yantra only. Tsarevo: rivers and streams of the first trials' download, which ends at 42.2819 N (the map goes to 42.29996 N), and the border only where it runs in the Rezovska river. `backdrop_note` says this on the page.
+- `settled` is a drawing only: no number of people is taken from it, gaps inside an area are not drawn, and a part that hangs on an area by a corner is a ring of its own (so a ring can be one cell). Without the tile the step stops. The Tsarevo folder reads the tile for this drawing alone, and its `sources.json` does not name it.
+- The saved answers it reads are not named in `sources.json` of the folders (that file was not changed). The step prints the size and the checksum of each answer it read.
+
+Tests: `dimitar/tests/test_map_extras.py`. Its checksums of `map.json` "as it was before the step" must be renewed when a folder is built anew with other lines.

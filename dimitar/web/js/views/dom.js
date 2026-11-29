@@ -98,6 +98,37 @@
     return node;
   }
 
+  // A number that changed rolls to its new value instead of jumping. It is
+  // motion only: the last frame writes exactly the text that the view state
+  // prepared, and a text that is not a plain whole number (with commas) does
+  // not roll at all. Nothing is rounded or recomputed for the result.
+  var ROLL_MS = 350;
+  function wholeNumber(text) {
+    return typeof text === "string" && /^\d{1,3}(,\d{3})*$|^\d+$/.test(text) ? Number(text.replace(/,/g, "")) : null;
+  }
+  function roll(node, fromText, toText) {
+    var from = wholeNumber(fromText);
+    var to = wholeNumber(toText);
+    var frameOf = root.requestAnimationFrame;
+    var less = typeof root.matchMedia === "function" && root.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!node || from === null || to === null || from === to || typeof frameOf !== "function" || less) {
+      return;
+    }
+    var began = null;
+    node.textContent = fromText;
+    frameOf(function frame(now) {
+      if (began === null) { began = now; }
+      var part = Math.min(1, (now - began) / ROLL_MS);
+      var eased = 1 - Math.pow(1 - part, 3);
+      if (part < 1) {
+        node.textContent = String(Math.round(from + (to - from) * eased)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        frameOf(frame);
+      } else {
+        node.textContent = toText;
+      }
+    });
+  }
+
   // "<name>: <number>" on one line: one fact per line.
   function line(className, name, fig, field) {
     var node = el("p", className);
@@ -134,6 +165,7 @@
     folded: folded,
     figure: figure,
     line: line,
+    roll: roll,
     button: button
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

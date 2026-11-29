@@ -23,7 +23,10 @@
 </head>
 <body>
   <div class="page">
-    <header id="view-top" class="top"></header>
+    <!-- The place of a link to a local server, planned and put off (decision
+         030): it stays empty and hidden, and the page asks no server. -->
+    <div id="view-live" class="live" aria-live="polite" hidden></div>
+    <header id="view-top" class="top"><p class="brand">The Next Hour</p><p class="note">Loading the results file. If this line stays for more than a few seconds, the page did not start: check that the folders css, data, js and vendor were copied together with index.html.</p></header>
 
     <!-- The map stays in sight on the left. The right side shows one part at a
          time: "data-in" names the tab that a part belongs to, and "data-panel"
@@ -33,9 +36,11 @@
       <div class="column column-map">
         <section id="view-map" aria-label="Map"></section>
         <nav id="view-dates" class="timeline" aria-label="Date" hidden></nav>
+        <div id="view-credits" class="map-credits" hidden></div>
       </div>
-      <div class="column column-side">
+      <div id="view-side" class="column column-side">
         <nav id="view-tabs" class="tabs" aria-label="Parts of the page"></nav>
+        <div id="view-tabnotes" class="tab-notes" hidden></div>
         <section id="view-story" class="story" data-in="now" hidden></section>
         <section id="view-lead" class="lead" data-in="now"></section>
         <section id="view-checkfirst" data-in="check"></section>
@@ -44,6 +49,7 @@
         <section id="view-records" data-in="records" hidden></section>
         <section id="view-table" data-in="numbers"></section>
         <section id="view-sources" class="sources" data-in="numbers"></section>
+        <section id="view-help" class="help" data-in="help"></section>
       </div>
     </main>
   </div>
@@ -66,6 +72,8 @@
   <script src="js/views/records.js"></script>
   <script src="js/views/reports.js"></script>
   <script src="js/views/sources.js"></script>
+  <script src="js/views/help.js"></script>
+  <script src="js/live.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

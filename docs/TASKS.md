@@ -128,8 +128,67 @@ what the demo needs:
 6. **Terms of use still "to verify":** the Eurostat tables, the two map layers of the Joint Research Centre and
    the traffic counts of Egnatia Odos (`docs/stack.md`, `README.md`). You opened those sources; the counts'
    terms are the least certain.
-7. The decisions 025, 026 and 028 are mine; you have not seen them. The measured Galileo report stands on a
+7. **Added 21:22: the page changed a good deal this evening; your decision 017 stands.** I asked for a plan with
+   React or a ready component library and chose neither: React would change how the page is built, not how it
+   looks, and a build step puts requirement S1 at risk (`docs/plan/2026-11-28-dimitar-react-front-end.md` has
+   the three ways and their cost). What was built instead, in plain scripts and your ten colours: tabs on the
+   right with the map kept in sight; the dates as a timeline under the map; a strip of the detour cost by date;
+   "check first" as short rows that show their road on the map; rings on the roads an option changes (S14);
+   a "Help" tab; a link to your calculator. The newest of it is on the side branch `build-dimitar-design`
+   until I have opened it from disk. **New for both of us: the places of the Gabrovo folder hold 131,826 people,
+   the population grid 78,446 in the same area; Evros has the same fault, smaller. I propose the grid for every
+   place (requirement D6).** `docs/reviews/2026-11-28-outside-assessment-of-2038-checked.md`.
+8. The decisions 025, 026 and 028 are mine; you have not seen them. The measured Galileo report stands on a
    footbridge (028): a yes or no from you is asked in the table.
+9. **Added 22:34: the Evros numbers were audited; please read `docs/reviews/2026-11-28-evros-numbers-audit.md`.**
+   Your arithmetic is right: four recomputations with code written anew give your figures to the cent. But each
+   figure is a worst case that we did not say in sight: (a) every "unclear" section is counted as closed, and on
+   24 and 26 Feb the satellite saw no water on any section that blocks the route (with them open: 1,547 / 0 / 0 /
+   18,054 EUR a day, computed by the audit, not by the engine); (b) the 4,954 vehicles are station 33's count of
+   the next stretch, and the only February count at this stretch is 2,137; (c) the range beside "at most" has its
+   middle above the "at most" figure, because the traffic is drawn from 4,954 upward. Section 6 of the file has
+   seven things that only the engine can change; the first is to write, for each date, the result with every
+   unclear section open, so that the page can show both ends. **And one thing for a person: the operator's table
+   (stations 32 and 33) is not in the project; someone must open it and confirm 4,954, 5,889 and 2,137.**
+10. **Added 22:48: the evening's changes to the page were reviewed (`docs/reviews/2026-11-28-page-review-of-the-evening.md`); two points are yours.**
+   (a) In `ivan/results/evros-2026.json` 881 of the 1,347 states hold an empty list of sections (the states behind
+   the options of an answer to "check first"), so the page cannot mark the roads that an option changes while an
+   answer is on show; it says so in the legend. If those states listed the id and status of their sections, it could.
+   (b) A field report of a results file has a position, but the page draws no ring for it; the Evros file has no
+   field report, so nothing is missing today. Do we want such a ring?
+11. **Added 23:32: "check first" now shows first the sections whose answer changes a number (my decision; say if you disagree).**
+   The page compares the two results you prepared for each section (detour cost, people cut off, vehicles with no
+   route, as shown) and puts the sections where they differ in sight; the others go behind the fold. Inside each
+   group the order is yours; nothing is ranked by size. On the Evros file that is 0 of 58, 4 of 74, 6 of 54 and
+   3 of 41 sections: before, all 13 were behind the fold and every row in sight showed the same line twice.
+   If the engine itself sorted `check_first` so that the sections whose answer changes the result come first, the
+   page would need no such step. Also from the same critique (`docs/reviews/2026-11-28-design-critique-by-outside-rule-sets.md`):
+   nine changes of the look and the order of the first screen; none touches your stylesheet tokens or `docs/design/`.
+12. **Added 29 Nov, 00:19: the map now reads like a road map, and three things touch your side.**
+   (a) `dimitar/data/map_extras.py` adds keys to `map.json` only (road classes and numbers, place kinds, rivers,
+   the state border); `network.json` and every other file of the folders are byte for byte as before, and your
+   40 tests pass. (b) The map now carries a scale bar and road numbers ("51", "A21"): they are not results, but
+   requirement S3 says "No numbers on the map". I read it as "no result on the map"; say if you read it otherwise.
+   (c) Under the map the page names the provider of the flood map of the date (Copernicus Emergency Management
+   Service) and, for Gabrovo, the measured report with its satellite systems: requirement X7 asks for both credits.
+   Where every kind of data comes from, with what is still "to verify": `docs/reviews/2026-11-29-where-the-data-come-from.md`.
+   One thing found there for you: the population grid is, by its own document, part of the Copernicus emergency
+   service; `sources.json` and `docs/stack.md` name only the Joint Research Centre.
+13. **Added 29 Nov, 00:51: decision 029 (mine) goes beyond two of your rules; say no if you disagree.**
+   The stylesheet now has twelve colour tokens, not ten: `--land` (the ground of the map, a dark green) and
+   `--urban` (a built-up area). Flood water is blue colour under its hatch. Built-up areas are outlines made from
+   the population grid (a model, said in the legend). On a far map only cities and towns are named. Your design
+   files in `docs/design/` are not touched. `docs/decisions/029-the-map-as-a-road-map-offline-with-colour.md`.
+14. **Added 29 Nov, 01:08: motion on the page, in the views only (side branch `build-dimitar-design`, not yet in `build`).**
+   A button plays the four dates of Evros one after another; the lead number rolls to its new value and always
+   ends on the exact text of the results; beacons mark the unclear roads whose answer changes the numbers;
+   moving dashes mark the roads of the chosen option. Keys for the demo: Space, the arrows, 1 to 6.
+   `js/model.js`, `js/viewstate.js` and everything of yours are untouched.
+15. **Added 29 Nov, 02:05: the page has a new layout on a wide window (decision 030, mine; say no if you disagree).**
+   From 1,200 by 700 px the map fills the window and the top bar, the tabs (in a panel on the right that can be
+   hidden) and the dates float over it. Smaller windows and paper are as before. No word, number or label changed;
+   your stylesheet tokens and `docs/design/` are not touched. A link between the page and a local server was
+   planned and put off: the page still asks no server and opens from disk.
 
 ## Rules that keep us moving
 

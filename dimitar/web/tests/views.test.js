@@ -28,7 +28,7 @@ const WORKED = "worked-example";
 const FOLDER_ID = "after-flood-example";
 
 function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, "utf8").replace(/^﻿/, ""));
+  return JSON.parse(fs.readFileSync(file, "utf8").replace(/^/, ""));
 }
 
 // ---------------------------------------------------------------------------
@@ -300,7 +300,7 @@ test("pressing the buttons redraws the page: an answer to \"check first\", takin
   let texts = page.texts();
   assert.match(texts["view-lead"], /^Detour cost per day2,370EUR per day/);
   assert.match(texts["view-lead"], /Low to high: 2,370 to 2,370 EUR per day/);
-  assert.match(texts["view-lead"], /20 minutesextra on the main corridor/);
+  assert.match(texts["view-lead"], /20 minutesextra on the corridor the calculation calls main/);
   assert.match(texts["view-lead"], /your answer, 'Road A - C \(crossing X2\)' confirmed open/);
   assert.ok(texts["view-options"].includes("Detour cost: 10,470 EUR"));
   assert.ok(texts["view-checkfirst"].includes("Your answer: confirmed open."));
@@ -322,7 +322,7 @@ test("pressing the buttons redraws the page: an answer to \"check first\", takin
   texts = page.texts();
   assert.match(texts["view-top"], /Test data: these numbers only try the page out/);
   assert.match(texts["view-lead"], /not computed/);
-  assert.match(texts["view-lead"], /The calculation has not run for this scenario yet: no cost is shown\./);
+  assert.match(texts["view-lead"], /No cost is shown: the page holds no results file for this scenario\./);
   assert.doesNotMatch(texts["view-lead"] + texts["view-options"], /EUR/);
   ["Days counted: 12 days", "Days counted: 30 days", "Road status in this step: closed.", "Detour cost: not computed",
     "No number of days in the data for this step."]
@@ -453,4 +453,50 @@ test("the map view reads only what the view state prepares for the map", () => {
       });
     });
   });
+});
+
+// ---- After the critique by outside rule sets (28 Nov 2026, 23:25) ----
+
+test("the lead block of a cost: the label and the scope sentence under the range, the cost by date before the second numbers", () => {
+  const data = testData();
+  const results = data.results[WORKED];
+  // A second date on state S2, which cuts nobody off: its lead number is the detour cost.
+  results.scenario.dates.push({ id: "day-1", label: "A later day", state: "S2" });
+  const page = openPage(data);
+  page.button("Date:day-1").click();
+  noRubbish(page, "the worked example on its second date");
+  const lead = page.texts()["view-lead"];
+  assert.match(lead, /^Detour cost per day/);
+  const at = (words) => { const index = lead.indexOf(words); assert.ok(index !== -1, "the lead block holds: " + words); return index; };
+  const order = [
+    at("Low to high"), at("Label of this number: Assumed"), at("detour cost, one part of the indirect loss"),
+    at("Detour cost per day, date by date"), at("cut off from the main town")
+  ];
+  assert.deepEqual(order.slice().sort((a, b) => a - b), order, "the parts stand in this order");
+  assert.equal(lead.split("detour cost, one part of the indirect loss").length, 2, "the scope sentence is written once");
+});
+
+test("the lead block of people cut off keeps the scope sentence at its end, and a row of \"check first\" names its section in two parts", () => {
+  const page = openPage(testData());
+  const lead = page.texts()["view-lead"];
+  assert.ok(lead.indexOf("detour cost, one part of the indirect loss") > lead.indexOf("500 vehicles per day"));
+  assert.match(lead, /Label of this number: /);
+  const check = page.texts()["view-checkfirst"];
+  assert.match(check, /Road A - C \(crossing X2\)/, "the name of the section is in the row");
+});
+
+test("check first: two equal prepared results are written as one line", () => {
+  const data = testData();
+  const results = data.results[WORKED];
+  const own = results.check_first.find((entry) => entry.section === "X2");
+  const same = JSON.parse(JSON.stringify(own));
+  same.section = "Y1";
+  same.if_open = JSON.parse(JSON.stringify(same.if_closed));
+  results.check_first = [same, own];
+  const page = openPage(data);
+  noRubbish(page, "the worked example with a second section to check");
+  const text = page.texts()["view-checkfirst"];
+  assert.equal(text.split("If it is closed or open: ").length, 2, "one line for the section with equal results");
+  assert.equal(text.split("If it is open: ").length, 2, "two lines only for the section whose results differ");
+  assert.ok(text.indexOf("Road A - C (crossing X2)") < text.indexOf("Further unclear sections"), "the section that changes a number stands first");
 });

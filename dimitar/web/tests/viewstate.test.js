@@ -38,12 +38,13 @@ const FIVE_LABELS = ["Observed", "Derived", "Modelled", "Declared", "Assumed"];
 const NOT_COMPUTED = "not computed";
 const WORKED = "worked-example";
 // The only places of the screen object where a bare number may stand: scaling and positions.
+// "rank" orders what is drawn (a main road over a street, a town's name before a village's); "rivers" and "border" hold lines.
 const GEOMETRY_KEYS = ["share", "from_share", "to_share", "weight", "line", "position", "bounds",
-  "deep", "shallow", "area_outline"];
+  "deep", "shallow", "area_outline", "rank", "rivers", "border", "settled"];
 
 function readJson(file) {
   // A byte-order mark at the start of a file is not part of its data.
-  return JSON.parse(fs.readFileSync(file, "utf8").replace(/^﻿/, ""));
+  return JSON.parse(fs.readFileSync(file, "utf8").replace(/^/, ""));
 }
 
 function clone(value) {
@@ -1402,17 +1403,17 @@ test("a scenario with a folder and no results file says that the calculation has
   assert.equal(screen.chosen.scenario, FOLDER_ID);
   assert.equal(screen.page.has_scenario, true);
   assert.equal(screen.page.calculated, false);
-  assert.equal(screen.page.no_calculation_text, "The calculation has not run for this scenario yet: no cost is shown.");
+  assert.equal(screen.page.no_calculation_text, "No cost is shown: the page holds no results file for this scenario. It shows the map, the records and the options as the folder of the scenario states them.");
   assert.equal(screen.lead.calculated, false);
-  assert.equal(screen.lead.no_calculation_text, "The calculation has not run for this scenario yet: no cost is shown.");
+  assert.equal(screen.lead.no_calculation_text, "No cost is shown: the page holds no results file for this scenario. It shows the map, the records and the options as the folder of the scenario states them.");
   assert.equal(screen.lead.kind, "cost");
   assert.equal(screen.lead.value.computed, false);
   assert.equal(screen.lead.value.text, NOT_COMPUTED);
-  assert.match(screen.lead.value.title, /the calculation has not run/);
+  assert.match(screen.lead.value.title, /the page holds no results file/);
   assert.doesNotMatch(screen.lead.value.title, /results file holds no value/);
   screen.second.forEach((item) => {
     assert.equal(item.value.text, NOT_COMPUTED);
-    assert.match(item.value.title, /the calculation has not run/, item.id);
+    assert.match(item.value.title, /the page holds no results file/, item.id);
   });
   // The name, the banner from the kind, the dates and the words of the date come from scenario.json.
   const scenario = model.folders[FOLDER_ID].scenario;
@@ -2277,7 +2278,7 @@ test("the tabs: \"Now\" opens first, a tab is a choice, and a part that the scen
   const first = vs.prepare(model, start);
   assert.deepEqual(first.panels.items.map((item) => [item.id, item.text, item.chosen]), [
     ["now", "Now", true], ["check", "Check first", false], ["options", "Options", false],
-    ["numbers", "Numbers and sources", false]
+    ["numbers", "Numbers and sources", false], ["help", "Help", false]
   ]);
   assert.equal(first.panels.chosen, "now");
   assert.equal(first.chosen.panel, "now");
@@ -2320,4 +2321,575 @@ test("\"check first\": a section without a name says so, and a long list of road
     assert.equal(step.sets_heading, "Roads in this step");
     assert.equal(step.sets_folded, step.sets_text.length > 120, "only a long list is folded");
   });
+});
+test("a picked section: the list and the map answer each other, and a second press takes the pick back", () => {
+  const model = freshModel();
+  const start = vs.initial(model);
+  const first = vs.prepare(model, start);
+  assert.equal(first.map.picked, null);
+  assert.equal(first.chosen.picked, null);
+  assert.match(first.map.info_empty_text, /Press a yellow road/);
+  const row = first.check_first.items[0];
+  assert.equal(row.section, "X2");
+  assert.equal(row.picked, false);
+  assert.deepEqual(row.pick, { show: true, text: "Show on the map", action: { type: "pick_section", id: "X2" } });
+  // The section of the map carries the same action: a press on the road does what the button of the row does.
+  const onMap = first.map.sections.find((section) => section.id === "X2");
+  assert.deepEqual(onMap.pick_action, row.pick.action);
+  assert.equal(onMap.picked, false);
+  // A plain road of the map file, which no result and no record names, cannot be picked.
+  first.map.sections.filter((section) => !section.in_results && !section.from_record)
+    .forEach((section) => assert.equal(section.pick_action, null, section.id));
+
+  const picked = vs.prepare(model, vs.reduce(start, row.pick.action));
+  assert.equal(picked.chosen.picked, "X2");
+  assert.equal(picked.check_first.items[0].picked, true);
+  assert.equal(picked.check_first.items[0].pick.text, "Shown on the map");
+  assert.equal(picked.map.picked.id, "X2");
+  assert.equal(picked.map.picked.text, onMap.hover, "the line under the map says what the hover text of the road says");
+  const line = picked.map.sections.find((section) => section.id === "X2").line;
+  assert.ok(line.includes(picked.map.picked.position), "the mark stands on a point of the section's own line");
+  // The same press again takes the pick back; another date and another scenario forget it.
+  const once = vs.reduce(start, row.pick.action);
+  assert.equal(vs.reduce(once, row.pick.action).picked, undefined);
+  assert.equal(vs.reduce(once, { type: "choose_date", id: "another" }).picked, undefined);
+  assert.equal(vs.reduce(once, { type: "choose_scenario", id: "another" }).picked, undefined);
+  // An answer and a change of tab keep it.
+  assert.equal(vs.reduce(once, { type: "answer_check_first", section: "X2", answer: "open" }).picked, "X2");
+  assert.equal(vs.reduce(once, { type: "choose_panel", id: "options" }).picked, "X2");
+  // A pick that the map does not draw marks nothing.
+  const unknown = vs.prepare(model, vs.reduce(start, { type: "pick_section", id: "no-such-section" }));
+  assert.equal(unknown.map.picked, null);
+  assert.equal(unknown.chosen.picked, null);
+});
+test("the help: a tab of its own, with a text for every part of the page and none for a part it does not have", () => {
+  const model = freshModel();
+  const screen = vs.prepare(model, vs.reduce(vs.initial(model), { type: "choose_panel", id: "help" }));
+  assert.equal(screen.panels.chosen, "help");
+  assert.equal(screen.help.heading, "Help: how to read this page");
+  const titles = screen.help.items.map((item) => item.title);
+  // Every tab of the page is explained under its own name.
+  screen.panels.items.filter((item) => item.id !== "help")
+    .forEach((item) => assert.ok(titles.includes(item.text), "the help explains the tab " + item.text));
+  screen.help.items.forEach((item) => {
+    assert.ok(item.text.length > 40 && item.text.length < 700, item.title + " has a short text");
+  });
+  const all = screen.help.items.map((item) => item.text).join(" ");
+  // The words that the rules ask for, and the five labels.
+  assert.match(all, /one part of the indirect loss/);
+  assert.match(all, /counted, never priced/);
+  assert.match(all, /it never means zero/);
+  FIVE_LABELS.forEach((label) => assert.ok(all.includes(label + ":"), "the help says what " + label + " means"));
+  // The buttons that the help names are buttons of the page.
+  ["Confirmed open", "Confirmed closed", "Take the answer back", "Show on the map", "Legend"].forEach((word) => {
+    assert.ok(all.includes("\"" + word + "\""), "the help names " + word);
+    assert.ok(JSON.stringify(vs.TEXT).includes(word), word + " is a word of the page");
+  });
+});
+// ---- The design work (docs/plan/2026-11-28-dimitar-react-front-end.md, way A, step 5) ----
+
+test("the cost by date: one row per date, each number read from that date's own state, the bar against the largest", () => {
+  // The worked example has one date: no strip.
+  assert.equal(screenWith(null).strip.show, false);
+  const model = modelApi.create((() => { const data = freshData(); withTwoDates(data.results[WORKED]); return data; })());
+  const start = vs.initial(model);
+  const screen = vs.prepare(model, start);
+  const results = model.results[WORKED];
+  assert.equal(screen.strip.show, true);
+  assert.equal(screen.strip.heading, "Detour cost per day, date by date");
+  assert.equal(screen.strip.rows.length, results.scenario.dates.length);
+  screen.strip.rows.forEach((row, index) => {
+    const date = results.scenario.dates[index];
+    const state = results.states.find((one) => one.id === date.state);
+    const cost = state.totals.detour_cost_eur_per_day.likely;
+    assert.equal(row.id, date.id);
+    assert.equal(row.value.text, vs.format.integer(cost), "the number of " + date.id + " is the file's");
+    assert.equal(row.value.label, "Assumed");
+    // The row of the date on show carries "keep": a press on it throws nothing away.
+    assert.deepEqual(row.action, index === 0
+      ? { type: "choose_date", id: date.id, keep: true }
+      : { type: "choose_date", id: date.id });
+    assert.equal(row.chosen, index === 0);
+  });
+  // S0 costs 0 a day and S2 costs 2,370: the larger one has the full bar.
+  assert.deepEqual(screen.strip.rows.map((row) => row.width), ["0%", "100%"]);
+  // A press on a row is the choice of its date.
+  const later = vs.prepare(model, vs.reduce(start, screen.strip.rows[1].action));
+  assert.equal(later.chosen.date, "day-1");
+  assert.deepEqual(later.strip.rows.map((row) => row.chosen), [false, true]);
+  // A date whose state holds no cost: "not computed", and no bar.
+  const hole = screenWith((results2) => {
+    withTwoDates(results2);
+    results2.states.find((one) => one.id === "S2").totals.detour_cost_eur_per_day = null;
+  });
+  assert.equal(hole.strip.rows[1].value.text, NOT_COMPUTED);
+  assert.equal(hole.strip.rows[1].width, "0%");
+});
+test("the roads that the chosen option changes are marked on the map (requirement S14)", () => {
+  const model = freshModel();
+  const results = model.results[WORKED];
+  const start = vs.initial(model);
+  const base = {};
+  results.states.find((one) => one.id === results.scenario.dates[0].state).sections
+    .forEach((entry) => { base[entry.id] = entry.status; });
+  // The test's own reading of the file: the sections that a step of the option lists with another status.
+  function expected(optionId) {
+    const ids = [];
+    results.options.find((option) => option.id === optionId).steps.forEach((step) => {
+      results.states.find((one) => one.id === step.state).sections.forEach((entry) => {
+        if (base[entry.id] !== undefined && entry.status !== base[entry.id] && !ids.includes(entry.id)) { ids.push(entry.id); }
+      });
+    });
+    return ids.sort();
+  }
+  results.options.forEach((option) => {
+    const screen = vs.prepare(model, vs.reduce(start, { type: "choose_option", id: option.id }));
+    assert.equal(screen.chosen.option, option.id);
+    assert.deepEqual(screen.map.option_marks.map((mark) => mark.id).sort(), expected(option.id), "the marks of " + option.id);
+    screen.map.option_marks.forEach((mark) => {
+      const line = screen.map.sections.find((section) => section.id === mark.id).line;
+      assert.ok(line.includes(mark.position), "a mark stands on a point of its own section");
+    });
+  });
+  assert.ok(expected(results.options[0].id).length > 0, "the worked example has such a road, so the test tests something");
+  assert.match(vs.prepare(model, start).map.option_marks_text, /the chosen option changes/);
+});
+
+test("the address of the page keeps the scenario, the date and the tab, and nothing else", () => {
+  const data = freshData();
+  withTwoDates(data.results[WORKED]);
+  const model = modelApi.create(data);
+  let choices = vs.reduce(vs.initial(model), { type: "choose_date", id: "day-1" });
+  choices = vs.reduce(choices, { type: "choose_panel", id: "options" });
+  choices = vs.reduce(choices, { type: "answer_check_first", section: "X2", answer: "open" });
+  const address = vs.toAddress(choices);
+  assert.equal(address, "scenario=worked-example&date=day-1&tab=options");
+  const back = vs.fromAddress("#" + address, model);
+  assert.equal(back.scenario, WORKED);
+  assert.equal(back.date, "day-1");
+  assert.equal(back.panel, "options");
+  assert.equal(back.check_first, null, "an answer is not carried by the address");
+  // An address that names nothing, or a scenario that the data do not hold, opens the page as always.
+  assert.deepEqual(vs.fromAddress("", model), vs.initial(model));
+  assert.deepEqual(vs.fromAddress("#scenario=no-such&date=day-1", model), vs.initial(model));
+  assert.deepEqual(vs.fromAddress("#scenario=%E0%A4%A&tab=<script>", model), vs.initial(model));
+  // The link to the calculator is a constant of the page.
+  const page = vs.prepare(model, choices).page;
+  assert.equal(page.calculator.href, "../../ivan/calc/business.html");
+  assert.ok(fs.existsSync(path.join(WEB, page.calculator.href)), "the calculator is where the link points");
+});
+// ---- After the audit of the Evros numbers (28 Nov 2026, 22:40): the first screen says what its number rests on ----
+
+test("what the lead number rests on: the unclear sections counted as closed, by their evidence, and the places with a longer route", () => {
+  const model = freshModel();
+  const results = model.results[WORKED];
+  const state = results.states.find((one) => one.id === results.scenario.dates[0].state);
+  const unclear = state.sections.filter((entry) => entry.status === "unclear");
+  const screen = vs.prepare(model, vs.initial(model));
+  assert.equal(screen.rests_on.heading, "What this number rests on");
+  assert.ok(unclear.length > 0, "the worked example has an unclear section, so the test tests something");
+  const note = screen.rests_on.notes.find((text) => /unclear/.test(text));
+  assert.match(note, unclear.length === 1 ? /^1 section is unclear and is counted as closed/ : new RegExp("^" + unclear.length + " sections are unclear"));
+  assert.match(note, /An answer changes the numbers shown for this date: see "Check first"\.$/);
+  // The evidence is the file's: where the satellite saw no water on any unclear section, the note says so.
+  const modelled = screenWith((changed) => {
+    changed.states.forEach((one) => (one.sections || []).forEach((entry) => { if (entry.status === "unclear") { entry.evidence = "modelled"; } }));
+  }).rests_on.notes.find((text) => /unclear/.test(text));
+  assert.match(modelled, /On none of them did the satellite see water/);
+  const seen = screenWith((changed) => {
+    changed.states.forEach((one) => (one.sections || []).forEach((entry) => { if (entry.status === "unclear") { entry.evidence = "observed"; } }));
+  }).rests_on.notes.find((text) => /unclear/.test(text));
+  assert.doesNotMatch(seen, /satellite/);
+  // "At most" is said in sight only when the engine marks the totals so.
+  assert.ok(!screen.rests_on.notes.some((text) => /^"At most"/.test(text)));
+  const marked = screenWith((changed) => { changed.states.forEach((one) => { one.totals.at_most = true; }); });
+  assert.match(marked.rests_on.notes[0], /^"At most": no count exists on the stretch that carries this cost/);
+  // A place that keeps a longer route is named with the longest delay; nothing is said under an answer.
+  const delayed = (changed) => {
+    const places = changed.states.find((one) => one.id === changed.scenario.dates[0].state).places;
+    places[0].route = true; places[0].extra_minutes_to_main_town = 12.34;
+    places[1].route = true; places[1].extra_minutes_to_main_town = 48.96;
+  };
+  const longer = screenWith(delayed).rests_on.notes.find((text) => /longer than usual/.test(text));
+  assert.equal(longer, "2 places keep a route to the main town that is longer than usual; the longest is +49 minutes (Village C). Their people are not counted as cut off.");
+  const answered = screenWith(delayed, [{ type: "answer_check_first", section: "X2", answer: "open" }]);
+  assert.ok(!answered.rests_on.notes.some((text) => /longer than usual/.test(text)), "the places of an answer's state are not on show");
+});
+
+test("the corridors behind the cost: one row per corridor of the state on show, each figure the file's, nothing added up", () => {
+  const model = freshModel();
+  const results = model.results[WORKED];
+  const check = (screen, stateId) => {
+    const state = results.states.find((one) => one.id === stateId);
+    assert.equal(screen.corridors.show, true);
+    assert.equal(screen.corridors.rows.length, state.corridors.length);
+    screen.corridors.rows.forEach((row, index) => {
+      const held = state.corridors[index];
+      assert.equal(row.id, held.corridor);
+      assert.equal(row.has_route, held.route !== false);
+      assert.equal(row.vehicles.full, vs.format.plain(held.vehicles_per_day) + " vehicles per day");
+      if (held.route === false) {
+        assert.match(row.no_route_text, /counted, not priced/);
+        assert.equal(row.minutes.text, NOT_COMPUTED);
+      } else {
+        assert.equal(row.minutes.full, "+" + vs.format.plain(Math.round(held.extra_minutes * 10) / 10) + " minutes");
+        assert.equal(row.km.full, "+" + vs.format.plain(Math.round(held.extra_km * 10) / 10) + " km");
+        assert.equal(row.lost.text, vs.format.integer(held.lost_time_eur.likely));
+        assert.equal(row.km_cost.text, vs.format.integer(held.extra_km_eur.likely));
+        assert.equal(row.lost.label, "Assumed");
+      }
+    });
+  };
+  const start = vs.initial(model);
+  check(vs.prepare(model, start), results.scenario.dates[0].state);
+  // Under an answer the rows are those of the answer's state.
+  const open = results.check_first[0].if_open.state;
+  check(vs.prepare(model, vs.reduce(start, { type: "answer_check_first", section: "X2", answer: "open" })), open);
+  // A corridor priced from an upper limit says "at most" on its vehicles and on both euro parts.
+  const marked = screenWith((changed) => {
+    const row = changed.states.find((one) => one.id === open).corridors.find((one) => one.route !== false);
+    row.at_most = true;
+  }, [{ type: "answer_check_first", section: "X2", answer: "open" }]).corridors.rows.find((row) => row.has_route);
+  assert.match(marked.vehicles.text, /^at most /);
+  assert.match(marked.lost.text, /^at most /);
+  assert.match(marked.km_cost.text, /^at most /);
+  // The second number no longer calls its corridor "the main corridor" as a fact.
+  assert.equal(secondById(vs.prepare(model, start), "minutes").label, "extra on the corridor the calculation calls main");
+});
+// ---- After the review of the evening's changes (28 Nov 2026, 22:45) ----
+
+test("under an answer to \"check first\": no ring of an option, a note in its place, and a strip that says what it shows", () => {
+  const data = freshData();
+  withTwoDates(data.results[WORKED]);
+  const model = modelApi.create(data);
+  const start = vs.initial(model);
+  const before = vs.prepare(model, start);
+  assert.ok(before.map.option_marks.length > 0, "the worked example marks a road without an answer, so the test tests something");
+  assert.equal(before.map.option_marks_note, "");
+  assert.doesNotMatch(before.strip.note, /without your answer/);
+  ["open", "closed"].forEach((answer) => {
+    const answered = vs.reduce(start, { type: "answer_check_first", section: "X2", answer: answer });
+    before.options.rows.forEach((row) => {
+      const screen = vs.prepare(model, vs.reduce(answered, { type: "choose_option", id: row.id }));
+      assert.deepEqual(screen.map.option_marks, [], "no ring under the answer " + answer + ", option " + row.id);
+      assert.match(screen.map.option_marks_note, /While an answer to "check first" is on show/);
+    });
+    const shown = vs.prepare(model, answered);
+    assert.match(shown.strip.note, /without your answer to "check first"/);
+    // The strip keeps the numbers of the dates' own states.
+    assert.deepEqual(shown.strip.rows.map((row) => row.value.text), before.strip.rows.map((row) => row.value.text));
+  });
+});
+
+test("a press on the date that is on show throws nothing away; another date does", () => {
+  const data = freshData();
+  withTwoDates(data.results[WORKED]);
+  const model = modelApi.create(data);
+  let choices = vs.initial(model);
+  assert.equal(choices.date, null, "the page opens before any date is chosen");
+  choices = vs.reduce(choices, { type: "answer_check_first", section: "X2", answer: "open" });
+  choices = vs.reduce(choices, { type: "pick_section", id: "X2" });
+  const screen = vs.prepare(model, choices);
+  // Both rows of buttons that name the date on show: the timeline and the strip.
+  [screen.dates.items[0].action, screen.strip.rows[0].action].forEach((action) => {
+    const after = vs.prepare(model, vs.reduce(choices, action));
+    assert.deepEqual(after.chosen.check_first, screen.chosen.check_first, "the answer stays");
+    assert.equal(after.chosen.picked, "X2", "the pick stays");
+    assert.equal(after.chosen.date, screen.chosen.date);
+  });
+  [screen.dates.items[1].action, screen.strip.rows[1].action].forEach((action) => {
+    const after = vs.prepare(model, vs.reduce(choices, action));
+    assert.equal(after.chosen.check_first, null, "another date forgets the answer");
+    assert.equal(after.chosen.picked, null, "another date forgets the pick");
+    assert.equal(after.chosen.date, "day-1");
+  });
+});
+
+test("the lines under the tabs: what the euros are on every tab with euros, and that an answer is on show", () => {
+  const model = freshModel();
+  const start = vs.initial(model);
+  const on = (choices, tab) => vs.prepare(model, vs.reduce(choices, { type: "choose_panel", id: tab })).panels.notes;
+  // The tab "Now" draws both lines itself; the help shows no number.
+  assert.deepEqual(on(start, "now"), []);
+  assert.deepEqual(on(start, "help"), []);
+  ["check", "options"].forEach((tab) => {
+    const notes = on(start, tab);
+    assert.deepEqual(notes.map((note) => note.kind), ["scope"]);
+    assert.match(notes[0].text, /detour cost, one part of the indirect loss/);
+  });
+  assert.deepEqual(on(start, "numbers"), [], "the table carries the sentence itself");
+  const answered = vs.reduce(start, { type: "answer_check_first", section: "X2", answer: "open" });
+  const caseLine = vs.prepare(model, answered).case_line;
+  assert.equal(caseLine.answered, true);
+  ["check", "options", "numbers"].forEach((tab) => {
+    const answer = on(answered, tab).find((note) => note.kind === "answer");
+    assert.ok(answer, "the tab " + tab + " says that an answer is on show");
+    assert.equal(answer.text, caseLine.text);
+    assert.match(answer.text, /not a field report/);
+  });
+  assert.deepEqual(on(answered, "now"), []);
+  // A scenario shown from its folder has no euros and no answer: no line.
+  assert.deepEqual(folderScreen(null, [{ type: "choose_panel", id: "options" }]).screen.panels.notes, []);
+});
+
+test("the help of a scenario shown from its folder: its own parts, and no claim that the data do not hold", () => {
+  const screen = folderScreen(null, [{ type: "choose_panel", id: "help" }]).screen;
+  const titles = screen.help.items.map((item) => item.title);
+  screen.panels.items.filter((item) => item.id !== "help")
+    .forEach((item) => assert.ok(titles.includes(item.text), "the help explains the tab " + item.text));
+  assert.ok(titles.includes("Records"));
+  assert.ok(!titles.includes("Check first"), "no help for a tab that the scenario does not have");
+  assert.ok(!titles.includes("What the number rests on"));
+  const text = (title) => screen.help.items.find((item) => item.title === title).text;
+  assert.doesNotMatch(text("The map"), /white line is an open road/);
+  assert.match(text("The map"), /no status until a record gives it one/);
+  assert.match(text("Options"), /not ranked/);
+  assert.match(text("Now"), /no result of the calculation yet/);
+  screen.help.items.forEach((item) => assert.ok(item.text.length <= 700, item.title + " is short"));
+  // A scenario with a result keeps its own help, and no word on a ring that it never draws.
+  const withResult = vs.prepare(freshModel(), vs.initial(freshModel())).help.items;
+  assert.ok(!withResult.some((item) => item.title === "Records"));
+  assert.doesNotMatch(withResult.find((item) => item.title === "The map").text, /field report/);
+  assert.match(withResult.find((item) => item.title === "The map").text, /larger dashed ring marks the road you picked/);
+});
+
+test("the ring of a section stands in the middle of its line; a line of two points has it half-way", () => {
+  const screen = screenWith((results, data) => {
+    const line = data.maps[WORKED].sections.X2;
+    line.splice(1, line.length - 2);   // the two ends only
+  }, [{ type: "pick_section", id: "X2" }]);
+  const line = screen.map.sections.find((section) => section.id === "X2").line;
+  assert.equal(line.length, 2);
+  assert.deepEqual(screen.map.picked.position, [(line[0][0] + line[1][0]) / 2, (line[0][1] + line[1][1]) / 2]);
+  // The legend names the ring of the picked road only while a road is picked.
+  assert.equal(screen.map.picked_text, "Larger dashed ring: the road you picked");
+});
+
+test("a press on the ring of a record picks the road of that record", () => {
+  const screen = folderScreen().screen;
+  assert.ok(screen.map.markers.length > 0, "the folder of the fixture has a record on the map");
+  const pickable = screen.map.sections.filter((section) => section.pick_action !== null).map((section) => section.id);
+  screen.map.markers.forEach((marker) => {
+    if (pickable.includes(marker.section)) {
+      assert.deepEqual(marker.pick_action, { type: "pick_section", id: marker.section }, marker.id);
+    } else {
+      assert.equal(marker.pick_action, null, marker.id);
+    }
+  });
+  assert.ok(screen.map.markers.some((marker) => marker.pick_action !== null), "at least one ring lies on a road that can be picked");
+});
+
+// ---- After the critique by outside rule sets (28 Nov 2026, 23:25) ----
+
+test("the line under the map is a short key of the map; a row of \"check first\" gives its name and its id apart", () => {
+  const screen = vs.prepare(freshModel(), vs.initial(freshModel()));
+  assert.match(screen.map.info_empty_text, /^Yellow line: a road that is slow, closed or unclear\. White line: open\./);
+  assert.match(screen.map.info_empty_text, /Press a yellow road to read what we know about it\.$/);
+  // The sentence on the hatching is said only where the map file holds water for the date.
+  assert.equal(/Blue hatching/.test(screen.map.info_empty_text), screen.map.water.has_water);
+  // A scenario shown from its folder has no statuses of its own: other words.
+  const folder = folderScreen().screen.map;
+  assert.match(folder.info_empty_text, /^A line is a road\./);
+  assert.doesNotMatch(folder.info_empty_text, /Yellow line/);
+  // The lead number names the words that stand before its label.
+  assert.equal(screen.lead.label_name, "Label of this number");
+  // A row: the bold name, and the id only where the name does not tell the rows apart.
+  screen.check_first.items.concat(screen.check_first.more).forEach((item) => {
+    assert.ok(item.name.startsWith(item.title), item.section);
+    assert.equal(item.name, item.id_text ? item.title + " (" + item.id_text + ")" : item.title);
+  });
+  const unnamed = screenWith((results, data) => { delete data.maps[WORKED].section_names; results.states.forEach((state) => (state.sections || []).forEach((entry) => { delete entry.name; })); });
+  unnamed.check_first.items.forEach((item) => {
+    if (item.title === "Unnamed road") { assert.equal(item.id_text, "section " + item.section); }
+  });
+});
+
+// ---- "Check first": the sections whose answer changes a number stand first (Dimitar's yes, 28 Nov 2026, 23:35) ----
+
+// Two more sections to check, made inside the test from the file's own entry
+// of X2: for each of them the open case holds the numbers of the closed case.
+function withSameResultChecks(results) {
+  const own = results.check_first.find((entry) => entry.section === "X2");
+  const same = (id) => { const copy = clone(own); copy.section = id; copy.if_open = clone(copy.if_closed); return copy; };
+  results.check_first = [same("Y1"), own, same("Y2")];
+  return results;
+}
+
+test("check first: a section whose answer changes a number stands first, the others keep the file's order behind the fold", () => {
+  const plain = screenWith(null).check_first;
+  assert.equal(plain.regrouped, false, "one section that changes a number: nothing to regroup");
+  assert.equal(plain.items[0].changes, true);
+  assert.equal(plain.items[0].if_either, null);
+
+  const screen = screenWith(withSameResultChecks).check_first;
+  assert.equal(screen.regrouped, true);
+  assert.deepEqual(screen.items.map((item) => item.section), ["X2"]);
+  assert.deepEqual(screen.more.map((item) => item.section), ["Y1", "Y2"], "the others in the order of the file");
+  assert.match(screen.intro, /For 1 of the 3 sections an answer changes the numbers shown for this date\. It stands first\.$/);
+  assert.doesNotMatch(screen.intro, /the first one is the one to check first/);
+  assert.equal(screen.more_heading, "Further unclear sections: open or closed, the numbers shown stay the same");
+  // Two equal results are written once, with the file's own figures of the closed case.
+  screen.more.forEach((item) => {
+    assert.equal(item.same_result, true);
+    assert.equal(item.if_either.name, "If it is closed or open");
+    ["total", "people", "no_route"].forEach((key) => {
+      assert.deepEqual(item.if_either[key], item.if_closed[key]);
+      assert.equal(item.if_open[key].full, item.if_closed[key].full);
+    });
+  });
+  // The page compares; it does not rank: two sections that change a number keep the order of the file.
+  const two = screenWith((results) => {
+    withSameResultChecks(results);
+    const second = clone(results.check_first[1]); second.section = "X9"; results.check_first.push(second);
+  }).check_first;
+  assert.deepEqual(two.items.map((item) => item.section), ["X2", "X9"]);
+  assert.match(two.intro, /For 2 of the 4 sections .* They stand first, in the order the calculation gave them\.$/);
+});
+
+test("check first: where no answer changes a number the order of the file stays and the page says so; a number that is not computed is never called the same", () => {
+  const none = screenWith((results) => {
+    withSameResultChecks(results);
+    results.check_first = results.check_first.filter((entry) => entry.section !== "X2");
+  }).check_first;
+  assert.equal(none.regrouped, false);
+  assert.deepEqual(none.items.map((item) => item.section), ["Y1", "Y2"]);
+  assert.match(none.intro, /On this date no single answer changes the numbers shown/);
+  assert.equal(none.more_heading, "");
+  const hole = screenWith((results) => {
+    withSameResultChecks(results);
+    // The page reads the totals of an answer from its state; where the file does not hold that state, from the entry.
+    results.check_first.forEach((entry) => { if (entry.section === "Y1") { entry.if_open.state = "no-such-state"; delete entry.if_open.totals.people_cut_off; } });
+  }).check_first;
+  const y1 = hole.items.concat(hole.more).find((item) => item.section === "Y1");
+  assert.equal(y1.same_result, false);
+  assert.equal(y1.changes, false);
+  assert.equal(y1.if_either, null, "both lines are written, one of them with \"not computed\"");
+  assert.equal(hole.more_heading, "Further unclear sections", "the fold does not claim equal numbers for a row that has a hole");
+});
+
+// ---- Names in Latin letters, for display (28 Nov 2026, 23:45; the idea is the outside reviewer's) ----
+
+test("names in Latin letters: Greek and Bulgarian names can be read, a Latin name is left alone, the file's name stays in sight", () => {
+  const latin = vs.format.latin;
+  assert.equal(latin("Διδυμοτείχου - Πυθίου"), "Didymoteichou - Pythiou");
+  assert.equal(latin("Κισσάριο"), "Kissario");
+  assert.equal(latin("Αγίας Παρασκευής"), "Agias Paraskevis", "as the engine's own option text spells the street");
+  assert.equal(latin("Ορεστιάδα"), "Orestiada");
+  assert.equal(latin("Къдравият мост"), "Kadraviyat most");
+  assert.equal(latin("София"), "Sofia");
+  assert.equal(latin("Царево"), "Tsarevo");
+  assert.equal(latin("Изгревско дере"), "Izgrevsko dere");
+  assert.equal(latin("Road A - C (crossing X2)"), "Road A - C (crossing X2)");
+  assert.equal(latin(undefined), undefined);
+  // On the page: a section and a place with a Greek name.
+  const screen = screenWith((results, data) => {
+    results.sections.forEach((section) => { if (section.id === "X2") { section.name = "Διδυμοτείχου - Πυθίου"; } });
+    results.states.forEach((state) => (state.sections || []).forEach((entry) => { if (entry.id === "X2") { entry.name = "Διδυμοτείχου - Πυθίου"; } }));
+  });
+  const row = screen.check_first.items.find((item) => item.section === "X2");
+  assert.equal(row.title, "Didymoteichou - Pythiou", "the bold name can be read");
+  assert.match(row.id_text, /^Διδυμοτείχου - Πυθίου/, "the name of the file stays in sight, in the small line");
+  assert.equal(row.name, "Διδυμοτείχου - Πυθίου (Didymoteichou - Pythiou)", "a button is spoken with both");
+  const onMap = screen.map.sections.find((section) => section.id === "X2");
+  assert.match(onMap.hover, /Διδυμοτείχου - Πυθίου \(Didymoteichou - Pythiou\)/);
+  // A place: the label in Latin letters, the file's name kept for the hover text; a Latin name has no second form.
+  screen.map.places.forEach((place) => assert.equal(place.name_original, ""));
+});
+
+// ---- The map as a road map, and whose data it is (29 Nov 2026, 00:10) ----
+
+test("the road map: a plain road is drawn in the width of its class, a road with a status keeps the width of its status", () => {
+  const withClasses = (results, data) => {
+    const ids = Object.keys(data.maps[WORKED].sections);
+    data.maps[WORKED].road_classes = { trunk: ids.slice(0, 1), residential: ids.slice(1) };
+  };
+  const plainScreen = screenWith(null);
+  const screen = screenWith(withClasses);
+  screen.map.sections.forEach((section) => {
+    const before = plainScreen.map.sections.find((one) => one.id === section.id);
+    if (section.in_results || section.from_record) {
+      assert.equal(section.style.weight, before.style.weight, section.id + " keeps the width of its status");
+      assert.equal(section.style.group, null);
+    } else {
+      assert.ok(["major", "street"].includes(section.style.group), section.id);
+      assert.ok(section.style.weight < 4, "a class is never as wide as a status");
+      assert.match(section.style.css_class, /road-g-(major|street)/);
+    }
+  });
+  // The legend names only the groups that are drawn; without classes in the map file there is none.
+  assert.deepEqual(plainScreen.map.roads_legend, []);
+  screen.map.roads_legend.forEach((item) => assert.ok(item.text.length > 0));
+});
+
+test("the road map: place kinds, the name of the main town from the map file, rivers, the border and road numbers pass through as written", () => {
+  const screen = screenWith((results, data) => {
+    const map = data.maps[WORKED];
+    const ids = Object.keys(map.places);
+    map.place_info = {};
+    ids.forEach((id, index) => { map.place_info[id] = { name: "Place " + index, name_local: null, kind: index === ids.length - 1 ? "town" : "hamlet" }; });
+    map.rivers = [{ name: "Янтра", name_latin: "", kind: "river", lines: [[[25.0, 42.0], [25.1, 42.1]]] }];
+    map.border = [[[25.0, 42.0], [25.2, 42.0]]];
+    map.road_labels = [{ text: "51", position: [25.05, 42.035], road_class: "trunk" }];
+    map.backdrop_note = "Only the river Yantra is drawn.";
+  });
+  const map = screen.map;
+  assert.deepEqual(map.rivers.map((river) => [river.kind, river.label, river.name_original]), [["river", "Yantra", "Янтра"]]);
+  assert.equal(map.border.length, 1);
+  assert.deepEqual(map.road_labels, [{ text: "51", position: [25.05, 42.035], group: "major" }]);
+  assert.equal(map.backdrop_note, "Only the river Yantra is drawn.");
+  assert.deepEqual(map.backdrop_legend.map((item) => item.text), ["River", "State border"]);
+  assert.match(map.credit, /OpenStreetMap contributors/);
+  // The names of the results file stay; a place gets its kind, and a town is written before a hamlet.
+  map.places.forEach((place) => assert.ok([2, 4].includes(place.rank), place.id));
+  const ranks = map.places.slice(1).map((place) => place.rank);
+  assert.deepEqual(ranks, ranks.slice().sort((a, b) => a - b), "after the main town, the larger kinds come first");
+});
+
+test("whose data this is: the flood map of the date with its provider, the other providers, and one button to all sources", () => {
+  const screen = screenWith((results) => {
+    results.scenario.dates[0].product = "TEST_PRODUCT_01";
+    results.scenario.dates[0].satellite = "Sentinel-1";
+    results.scenario.dates[0].time_utc = "04:22";
+    results.sources = [
+      { what: "Flood map", provider: "Copernicus Emergency Management Service (European Union)", address: "https://example.invalid/TEST_PRODUCT_01_v1.zip" },
+      { what: "Roads", provider: "OpenStreetMap contributors", address: "x" },
+      { what: "Roads again", provider: "OpenStreetMap contributors", address: "y" }
+    ];
+  });
+  assert.equal(screen.credits.show, true);
+  assert.deepEqual(screen.credits.lines.map((line) => line.kind), ["flood", "other"]);
+  assert.equal(screen.credits.lines[0].text, "Flood map of this date: Copernicus Emergency Management Service (European Union), product TEST_PRODUCT_01 (satellite image: Sentinel-1, 04:22 UTC).");
+  assert.equal(screen.credits.lines[1].text, "Other data: OpenStreetMap contributors.");
+  assert.deepEqual(screen.credits.button.action, { type: "choose_panel", id: "numbers" });
+  // A date without a product names no flood map: the page claims none.
+  const plain = screenWith(null).credits;
+  assert.ok(!plain.lines.some((line) => line.kind === "flood"));
+});
+
+test("the chips of the map: the roads on show counted by status, and a press that brings one status forward", () => {
+  const model = freshModel();
+  const start = vs.initial(model);
+  const screen = vs.prepare(model, start);
+  const marked = screen.map.sections.filter((section) => (section.in_results || section.from_record) && section.status !== "open");
+  assert.ok(marked.length > 0, "the worked example has a road that is not open, so the test tests something");
+  screen.map.chips.forEach((chip) => {
+    assert.equal(chip.count_text, String(marked.filter((section) => section.status === chip.status).length), chip.status);
+    assert.equal(chip.chosen, false);
+  });
+  assert.equal(screen.map.focus, null);
+  screen.map.sections.forEach((section) => assert.equal(section.dimmed, false));
+  // A press: the roads of that status stay, every other road is dimmed; the same press again takes it back.
+  const chip = screen.map.chips[0];
+  const focused = vs.reduce(start, chip.action);
+  const after = vs.prepare(model, focused);
+  assert.equal(after.map.focus, chip.status);
+  after.map.sections.forEach((section) => {
+    const forward = (section.in_results || section.from_record) && section.status === chip.status;
+    assert.equal(section.dimmed, !forward, section.id);
+  });
+  assert.equal(vs.reduce(focused, chip.action).focus, undefined);
+  // It stays over a tab and a date, and goes with another scenario; a status that is not on the map brings nothing forward.
+  assert.equal(vs.reduce(focused, { type: "choose_panel", id: "options" }).focus, chip.status);
+  assert.equal(vs.reduce(focused, { type: "choose_scenario", id: "another" }).focus, undefined);
+  assert.equal(vs.prepare(model, vs.reduce(start, { type: "focus_status", status: "no-such-status" })).map.focus, null);
 });

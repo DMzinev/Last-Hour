@@ -41,6 +41,13 @@
   --c-time: #2F6FD0;
   --c-km: #2A9D8F;
 
+  /* The ground of the map, added on 29 Nov 2026 at Dimitar's word ("land in
+     green, towns and water in colour, as on the maps people know"; he allowed
+     going beyond the ten tokens of decision 022): the land is a dark green,
+     a built-up area a lighter slate. Water keeps the token above. */
+  --land: #17231E;
+  --urban: #2C3442;
+
   --face: "DIN Next", "Helvetica Neue", Arial, sans-serif;
 
   --size-lead: 58px;
@@ -61,7 +68,7 @@
 
   /* The map is never taller than the window lets it be: it stays in sight
      while the right side is read. */
-  --map-height: clamp(300px, calc(100vh - 360px), 640px);
+  --map-height: clamp(240px, calc(100vh - 468px), 720px);
 
   /* One radius for a control, one for a panel; the side of a colour key. */
   --radius-control: 4px;
@@ -85,6 +92,9 @@ html {
   background: var(--ground);
   overflow-x: clip;
   scrollbar-color: var(--line) var(--ground);
+  /* The room of the scroll bar is kept, so that a bar that comes or goes does
+     not change the width of the map (the map is fitted anew when it does). */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -285,11 +295,19 @@ a:focus-visible,
 }
 
 /* ---- Top of the page ---- */
+/* The name of the scenario and, beside it, what kind of scenario it is. */
 .top {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: var(--space-2) var(--space-4);
+}
+
+.top > .topbar,
+.top > .notice {
+  grid-column: 1 / -1;
+  justify-self: stretch;
 }
 
 /* The name of the page and the scenarios, over a rule across the page. */
@@ -297,14 +315,21 @@ a:focus-visible,
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  align-self: stretch;
   gap: 0 var(--space-7);
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
   border-bottom: 1px solid var(--line);
 }
 
 .brand {
   font-weight: 600;
+}
+
+/* The link to the business calculator, at the right end of the top line. */
+.top-link {
+  margin-left: auto;
+  padding: var(--space-2) 0;
+  font-size: var(--size-note);
+  white-space: nowrap;
 }
 
 /* What kind of scenario this is, always in sight, in an outline. "Real event"
@@ -396,6 +421,33 @@ a:focus-visible,
   overflow-y: auto;
 }
 
+/* Whose data this is, under the map: small type, the flood map's line in the
+   colour of the text because it names the source of the picture above it. */
+.map-credits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0);
+  font-size: var(--size-legend);
+  color: var(--muted);
+}
+
+.map-credit {
+  margin: 0;
+  max-width: 78ch;
+}
+
+.map-credit-flood,
+.map-credit-measured {
+  color: var(--text);
+}
+
+.map-credit-button {
+  align-self: flex-start;
+  min-height: 28px;
+  padding: 0;
+  font-size: var(--size-legend);
+}
+
 /* The timeline of the dates, under the map: one outlined button per date, in
    the order of the file; the chosen date is filled with yellow. */
 .timeline {
@@ -405,11 +457,15 @@ a:focus-visible,
   gap: var(--space-2) var(--space-4);
 }
 
+/* Every date is in sight, always: the dates share the line in equal parts.
+   The date itself never breaks; where the line is short, the words under it
+   (the satellite and the hour) may run on to a second line. A date hidden
+   behind a sideways scroll was seen on 28 Nov 2026 and is not wanted. */
 .timeline-dates {
   display: flex;
   flex: 1 1 auto;
-  flex-wrap: wrap;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .date-button {
@@ -436,14 +492,18 @@ a:focus-visible,
   background: var(--panel);
 }
 
+/* A date is short and stays on one line by its own length; a label that is a
+   whole sentence (a scenario whose dates are periods) wraps in its button. */
 .date-main {
   font-size: var(--size-note);
   font-weight: 500;
-  white-space: nowrap;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .date-sub {
   font-size: var(--size-legend);
+  line-height: 1.25;
   color: var(--muted);
 }
 
@@ -459,15 +519,39 @@ a:focus-visible,
 }
 
 /* The tabs: the same text buttons as the switches at the top, over a rule. */
+/* A row of tabs never wraps: where it has no room it scrolls sideways. */
 .tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-5);
+  gap: 0 var(--space-4);
+  overflow-x: auto;
+  scrollbar-width: thin;
   border-bottom: 1px solid var(--line);
+}
+
+.tabs .tab-button {
+  flex: none;
 }
 
 .tab-button {
   font-weight: 500;
+}
+
+/* The row of tabs and the column of the map clip what lies outside them, so
+   the focus ring of their buttons is drawn inside the button. */
+.tab-button:focus-visible,
+.date-button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* The lines under the tabs: what the euros are, and that an answer is on show. */
+.tab-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.tab-notes .case-line {
+  margin-top: 0;
 }
 
 /* One part at a time, on a screen: the main element names the tab on show
@@ -478,7 +562,8 @@ a:focus-visible,
   .main[data-panel="check"] [data-in]:not([data-in="check"]),
   .main[data-panel="options"] [data-in]:not([data-in="options"]),
   .main[data-panel="records"] [data-in]:not([data-in="records"]),
-  .main[data-panel="numbers"] [data-in]:not([data-in="numbers"]) {
+  .main[data-panel="numbers"] [data-in]:not([data-in="numbers"]),
+  .main[data-panel="help"] [data-in]:not([data-in="help"]) {
     display: none;
   }
 }
@@ -498,7 +583,7 @@ a:focus-visible,
 }
 
 .map-canvas.leaflet-container {
-  background: var(--panel);
+  background: var(--land);
   font: inherit;
   color: var(--text);
 }
@@ -544,7 +629,9 @@ a:focus-visible,
 
 /* The map tool's panes, from the bottom up: water, roads, sections, the rings
    of the records, places. */
+.leaflet-pane.nh-backdrop { z-index: 405; }
 .leaflet-pane.nh-water { z-index: 410; }
+.leaflet-pane.nh-labels { z-index: 437; }
 .leaflet-pane.nh-roads { z-index: 420; }
 .leaflet-pane.nh-sections { z-index: 430; }
 .leaflet-pane.nh-marks { z-index: 435; }
@@ -595,7 +682,566 @@ a:focus-visible,
    sections of the results stand out. */
 .road-base {
   stroke: var(--muted);
+  stroke-opacity: 0.75;
+}
+
+/* ---- Surfaces (29 Nov 2026, at Dimitar's word: "modern as a user interface") ----
+   Softer corners, a map that lifts off the page, controls that float over the
+   map on a blurred ground, and every control answering the pointer at once.
+   Screen only; paper keeps its plain rules. */
+@media screen {
+  .map-field {
+    border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  }
+
+  .map-fit-button,
+  .leaflet-container .leaflet-bar a,
+  .leaflet-container .leaflet-bar a:hover,
+  .leaflet-container .leaflet-bar a:focus {
+    background: rgba(21, 23, 28, 0.72);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .leaflet-container .leaflet-bar {
+    overflow: hidden;
+    border-radius: 10px;
+  }
+
+  .map-fit-button {
+    border-radius: 999px;
+  }
+
+  .rests,
+  #view-checkfirst,
+  .date-button,
+  .answer-button {
+    border-radius: 10px;
+  }
+
+  button,
+  .top-link,
+  .date-button,
+  .strip-row {
+    transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out, transform 140ms ease-out;
+  }
+
+  .date-button:hover,
+  .answer-button:hover {
+    transform: translateY(-1px);
+  }
+
+  .strip-row:hover .strip-bar {
+    filter: brightness(1.25);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  button,
+  .top-link,
+  .date-button,
+  .strip-row {
+    transition: none;
+  }
+
+  .date-button:hover,
+  .answer-button:hover {
+    transform: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+/* ---- The player of the dates, and the glide between views (29 Nov 2026) ----
+   One button plays the dates one after another; the slider is the same choice
+   as the date buttons under it. */
+.player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  margin-bottom: var(--space-2);
+}
+
+.player-button {
+  flex: none;
+  min-height: 32px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--size-legend);
+  font-weight: 600;
+}
+
+.player-button::before {
+  content: "\25B6";
+  margin-right: var(--space-2);
+  font-size: 10px;
+}
+
+.player-button.is-on {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+.player-button.is-on::before {
+  content: "\2759\2759";
+  letter-spacing: -2px;
+}
+
+.player-slider {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--yellow);
+  background: transparent;
+}
+
+/* The lead number never changes its width while it rolls. */
+.lead-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Where the browser can glide from one view to the next: the map column is
+   kept out of the glide (it stays as it is), the rest cross-fades quickly,
+   and the yellow line of the chosen tab slides to its new place. */
+.column-map {
+  view-transition-name: map-column;
+}
+
+::view-transition-old(map-column),
+::view-transition-new(map-column) {
+  animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+@media screen {
+  .tabs .tab-button {
+    position: relative;
+  }
+
+  .tabs .tab-button.is-current,
+  .tabs .tab-button.is-current:hover {
+    border-bottom-color: transparent;
+  }
+
+  .tabs .tab-button.is-current::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--yellow);
+    view-transition-name: tab-ink;
+  }
+}
+
+::view-transition-group(tab-ink) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* With the glide of the browser the part of a tab does not also rise in. */
+.has-view-transitions .panel-enter .column-side > [data-in] {
+  animation: none;
+}
+/* ---- Beacons and moving dashes on the map (29 Nov 2026) ----
+   A beacon is a ring that grows and fades: only transform and opacity move,
+   so the browser draws it without laying the page out again. */
+@keyframes beacon-wave {
+  0% { transform: scale(0.6); opacity: 0.95; }
+  80% { transform: scale(3.4); opacity: 0; }
+  100% { transform: scale(3.4); opacity: 0; }
+}
+
+@keyframes dashes-march {
+  to { stroke-dashoffset: -14; }
+}
+
+.leaflet-marker-icon.beacon {
+  width: 0;
+  height: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.beacon-wave {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--yellow);
+  border-radius: 50%;
+  animation: beacon-wave 2s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.beacon-sample {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 2;
+  stroke-opacity: 0.8;
+}
+
+/* The roads that an option changes: short dashes that march along the road. */
+.option-flow {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-linecap: round;
+  stroke-dasharray: 2 12;
+  animation: dashes-march 700ms linear infinite;
+}
+
+.option-flow.option-preview {
+  stroke: var(--text);
+}
+
+@media screen {
+  .main:not([data-panel="options"]) .option-flow:not(.option-preview) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beacon-wave {
+    animation: none;
+    transform: scale(1.8);
+    opacity: 0.7;
+  }
+
+  .option-flow {
+    animation: none;
+  }
+}
+/* ---- Motion: little, short, and only as an answer to what the user did ----
+   The part of a tab rises in; the bars of the dates grow once; the ring of the
+   picked road breathes; a road answers the pointer. Nothing moves by itself
+   otherwise, and nothing at all for a person who asked for less motion. */
+@keyframes panel-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes ring-breathe {
+  0%, 100% { stroke-opacity: 1; }
+  50% { stroke-opacity: 0.35; }
+}
+
+.panel-enter .column-side > [data-in] {
+  animation: panel-rise 220ms ease-out both;
+}
+
+.panel-enter .strip-bar,
+.panel-enter .bar-part {
+  transform-origin: left center;
+  animation: bar-grow 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.pick-ring {
+  animation: ring-breathe 1.8s ease-in-out infinite;
+}
+
+.road,
+.river,
+.place-dot {
+  transition: stroke-opacity 180ms ease-out, fill-opacity 180ms ease-out, opacity 180ms ease-out;
+}
+
+/* A road answers the pointer with a soft yellow halo along its whole length. */
+.road-hit:hover {
+  stroke: var(--yellow);
+  stroke-opacity: 0.3;
+}
+
+/* One status brought forward: the other roads, the rivers and the places step back. */
+.road.is-dimmed {
+  stroke-opacity: 0.16;
+}
+
+.map-focus .road-base,
+.map-focus .road-casing,
+.map-focus .river,
+.map-focus .border-line {
+  opacity: 0.35;
+}
+
+/* The chips of the statuses, between the map and the line under it. */
+.map-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.map-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--size-legend);
+  transition: border-color 140ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+}
+
+.map-chip:hover {
+  border-color: var(--muted);
+}
+
+.map-chip .chip-count {
+  color: var(--yellow);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-chip.is-on {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: var(--ground);
+}
+
+.map-chip.is-on .chip-count {
+  color: var(--ground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-enter .column-side > [data-in],
+  .panel-enter .strip-bar,
+  .panel-enter .bar-part,
+  .pick-ring {
+    animation: none;
+  }
+
+  .road,
+  .river,
+  .place-dot,
+  .map-chip {
+    transition: none;
+  }
+}
+
+/* ---- The road map under the statuses ----
+   A road map tells a main road from a street by width and tone. The tones
+   are the two text tokens at different strengths: no new colour. White at
+   full strength and yellow stay the colours of a status. */
+.road-g-major {
+  stroke: var(--text);
+  stroke-opacity: 0.62;
+}
+
+.road-g-main {
+  stroke: var(--text);
+  stroke-opacity: 0.42;
+}
+
+.road-g-local {
+  stroke: var(--muted);
+  stroke-opacity: 0.8;
+}
+
+.road-g-street {
+  stroke: var(--muted);
+  stroke-opacity: 0.42;
+}
+
+/* The casing of a road: the colour of the map's ground, so that a road is
+   parted from the roads it crosses. */
+.road-casing {
+  stroke: var(--land);
+  stroke-opacity: 1;
+}
+
+/* A built-up area: a soft block under the roads, as a road map draws a town. */
+.settled {
+  fill: var(--urban);
+  fill-opacity: 1;
+  stroke: none;
+}
+
+/* The flood water as colour under its hatch: deep water fuller than shallow. */
+.water-wash {
+  fill: var(--water);
+  stroke: none;
+}
+
+.water-wash-deep {
+  fill-opacity: 0.5;
+}
+
+.water-wash-shallow {
+  fill-opacity: 0.24;
+}
+
+/* The swatch of an area in the legend. */
+.swatch {
+  display: inline-block;
+  width: 24px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.swatch-settled {
+  background: var(--urban);
+  outline: 1px solid var(--line);
+}
+
+/* Far away the streets and the streams are left out, as on any road map;
+   they come in as the map is zoomed. */
+.map-z-far .road-g-street,
+.map-z-far .river-stream,
+.map-z-far .road-shield-local,
+.map-z-far .road-shield-street,
+.map-z-middle .road-shield-street {
+  display: none;
+}
+
+/* Rivers in the colour of water, the state border as a quiet dash-dot line. */
+.river {
+  fill: none;
+  stroke: var(--water);
+  stroke-opacity: 0.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.river-stream {
   stroke-opacity: 0.55;
+}
+
+.border-line {
+  fill: none;
+  stroke: var(--muted);
+  stroke-opacity: 0.9;
+  stroke-dasharray: 10 4 2 4;
+}
+
+/* The name of a river, along its line; the number of a road, as a small plate. */
+.leaflet-marker-icon.river-label,
+.leaflet-marker-icon.road-shield {
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  white-space: nowrap;
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.river-label > span {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  color: var(--water);
+  font-size: var(--size-legend);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 3px var(--land), 0 0 3px var(--land);
+}
+
+.road-shield > span {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The name of a place by the kind of place: a city and a town in larger and
+   heavier type, a hamlet in the muted colour. */
+.leaflet-tooltip.place-label.place-r1 {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.leaflet-tooltip.place-label.place-r2 {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.leaflet-tooltip.place-label.place-r3 {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.leaflet-tooltip.place-label.place-r4 {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Far away only the cities and towns are named, as on any map; the villages
+   come in from the middle zoom and the hamlets when near. A place whose name
+   is not written keeps its dot, smaller and fainter, and shows the name
+   under the pointer. */
+.map-z-far .leaflet-tooltip.place-label.place-r3:not(.label-show),
+.map-z-far .leaflet-tooltip.place-label.place-r4:not(.label-show),
+.map-z-middle .leaflet-tooltip.place-label.place-r4:not(.label-show) {
+  display: none;
+}
+
+.map-z-far .place-dot.place-r3,
+.map-z-far .place-dot.place-r4,
+.map-z-middle .place-dot.place-r4 {
+  fill-opacity: 0.4;
+  stroke-opacity: 0;
+}
+
+.map-z-near .leaflet-tooltip.place-label.place-r3 {
+  font-size: 12px;
+  color: var(--text);
+}
+
+/* The scale bar and the credit line of the map tool, in the look of the page. */
+.leaflet-container .leaflet-control-scale-line {
+  border: 1px solid var(--muted);
+  border-top: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 500 11px/1.4 var(--face);
+  text-shadow: none;
+}
+
+.leaflet-container .leaflet-control-attribution {
+  padding: 0 var(--space-1);
+  background: transparent;
+  color: var(--muted);
+  font: 400 11px/1.4 var(--face);
 }
 
 .road-hit {
@@ -605,7 +1251,7 @@ a:focus-visible,
 
 .place-dot {
   fill: var(--text);
-  stroke: var(--panel);
+  stroke: var(--land);
   stroke-width: 1.5;
 }
 
@@ -666,10 +1312,11 @@ a:focus-visible,
   font-weight: 500;
   line-height: 1.1;
   text-shadow:
-    -1px -1px 0 var(--panel),
-    1px -1px 0 var(--panel),
-    -1px 1px 0 var(--panel),
-    1px 1px 0 var(--panel);
+    -1px -1px 0 var(--land),
+    1px -1px 0 var(--land),
+    -1px 1px 0 var(--land),
+    1px 1px 0 var(--land),
+    0 0 4px var(--land);
 }
 
 /* A name that would be written over another one: hidden until the user zooms
@@ -756,6 +1403,61 @@ a:focus-visible,
   border-radius: 0 0 3px 3px;
 }
 
+/* The line under the map: what we know about the picked road. It keeps room
+   for two lines, so that the page does not jump when a road is picked. */
+.map-info {
+  min-height: calc(2lh + var(--space-4));
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.map-info.has-pick {
+  color: var(--text);
+}
+
+/* The dashed ring of the picked road: the colour of the text, so that it is
+   not taken for the solid ring of a record. */
+.pick-ring {
+  fill: none;
+  stroke: var(--text);
+  stroke-dasharray: 4 5;
+}
+
+/* The dashed yellow ring of a road whose status the chosen option changes. */
+.option-ring {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-dasharray: 3 4;
+}
+
+.option-ring-sample,
+.pick-ring-sample {
+  stroke-width: 2;
+}
+
+/* On a screen the rings of the chosen option are drawn on the tab "Options"
+   only: on the other tabs nothing says what they are, and yellow would point
+   at roads that are not the news. Paper shows them. Two rules, so that a
+   browser without ":has" still applies the first. */
+@media screen {
+  .main:not([data-panel="options"]) .option-ring {
+    display: none;
+  }
+}
+
+@media screen {
+  .main:not([data-panel="options"]) .legend-item:has(.option-ring-sample) {
+    display: none;
+  }
+}
+
+/* The ring of a record takes a press: it picks the road under it. */
+.record-mark.is-pickable {
+  cursor: pointer;
+}
+
 /* The legend, inside the panel, under a rule, behind one line: open on a
    tall window, closed on a low one (js/views/map.js decides once). */
 .map-legend-fold {
@@ -836,23 +1538,167 @@ a:focus-visible,
   font-size: var(--size-note);
 }
 
-.second {
+/* What the lead number rests on: a short list right under the number, in the
+   colour of the text, so that it is read with the number and not after it. */
+.rests {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-control);
+}
+
+.rests-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 70ch;
+  font-size: var(--size-note);
+}
+
+/* The corridors of the state on show: where the cost comes from. */
+.corridors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.corridor-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-5);
+  font-size: var(--size-note);
+}
+
+.corridor {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  margin-top: var(--space-2);
+}
+
+.corridor-head {
+  display: flex;
+  flex-direction: column;
+}
+
+.corridor-name {
+  font-weight: 600;
+}
+
+.corridor-vehicles {
+  color: var(--muted);
+}
+
+/* The numbers beside the lead number: figures in two columns, each with its
+   words under it, over a rule. They stand side by side and are never added. */
+.second {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-5);
+  margin-top: var(--space-3);
 }
 
 .second-item {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   align-items: baseline;
+  gap: 0 var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--line);
+}
+
+.second-item .second-range {
+  flex-basis: 100%;
+}
+
+.second-name {
+  font-size: var(--size-note);
+  color: var(--muted);
+}
+
+/* The detour cost of every date, side by side: the date, a bar, the number.
+   The bar of the chosen date is yellow, the others are grey: one bar says
+   "look here". A row is a button that chooses its date. */
+.strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.strip-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.strip-row {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr) minmax(11em, auto);
+  align-items: center;
   gap: 0 var(--space-3);
+  width: 100%;
+  min-height: 32px;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  font-size: var(--size-note);
+  text-align: left;
+  cursor: pointer;
+}
+
+.strip-date {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.strip-track {
+  display: block;
+  height: var(--key-size);
+}
+
+.strip-bar {
+  display: block;
+  min-width: var(--space-0);
+  height: 100%;
+  border-radius: 0 var(--space-0) var(--space-0) 0;
+  background: var(--muted);
+}
+
+.strip-value {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.strip-row:hover .strip-date,
+.strip-row.is-current .strip-date {
+  color: var(--text);
+}
+
+.strip-row:hover .strip-bar,
+.strip-row:active .strip-bar {
+  background: var(--text);
+}
+
+.strip-row.is-current .strip-bar {
+  background: var(--yellow);
+}
+
+.strip-row.is-current .strip-value {
+  font-weight: 600;
 }
 
 .second-value {
-  font-size: var(--size-section);
-  font-weight: 500;
+  font-size: var(--size-body);
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 /* The short words beside a second number carry their full sentence as hover text. */
@@ -873,13 +1719,23 @@ a:focus-visible,
 }
 
 .lead-meaning {
-  max-width: 60ch;
+  max-width: none;
+}
+
+/* How we know the lead number: the label of the file, in sight. */
+.lead-label {
+  font-size: var(--size-note);
 }
 
 .case-line {
   max-width: 70ch;
   margin-top: var(--space-2);
   font-size: var(--size-note);
+}
+
+/* Under an answer the line stands with the date sentence, directly under the number. */
+.lead-sentence + .case-line {
+  margin-top: 0;
 }
 
 /* ---- Options: one row per option, with a stacked bar ---- */
@@ -926,8 +1782,19 @@ a:focus-visible,
 .option-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
   margin-top: var(--space-3);
+}
+
+/* One option under a rule; the chosen one stands on the panel. */
+.option {
+  padding: var(--space-3) 0 var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.option.option-chosen {
+  margin-inline: calc(-1 * var(--space-3));
+  padding-inline: var(--space-3);
+  background: var(--panel);
 }
 
 .option-list + .note {
@@ -978,8 +1845,20 @@ a:focus-visible,
   font-size: var(--size-note);
 }
 
+/* The words on the left, the number on the right, so that the numbers of the
+   options stand under each other. */
+.option-numbers .option-line,
+.option-numbers .option-range {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+}
+
 .option-line .fig {
   font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .option-line-first,
@@ -998,6 +1877,11 @@ a:focus-visible,
 /* The bar of a count is lower than the bar of the cost. */
 .bar-count .bar-track {
   height: 12px;
+}
+
+/* An option with no vehicle-days draws no part: the empty track takes no room. */
+.bar-count .bar-track:empty {
+  height: 0;
 }
 
 .bar-track {
@@ -1259,44 +2143,85 @@ thead th.col-chosen {
 }
 
 .check-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-1) var(--space-5);
-  align-items: start;
   padding: var(--space-3) 0 var(--space-1);
   border-top: 1px solid var(--line);
   font-size: var(--size-note);
 }
 
-/* The name stands beside the buttons; the two prepared results run under
-   both, across the whole row, so that they are not squeezed. */
+/* The name stands beside the buttons while both have room. The name keeps a
+   width that a road name can be read in; where the row is narrower than the
+   two together (a third button after an answer, a small window), the buttons
+   go under the name. The two prepared results run across the whole row. */
 .check-facts {
   display: contents;
 }
 
 .check-facts > .item-heading {
-  grid-column: 1;
-  grid-row: 1;
-  align-self: center;
+  order: 1;
+  flex: 1 1 12rem;
   min-width: 0;
 }
 
-.check-facts > p {
-  grid-column: 1 / -1;
+/* The id of a section, where the name alone does not tell the rows apart. */
+.check-id {
+  display: block;
+  font-size: var(--size-legend);
+  font-weight: 400;
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .check-buttons {
   display: flex;
+  flex: 0 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
   gap: var(--space-2) var(--space-3);
-  grid-column: 2;
-  grid-row: 1;
+  order: 2;
+  max-width: 100%;
+}
+
+.check-facts > p {
+  order: 3;
+  flex: 1 1 100%;
+}
+
+.check-foot {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  order: 4;
 }
 
 .check-details {
-  grid-column: 1 / -1;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The row whose section is marked on the map. */
+.check-item.is-picked {
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  background: var(--panel);
+}
+
+.pick-button {
+  flex: none;
+  min-height: 32px;
+  padding: var(--space-1) 0;
+  color: var(--muted);
+  font-size: var(--size-legend);
+  white-space: nowrap;
+}
+
+.pick-button[aria-pressed="true"] {
+  color: var(--text);
 }
 
 .check-details > .fold-line,
@@ -1384,6 +2309,26 @@ thead th.col-chosen {
 #view-reports > .note {
   max-width: 70ch;
   margin-top: var(--space-3);
+}
+
+/* ---- Help: one heading and one short text per part of the page ---- */
+.help-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.help-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 70ch;
+}
+
+.help-text {
+  font-size: var(--size-note);
+  color: var(--muted);
 }
 
 /* ---- Where the numbers come from ---- */
@@ -1500,6 +2445,11 @@ thead th.col-chosen {
   #view-records { order: 8; }
   #view-table { order: 9; }
   #view-sources { order: 10; }
+  #view-help { order: 11; }
+
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
   #view-checkfirst {
     padding: var(--space-3) var(--space-4) var(--space-4);
@@ -1509,19 +2459,32 @@ thead th.col-chosen {
     min-height: 44px;
   }
 
-  /* A section to check: the buttons go under its numbers. */
-  .check-item {
+  .second,
+  .corridor-list {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .check-buttons {
-    justify-content: flex-start;
-    grid-column: 1;
-    grid-row: auto;
+  /* The dates two to a line, so that each keeps room for its words. */
+  .timeline-dates {
+    flex-wrap: wrap;
   }
 
+  .date-button {
+    flex: 1 1 40%;
+  }
+
+  .strip-row {
+    grid-template-columns: 6em minmax(0, 1fr);
+  }
+
+  .strip-value {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  /* A section to check: its name takes the line, the buttons go under it. */
   .check-facts > .item-heading {
-    grid-row: auto;
+    flex-basis: 100%;
   }
 
   /* The table scrolls sideways in its own box; the column that names the
@@ -1561,16 +2524,19 @@ thead th.col-chosen {
     --c-cannot: #D9730D;
     --c-time: #2F6FD0;
     --c-km: #2A9D8F;
+    --land: #FFFFFF;
+    --urban: #E4E6EA;
 
     color-scheme: light;
   }
 
+  #view-help,
   .switch,
   .tabs,
   .timeline,
   .check-buttons,
   .leaflet-control-container,
-  button:not(.option-name) {
+  button:not(.option-name):not(.strip-row) {
     display: none !important;
   }
 
@@ -1607,6 +2573,7 @@ thead th.col-chosen {
   .map-field,
   .map-field *,
   .bar-part,
+  .strip-bar,
   .key {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -1617,5 +2584,417 @@ thead th.col-chosen {
   .report,
   tr {
     break-inside: avoid;
+  }
+
+  /* A row of the strip is a button on a screen; on paper it is a plain row. */
+  .strip-row {
+    cursor: default;
+  }
+
+  .tab-notes,
+  .map-chips,
+  .player,
+  .beacon,
+  .option-flow,
+  .map-info:not(.has-pick) {
+    display: none;
+  }
+}
+
+/* ==== Layout A: the map fills the window (29 Nov 2026, decision 030) ====
+   On a screen at least 1200 px wide and 700 px high the map is the page (in a smaller window the floating parts would leave the map too little room): it
+   fills the window, and three things float over it: the top bar (the app,
+   the scenarios, the name of the scenario), a panel on the right (the tabs
+   and all their parts) and a dock at the lower left (the chips, the picked
+   road, the legend, the dates, the credits). A smaller window and paper keep
+   the stacked layout above. js/views/map.js holds the same two numbers
+   (COMMAND_QUERY) and fits the map into the free area. */
+.panel-toggle {
+  display: none;
+}
+
+@keyframes float-in-right {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes float-in-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes float-in-down {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media screen and (min-width: 1200px) and (min-height: 700px) {
+  :root {
+    /* The width of the panel, and the room it takes from the map (none
+       while it is hidden). "--float" is the ground colour, let through a
+       little: not a new colour. */
+    --panel-size: clamp(400px, 34vw, 520px);
+    --panel-w: var(--panel-size);
+    --float: rgba(21, 23, 28, 0.86);
+    --size-lead: 46px;
+    --size-page: 30px;
+  }
+
+  html.panel-hidden {
+    --panel-w: 0px;
+  }
+
+  /* Nothing scrolls but the panel: every part is fixed to the window. */
+  html {
+    overflow: hidden;
+    scrollbar-gutter: auto;
+  }
+
+  .page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .main {
+    display: block;
+    margin: 0;
+  }
+
+  /* ---- The top bar ---- */
+  #view-top {
+    position: fixed;
+    top: 16px;
+    left: 24px;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    max-width: calc(100vw - var(--panel-w) - 96px);
+    pointer-events: none;
+    animation: float-in-down 240ms ease-out backwards;
+  }
+
+  /* The pills take the first line; the name of the scenario and its banner
+     share the second. */
+  #view-top > .topbar,
+  #view-top > .notice {
+    flex: 1 1 100%;
+  }
+
+  #view-top > *,
+  #view-top > .topbar > * {
+    pointer-events: auto;
+  }
+
+  #view-top > .topbar {
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    border: 0;
+    pointer-events: none;
+  }
+
+  .topbar .brand,
+  .topbar .top-link,
+  .topbar .switch-button,
+  .panel-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--float);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    font-size: var(--size-legend);
+    white-space: nowrap;
+  }
+
+  .topbar .switch {
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .topbar .switch-label {
+    display: none;
+  }
+
+  .topbar .switch-button.is-current,
+  .topbar .switch-button.is-current:hover {
+    border-color: var(--yellow);
+  }
+
+  .topbar .top-link {
+    margin-left: 0;
+  }
+
+  .panel-toggle {
+    border-color: var(--muted);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .panel-toggle:hover {
+    border-color: var(--text);
+  }
+
+  /* The name of the scenario stands on the map itself: a dark glow keeps it
+     readable over water and over roads. */
+  #view-top > .page-heading {
+    text-shadow: 0 1px 14px rgba(21, 23, 28, 0.95), 0 0 3px rgba(21, 23, 28, 0.9);
+  }
+
+  #view-top > .banner,
+  #view-top > .notice {
+    background: var(--float);
+  }
+
+  #view-top > .notice {
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-control);
+  }
+
+  /* ---- The map, and the dock over its lower left ---- */
+  .column-map {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    max-height: none;
+    overflow: visible;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: 0 24px 16px;
+    pointer-events: none;
+  }
+
+  /* The box of the map field is given up: its parts (the map, the chips, the
+     line of the picked road, the legend) become parts of the layer itself,
+     beside the dates and the credits. */
+  #view-map,
+  .map-field {
+    display: contents;
+  }
+
+  .map-canvas,
+  .map-canvas.leaflet-container {
+    position: absolute !important;
+    inset: 0;
+    z-index: 0;
+    height: auto;
+    pointer-events: auto;
+  }
+
+  .column-map .map-chips,
+  .column-map .map-info,
+  .column-map .map-legend-fold,
+  .column-map .timeline,
+  .column-map .map-credits,
+  .column-map .map-empty {
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    max-width: min(760px, calc(100vw - var(--panel-w) - 96px));
+    pointer-events: auto;
+    animation: float-in-up 260ms ease-out backwards;
+  }
+
+  .column-map .map-chips {
+    padding: 0;
+    border: 0;
+  }
+
+  .column-map .map-chip {
+    background: var(--float);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .column-map .map-chip.is-on {
+    background: var(--yellow);
+  }
+
+  .column-map .map-info,
+  .column-map .map-legend-fold {
+    max-width: min(760px, calc(100vw - var(--panel-w) - 96px));
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--float);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    font-size: var(--size-legend);
+  }
+
+  .column-map .map-info {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  /* The legend opens upward into the map and scrolls inside itself. */
+  .column-map .map-legend-fold {
+    max-height: 44vh;
+    overflow-y: auto;
+    background: rgba(21, 23, 28, 0.95);
+  }
+
+  .column-map .timeline {
+    width: min(760px, calc(100vw - var(--panel-w) - 96px));
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--float);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .column-map .map-credits {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-0) var(--space-3);
+    padding: var(--space-1) var(--space-3);
+    border-radius: 10px;
+    background: rgba(21, 23, 28, 0.8);
+  }
+
+  /* In the dock the credit names the flood map of the date; the other
+     providers are one press away ("All sources") and on their own tab. */
+  .column-map .map-credit-other {
+    display: none;
+  }
+
+  /* The player and the dates share one line; the slider, which is the same
+     choice as the date buttons, is left to the stacked layout. */
+  .column-map .timeline {
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .column-map .player {
+    flex: none;
+    width: auto;
+    margin: 0;
+  }
+
+  .column-map .player-slider {
+    display: none;
+  }
+
+  .column-map .timeline-dates {
+    flex: 1 1 auto;
+  }
+
+  /* The map tool's own buttons stand at the left edge, right under the top
+     bar ("--top-h" is its measured lower edge, set by js/views/map.js); the
+     scale bar and the credit of the map data stand just above the dock
+     ("--dock-h"), the credit left of the panel. */
+  .column-map .map-fit-button {
+    top: calc(var(--top-h, 120px) + 12px);
+    right: auto;
+    left: 62px;
+    z-index: 2;
+    pointer-events: auto;
+  }
+
+  .leaflet-container .leaflet-top.leaflet-left {
+    top: var(--top-h, 120px);
+  }
+
+  .leaflet-container .leaflet-bottom {
+    bottom: calc(var(--dock-h, 240px) + 4px);
+  }
+
+  .leaflet-container .leaflet-bottom.leaflet-right {
+    right: calc(var(--panel-w) + 40px);
+  }
+
+  /* ---- The panel on the right ---- */
+  .column-side {
+    position: fixed;
+    top: 16px;
+    right: 24px;
+    bottom: 16px;
+    z-index: 3;
+    box-sizing: border-box;
+    width: var(--panel-size);
+    padding: 0 var(--space-5) var(--space-5);
+    gap: var(--space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--float);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+    transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 240ms;
+    animation: float-in-right 260ms ease-out backwards;
+  }
+
+  html.panel-hidden .column-side {
+    transform: translateX(calc(100% + 48px));
+    visibility: hidden;
+  }
+
+  /* The tabs stay in sight while the panel scrolls. */
+  .column-side > .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex: none;
+    margin: 0 calc(-1 * var(--space-5));
+    padding: var(--space-3) var(--space-5) 0;
+    background: rgba(21, 23, 28, 0.97);
+  }
+
+  /* Every tab is in sight in the panel: a little less room between them. */
+  .column-side > .tabs {
+    gap: 0 10px;
+  }
+
+  .column-side .tab-button {
+    font-size: var(--size-note);
+  }
+
+  /* The parts were drawn for a wide column: in the panel they take one
+     column, and a row of the dates puts its figure under its bar. */
+  .column-side .second {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .column-side .strip-row {
+    grid-template-columns: 6em minmax(0, 1fr);
+  }
+
+  .column-side .strip-value {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .column-side .lead-meaning,
+  .column-side .case-line {
+    max-width: none;
+  }
+}
+
+@media screen and (min-width: 1200px) and (min-height: 700px) and (prefers-reduced-motion: reduce) {
+  #view-top,
+  .column-side,
+  .column-map .map-chips,
+  .column-map .map-info,
+  .column-map .map-legend-fold,
+  .column-map .timeline,
+  .column-map .map-credits,
+  .column-map .map-empty {
+    animation: none;
+  }
+
+  .column-side {
+    transition: none;
   }
 }

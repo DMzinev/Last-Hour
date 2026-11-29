@@ -366,5 +366,29 @@
       "Sevlievo",
       "Tryavna"
     ]
+  },
+  "map_extras": {
+    "about": "Read by dimitar/data/map_extras.py only (build_scenario.py does not read it). That step adds the background of the map to map.json of the built folder: the class, the number and the bridges of the drawn roads and the names of the places (from network.json and places.json of the folder), points for the road numbers, and the rivers and the state border from saved answers of OpenStreetMap that are already on the computer. It asks no server. Paths are relative to this file",
+    "ref_prefixes_dropped": {},
+    "label_every_km": 10,
+    "label_min_km": 1,
+    "rivers": [
+      {
+        "answer": "../raw/gabrovo/cache/0855c9519079b69fefce28a17329bec0266c65b9.json",
+        "kinds": ["river"],
+        "note": "The answer the bridge for people on foot was read from (map state of 28 Nov 2026, 13:36 UTC). Its only waterway is the river Yantra (four ways). No tributary and no other river of the area is in any saved answer"
+      }
+    ],
+    "border": null,
+    "backdrop_note": "Background: only the river Yantra is drawn; its tributaries and the other rivers of the area are not, because they are not in the saved data, so a place without a blue line may still have a river. No state border lies in the area. Source: (c) OpenStreetMap contributors, ODbL.",
+    "settled": {
+      "about": "Read by dimitar/data/map_extras.py for the keys 'settled' and 'settled_note' of map.json: the outlines of the areas where a cell of the population grid holds at least min_people_per_cell people. Cells that touch are one area; an area smaller than min_area_m2 (square metres) is left out; an outline is simplified by simplify_m metres. These three values are the team's own choice for drawing (Assumed) and are no part of the grid. The grid is a model (Modelled), not a count and not a map of buildings; estimate_year is the year of its estimate, as the name of the tile says; its origin and licence are written in the block places.grid of this recipe",
+      "file": "../raw/ghsl/GHS_POP_E2025_GLOBE_R2023A_54009_100_V1_0_R4_C21.zip",
+      "tif": "GHS_POP_E2025_GLOBE_R2023A_54009_100_V1_0_R4_C21.tif",
+      "estimate_year": 2025,
+      "min_people_per_cell": 5,
+      "min_area_m2": 20000,
+      "simplify_m": 40
+    }
   }
 }

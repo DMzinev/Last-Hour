@@ -3,6 +3,7 @@
 - Written: 28 Nov 2026, 20:25 EET, by Dimitar's assistant, with the guide's command `/hk-plan`.
 - Asked by Dimitar in chat at 20:23: "fix the front end and also simplify the user's interaction with the system."
 - Status: **approved by Dimitar in chat at 20:31 ("Одобрявам"), with his four answers at the end of "Open questions".** Ivan has not seen it.
+- **Done at 20:48: step 5 (the timeline). Done at 20:53: step 4, first half (a section picked in the list or on the map; the mark of the roads an option reopens is not done).**
 - **Done at 20:38: steps 1, 2, 3 and 7.** Results and what is left: `dimitar/TASKS.md`, "Now", block 20:38.
 - It follows `docs/plan/2026-11-28-dimitar-page-ivans-form.md` (tasks 1 to 3 done; its tasks 4 and 5 are taken up below or left out).
 - Roles (decision 017): the structure and the behaviour of the page are Dimitar's; the look is Ivan's. This plan changes structure and behaviour and keeps the look of decision 022 and its ten colours.
