@@ -2,6 +2,7 @@
 
 - Written: 29 Nov 2026, 10:45 EET, by Dimitar's assistant with the team's commands `/hk-plan` and `/hk-risk`, at Dimitar's word: "push the things to GitHub in build-dimitar so that there is no merge conflict; Ivan is building the whole version of the application and everything must be built on top of it very lightly and exactly; we also need a plan for how to finish by 2 in the afternoon."
 - **Status: a proposal. Nothing of it is carried out until Dimitar writes "одобрявам".** Ivan has not seen it.
+- **Changed at 10:50, at Dimitar's word ("I do not want a conflict or wrong data; Ivan is preparing a massive push"): `build` was set back to the commit of last night, `ce488af`.** It was a forced push, the one exception to the team's rule, chosen by Dimitar when asked; it was made only after a check that `build` was still at `f441e44` and that `build-dimitar` holds every commit that was taken off. Nothing is lost: the six commits of this morning that were in `build` are on `build-dimitar`, with the two that came after them. So Ivan's push now meets nothing of ours, as long as his own copy starts from last night's `build`. The table below and steps 1 and 4 are corrected for this.
 - Time left when written: 3 hours 15 minutes (195 minutes) to 14:00. The organisers' own deadline is 15:00 CET (their training slides, page 19), which leaves a reserve after 14:00.
 
 ## Understanding
@@ -12,11 +13,11 @@ Ivan is putting the page and the engine together into one full version on his co
 
 | Branch | Commit | What it is |
 |---|---|---|
-| `build` | `f441e44` | The state of the night plus four commits of this morning (below). Ivan has pushed nothing since 28 Nov, 18:57 |
-| `build-dimitar` = `build-dimitar-design` | `753c418` | `build` plus one commit: the two switches of decision 031 (a light look; relief, rivers and woods) |
+| `build` | `ce488af` | The state of the night (02:05), as Ivan last could have pulled it. Nothing of this morning is in it. Ivan has pushed nothing since 28 Nov, 18:57 |
+| `build-dimitar` = `build-dimitar-design` | `26d53c5` and later | `build` plus eight commits of this morning: the page fixes, the pitch documents, the tidy-up, the register, the two switches of decision 031, this plan |
 | `main` | `3cace84` | The first commit only |
 
-**What `build` got this morning, which Ivan's computer does not have yet** (four commits, `ce488af` to `f441e44`):
+**What of this morning touches files that Ivan may also have changed** (all of it is on `build-dimitar` only; it was in `build` from 09:59 to 10:49 and is taken out again):
 
 | File | Lines | What |
 |---|---|---|
@@ -36,17 +37,17 @@ Nothing in `ivan/`, `README.md`, `docs/SPEC.md`, `docs/design/`, `contracts/`, t
 
 | # | Goal | Files that change | How we know it works | Minutes | Priority |
 |---|---|---|---|---|---|
-| 1 | **Ivan knows what is on `build` before he pushes.** Dimitar sends him the table above and the rule: `git pull --rebase` first; where a line of his meets one of ours, he keeps his own and says which file, and the fix is laid on again afterwards | None | Ivan answers; his push is not refused, or he names the files where lines met | 5 (a person) | P1 |
+| 1 | **Ivan knows that `build` is as he left it last night, and that our work waits on `build-dimitar`.** Dimitar tells him: push your full version to `build`; if you pulled `build` between 09:59 and 10:49 today, say so (your push then brings our six commits back, which harms nothing); read point 16 of the message to you on `build-dimitar` (`docs/TASKS.md`) | None | Ivan answers; his push goes through | 5 (a person) | P1 |
 | 2 | **Take in Ivan's full version the moment it is on `build`.** Fetch; back up every local file that differs; copy his files into the working folder; run every test | The working folder follows `build`; a backup under `handoff/` | 97 page tests, 221 data tests, Ivan's 49 (or his new count) pass; `/hk-repo-check` clean | 20 | P1 |
 | 3 | **Check the page and the pitch against his version.** Pack the page again if his results file changed (`python -X utf8 dimitar/publish.py --first evros-2026`; it now ends with an error over 20,000,000 bytes). Play the demonstration in the browser and from disk. Compare the five figures of the deck (46,634; 36,265; 5,675; +28.8 min; +21.9 and +4.8 min) with the new results | `dimitar/web/data/data.js` only if the results changed; the deck, its plan and the summary only if a figure changed | The demonstration runs with no error in the browser's log; the figures of the slides equal the page, or the deck is built again from the new ones | 25 | P1 |
-| 4 | **Lay Dimitar's pieces on top of Ivan's version, lightly.** In this order, each a commit of its own on `build-dimitar`, tests after each: (a) the three page fixes and the stopped player, if his version lost them; (b) the test of the player; (c) the two switches of decision 031, only if Ivan and Dimitar both say yes. A piece that does not fit in ten minutes is left out and written down | A few lines in `dimitar/web/js/views/dom.js`, `headline.js`, `app.js`, `css/page.css`; for (c) also `js/views/map.js` and three files in `dimitar/web/data/` | Tests pass after each piece; the page as it opens looks as Ivan's version does | 25 | (a) P1, (b) P2, (c) P3 |
+| 4 | **Lay Dimitar's pieces on top of Ivan's version, lightly.** In this order, each a commit of its own on `build-dimitar`, tests after each: (a) the three page fixes and the stopped player (they are not in `build` any more); (b) the test of the player; (c) the two switches of decision 031, only if Ivan and Dimitar both say yes. A piece that does not fit in ten minutes is left out and written down | A few lines in `dimitar/web/js/views/dom.js`, `headline.js`, `app.js`, `css/page.css`; for (c) also `js/views/map.js` and three files in `dimitar/web/data/` | Tests pass after each piece; the page as it opens looks as Ivan's version does | 25 | (a) P1, (b) P2, (c) P3 |
 | 5 | **A person sees the page and rehearses.** Dimitar opens `dimitar/web/index.html` from disk on the demo computer, on the projector, network off; the team says the 3 minutes once with the deck and a clock | None | The page opens with no error; the pitch fits 3 minutes | 20 (people) | P1 |
 | 6 | **The final version to `main`, and the repository public.** `/hk-repo-check`; `build` to `main` as a plain move forward; a person makes the repository public in its settings. Before that, Dimitar's decision on question 3 below | `main` on GitHub; no file | `main` equals the final `build`; the repository opens without a login | 20 | P1 |
 | 7 | **Upload.** The texts are ready: `docs/presentation/summary.md` (the summary and the fields of the form), `docs/presentation/stack-summary.md` (space data and tools), the deck as PDF and as PPTX. Dimitar, the coordinator, fills the form and marks it completed | None | The project page shows the deck, the team, the challenge and the link; a second person reads it once | 20 (a person) | P1 |
 
 Clock, if Ivan pushes by 11:45: step 1 now; steps 2 and 3 from his push to about 12:30; step 4 to 12:55; step 5 from 12:30 in parallel (people); step 6 at 13:10; step 7 at 13:30; done by 13:50.
 
-**If Ivan has not pushed by 12:30:** the final version is `build` as it stands (`f441e44`): it works, it is tested, and the deck matches it. His version then goes to a branch of its own for after the pitch. This is the cut that keeps 14:00.
+**If Ivan has not pushed by 12:30:** the final version is `build-dimitar` as it stands, brought into `build` with Dimitar's yes: it works, it is tested (97 page tests, 221 data tests), and the deck matches it. His version then goes to a branch of its own for after the pitch. This is the cut that keeps 14:00.
 
 ## Out of scope
 
