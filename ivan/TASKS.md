@@ -6,7 +6,10 @@
 
 ## Now
 
-- **Next task:** nothing is open on this board that the assistant can do alone. What is left needs Ivan
+- **29 Nov, morning:** the remote `build` (Dimitar's 21 commits of 28-29 Nov) is merged into the local `build`;
+  nothing is pushed. The review of both sides is `docs/reviews/2026-11-29-review-of-both-sides.md`: one grade A
+  and three B wait for Ivan's ruling there; its section "Open, needs no ruling" is the list of what to fix next.
+- **Next task (as of 28 Nov, midnight):** nothing is open on this board that the assistant can do alone. What is left needs Ivan
   (below), Dimitar (his page and his test suite) or a person (the checks named in
   `docs/reviews/2026-11-28-ivan-side-review.md`, "Not checked").
 - **First prompt:** `Read docs/SPEC.md and ivan/TASKS.md and continue with what Ivan decides from "Waiting on Ivan".`

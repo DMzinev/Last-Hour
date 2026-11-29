@@ -46,3 +46,14 @@ One line each, with the date and the place. An item here never gets a task of it
 - 2026-11-29, check of C13, `ivan/tests/test_engine_repair.py`: the test that the kept example changes only by the block compares with the regenerated file; it guards against later drift, not against the file before C13.
 - 2026-11-29, seen on the page, `dimitar/web/js/views/checkfirst.js`: the first "check first" row of Evros, 24 Feb, shows the same figure under both answers (at most 46,634 EUR a day), because the row shows the day's cost and the loss is behind "Details". Show the entry's `loss_if_wrong` on the row. Owner: dimitar.
 - 2026-11-29, `dimitar/web/`: the page does not read `road_repair` (C13) or `repair_order` (O2). Owner: dimitar.
+- 2026-11-29, review, `ivan/engine/cost.py:33`: a "slow" section is driven at the slow speed even where its own speed is lower, so it gets faster under water. Owner: ivan.
+- 2026-11-29, review, `ivan/tests/test_engine_core.py:156`: the C8 test never meets the case where lost hours fall because a corridor lost its route and is no longer priced. Owner: ivan.
+- 2026-11-29, review, `ivan/engine/run.py:136`: a record whose `holds_on` names a date the scenario does not have is not refused; its closure then holds on no date, without a message. Owner: ivan.
+- 2026-11-29, review, `ivan/engine/run.py:884`: with no range the "avoids" sentence repeats the number ("1,323-1,323", worked example). Owner: ivan.
+- 2026-11-29, review, `ivan/engine/run.py:1350`: `road_repair` is labelled Modelled though the depth limit and the default lane count behind it are Assumed (H1). Owner: ivan.
+- 2026-11-29, review, `ivan/engine/gravity.py:224`: the gravity block does not write the mean trip length reached at beta 0, and `beta.low` holds the largest beta. Owner: ivan.
+- 2026-11-29, review, `ivan/calc/business.html:96`: the option hint names only the first ranking key; in the three real scenarios the second key decides the order. Owner: ivan.
+- 2026-11-29, review, `ivan/calc/business.js:291`: a typed unit cost is shown with at most three decimals, so a line with a longer figure does not recompute by hand; no default of today has more. Owner: ivan.
+- 2026-11-29, review, `ivan/engine/run.py:645`: `depth_class` is always empty though the engine reads the deep metres; the map hover says "not computed". Owner: ivan.
+- 2026-11-29, review, `dimitar/web/js/model.js:41`: `contract_version` is checked nowhere; an older results file would show as current with "not computed" gaps. Owner: dimitar.
+- 2026-11-29, this clone: the fetch setting names only the branch `prototype`, so `git fetch` does not see new commits on `build`; fetch with `git fetch origin "+refs/heads/*:refs/remotes/origin/*"` until the setting is changed. Owner: ivan.
