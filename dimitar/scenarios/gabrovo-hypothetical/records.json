@@ -21,6 +21,271 @@
       "Galileo",
       "BeiDou"
     ],
-    "galileo_satellites": 5
+    "galileo_satellites": 5,
+    "sky": {
+      "time": "14:07",
+      "complete": true,
+      "satellites": [
+        {
+          "system": "GPS",
+          "id": 6,
+          "used": false,
+          "elevation_deg": 15,
+          "azimuth_deg": 116,
+          "frequency": "L1"
+        },
+        {
+          "system": "GPS",
+          "id": 12,
+          "used": true,
+          "elevation_deg": 55,
+          "azimuth_deg": 270,
+          "frequency": "L1"
+        },
+        {
+          "system": "GPS",
+          "id": 13,
+          "used": true,
+          "elevation_deg": 45,
+          "azimuth_deg": 272,
+          "frequency": "L1"
+        },
+        {
+          "system": "GPS",
+          "id": 15,
+          "used": true,
+          "elevation_deg": 30,
+          "azimuth_deg": 208,
+          "frequency": "L1"
+        },
+        {
+          "system": "GPS",
+          "id": 17,
+          "used": true,
+          "elevation_deg": 29,
+          "azimuth_deg": 48,
+          "frequency": "L1"
+        },
+        {
+          "system": "GPS",
+          "id": 19,
+          "used": true,
+          "elevation_deg": 55,
+          "azimuth_deg": 74,
+          "frequency": "L1"
+        },
+        {
+          "system": "GPS",
+          "id": 20,
+          "used": true,
+          "elevation_deg": 16,
+          "azimuth_deg": 180,
+          "frequency": "L1"
+        },
+        {
+          "system": "GPS",
+          "id": 22,
+          "used": true,
+          "elevation_deg": 22,
+          "azimuth_deg": 64,
+          "frequency": "L1"
+        },
+        {
+          "system": "GPS",
+          "id": 24,
+          "used": true,
+          "elevation_deg": 80,
+          "azimuth_deg": 304,
+          "frequency": "L1"
+        },
+        {
+          "system": "GPS",
+          "id": 25,
+          "used": true,
+          "elevation_deg": 12,
+          "azimuth_deg": 260,
+          "frequency": "L1"
+        },
+        {
+          "system": "GLONASS",
+          "id": 4,
+          "used": true,
+          "elevation_deg": 29,
+          "azimuth_deg": 216,
+          "frequency": "L1"
+        },
+        {
+          "system": "GLONASS",
+          "id": 5,
+          "used": true,
+          "elevation_deg": 44,
+          "azimuth_deg": 279,
+          "frequency": "L1"
+        },
+        {
+          "system": "GLONASS",
+          "id": 6,
+          "used": true,
+          "elevation_deg": 19,
+          "azimuth_deg": 331,
+          "frequency": "L1"
+        },
+        {
+          "system": "GLONASS",
+          "id": 14,
+          "used": true,
+          "elevation_deg": 53,
+          "azimuth_deg": 43,
+          "frequency": "L1"
+        },
+        {
+          "system": "GLONASS",
+          "id": 15,
+          "used": true,
+          "elevation_deg": 48,
+          "azimuth_deg": 306,
+          "frequency": "L1"
+        },
+        {
+          "system": "GLONASS",
+          "id": 17,
+          "used": true,
+          "elevation_deg": 14,
+          "azimuth_deg": 152,
+          "frequency": "L1"
+        },
+        {
+          "system": "GLONASS",
+          "id": 23,
+          "used": true,
+          "elevation_deg": 20,
+          "azimuth_deg": 34,
+          "frequency": "L1"
+        },
+        {
+          "system": "GLONASS",
+          "id": 24,
+          "used": true,
+          "elevation_deg": 38,
+          "azimuth_deg": 97,
+          "frequency": "L1"
+        },
+        {
+          "system": "Galileo",
+          "id": 4,
+          "used": true,
+          "elevation_deg": 36,
+          "azimuth_deg": 176,
+          "frequency": "E1"
+        },
+        {
+          "system": "Galileo",
+          "id": 5,
+          "used": true,
+          "elevation_deg": 25,
+          "azimuth_deg": 316,
+          "frequency": "E1"
+        },
+        {
+          "system": "Galileo",
+          "id": 6,
+          "used": true,
+          "elevation_deg": 56,
+          "azimuth_deg": 202,
+          "frequency": "E1"
+        },
+        {
+          "system": "Galileo",
+          "id": 23,
+          "used": true,
+          "elevation_deg": 42,
+          "azimuth_deg": 55,
+          "frequency": "E1"
+        },
+        {
+          "system": "Galileo",
+          "id": 26,
+          "used": false,
+          "elevation_deg": 11,
+          "azimuth_deg": 77,
+          "frequency": "E1"
+        },
+        {
+          "system": "Galileo",
+          "id": 28,
+          "used": true,
+          "elevation_deg": 15,
+          "azimuth_deg": 162,
+          "frequency": "E1"
+        },
+        {
+          "system": "Galileo",
+          "id": 31,
+          "used": true,
+          "elevation_deg": 79,
+          "azimuth_deg": 298,
+          "frequency": "E1"
+        },
+        {
+          "system": "BeiDou",
+          "id": 8,
+          "used": true,
+          "elevation_deg": 25,
+          "azimuth_deg": 44,
+          "frequency": "B1I"
+        },
+        {
+          "system": "BeiDou",
+          "id": 23,
+          "used": true,
+          "elevation_deg": 43,
+          "azimuth_deg": 291,
+          "frequency": "B1C"
+        },
+        {
+          "system": "BeiDou",
+          "id": 24,
+          "used": true,
+          "elevation_deg": 22,
+          "azimuth_deg": 89,
+          "frequency": "B1C"
+        },
+        {
+          "system": "BeiDou",
+          "id": 25,
+          "used": true,
+          "elevation_deg": 75,
+          "azimuth_deg": 30,
+          "frequency": "B1C"
+        },
+        {
+          "system": "BeiDou",
+          "id": 34,
+          "used": false,
+          "elevation_deg": 44,
+          "azimuth_deg": 106,
+          "frequency": "B1C"
+        },
+        {
+          "system": "BeiDou",
+          "id": 38,
+          "used": true,
+          "elevation_deg": 20,
+          "azimuth_deg": 170,
+          "frequency": "B1C"
+        },
+        {
+          "system": "BeiDou",
+          "id": 41,
+          "used": true,
+          "elevation_deg": 24,
+          "azimuth_deg": 228,
+          "frequency": "B1C"
+        }
+      ],
+      "receiver_hdop": 0.4,
+      "label": "Observed",
+      "source": "The complete satellite table of the screenshot of 14:07 (the phone's clock), copied from 'satellite_tables' of dimitar/data/recipes/gabrovo-measurement.json (three readers, agreement on every row, 29 Nov 2026). Chosen because it is the complete table nearest in time to the fix of 14:07:01, so it lists everything the phone used at that minute; it is not the instant of the fix, and that screen shows no position. The screen of the fix itself (14:07:01) has its table cut off by scrolling: 25 of its 26 used satellites are visible (5 of them Galileo), so it was not used here. The receiver's HDOP 0.4 is the one shown on the screen of 14:07."
+    }
   }
 ]

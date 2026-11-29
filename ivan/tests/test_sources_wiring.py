@@ -57,9 +57,11 @@ FAKE = products.Reader(
 
 
 def without_sources(value):
-    """The results with every "source" text and every date's "water" block left out, to compare numbers."""
+    """The results with every "source" text and every date's "water" and "water_evidence" blocks left out, to
+    compare numbers. "water_evidence" is text only: a date read from products states there the road that no product
+    could judge (owner's decision 3 of 29 Nov 2026), which a folder of equal flood.json rows cannot know."""
     if isinstance(value, dict):
-        return {k: without_sources(v) for k, v in value.items() if k not in ("source", "water")}
+        return {k: without_sources(v) for k, v in value.items() if k not in ("source", "water", "water_evidence")}
     if isinstance(value, list):
         return [without_sources(v) for v in value]
     return value

@@ -34,6 +34,7 @@ from typing import Any
 
 from ivan.engine.cost import corridor_euros, state_cost
 from ivan.engine.elevation import file_problems, flood_rows, is_number
+from ivan.engine.field_report import galileo_fields
 from ivan.engine.gravity import gravity_corridors
 from ivan.engine import products
 from ivan.engine.repair import road_repair
@@ -192,6 +193,9 @@ def read_folder(folder, data_folder=None):
     # flood.json's in the same way.
     rows, data["products"] = products.date_rows(folder, data, data_folder)
     data["flood"]["rows"] = data["flood"]["rows"] + rows
+    # Owner's decision 1 of 29 Nov 2026: a product used as evidence is measured per section and never becomes a
+    # row, so it changes no status and no figure; the engine only writes sentences about it.
+    data["evidence"] = products.date_evidence(folder, data, data_folder)
     return data
 
 
@@ -406,7 +410,14 @@ class _Run:
             date: {"label": weakest(about["labels"] + [data["flood"]["label"]]), "water": about["water"]}
             for date, about in (data.get("products") or {}).items()
         }
-        self.records = {record["section"]: record for record in data["records"]}
+        # What the date's sentences say about the products (docs/SPEC.md 4.4, "water_evidence"): the measures of
+        # the evidence passes, and for a date read from products the road that none of them could judge.
+        self.product_about = data.get("products") or {}
+        self.evidence = data.get("evidence") or {}
+        # A section an evidence pass saw water on is listed on its date (open, with its note) so that the page can
+        # show where; listing it changes no status: a section without a row is open by rule P1.
+        self.evidence_seen = {date: products.seen_sections(evidence) for date, evidence in self.evidence.items()}
+        self.records ={record["section"]: record for record in data["records"]}
         self.section_names = {}
         self.bridges = set()
         for piece in self.network["pieces"]:
@@ -416,7 +427,9 @@ class _Run:
         self.set_by_an_option = {
             section for option in data["options"] for step in option["steps"] for section in step["set"]
         }
-        self.field_reports = [{**record, **self.verdict(record)} for record in data["records"]]
+        # The Galileo sentences describe the fix and change no verdict (ivan/engine/field_report.py).
+        self.field_reports = [{**record, **self.verdict(record), **galileo_fields(record)}
+                              for record in data["records"]]
         # Rule P1, step 1: only an accepted report decides the status of its section.
         self.deciding = {
             report["section"]: report for report in self.field_reports if report["verdict"] == "accepted"
@@ -433,15 +446,18 @@ class _Run:
         A replayed closure record names its section in its source, so no position fix is involved: accepted.
         A field report needs a known position error below half the distance to the nearest other candidate
         crossing (any other section that the flood map, a report or an option names), and no interference.
-        A section's position is the middle of its nearest road piece.
+        A section's position is the middle of its nearest road piece. Interference that was not reported (None)
+        does not change the verdict, but the reason says so: unknown is not "none".
         Out: {"verdict": "accepted" | "second report needed", "verdict_reason": str}
         """
         if record["kind"] == "replay_of_record":
             return {"verdict": "accepted", "verdict_reason": "A closure record; it names its section"}
         if record["interference"]:
             return {"verdict": "second report needed", "verdict_reason": "The phone reported signal interference"}
+        not_reported = "; interference not reported" if record["interference"] is None else ""
         if record["position_error_m"] is None:
-            return {"verdict": "second report needed", "verdict_reason": "The position error is unknown"}
+            return {"verdict": "second report needed",
+                    "verdict_reason": "The position error is unknown" + not_reported}
         candidates = {section for _, section in self.flood_rows} | set(self.records) | self.set_by_an_option
         candidates.discard(record["section"])
         junctions = {junction["id"]: junction for junction in self.network["junctions"]}
@@ -456,11 +472,11 @@ class _Run:
         if nearest is not None and record["position_error_m"] >= nearest / 2:
             return {"verdict": "second report needed",
                     "verdict_reason": f"Position error {record['position_error_m']} m is not below half the "
-                                      f"{round(nearest)} m to the nearest other candidate crossing"}
+                                      f"{round(nearest)} m to the nearest other candidate crossing{not_reported}"}
         return {"verdict": "accepted",
-                "verdict_reason": "No other candidate crossing" if nearest is None else
-                f"Position error {record['position_error_m']} m is below half the {round(nearest)} m to the "
-                "nearest other candidate crossing"}
+                "verdict_reason": ("No other candidate crossing" if nearest is None else
+                                   f"Position error {record['position_error_m']} m is below half the "
+                                   f"{round(nearest)} m to the nearest other candidate crossing") + not_reported}
 
     def main_corridor(self, corridors):
         """The main corridor of one state (requirement C6, decision 031), or None if the run has no counted one.
@@ -547,6 +563,7 @@ class _Run:
             if (date, section) in self.flood_rows
             or (section in self.records and _holds_on(self.records[section], date))
             or section in self.set_by_an_option
+            or section in self.evidence_seen.get(date, ())
         ]
 
     def statuses_of(self, date):
@@ -736,6 +753,8 @@ class _Run:
             source = f"Engine: {self.what_if[date]['water']}. elevation.json: {self.what_if[date]['elevation_source']}"
         if date in self.products:
             label, source = self.products[date]["label"], f"Engine: {self.products[date]['water']}"
+        # Only a date with an evidence pass has the field, so that every other results file stays as it was.
+        notes = products.evidence_notes(self.evidence[date], self.touched(date)) if date in self.evidence else None
         rows = []
         for section in self.touched(date):
             flood_row = self.flood_rows.get((date, section))
@@ -751,6 +770,8 @@ class _Run:
                 "label": label,
                 "source": source,
             })
+            if notes is not None:
+                rows[-1]["evidence_note"] = notes[section]
         return rows
 
     def check_first(self, date, statuses):
@@ -1431,6 +1452,13 @@ def run(folder, settings, data_folder=None):
     for date in scenario["dates"]:
         statuses = engine.statuses_of(date["id"])
         dates.append({**date, "state": engine.state(date["id"], statuses, name=date["label"])})
+        # Decisions 1 and 3 of 29 Nov 2026: what a product showed without being used as water, and the road no
+        # product could judge, in plain words where the date's figures are read. Absent when there is none.
+        block = products.evidence_block(engine.evidence.get(date["id"]), engine.product_about.get(date["id"]),
+                                        statuses, engine.section_names)
+        if block:
+            dates[-1]["water_evidence"] = {"sentences": block["sentences"], "label": weakest(block["labels"]),
+                                           "source": block["source"]}
         listed = engine.options(date["id"], statuses, data["options"])
         options += listed
         check_first += engine.check_first(date["id"], statuses)

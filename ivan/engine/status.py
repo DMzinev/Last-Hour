@@ -38,6 +38,8 @@ def section_status(flood_row, kind, report=None):
          deep, so it counts with the deep metres and is never read as shallow.
       4. At least 20 m under shallow water only: slow. Otherwise open.
     Unknown metres give "unclear", never "open": a missing value is not a dry road.
+    A section with no row is open: "no evidence of water", which is not the same as "judged dry". Road that no
+    product could judge gets no row (owner's decision 3, 29 Nov 2026); the date's sentences say how much there is.
     """
     if report == "open":
         return "confirmed_open"

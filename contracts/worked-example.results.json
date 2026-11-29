@@ -2243,7 +2243,9 @@
    ],
    "galileo_satellites": 7,
    "verdict": "accepted",
-   "verdict_reason": "Position error 8 m is below half the 8053 m to the nearest other candidate crossing"
+   "verdict_reason": "Position error 8 m is below half the 8053 m to the nearest other candidate crossing",
+   "galileo_sentence": null,
+   "galileo_limits": null
   }
  ],
  "repair_order": null,
