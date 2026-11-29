@@ -4,7 +4,7 @@
   Data in:  none. Data out: a 64 x 64 mark in the two colours of the "Signpost" look
             (docs/design/DESIGN.md): sign yellow #FFD500 for the plate, the dark ground #15171C for the wave
             and the road. It reads as a warning sign: a yellow plate with one dark picture on it.
-  The same drawing is written into dimitar/web/js/views/headline.js and ivan/calc/business.html, because a
+  The same drawing is written into dimitar/web/index.html and ivan/calc/business.html, because a
   page opened from disk draws an inline picture without loading a second file. Change all three together.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="nh-logo-title">

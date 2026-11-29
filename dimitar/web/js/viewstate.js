@@ -133,6 +133,13 @@
     // corridor behind the figure is priced from an upper limit (a count on a
     // neighbouring stretch of the same road): its money reads "at most"
     atMost: "at_most",
+    // The engine's modelled estimate (decision 023): a block on the totals of a
+    // state ("detour_cost_eur_per_day") and on an option ("detour_cost_eur"),
+    // or null. Shown as its own line; never added to a counted figure, never
+    // ranked, never in the place of the lead. Its label is the label of the
+    // traffic behind it ("traffic_label"), else its own.
+    modelled: "modelled",
+    modelledTrafficLabel: "traffic_label",
 
     // the sections of a state
     sectionId: "id",
@@ -174,6 +181,8 @@
     ranksAhead: "ranks_ahead_of_share_pct",
     avoided: "avoided_eur_per_day",
     paysForItself: "pays_for_itself_sentence",
+    // The engine's sentence on the state an option starts from (text or null).
+    optionStartsFromNote: "starts_from_note",
 
     // block "check_first": one list, sorted by the engine (the first entry of
     // a date is the one to check first); an entry names its date and its section
@@ -324,6 +333,9 @@
     panels: ["now", "check", "options", "records", "numbers", "help"],
     trafficKindCount: "count",
     trafficKindUpperLimit: "upper_limit",
+    // The kind of a traffic value that the engine's gravity model estimated
+    // (decision 023): such rows stand apart from the counted ones, folded.
+    trafficKindGravity: "gravity",
     statuses: ["open", "slow", "closed", "unclear", "confirmed_open", "confirmed_closed"],
     importances: ["low", "medium", "high"],
     reportKinds: {
@@ -361,46 +373,46 @@
     title: "The Next Hour",
     notComputed: "not computed",
     scopeShort: "detour cost, one part of the indirect loss",
-    scope: "The euros of the cost on this page are the detour cost, one part of the indirect loss: the lost time "
-      + "and the extra kilometres of the traffic on the roads that are cut. Vehicles with no route are counted, "
+    scope: "The euros on this page are the detour cost, one part of the indirect loss: the lost time "
+      + "and the extra kilometres of the traffic on the cut roads. Vehicles with no route are counted, "
       + "not priced. Lost working time and stopped business are not counted. Output exposed is an upper bound "
       + "(what a day of full standstill would be worth) and is never added to the detour cost.",
     hypothetical: "Hypothetical scenario",
     real: "Real event",
     kindUnknown: "Kind of scenario: not computed",
-    noScenario: "No results file is packed. Run dimitar/publish.py and open the page again.",
+    noScenario: "No calculation is packed into this page yet. Run dimitar/publish.py and open the page again.",
     testData: "Test data",
     testDataSentence: "Test data: these numbers only try the page out. They are not results of the calculation.",
     storyTestData: "This text is test data of the page, not a finding.",
-    noCalculation: "No cost is shown: the page holds no results file for this scenario. It shows the map, the records and the options as the folder of the scenario states them.",
-    whyNoCalculation: "the page holds no results file for this scenario",
-    optionsNotCalculated: "Each step is shown with the number of days it is counted for, as the data give it. "
-      + "That is not always how long the step lasts: the source of the number, under the pointer, says which. "
+    noCalculation: "No cost is shown: this scenario has not been through the calculation yet. The map, the records and the options are shown as the scenario states them.",
+    whyNoCalculation: "this scenario has not been through the calculation yet",
+    optionsNotCalculated: "Each step shows the number of days it is counted for, as the scenario gives it. "
+      + "That is not always how long the step lasts: point at the number to read its source. "
       + "No total is computed and nothing is added up.",
-    stepNoDays: "No number of days in the data for this step.",
-    stepDaysUnreadable: "The number of days of this step is not in a form the page reads.",
+    stepNoDays: "No number of days is given for this step.",
+    stepDaysUnreadable: "The number of days of this step cannot be read.",
     stepStatus: "Road status in this step: ",
     recordNoName: "Record without a name",
-    recordNoLabel: "Label of this record: not given in the file",
+    recordNoLabel: "How we know it: not given",
     recordsNotPlaced: "Closed on this date, without a place on the map: ",
     recordsNotStated: "State on this date not stated in the records: ",
     daysOfRecord: "Number of days",
     daysOfRecordMore: "A further number of days",
     ringRecord: "Ring: a record that says ",
     ringRecordUnknown: "Ring: a record, status not computed",
-    countsNoFile: "Traffic counts: not computed (the folder has no counts file).",
-    optionsNoneInFolder: "The scenario folder holds no options.",
+    countsNoFile: "Traffic counts: not computed (this scenario has no traffic counts).",
+    optionsNoneInFolder: "This scenario lists no options.",
     recordsHeading: "Closure records and field reports",
-    recordsIntro: "What the scenario folder holds, before any calculation. A written record that is replayed "
-      + "is not a field report. A section that a record names is drawn on the map with the status the record gives.",
-    recordsNone: "No record in this scenario folder.",
+    recordsIntro: "What the scenario holds before any calculation. A road section that a record names is drawn on the map "
+      + "with the status the record gives. A written record replayed here is not a field report.",
+    recordsNone: "No record for this scenario.",
     countsHeading: "Traffic counts",
-    countsNote: "Counted traffic as the scenario folder holds it. The calculation has not run.",
-    countsNone: "No traffic count in this scenario folder.",
+    countsNote: "Counted traffic as the scenario holds it. The calculation has not run.",
+    countsNone: "No traffic count for this scenario.",
     notesHeading: "Notes of the scenario",
     fitWhole: "Whole area",
     fitAffected: "Affected part",
-    fitNoteAffected: "The map opens on the affected part: the sections that are not open, the records and the water of the date.",
+    fitNoteAffected: "The map opens on the affected part: the road sections that are not open, the records and the water of the date.",
     fitNoteWhole: "The map shows the whole area.",
     roadNoStatus: "Road (no status yet)",
     roadGroups: {
@@ -415,10 +427,10 @@
     settledText: "Built-up area (from the population grid: a model)",
     chipsName: "Roads on the map by status: press one to bring it forward",
     mapCredit: "Roads, places and rivers: \u00a9 OpenStreetMap contributors",
-    recordsNotDrawn: "Some records name a section that has no line in the map file; that section is not drawn.",
+    recordsNotDrawn: "Some records name a road section that is not in the map data; that section is not drawn.",
     leadHeading: "Detour cost per day",
     leadHeadingPeople: "People cut off",
-    leadMeaningPeople: "The people of the places that have no route to the main town.",
+    leadMeaningPeople: "People in places with no route to the main town.",
     leadMeaningCost: "The lost time and the extra kilometres of the traffic on the roads that are cut.",
     unitPerDay: "EUR per day",
     unitEur: "EUR",
@@ -428,11 +440,11 @@
     unitVehicleDays: "vehicle-days",
     unitPersonDays: "person-days",
     // The second numbers, beside the lead number (requirement C6).
-    namePeople: "People cut off: the people of the places with no route to the main town",
-    nameNoRoute: "Vehicles a day with no route: counted, not priced",
+    namePeople: "People cut off: people in places with no route to the main town",
+    nameNoRoute: "Vehicles a day with no route at all: counted, not priced",
     nameExposed: "Output exposed",
     nameDetour: "Detour cost per day: lost time and extra kilometres",
-    nameMinutes: "Extra minutes on the main corridor",
+    nameMinutes: "Extra minutes on the busiest corridor",
     // The short words that stand beside a second number. The phrases that the
     // rules want in sight stay in them ("counted, not priced", "upper bound");
     // the full sentence is the hover text of the words.
@@ -440,24 +452,25 @@
     shortNoRoute: "with no route: counted, not priced",
     shortExposed: "of output exposed (an upper bound, never added to the detour cost)",
     shortDetour: "detour cost: lost time and extra kilometres",
-    shortMinutes: "extra on the corridor the calculation calls main",
+    shortMinutes: "extra on the busiest corridor",
     // What the lead number rests on, said in sight beside it (the audit of
     // 28 Nov 2026: the number is right for its inputs, and the inputs are a
     // worst case that the screen must name).
     restsHeading: "What this number rests on",
-    restsAtMost: "\"At most\": no count exists on the stretch that carries this cost. It is priced with the count of a neighbouring stretch of the same road, taken as an upper limit.",
+    restsNotPlaced: "Closures reported for this date that could not be placed on the road network are not in these figures, so the figures are a lower bound: ",
+    restsAtMost: "\"At most\": the road behind this cost has no traffic count of its own, so it is priced with the count of a neighbouring stretch of the same road, used as an upper limit.",
     // What "check first" holds for the unclear sections, said as a count of
     // rows whose two prepared results differ. Nothing is promised beyond it.
     restsCheckSome: ", one answer alone changes the numbers shown for this date: see \"Check first\".",
     restsCheckEach: " An answer changes the numbers shown for this date: see \"Check first\".",
-    restsCheckNone: " The file holds the result for one section answered at a time; on this date no single answer changes the numbers shown.",
-    restsCheckPlain: " \"Check first\" shows the result for one section answered at a time.",
+    restsCheckNone: " The calculation prepared each one both ways, open and closed; on this date no single answer changes the numbers shown.",
+    restsCheckPlain: " \"Check first\" shows the result for each one, answered one at a time.",
     creditsFlood: "Flood map of this date: ",
     creditsOther: "Other data: ",
     creditsAll: "All sources",
     creditsMeasured: "Measured field report on this date: ",
     corridorsHeading: "The corridors behind this cost",
-    corridorsNote: "A corridor is a road between two places with its traffic. Each line is the calculation's own; the lost time and the extra kilometres of a corridor are its two parts of the detour cost.",
+    corridorsNote: "A corridor is the trip between two places, with its traffic. Its lost time and its extra kilometres are its two parts of the detour cost.",
     corridorNoRoute: "No route on this date: its vehicles are counted, not priced.",
     unitKm: "km",
     checkDetails: "Details",
@@ -465,31 +478,31 @@
     planRoads: "Roads in this step",
     // Requirement H5: these words, and never another name for this number.
     exposedNote: "An upper bound: what a day of full standstill would be worth. It is never added to the detour cost.",
-    whyNoMinutes: "the results file holds no value. The file leaves it empty also when the main corridor "
+    whyNoMinutes: "the calculation gives no value. It leaves it empty also when the busiest corridor "
       + "has no route, and does not say which of the two it is",
-    unclearCounted: " A section that is unclear is counted as closed until a report arrives.",
+    unclearCounted: " An unclear road section is counted as closed until a report arrives.",
     mainTown: "Main town",
     // Requirement O1: the order is the engine's, and the heading says its rule.
-    optionsHeading: "Options: fewest vehicle-days with no route first, then lowest detour cost",
+    optionsHeading: "Options, best first: fewest vehicles with no route, then lowest detour cost",
     optionsHeadingNoOrder: "Options",
-    optionsNoneForAnswer: "The options are not computed for this answer.",
-    optionsNone: "The options are not computed.",
-    optionsNoRank: "The results file gives these options no rank: they stand in the order of the file.",
+    optionsNoneForAnswer: "Options for this answer: not computed.",
+    optionsNone: "Options: not computed.",
+    optionsNoRank: "The calculation gives these options no rank, so they stand in the order it lists them.",
     // Some options have a rank and some have none (the engine could not cost them).
-    optionsSomeNoRank: "The results file gives no rank to: ",
-    optionsHeadingOneKey: "Options: fewest vehicle-days with no route first",
+    optionsSomeNoRank: "The calculation gives no rank to: ",
+    optionsHeadingOneKey: "Options, best first: fewest vehicles with no route",
     avoidedPerDay: "Avoided per day",
     addedPerDay: "Added per day",
-    optionsScale: "The first bar of an option is its vehicle-days with no route, drawn against the largest such "
-      + "number among the options. The second bar is its detour cost (lost time, then extra kilometres), drawn "
-      + "against the largest detour cost among the options. The two bars count different things and are never added. A vehicle-day is one vehicle with no route for one day.",
-    optionNoRoute: "Vehicle-days with no route",
-    optionCutOff: "Person-days cut off",
+    optionsScale: "Two bars per option, never added together. The first counts vehicles with no route, in vehicle-days "
+      + "(one vehicle with no route for one day). The second is the detour cost: lost time, then extra kilometres. "
+      + "Each bar is drawn against the largest of its kind among the options.",
+    optionNoRoute: "Vehicles with no route",
+    optionCutOff: "People cut off",
     optionExposed: "Output exposed (an upper bound)",
     optionDetour: "Detour cost",
-    legendNoRoute: "Vehicle-days with no route (a count, not euros)",
-    stepLasts: "Days counted",
-    stepState: "The roads in this step: ",
+    legendNoRoute: "Vehicles with no route, in vehicle-days (a count, not euros)",
+    stepLasts: "Counted for",
+    stepState: "Roads in this step: ",
     tableCaption: "The numbers: now and for each option",
     tableNow: "Now",
     tableFirstColumn: "What is counted",
@@ -506,24 +519,24 @@
       ["The map", "A white line is an open road. A yellow line is a road that is slow, closed or unclear; the pattern of the line says which (open \"Legend\" under the map). Hatching is the water of the chosen date. On the tab \"Options\", a dashed yellow ring marks a road whose status the chosen option changes; a larger dashed ring marks the road you picked. Press a marked road to read under the map what we know about it and how we know it. The buttons + and - and the wheel zoom; with a mouse the map can be dragged. Your zoom stays when you change the tab or the date; \"Whole area\" starts it anew. The chips under the map count the roads by status; press one to bring those roads forward."],
       ["Names, roads and sources on the map", "A name that the map data give only in Greek or Cyrillic letters is also shown in Latin letters; the Latin form is our own letter-by-letter rendering for reading, not an official name. A main road is drawn wider than a street. Rivers, the state border and road numbers are drawn where the data on hand hold them; the legend says what is missing. The scale bar is the map's own. The lines under the map name whose data the picture is: the flood map of the chosen date with its provider, and the other providers; \"All sources\" opens the full list."],
       ["Playing the dates, keys and the panel", "\"Play the dates\" shows the dates one after another; the slider beside it is the same choice as the date buttons. The space bar starts and stops it, the left and right arrows go one date back or forward, and the keys 1 to 6 open the tabs. On a wide window the map fills the window and the tabs sit in a panel on the right: \"Hide the panel\" gives the map all the room. A slow pulse on the map marks an unclear road whose answer changes the numbers of the date."],
-      ["Now", "The number that leads is the people cut off when there are any, otherwise the detour cost per day. \"At most\" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. \"Low to high\" is a range: the calculation is repeated with different values of the uncertain inputs; 1 repeat in 10 falls below \"low\" and 1 in 10 exceeds \"high\"."],
+      ["Now", "The number that leads is the people cut off when there are any, otherwise the detour cost per day. \"At most\" before a number means that the traffic behind it was counted on a neighbouring stretch of the same road and is used as an upper limit. \"Low to high\" is a range: the calculation is run many times with different values of the uncertain inputs; 1 run in 10 falls below \"low\" and 1 in 10 above \"high\"."],
       ["What the number rests on", "Under the lead number, \"What this number rests on\" says in plain words what makes it a worst case: how many roads are unclear and counted as closed, whether the satellite saw water on them, and how many places keep a longer route. \"The corridors behind this cost\" lists each corridor with its extra minutes and kilometres. Where a scenario has several dates, a strip shows the detour cost per day of each date; press a date to choose it."],
-      ["Check first", "The roads whose status is unclear. Each is counted as closed until a report arrives. \"Confirmed open\" or \"Confirmed closed\" switches the whole page to the result that the calculation prepared for that answer. The sections whose answer changes a number shown stand first. One answer is kept at a time, and \"Take the answer back\" returns to the result of the date. \"Show on the map\" marks the road. While an answer is on show, a line under the tabs says so, and the strip of dates keeps every date as the file gives it. An answer on this page is not a field report."],
-      ["Options", "The options stand in the order the calculation gave them: fewest vehicle-days with no route first, then lowest detour cost. Press the name of an option to see its steps. The two bars of an option count different things and are never added."],
+      ["Check first", "The roads whose status is unclear. Each is counted as closed until a report arrives. \"Confirmed open\" or \"Confirmed closed\" switches the whole page to the result that the calculation prepared for that answer. The road sections whose answer changes a number shown stand first. One answer is kept at a time, and \"Take the answer back\" returns to the result of the date. \"Show on the map\" marks the road. While an answer is on show, a line under the tabs says so, and the strip of dates keeps every date as the calculation gives it. An answer on this page is not a field report."],
+      ["Options", "The options stand in the order the calculation gave them, best first: fewest vehicles with no route, then lowest detour cost. Press the name of an option to see its steps. The two bars of an option count different things and are never added."],
       ["Numbers and sources", "The table holds the numbers for now and for each option. Under it stand the sources of the data, the inputs of the calculation and the traffic of each corridor. Point at any number on the page to read its label and its source."],
       ["The five labels", "Every number says how we know it. Observed: seen or measured. Derived: computed from observed data. Modelled: produced by someone's computer model. Declared: typed in by a user from their own records (the business calculator, a page of its own). Assumed: our own assumption. A number computed from several inputs carries the label of its weakest input."],
-      ["What the page does not do", "It computes nothing: every number is read from a results file made by the calculation. \"Not computed\" means that the file holds no value; it never means zero. A scenario without a results file shows its map, its records and its options, and no cost."],
-      ["For a business", "The link at the top right opens the business calculator, a page of its own, where a business enters its own figures. It opens when this page is opened from the folder of the repository."]
+      ["What the page does not do", "It computes nothing: every number is read from the results of the calculation. \"Not computed\" means that the calculation gives no value; it never means zero. A scenario that has not been through the calculation shows its map, its records and its options, and no cost."],
+      ["For a business", "The link at the top right opens the business calculator, a page of its own, where a business enters its own figures. It opens when this page is opened from the project folder."]
     ],
     // The help of a scenario that is shown from its folder (no results file):
     // the texts that differ. null: the part does not exist for such a scenario.
     helpFolder: {
       "The map": "A line is a road. A road has no status until a record gives it one; the legend under the map (open \"Legend\") names each kind of line. A ring marks the place of a record. Press a marked road, or the ring on it, to read under the map what the record says; a larger dashed ring then marks the road you picked. The buttons + and - zoom; with a mouse the map can be dragged.",
-      "Now": "This scenario has no result of the calculation yet. The page shows what the folder of the scenario holds for the chosen date, and no cost.",
+      "Now": "This scenario has no result of the calculation yet. The page shows what the scenario holds for the chosen date, and no cost.",
       "What the number rests on": null,
       "Check first": null,
-      "Options": "The options of the scenario as its folder states them, each with its steps. No calculation has run for them, so they are not ranked and carry no cost on this page.",
-      "Numbers and sources": "The sources of the data of the scenario and, where its folder has them, the traffic of its corridors or its traffic counts. Point at any number on the page to read its label and its source."
+      "Options": "The options of the scenario as it states them, each with its steps. No calculation has run for them, so they are not ranked and carry no cost on this page.",
+      "Numbers and sources": "The sources of the data of the scenario and, where it has them, the traffic of its corridors or its traffic counts. Point at any number on the page to read its label and its source."
     },
     helpRecords: ["Records", "The closure records and the field reports of the scenario: what each says, where and when it holds, and its source. A record placed on a road gives that road its status on the map."],
     legendHeading: "Legend",
@@ -531,16 +544,20 @@
     stripHeading: "Detour cost per day, date by date",
     stripNote: "Each bar is the detour cost per day of its date, drawn against the largest of the dates. Press a date to choose it.",
     stripName: "Cost by date",
-    stripWithoutAnswer: " The strip shows every date as the file gives it, without your answer to \"check first\"; your answer changes the number above.",
+    stripWithoutAnswer: " The strip shows every date as the calculation gives it, without your answer to \"check first\"; your answer changes the number above.",
     optionRing: "Dashed yellow ring: a road whose status the chosen option changes",
     optionRingAnswered: "While an answer to \"check first\" is on show, the roads that the chosen option changes are not marked.",
     pickRing: "Larger dashed ring: the road you picked",
     calculatorText: "For a business: the calculator",
     calculatorHref: "../../ivan/calc/business.html",
-    calculatorHint: "Opens the business calculator, a page of its own (ivan/calc/business.html). It opens when this page is opened from the folder of the repository.",
+    calculatorHint: "Opens the business calculator, a page of its own. It opens when this page is opened from the project folder.",
     pickShow: "Show on the map",
     pickHide: "Shown on the map",
-    leadLabelName: "Label of this number",
+    leadLabelName: "How we know it",
+    modelledName: "Modelled estimate from the gravity model",
+    modelledRangeName: "low to high",
+    modelledNote: "An estimate from modelled traffic: never added to the counted figures and not used for the ranking.",
+    modelledNone: "the calculation gives no modelled estimate here",
     // The line under the map while no road is picked: a short key of the map
     // (the legend is folded on a low window) and what a press does.
     mapInfoKey: "Yellow line: a road that is slow, closed or unclear. White line: open.",
@@ -558,30 +575,30 @@
       help: "Help"
     },
     checkHeading: "Check first",
-    checkIntro: "These sections are unclear. Each is shown as closed until a report arrives. "
-      + "An answer here switches the page to the result that the calculation prepared for it.",
+    checkIntro: "These road sections are unclear: each is shown as closed until a report arrives. "
+      + "Answer one to see the result the calculation prepared for it.",
     // The same two sentences for test data: nothing there is a result of the calculation.
-    checkIntroTestData: "These sections are unclear. Each is shown as closed until a report arrives. "
-      + "An answer here switches the page to the numbers that the test file holds for it.",
+    checkIntroTestData: "These road sections are unclear: each is shown as closed until a report arrives. "
+      + "Answer one to see the numbers the test data hold for it.",
     caseAnswered: " This is a result prepared by the calculation for that answer, not a field report.",
-    caseAnsweredTestData: " These numbers are prepared in the test file for that answer. "
+    caseAnsweredTestData: " These numbers are prepared in the test data for that answer. "
       + "They are not a field report and not a result of the calculation.",
-    checkNone: "No section needs a check on this date.",
-    checkOrder: "The sections stand in the order the calculation gave them: the first one is the one to check first.",
+    checkNone: "No road section needs a check on this date.",
+    checkOrder: "They stand in the order the calculation gave them: check the first one first.",
     // Where the calculation found no loss in acting on the wrong status of
     // its first section, its order ranks nothing, and the page claims none.
-    checkOrderPlain: "The sections stand in the order the calculation gave them.",
+    checkOrderPlain: "They stand in the order the calculation gave them.",
     tableRounding: " Each figure is rounded on its own, so two parts can differ from their total by 1.",
     trafficLimitKind: " (a count on a neighbouring stretch of the same road)",
-    checkMore: "Further unclear sections",
+    checkMore: "More unclear road sections",
     // The sections whose answer changes a number shown stand first.
     checkChangesOne: " an answer changes the numbers shown for this date. It stands first.",
     checkChangesMany: " an answer changes the numbers shown for this date. They stand first, in the order the calculation gave them.",
-    checkChangesNone: "On this date no single answer changes the numbers shown: each section gives the same result open or closed.",
-    checkMoreSame: "Further unclear sections: open or closed, the numbers shown stay the same",
-    checkIfEither: "If it is closed or open",
+    checkChangesNone: "On this date no single answer changes the numbers shown.",
+    checkMoreSame: "More unclear road sections: open or closed, the numbers shown stay the same",
+    checkIfEither: "Open or closed",
     checkShownAs: "Shown as closed until a report arrives.",
-    checkLoss: "What we lose if we act on its wrong status",
+    checkLoss: "What we lose if we act on the wrong status",
     checkLossClosedFoundOpen: "Planned for closed, found open",
     checkLossOpenFoundClosed: "Planned for open, found closed",
     checkIfOpen: "If it is open",
@@ -590,25 +607,27 @@
     confirmedClosed: "Confirmed closed",
     takeBack: "Take the answer back",
     reportsHeading: "Field reports",
-    reportsNone: "No field report in this results file.",
-    reportsNotComputed: "Field reports: not computed in this results file.",
-    reportNoLabel: "Label of this report: not given in the file",
+    reportsNone: "No field report.",
+    reportsNotComputed: "Field reports: not computed.",
+    reportsOtherDates: "Field reports that hold on another date are not shown for this one.",
+    reportNoLabel: "How we know it: not given",
     reportsHonesty: "A report is marked as measured, replayed from a record, or simulated. "
       + "Nothing here says that a satellite signal was checked as genuine.",
     sourcesHeading: "Where the numbers come from",
     sourceRowsHeading: "Sources of the data",
     sourceRowsHeadingFolder: "Labels and sources",
-    sourceNotGiven: "not given in the file",
+    sourceNotGiven: "not given",
     inputsHeading: "Inputs of the calculation",
     trafficHeading: "Traffic of each corridor",
-    trafficNone: "This results file holds no traffic.",
-    trafficNoneFolder: "No corridor in the traffic file of this scenario folder.",
-    trafficNoValue: "the file holds no traffic value for this corridor, so it gets no euros",
+    trafficGravityHeading: "Roads with modelled traffic (the gravity estimate)",
+    trafficNone: "No traffic in the calculation.",
+    trafficNoneFolder: "No corridor in the traffic data of this scenario.",
+    trafficNoValue: "no traffic value for this corridor, so it gets no euros",
     trafficAtMost: "At most (counted on a neighbouring stretch of the same road; it prices nothing)",
     atMost: "at most",
     atMostWhy: "At most: the traffic of a corridor behind this figure is a count on a neighbouring stretch of the same road, taken as an upper limit",
-    widthsNone: "Importance of the sections: not computed, so every section is drawn in the same width.",
-    mapNone: "No map file for this scenario.",
+    widthsNone: "Importance of the road sections: not computed, so every section is drawn in the same width.",
+    mapNone: "No map for this scenario.",
     mapPositionOrder: "longitude, latitude"
   };
 
@@ -810,8 +829,8 @@
       full: full,
       label: label,
       source: source,
-      title: (label || "Label not given in the file") + ". Source: "
-        + (source || "not given in the file")
+      title: (label || "Label not given") + ". Source: "
+        + (source || "not given")
     };
   }
 
@@ -838,8 +857,8 @@
       full: TEXT.notComputed,
       label: labelOf(holder),
       source: source,
-      title: capital(TEXT.notComputed) + ": " + (reason || "the results file holds no value") + "."
-        + (source ? " Note in the file: " + source : "")
+      title: capital(TEXT.notComputed) + ": " + (reason || "the calculation gives no value") + "."
+        + (source ? " Note: " + source : "")
     };
   }
 
@@ -913,10 +932,37 @@
     var low = read(value, F.low);
     var high = read(value, F.high);
     if (!isNumber(low) || !isNumber(high)) {
-      return notComputed(by, reason || "the results file holds no range for this number");
+      return notComputed(by, reason || "the calculation gives no range for this number");
     }
     var show = format || formatInteger;
     return markedAtMost(figure(atMostWords(parent, key) + show(low) + " to " + show(high), unit, by), parent, key);
+  }
+
+  // The modelled estimate that "parent" holds in its block F.modelled, under
+  // "key", as one line: the main value, its range, and a note. The block's
+  // label and source cover both numbers. A null or missing block is "not
+  // computed". Nothing is added to it and it replaces no other number.
+  function modelledLine(parent, key, unit, reason) {
+    var block = read(parent, F.modelled);
+    var by = {};
+    var trafficLabel = read(block, F.modelledTrafficLabel);
+    by[F.label] = isText(trafficLabel) ? trafficLabel : labelOf(block);
+    by[F.source] = sourceOf(block);
+    var value = read(block, key);
+    var main = central(value);
+    var low = read(value, F.low);
+    var high = read(value, F.high);
+    var why = reason || TEXT.modelledNone;
+    return {
+      show: true,
+      name: TEXT.modelledName,
+      value: main === null ? notComputed(by, why) : figure(formatInteger(main), unit, by),
+      range_name: TEXT.modelledRangeName,
+      range: (isNumber(low) && isNumber(high))
+        ? figure(formatInteger(low) + " to " + formatInteger(high), unit, by)
+        : notComputed(by, why),
+      note: TEXT.modelledNote
+    };
   }
 
   function sentenceFigure(sentence, holder, reason) {
@@ -1463,7 +1509,9 @@
       unit: peopleLead ? TEXT.unitPeople : TEXT.unitPerDay,
       sentence: pieces.join(" "),
       range: range,
-      range_text: rangeText
+      range_text: rangeText,
+      // The modelled estimate of the state on show: its own line, under the lead.
+      modelled: modelledLine(totals, F.detourPerDay, TEXT.unitPerDay, why)
     };
   }
 
@@ -1476,7 +1524,10 @@
   //  - how many places keep a route to the main town that is longer, and the
   //    longest of them (for the date's own state only: the places of an
   //    answer's state are not what is on show).
-  function buildRestsOn(shown, checks) {
+  // "notPlaced": the closures that the date of the file lists as reported but
+  // not placed on the road network ("closed_but_not_placed"), named as the
+  // file names them: the figures then leave them out and are a lower bound.
+  function buildRestsOn(shown, checks, notPlaced) {
     var notes = [];
     if (read(shown.totals, F.atMost) === true) {
       notes.push(TEXT.restsAtMost);
@@ -1489,8 +1540,8 @@
         return read(entry, F.sectionEvidence) === V.evidenceModelled;
       }).length;
       var text = unclear.length === 1
-        ? "1 section is unclear and is counted as closed until a report arrives."
-        : formatPlain(unclear.length) + " sections are unclear and are counted as closed until a report arrives.";
+        ? "1 road section is unclear and is counted as closed until a report arrives."
+        : formatPlain(unclear.length) + " road sections are unclear and are counted as closed until a report arrives.";
       if (modelled > 0) {
         text += modelled === unclear.length
           ? " On none of them did the satellite see water: the water is in the flood model only, or the section is a bridge over water."
@@ -1529,6 +1580,10 @@
           + " minutes" + (isText(longestName) ? " (" + longestName + ")" : "") + ". Their people are not counted as cut off.");
       }
     }
+    var unplaced = list(notPlaced).filter(isText);
+    if (unplaced.length > 0) {
+      notes.push(TEXT.restsNotPlaced + unplaced.join(", ") + ".");
+    }
     return { show: notes.length > 0, heading: TEXT.restsHeading, notes: notes };
   }
 
@@ -1554,10 +1609,10 @@
           : notComputed(by, TEXT.trafficNoValue),
         minutes: isNumber(minutes)
           ? figure("+" + formatTenth(minutes), TEXT.unitMinutes, by)
-          : notComputed(by, why || "the results file holds no extra minutes for this corridor"),
+          : notComputed(by, why || "the calculation gives no extra minutes for this corridor"),
         km: isNumber(km)
           ? figure("+" + formatTenth(km), TEXT.unitKm, by)
-          : notComputed(by, why || "the results file holds no extra kilometres for this corridor"),
+          : notComputed(by, why || "the calculation gives no extra kilometres for this corridor"),
         lost_name: "Lost time",
         lost: held(entry, F.lostTime, TEXT.unitPerDay, formatInteger, why),
         km_cost_name: "Extra kilometres",
@@ -1594,7 +1649,7 @@
       },
       minutes: {
         id: "minutes", name: TEXT.nameMinutes, note: "", label: TEXT.shortMinutes,
-        hint: TEXT.nameMinutes + ". The calculation calls main the corridor with the most traffic; every corridor is listed under these numbers.",
+        hint: TEXT.nameMinutes + ": the one with the most traffic. Every corridor is listed under these numbers.",
         value: held(totals, F.mainCorridorMinutes, TEXT.unitMinutes, formatOneDecimal, why || TEXT.whyNoMinutes),
         range: null
       }
@@ -1657,14 +1712,14 @@
     var by = cover(null, option);
     return isNumber(days)
       ? figure(formatPlain(days), unitOfDays(days), by, "over")
-      : notComputed(by, "the results file does not say how many days the option lasts");
+      : notComputed(by, "the calculation does not say how many days the option lasts");
   }
 
   // Requirement O3: in how many repeats this option ranks ahead of each other one.
   function buildSureness(option, names, reason) {
     var shares = read(option, F.ranksAhead);
     var by = cover(null, option);
-    var why = reason || "the results file does not say in how many repeats this option ranks ahead of another";
+    var why = reason || "the calculation does not say in how many of its runs this option ranks ahead of another";
     var ids = isObject(shares) ? Object.keys(shares) : [];
     if (ids.length === 0) {
       return [notComputed(by, why)];
@@ -1673,7 +1728,7 @@
       var share = shares[otherId];
       return isNumber(share)
         ? figure("Ranks ahead of '" + (isText(names[otherId]) ? names[otherId] : otherId) + "' in "
-          + formatShareOfRepeats(share) + " of the repeats.", "", by)
+          + formatShareOfRepeats(share) + " of the runs of the calculation.", "", by)
         : notComputed(by, why);
     });
   }
@@ -1690,7 +1745,7 @@
         days_name: TEXT.stepLasts,
         days: isNumber(days)
           ? figure(formatPlain(days), unitOfDays(days), by)
-          : notComputed(by, "the results file holds no number of days for this step"),
+          : notComputed(by, "the calculation gives no number of days for this step"),
         sets_text: isText(stateName) ? TEXT.stepState + stateName + "." : "",
           // A long list of roads is folded behind this line; a short one is shown.
           sets_heading: TEXT.planRoads,
@@ -1724,7 +1779,7 @@
     var id = read(option, F.optionId);
     var name = read(option, F.optionName);
     var computed = about.computed;
-    var reason = computed ? null : "the results file holds no options for this answer";
+    var reason = computed ? null : "the calculation gives no options for this answer";
     var blank = computed ? option : null;
     var by = cover(null, blank);
     var detour = read(blank, F.optionDetour);
@@ -1805,9 +1860,13 @@
       avoided_name: addsCost(avoided) ? TEXT.addedPerDay : TEXT.avoidedPerDay,
       avoided: isObject(avoided)
         ? (addsCost(avoided) ? addedRange(blank, avoided) : heldRange(blank, F.avoided, TEXT.unitPerDay, formatInteger, reason))
-        : notComputed(by, reason || "the results file does not say what this option avoids per day"),
+        : notComputed(by, reason || "the calculation does not say what this option avoids per day"),
       pays_for_itself: sentenceFigure(read(blank, F.paysForItself), by,
-        reason || "the results file holds no such sentence for this option")
+        reason || "the calculation gives no such sentence for this option"),
+      // The modelled estimate of the option: one line of the expanded row.
+      modelled: modelledLine(blank, F.optionDetour, TEXT.unitEur, reason),
+      // Where the option starts from, as the engine wrote it: in sight on the row.
+      starts_from_note: isText(read(option, F.optionStartsFromNote)) ? read(option, F.optionStartsFromNote) : ""
     };
   }
 
@@ -1904,6 +1963,13 @@
     return statuses.length > 0 ? TEXT.stepStatus + statuses.join(" and ") + "." : "";
   }
 
+  // A scenario folder has no modelled estimate: the line is not drawn.
+  function folderModelled(why) {
+    var line = modelledLine(null, F.optionDetour, "", why);
+    line.show = false;
+    return line;
+  }
+
   // The options of options.json, as the file gives them: the steps in order,
   // each with its days. The days of the steps are NOT added up, and no option
   // has a total, a bar or a rank: those are results of the calculation.
@@ -1924,7 +1990,7 @@
             ? figure(formatPlain(days), unitOfDays(days), step)
             : notComputed(step, unreadable
               ? "the number of days is not in a form the page reads"
-              : "the scenario folder holds no number of days for this step"),
+              : "the scenario gives no number of days for this step"),
           sets_text: setsText(step),
           sets_heading: TEXT.planRoads,
           sets_folded: setsText(step).length > STATE_NAME_LONGEST,
@@ -1968,7 +2034,9 @@
         sureness: [notComputed(null, why)],
         avoided_name: TEXT.avoidedPerDay,
         avoided: notComputed(null, why),
-        pays_for_itself: notComputed(null, why)
+        pays_for_itself: notComputed(null, why),
+        modelled: folderModelled(why),
+        starts_from_note: ""
       };
     });
     return {
@@ -2237,8 +2305,8 @@
         counted_name: "Counted",
         counted: isNumber(vehicles)
           ? figure(formatPlain(vehicles), "vehicles per day", entry)
-          : notComputed(entry, "the scenario folder holds no number of vehicles here"),
-        range_name: "Range in the file",
+          : notComputed(entry, "the scenario gives no number of vehicles here"),
+        range_name: "Range given",
         range: hasRange
           ? figure(formatPlain(range[0]) + " to " + formatPlain(range[1]), "vehicles per day", entry)
           : null,
@@ -2333,9 +2401,9 @@
     return {
       name: name,
       state_name: textOf(read(stateById(results, read(branch, F.branchState)), F.stateName)),
-      total: held(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger),
+      total: held(totals, F.detourPerDay, TEXT.unitPerDay + " of detour cost", formatInteger),
       people: held(totals, F.peopleCutOff, "people cut off", formatPlain),
-      no_route: held(totals, F.noRoutePerDay, "vehicles a day with no route", formatPlain),
+      no_route: held(totals, F.noRoutePerDay, "vehicles a day with no route at all", formatPlain),
       has_options: optionsOf(read(branch, F.branchOptions), dateId) !== null
     };
   }
@@ -2349,7 +2417,7 @@
     if (!isObject(loss)) {
       return {
         name: TEXT.checkLoss, computed: false, sides: [],
-        missing: notComputed(by, "the results file holds no loss for this section")
+        missing: notComputed(by, "the calculation gives no loss for this section")
       };
     }
     function planName(id) {
@@ -2375,9 +2443,9 @@
           ? "Plan followed: " + planName(read(heldSide, F.lossPlan)) + ". Best plan: "
             + planName(read(heldSide, F.lossBestPlan)) + "."
           : "",
-        added_name: "Vehicle-days with no route added",
+        added_name: "Vehicles with no route added",
         added: held(wrap, F.lossNoRoute, TEXT.unitVehicleDays, formatPlain),
-        change_name: "Change of the detour cost",
+        change_name: "Change in detour cost",
         change: held(wrap, F.lossDetour, TEXT.unitEur, formatInteger)
       };
     });
@@ -2405,10 +2473,10 @@
       var clear = { type: "clear_check_first", section: section };
       var named = about.names[section];
       // A section without a name: the words say so, and its id tells it apart.
-      var heading = TEXT.checkUnnamed + " (section " + String(section) + ")";
+      var heading = TEXT.checkUnnamed + " (road section " + String(section) + ")";
       if (isText(named)) {
         // A name that several sections share is followed by the id of the section.
-        heading = timesNamed[named] > 1 ? withLatin(named) + " (section " + String(section) + ")" : withLatin(named);
+        heading = timesNamed[named] > 1 ? withLatin(named) + " (road section " + String(section) + ")" : withLatin(named);
       }
       return {
         section: section,
@@ -2419,12 +2487,12 @@
         // The bold name is in Latin letters; a name written in other letters
         // stands in the small line, before the id.
         title: isText(named) ? latinOf(named) : TEXT.checkUnnamed,
-        id_text: [
-          hasOtherLetters(named) ? named : "",
-          (!isText(named) || timesNamed[named] > 1) ? "section " + String(section) : ""
-        ].filter(isText).join(", "),
+        // Only a name in other letters stands in the small line; the id of the
+        // section is in the hover text of the heading (the view puts "name"
+        // there), so that no raw id stands in a heading (review of 29 Nov 2026).
+        id_text: hasOtherLetters(named) ? named : "",
         // The engine's own sentence, as written.
-        sentence: sentenceFigure(sentence, by, "the results file holds no sentence for this section"),
+        sentence: sentenceFigure(sentence, by, "the calculation gives no sentence for this section"),
         shown_as_text: TEXT.checkShownAs,
         loss: lossOfCheck(entry, about.optionNames),
         answer: mine,
@@ -2525,10 +2593,16 @@
   // The field reports: the records of the scenario folder with the engine's
   // verdict and its reason, both shown as written. A results file that holds
   // no list says "not computed"; an empty list says that there is no report.
-  function buildReports(results, names) {
+  // Only the reports that hold on the date on show are cards, by the same rule
+  // as the records of a folder (holdsOn: the date's "records_that_hold" where
+  // it has that list, else the report's own "holds_on", else every date). Where
+  // reports are left out for that reason, one sentence says so; nothing is counted.
+  function buildReports(results, names, dateId, dateEntries) {
     var heldReports = read(results, F.reports);
     var computed = Array.isArray(heldReports);
-    var cards = list(heldReports).filter(isObject).map(function (report) {
+    var allReports = list(heldReports).filter(isObject);
+    var ofDate = allReports.filter(function (report) { return holdsOn(report, dateId, dateEntries); });
+    var cards = ofDate.map(function (report) {
       var kind = read(report, F.reportKind);
       var status = read(report, F.reportStatus);
       var systems = list(read(report, F.reportSystems)).filter(isText);
@@ -2574,10 +2648,11 @@
         }
       };
     });
+    var leftOut = ofDate.length < allReports.length;
     var emptyText = "";
     if (!computed) {
       emptyText = TEXT.reportsNotComputed;
-    } else if (cards.length === 0) {
+    } else if (cards.length === 0 && !leftOut) {
       emptyText = TEXT.reportsNone;
     }
     return {
@@ -2586,6 +2661,7 @@
       heading: TEXT.reportsHeading,
       honesty_note: TEXT.reportsHonesty,
       empty_text: emptyText,
+      other_dates_text: leftOut ? TEXT.reportsOtherDates : "",
       cards: cards
     };
   }
@@ -3214,7 +3290,7 @@
     }
     var notDrawn = "";
     if (missing > 0) {
-      notDrawn = "Some sections of the results file have no line in the map file and are not drawn.";
+      notDrawn = "Some road sections of the calculation are not in the map data and are not drawn.";
     } else if (recordsNotDrawn) {
       notDrawn = TEXT.recordsNotDrawn;
     }
@@ -3401,7 +3477,7 @@
         what: isText(what) ? what : "",
         source: source || "",
         details: [],
-        title: (label || "Label not given in the file") + ". Source: " + (source || "not given in the file"),
+        title: (label || "Label not given") + ". Source: " + (source || "not given"),
         provider: "",
         address: ""
       };
@@ -3425,10 +3501,10 @@
         note: textOf(read(entry, F.inputNote)),
         value: isNumber(likely)
           ? figure(formatPlain(likely), words.unit, entry)
-          : notComputed(entry, "the results file holds no most likely value for this input"),
+          : notComputed(entry, "the calculation gives no most likely value for this input"),
         range: (isNumber(low) && isNumber(high))
           ? figure(formatPlain(low) + " to " + formatPlain(high), words.unit, entry)
-          : notComputed(entry, "the results file holds no low and high value for this input")
+          : notComputed(entry, "the calculation gives no low and high value for this input")
       };
     });
   }
@@ -3439,9 +3515,13 @@
   // upper limit and is shown as "at most".
   // "placeNames" are the names of the places of the file, by id: a results
   // file gives the two ends of a corridor as ids of places.
+  // The rows of kind "gravity" (the engine's modelled estimate; thousands on a
+  // big network) go to "more_rows", drawn folded; every other row stays in "rows".
   function buildTraffic(entries, emptyText, placeNames) {
     var known = isObject(placeNames) ? placeNames : {};
-    var rows = list(entries).filter(isObject).map(function (entry) {
+    var held = list(entries).filter(isObject);
+    var isGravity = function (entry) { return read(entry, F.trafficKind) === V.trafficKindGravity; };
+    var makeRow = function (entry) {
       var corridor = read(entry, F.trafficCorridor);
       if (corridor === undefined || corridor === null) {
         corridor = read(entry, F.trafficId);
@@ -3509,13 +3589,18 @@
         provider_text: isText(provider) ? "Provider: " + provider : "",
         when_text: when ? (counted ? "Counted in " : "Year of the value: ") + when : ""
       };
-    });
+    };
+    var rows = held.filter(function (entry) { return !isGravity(entry); }).map(makeRow);
+    var moreRows = held.filter(isGravity).map(makeRow);
+    var any = rows.length + moreRows.length > 0;
     return {
       show: true,
       heading: TEXT.trafficHeading,
-      available: rows.length > 0,
-      empty_text: rows.length > 0 ? "" : emptyText,
-      rows: rows
+      available: any,
+      empty_text: any ? "" : emptyText,
+      rows: rows,
+      more_heading: moreRows.length > 0 ? TEXT.trafficGravityHeading : "",
+      more_rows: moreRows
     };
   }
 
@@ -3624,7 +3709,7 @@
     var checkFirst = buildCheckFirst(shown, answer, results, {
       names: sectionNames, optionNames: optionNames, dateId: dateId, testData: testData
     });
-    var reports = buildReports(results, spokenNames);
+    var reports = buildReports(results, spokenNames, dateId, dateEntriesOf(results));
     // The names of the places of the date's state, by id: the two ends of a
     // corridor of a results file are ids of places.
     var placeNames = {};
@@ -3634,13 +3719,13 @@
     var sources = buildSources(results, placeNames);
     // The names of the corridors, as the traffic block writes them.
     var corridorNames = {};
-    sources.traffic.rows.forEach(function (row) { corridorNames[row.corridor] = row.name; });
+    sources.traffic.rows.concat(sources.traffic.more_rows).forEach(function (row) { corridorNames[row.corridor] = row.name; });
     var checkRows = checkFirst.items.concat(checkFirst.more);
     var restsOn = folderOnly ? { show: false, heading: TEXT.restsHeading, notes: [] } : buildRestsOn(shown, {
       total: checkRows.length,
       changing: checkRows.filter(function (item) { return item.changes; }).length,
       all_same: checkRows.every(function (item) { return item.same_result; })
-    });
+    }, read(read(dateEntriesOf(results), dateId), F.dateClosedNotPlaced));
     var corridors = folderOnly
       ? { show: false, heading: TEXT.corridorsHeading, note: "", rows: [] }
       : buildCorridors(shown, corridorNames, why);
@@ -3655,6 +3740,7 @@
       // What the scenario folder says about the chosen date, in its own words.
       var whatOfDate = read(read(dateEntries, dateId), F.dateWhat);
       lead.calculated = false;
+      lead.modelled.show = false;
       lead.no_calculation_text = TEXT.noCalculation;
       lead.sentence = [dateLabel ? dateLabel + "." : "", whatOfDate].filter(isText).join(" ");
       caseLine = { answered: false, text: "" };
@@ -3663,6 +3749,7 @@
       checkFirst.empty_text = "";
       reports.show = false;
       reports.empty_text = "";
+      reports.other_dates_text = "";
       // The sources of a folder are the labelled rows of its scenario.json.
       sources.rows_heading = TEXT.sourceRowsHeadingFolder;
       sources.rows = sourceRowsOfFolder(folderScenario);

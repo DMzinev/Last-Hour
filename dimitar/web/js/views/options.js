@@ -131,7 +131,12 @@
       box.appendChild(sure);
 
       box.appendChild(dom.line("more-line", row.avoided_name, row.avoided, "full"));
-      box.appendChild(dom.line("more-line", "Pays for itself", row.pays_for_itself, "text"));
+      box.appendChild(dom.line("more-line", "What it saves", row.pays_for_itself, "text"));
+      // The modelled estimate of the option: its own line, never part of the numbers above.
+      if (row.modelled && row.modelled.show) {
+        box.appendChild(dom.modelledLine("more-line", row.modelled));
+        box.appendChild(dom.el("p", "note", row.modelled.note));
+      }
     }
     return box;
   }
@@ -188,6 +193,11 @@
     head.appendChild(title);
     dom.add(head, [dom.figure(row.period, "option-period", "full")]);
     box.appendChild(head);
+    // The engine's sentence on the state the option starts from: in sight
+    // without opening the row.
+    if (row.starts_from_note) {
+      box.appendChild(dom.el("p", "option-line", row.starts_from_note));
+    }
 
     if (row.result_lines) {
       box.appendChild(numbers(row));

@@ -19,14 +19,25 @@
     page (the road colours that arrive from the screen object as attributes
     are set again here by class, so that the print view can change them);
     the sizes of DESIGN.md section 3; the layout; the road states of section
-    7. Only the fallback font stack is used: no font file is loaded. One rule
-    set for a phone width and one for print.
+    7. The typeface Sofia Sans is loaded from ../../ivan/design/fonts (the
+    file the business calculator loads too), by a relative path, so the page
+    still opens from disk with the network off; where the file is not there
+    (the web folder copied alone) the fallback stack is used. One rule set
+    for a phone width and one for print.
   Checked: the three chart colours on the dark ground, with the palette
     validator of the assistant's chart guide on 28 Nov 2026 (lightness,
     colour-blind separation, contrast of 3:1 against #15171C: all pass; teal
     and blue are close for one rare kind of colour blindness, so the 2 px gap
     between the parts, the key and the table stay).
 */
+
+/* The typeface of the "Signpost" look (DESIGN.md, "Family"), self-hosted. */
+@font-face {
+  font-family: "Sofia Sans";
+  src: url("../../../ivan/design/fonts/SofiaSans-wght.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
 
 /* ---- Tokens: ten colours (DESIGN.md, section 0), then sizes and spaces ---- */
 :root {
@@ -48,7 +59,7 @@
   --land: #17231E;
   --urban: #2C3442;
 
-  --face: "DIN Next", "Helvetica Neue", Arial, sans-serif;
+  --face: "Sofia Sans", "DIN Next", "Helvetica Neue", Arial, sans-serif;
 
   --size-lead: 58px;
   --size-page: 44px;
@@ -294,42 +305,100 @@ a:focus-visible,
   color: var(--muted);
 }
 
-/* ---- Top of the page ---- */
-/* The name of the scenario and, beside it, what kind of scenario it is. */
-.top {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  justify-items: start;
-  gap: var(--space-2) var(--space-4);
-}
-
-.top > .topbar,
-.top > .notice {
-  grid-column: 1 / -1;
-  justify-self: stretch;
-}
-
-/* The name of the page and the scenarios, over a rule across the page. */
-.topbar {
+/* ---- The menu bar (29 Nov 2026, "make the menu separate from the map") ----
+   Two lines on the ground colour. The first is the menu: the mark (static in
+   index.html), the name, the scenarios, the calculator link and the panel
+   button, over a rule across the page. The second names the scenario on
+   show: its name, what kind of scenario it is, and the notice of test data.
+   The view draws its parts into "view-top" and ".topbar"; both give up their
+   own box here (display: contents), so that the mark and the parts are laid
+   out as one row. The rule is the bar's own ::after, ordered between the two
+   lines; it also forces the break between them. "--bar-pad" is the side
+   room of the bar, which the rule reaches across. */
+.menubar {
+  --bar-pad: 0px;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--space-7);
-  margin-bottom: var(--space-2);
-  border-bottom: 1px solid var(--line);
+  align-items: center;
+  gap: 0 var(--space-4);
+  padding-inline: var(--bar-pad);
+}
+
+.menubar > .top,
+.menubar .topbar {
+  display: contents;
+}
+
+.menubar-mark,
+.menubar .brand,
+.menubar .switch,
+.menubar .top-link,
+.menubar .panel-toggle {
+  order: 1;
+}
+
+.menubar::after {
+  content: "";
+  order: 2;
+  flex: 0 0 calc(100% + 2 * var(--bar-pad));
+  height: 1px;
+  margin-inline: calc(-1 * var(--bar-pad));
+  background: var(--line);
+}
+
+.menubar .page-heading,
+.menubar .banner,
+.menubar .notice,
+.menubar > .top > .note {
+  order: 3;
+}
+
+.menubar-mark {
+  flex: none;
+  width: 30px;
+  height: 30px;
 }
 
 .brand {
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
-/* The link to the business calculator, at the right end of the top line. */
+/* The scenarios fill the middle of the bar. Each is as tall as the bar, so
+   the yellow line of the chosen one lies on the bar's rule. */
+.menubar .switch {
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0 var(--space-5);
+  margin-left: var(--space-4);
+}
+
+.menubar .switch-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0;
+}
+
+/* The link to the business calculator, at the right end of the bar. */
 .top-link {
   margin-left: auto;
   padding: var(--space-2) 0;
   font-size: var(--size-note);
   white-space: nowrap;
+  text-underline-offset: 3px;
+}
+
+/* The second line: the name of the scenario and its kind. More room above
+   it than inside it, so that it reads as the title of what is below. */
+.menubar .page-heading {
+  margin-block: var(--space-4) var(--space-3);
+}
+
+.menubar .notice {
+  flex: 1 1 100%;
+  margin: 0 0 var(--space-3);
 }
 
 /* What kind of scenario this is, always in sight, in an outline. "Real event"
@@ -2447,10 +2516,6 @@ thead th.col-chosen {
   #view-sources { order: 10; }
   #view-help { order: 11; }
 
-  .top {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   #view-checkfirst {
     padding: var(--space-3) var(--space-4) var(--space-4);
   }
@@ -2602,13 +2667,17 @@ thead th.col-chosen {
 }
 
 /* ==== Layout A: the map fills the window (29 Nov 2026, decision 030) ====
-   On a screen at least 1200 px wide and 700 px high the map is the page (in a smaller window the floating parts would leave the map too little room): it
-   fills the window, and three things float over it: the top bar (the app,
-   the scenarios, the name of the scenario), a panel on the right (the tabs
-   and all their parts) and a dock at the lower left (the chips, the picked
-   road, the legend, the dates, the credits). A smaller window and paper keep
-   the stacked layout above. js/views/map.js holds the same two numbers
-   (COMMAND_QUERY) and fits the map into the free area. */
+   On a screen at least 1200 px wide and 700 px high the map is the page (in a smaller window the floating parts would leave the map too little room).
+   Since 29 Nov 2026 (afternoon) the menu bar stands above the map, on the
+   ground colour, and nothing of it lies over the map: the page is a column
+   of the bar and the main element, and the map fills the main element. Over
+   the map lie the panel on the right (the tabs and all their parts), docked
+   to the right edge, and one dock at the lower left (the chips, the picked
+   road, the legend, the credit of the date, the dates), drawn as one card.
+   A smaller window and paper keep the stacked layout above. js/views/map.js
+   holds the same two numbers (COMMAND_QUERY) and fits the map into the free
+   area; it measures "view-top", which has no box of its own here, so it
+   reads 0 for the top bar: right, since the map now starts under the bar. */
 .panel-toggle {
   display: none;
 }
@@ -2637,7 +2706,8 @@ thead th.col-chosen {
     --panel-w: var(--panel-size);
     --float: rgba(21, 23, 28, 0.86);
     --size-lead: 46px;
-    --size-page: 30px;
+    --size-page: 28px;
+    --size-section: 20px;
   }
 
   html.panel-hidden {
@@ -2650,117 +2720,72 @@ thead th.col-chosen {
     scrollbar-gutter: auto;
   }
 
+  /* The page is a column of the window's height: the bar, then the main
+     element, which takes the rest. The map and the panel are laid inside the
+     main element, so the bar may take one line or two and the map still
+     begins right under it. */
   .page {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
     max-width: none;
     margin: 0;
     padding: 0;
   }
 
   .main {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
     display: block;
     margin: 0;
   }
 
-  /* ---- The top bar ---- */
-  #view-top {
-    position: fixed;
-    top: 16px;
-    left: 24px;
-    z-index: 3;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-3);
-    max-width: calc(100vw - var(--panel-w) - 96px);
-    pointer-events: none;
+  /* ---- The menu bar ---- */
+  .menubar {
+    --bar-pad: 24px;
+    position: relative;
+    z-index: 4;
+    flex: none;
+    background: var(--ground);
     animation: float-in-down 240ms ease-out backwards;
   }
 
-  /* The pills take the first line; the name of the scenario and its banner
-     share the second. */
-  #view-top > .topbar,
-  #view-top > .notice {
-    flex: 1 1 100%;
+  /* The word "Scenario" is not needed where the names stand in a menu. */
+  .menubar .switch-label {
+    display: none;
   }
 
-  #view-top > *,
-  #view-top > .topbar > * {
-    pointer-events: auto;
+  .menubar .switch-name {
+    font-size: var(--size-body);
   }
 
-  #view-top > .topbar {
-    align-items: center;
-    gap: var(--space-2);
-    margin: 0;
-    border: 0;
-    pointer-events: none;
-  }
-
-  .topbar .brand,
-  .topbar .top-link,
-  .topbar .switch-button,
+  /* The panel button: the one outlined control of the bar. */
   .panel-toggle {
     display: inline-flex;
     align-items: center;
     min-height: 36px;
-    padding: 0 var(--space-3);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--float);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    font-size: var(--size-legend);
-    white-space: nowrap;
-  }
-
-  .topbar .switch {
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .topbar .switch-label {
-    display: none;
-  }
-
-  .topbar .switch-button.is-current,
-  .topbar .switch-button.is-current:hover {
-    border-color: var(--yellow);
-  }
-
-  .topbar .top-link {
-    margin-left: 0;
-  }
-
-  .panel-toggle {
-    border-color: var(--muted);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--muted);
+    border-radius: 8px;
+    background: transparent;
     color: var(--text);
+    font-size: var(--size-note);
     font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
   }
 
   .panel-toggle:hover {
     border-color: var(--text);
   }
 
-  /* The name of the scenario stands on the map itself: a dark glow keeps it
-     readable over water and over roads. */
-  #view-top > .page-heading {
-    text-shadow: 0 1px 14px rgba(21, 23, 28, 0.95), 0 0 3px rgba(21, 23, 28, 0.9);
-  }
-
-  #view-top > .banner,
-  #view-top > .notice {
-    background: var(--float);
-  }
-
-  #view-top > .notice {
-    margin: 0;
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-control);
-  }
-
   /* ---- The map, and the dock over its lower left ---- */
   .column-map {
-    position: fixed;
+    /* The width of the dock: at most 720 px, and never under the panel. */
+    --dock-w: min(720px, calc(100% - var(--panel-w) - 48px));
+    position: absolute;
     inset: 0;
     z-index: 1;
     box-sizing: border-box;
@@ -2768,7 +2793,7 @@ thead th.col-chosen {
     overflow: visible;
     justify-content: flex-end;
     align-items: flex-start;
-    gap: var(--space-2);
+    gap: 0;
     padding: 0 24px 16px;
     pointer-events: none;
   }
@@ -2790,75 +2815,102 @@ thead th.col-chosen {
     pointer-events: auto;
   }
 
+  /* The dock: one card, not five. Its parts are laid edge to edge on the same
+     ground and only the first and the last round their corners. The order is
+     the chips, the picked road (or the hint), the legend, the credit of the
+     date, the dates. The dates stand last, at the bottom edge, so that a
+     credit or a hint of another length never moves them; the credit names
+     the flood map of the chosen date, so it stands right above the dates. */
   .column-map .map-chips,
   .column-map .map-info,
   .column-map .map-legend-fold,
-  .column-map .timeline,
   .column-map .map-credits,
-  .column-map .map-empty {
+  .column-map .timeline {
     position: relative;
     z-index: 2;
     box-sizing: border-box;
-    max-width: min(760px, calc(100vw - var(--panel-w) - 96px));
+    width: var(--dock-w);
+    max-width: var(--dock-w);
+    margin: 0;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--line);
+    border-block: 0;
+    border-radius: 0;
+    background: rgba(21, 23, 28, 0.93);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
     pointer-events: auto;
     animation: float-in-up 260ms ease-out backwards;
   }
 
   .column-map .map-chips {
-    padding: 0;
-    border: 0;
-  }
-
-  .column-map .map-chip {
-    background: var(--float);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-  }
-
-  .column-map .map-chip.is-on {
-    background: var(--yellow);
-  }
-
-  .column-map .map-info,
-  .column-map .map-legend-fold {
-    max-width: min(760px, calc(100vw - var(--panel-w) - 96px));
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--float);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    font-size: var(--size-legend);
+    order: 1;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+    border-radius: 12px 12px 0 0;
   }
 
   .column-map .map-info {
-    padding: var(--space-2) var(--space-3);
+    order: 2;
+    padding-block: var(--space-2);
+    font-size: var(--size-legend);
   }
 
   /* The legend opens upward into the map and scrolls inside itself. */
   .column-map .map-legend-fold {
+    order: 3;
     max-height: 44vh;
     overflow-y: auto;
-    background: rgba(21, 23, 28, 0.95);
+    font-size: var(--size-legend);
   }
 
-  .column-map .timeline {
-    width: min(760px, calc(100vw - var(--panel-w) - 96px));
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--float);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+  .column-map .map-legend-fold > .fold-line,
+  .column-map .map-legend {
+    padding-inline: 0;
   }
 
   .column-map .map-credits {
+    order: 4;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--space-0) var(--space-3);
-    padding: var(--space-1) var(--space-3);
-    border-radius: 10px;
-    background: rgba(21, 23, 28, 0.8);
+    gap: 0 var(--space-3);
+    /* Room for two lines, so that a date whose credit is shorter leaves the
+       card as it is. */
+    min-height: calc(2lh + var(--space-3));
+    padding-block: var(--space-2) var(--space-1);
+  }
+
+  .column-map .timeline {
+    order: 5;
+    padding-block: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--line);
+    border-radius: 0 0 12px 12px;
+  }
+
+  /* A scenario with one date has no timeline: the credit closes the card. */
+  .column-map .timeline[hidden] + .map-credits {
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--line);
+    border-radius: 0 0 12px 12px;
+  }
+
+  .column-map .map-empty {
+    position: relative;
+    z-index: 2;
+    max-width: var(--dock-w);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(21, 23, 28, 0.93);
+    pointer-events: auto;
+  }
+
+  .column-map .map-chip {
+    background: transparent;
+  }
+
+  .column-map .map-chip.is-on {
+    background: var(--yellow);
   }
 
   /* In the dock the credit names the flood map of the date; the other
@@ -2888,12 +2940,12 @@ thead th.col-chosen {
     flex: 1 1 auto;
   }
 
-  /* The map tool's own buttons stand at the left edge, right under the top
-     bar ("--top-h" is its measured lower edge, set by js/views/map.js); the
-     scale bar and the credit of the map data stand just above the dock
-     ("--dock-h"), the credit left of the panel. */
+  /* The map tool's own buttons stand at the top left of the map, which now
+     begins under the menu bar; the scale bar and the credit of the map data
+     stand just above the dock ("--dock-h", measured by js/views/map.js), the
+     credit left of the panel. */
   .column-map .map-fit-button {
-    top: calc(var(--top-h, 120px) + 12px);
+    top: var(--space-3);
     right: auto;
     left: 62px;
     z-index: 2;
@@ -2901,7 +2953,7 @@ thead th.col-chosen {
   }
 
   .leaflet-container .leaflet-top.leaflet-left {
-    top: var(--top-h, 120px);
+    top: 0;
   }
 
   .leaflet-container .leaflet-bottom {
@@ -2909,35 +2961,37 @@ thead th.col-chosen {
   }
 
   .leaflet-container .leaflet-bottom.leaflet-right {
-    right: calc(var(--panel-w) + 40px);
+    right: calc(var(--panel-w) + 16px);
   }
 
-  /* ---- The panel on the right ---- */
+  /* ---- The panel on the right ----
+     Docked to the right edge, from the bar down, on the ground colour with a
+     rule on its left: a column of the page, not a box over the map. Inside
+     it three steps of space: 4 px within a group (a number and its lines),
+     12 px between two small groups of one part, 32 px between the parts and
+     before every heading of a part. Text keeps the sizes of the page: the
+     lead number, the headings (20 px), the text (17 px), the notes (15 px). */
   .column-side {
-    position: fixed;
-    top: 16px;
-    right: 24px;
-    bottom: 16px;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
     z-index: 3;
     box-sizing: border-box;
     width: var(--panel-size);
-    padding: 0 var(--space-5) var(--space-5);
-    gap: var(--space-5);
+    padding: 0 var(--space-6) var(--space-7);
+    gap: var(--space-6);
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--float);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+    border-left: 1px solid var(--line);
+    background: var(--ground);
     transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 240ms;
     animation: float-in-right 260ms ease-out backwards;
   }
 
   html.panel-hidden .column-side {
-    transform: translateX(calc(100% + 48px));
+    transform: translateX(100%);
     visibility: hidden;
   }
 
@@ -2947,18 +3001,74 @@ thead th.col-chosen {
     top: 0;
     z-index: 2;
     flex: none;
-    margin: 0 calc(-1 * var(--space-5));
-    padding: var(--space-3) var(--space-5) 0;
-    background: rgba(21, 23, 28, 0.97);
-  }
-
-  /* Every tab is in sight in the panel: a little less room between them. */
-  .column-side > .tabs {
-    gap: 0 10px;
+    gap: 0 var(--space-4);
+    margin: 0 calc(-1 * var(--space-6));
+    padding: var(--space-2) var(--space-6) 0;
+    background: var(--ground);
   }
 
   .column-side .tab-button {
     font-size: var(--size-note);
+  }
+
+  /* The lines under the tabs sit close to them: they belong to the tab. */
+  .column-side > .tab-notes {
+    margin-top: calc(var(--space-6) * -1 + var(--space-3));
+  }
+
+  /* The lead block: the heading names the number, so it sits close to it. */
+  .column-side .lead {
+    gap: var(--space-1);
+  }
+
+  .column-side .lead > .lead-number {
+    margin-top: var(--space-1);
+  }
+
+  .column-side .lead > .lead-sentence {
+    margin-top: var(--space-2);
+  }
+
+  /* What the euros are and what the number counts: a small group of its own. */
+  .column-side .lead > .scope-line {
+    margin-top: var(--space-3);
+  }
+
+  /* The parts of the lead block that have a heading start a step lower. */
+  .column-side .lead > .rests,
+  .column-side .lead > .strip,
+  .column-side .lead > .second,
+  .column-side .lead > .corridors {
+    margin-top: var(--space-6);
+  }
+
+  .column-side .lead > .case-line {
+    margin-top: var(--space-5);
+  }
+
+  .column-side .lead > .lead-sentence + .case-line {
+    margin-top: 0;
+  }
+
+  /* What the number rests on: a quiet surface, not an outlined box. */
+  .column-side .rests {
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 0;
+    border-radius: 10px;
+    background: var(--panel);
+  }
+
+  /* The strip and the corridors: their headings part them, not a rule. */
+  .column-side .strip,
+  .column-side .corridors {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .column-side .strip .note,
+  .column-side .corridors .note {
+    margin-top: var(--space-1);
   }
 
   /* The parts were drawn for a wide column: in the panel they take one
@@ -2976,14 +3086,47 @@ thead th.col-chosen {
     text-align: left;
   }
 
+  /* A wider panel has room for the figure beside its bar: one line a date. */
+  @media (min-width: 1440px) {
+    .column-side .strip-row {
+      grid-template-columns: 6em minmax(40px, 1fr) auto;
+    }
+
+    .column-side .strip-value {
+      grid-column: auto;
+      text-align: right;
+    }
+  }
+
   .column-side .lead-meaning,
   .column-side .case-line {
     max-width: none;
   }
+
+  /* A table of many options is wider than the panel: each column keeps room
+     for its words, the table scrolls sideways in its own box, and the column
+     that names the rows stays in sight (as on a phone). */
+  .column-side .cost-table {
+    width: auto;
+    min-width: 100%;
+  }
+
+  .column-side .cost-table thead th:not(:first-child) {
+    min-width: 6.5em;
+  }
+
+  .column-side .cost-table th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 10em;
+    padding-right: var(--space-3);
+    background: var(--ground);
+  }
 }
 
 @media screen and (min-width: 1200px) and (min-height: 700px) and (prefers-reduced-motion: reduce) {
-  #view-top,
+  .menubar,
   .column-side,
   .column-map .map-chips,
   .column-map .map-info,

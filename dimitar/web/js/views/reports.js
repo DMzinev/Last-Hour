@@ -6,6 +6,8 @@
 //   engine wrote them. A report that the file gives no label says so. It also
 //   shows the note that nothing here claims a satellite signal was checked as
 //   genuine. A results file without a list of reports says "not computed".
+//   Only the reports of the date on show arrive; a sentence says when others
+//   were left out because they hold on another date.
 // What it reads: screen.reports of js/viewstate.js (dimitar/web/SCREEN.md,
 //   section 11). A field the file leaves empty arrives as "not computed".
 // What it gives: NextHour.views.reports(screen, send). It draws into the
@@ -68,6 +70,10 @@
     mount.appendChild(dom.el("h2", "section-heading", view.heading));
     if (view.empty_text) {
       mount.appendChild(dom.el("p", "note", view.empty_text));
+    }
+    // The reports that hold on another date are left out; one sentence says so.
+    if (view.other_dates_text) {
+      mount.appendChild(dom.el("p", "note", view.other_dates_text));
     }
 
     var list = dom.el("ul", "report-list");

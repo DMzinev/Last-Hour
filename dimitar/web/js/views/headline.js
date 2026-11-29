@@ -316,6 +316,14 @@
       mount.appendChild(dom.line("lead-label", lead.label_name, lead.value, "label"));
     }
 
+    // The modelled estimate of the gravity model (decision 023): one line of
+    // its own under the lead, with its range and its label as hover text. It
+    // never takes the place of the lead and is never added to it.
+    if (lead.modelled && lead.modelled.show) {
+      mount.appendChild(dom.modelledLine("lead-range", lead.modelled));
+      mount.appendChild(dom.el("p", "note", lead.modelled.note));
+    }
+
     // The sentence that must be on the page: what the euros are and are not.
     // Under a cost it stands with the number; under a count of people it
     // would read as if people were a cost, so there it closes the block.

@@ -10,9 +10,13 @@
 //   space()                           -> one blank between two elements of text
 //   showMount(node, show)             -> shows or hides the place of a view
 //   folded(className, summary, body)  -> a text folded behind one line
+//   foldedLater(className, summary, makeBody, open) -> the same, but the body
+//                                        is made only when the fold opens
 //   figure(fig, className, field)     -> a number of the screen object as text,
 //                                        with its label and source as hover text
 //   line(className, name, fig, field) -> "<name>: <number>" as one paragraph
+//   modelledLine(className, view)     -> "<name>: <number>; low to high: <range>"
+//                                        for a modelled estimate of the screen object
 //   button(text, className, action, send, key, pressed) -> a button that sends
 //                                        its action on a click
 //   It computes nothing. Classic browser script, loaded before the views.
@@ -80,6 +84,31 @@
     return node;
   }
 
+  // A fold whose body is made only when it is first opened (or at once when
+  // "open" is true): a long list then costs nothing while it stays closed.
+  // makeBody() returns the element; it is called at most once.
+  function foldedLater(className, summary, makeBody, open) {
+    var node = el("details", className);
+    node.appendChild(el("summary", "fold-line", summary));
+    var made = false;
+    function make() {
+      if (!made) {
+        made = true;
+        node.appendChild(makeBody());
+      }
+    }
+    if (open === true) {
+      make();
+      node.open = true;
+    }
+    node.addEventListener("toggle", function () {
+      if (node.open === true) {
+        make();
+      }
+    });
+    return node;
+  }
+
   // One number of the screen object. "field" is "text" (the number alone) or
   // "full" (the number with its unit). The hover text is the label and the
   // source, as the view state prepared it. A value the file does not hold
@@ -137,6 +166,16 @@
     return node;
   }
 
+  // The modelled estimate of the screen object (SCREEN.md, sections 7 and 8):
+  // its name, its number and its range on one line. Both numbers carry their
+  // own hover text; nothing is joined to another number.
+  function modelledLine(className, view) {
+    var node = line(className, view.name, view.value, "full");
+    node.appendChild(el("span", "line-name", "; " + view.range_name + ": "));
+    node.appendChild(figure(view.range, "", "full"));
+    return node;
+  }
+
   // A button that sends the action it was given. "key" names the button, so
   // that the page can put the keyboard focus back on it after a redraw.
   // "pressed" (true or false) marks a button that is on or off.
@@ -163,8 +202,10 @@
     space: space,
     showMount: showMount,
     folded: folded,
+    foldedLater: foldedLater,
     figure: figure,
     line: line,
+    modelledLine: modelledLine,
     roll: roll,
     button: button
   };

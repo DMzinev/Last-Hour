@@ -162,7 +162,7 @@
     const lines = byId('lines');
     lines.replaceChildren();
     for (const parts of text.lines) {
-      paragraph(lines, 'calc__line', parts);
+      paragraph(lines, 'line', parts);
     }
     byId('road-note').textContent = text.roadNote;
     byId('road-note').hidden = text.roadNote === '';

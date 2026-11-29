@@ -31,6 +31,10 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, "utf8").replace(/^/, ""));
 }
 
+// The document of the page opened last: a button that takes the focus becomes
+// its active element, as in a browser.
+let currentDocument = null;
+
 // ---------------------------------------------------------------------------
 // The stand-in for the page. Like a browser, it refuses to append something
 // that is not an element, and it refuses a hover text that is not a text.
@@ -82,7 +86,16 @@ class FakeNode {
   getAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attributes, name) ? this.attributes[name] : null; }
   addEventListener(type, listener) { (this.listeners[type] = this.listeners[type] || []).push(listener); }
   click() { (this.listeners.click || []).forEach((listener) => listener({})); }
-  focus() {}
+  // A user who opens or closes a fold: the browser sets "open", then tells "toggle".
+  toggle(open) { this.open = open; (this.listeners.toggle || []).forEach((listener) => listener({})); }
+  focus() { if (currentDocument) { currentDocument.activeElement = this; } }
+  // Only the two selectors the views use: ".class" and "[data-key]".
+  querySelectorAll(selector) {
+    return this.all().filter((node) => (selector.charAt(0) === "."
+      ? node.classes.includes(selector.slice(1))
+      : selector === "[data-key]" && node.getAttribute("data-key") !== null));
+  }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
   all(found) {
     const list = found || [];
     this.children.forEach((child) => { list.push(child); child.all(list); });
@@ -127,6 +140,7 @@ function openPage(data) {
       addEventListener() {}
     }
   };
+  currentDocument = sandbox.document;
   vm.createContext(sandbox);
   page.scripts.forEach((src) => {
     // The map tool needs a real browser; the data are handed in above.
@@ -226,20 +240,20 @@ test("the worked example is drawn by every view: the people cut off lead, the op
   // The short words stand beside the number; "upper bound" stays in sight (requirement H5).
   assert.match(lead, /21,000 EUR per dayof output exposed \(an upper bound, never added to the detour cost\)/);
   assert.match(lead, /0 EUR per daydetour cost: lost time and extra kilometres/);
-  assert.match(lead, /not computedExtra minutes on the main corridor/);
+  assert.match(lead, /not computedExtra minutes on the busiest corridor/);
   assert.match(lead, /detour cost, one part of the indirect loss/);
   // The options, in the order O3, O1, O2.
   const options = texts["view-options"];
   const order = ["Temporary X1, then X2, then repair X1", "X2 first", "X1 first"].map((name) => options.indexOf(name));
   assert.ok(order[0] !== -1 && order[0] < order[1] && order[1] < order[2], "O3, then O1, then O2");
-  ["Vehicle-days with no route: 500 vehicle-days", "Person-days cut off: 700 person-days",
+  ["Vehicles with no route: 500 vehicle-days", "People cut off: 700 person-days",
     "Output exposed (an upper bound): 21,000 EUR", "Detour cost: 12,360 EUR", "over 10 days",
-    "Detour cost: 14,220 EUR", "Detour cost: 2,460 EUR", "Vehicle-days with no route: 3,000 vehicle-days",
-    "Ranks ahead of 'X2 first' in 100 % of the repeats.", "Avoided per day: not computed",
+    "Detour cost: 14,220 EUR", "Detour cost: 2,460 EUR", "Vehicles with no route: 3,000 vehicle-days",
+    "Ranks ahead of 'X2 first' in 100 % of the runs of the calculation.", "Avoided per day: not computed",
     // Changed by Ivan's side on 28 Nov 2026 (decision 034): the engine now writes the sentence of requirement O6.
     // In the example an option also changes the vehicles with no route, so it gives no euros and says why.
     "No saving in euros is given: this action also changes how many vehicles have no route at all",
-    "Build a temporary bypass at X1", "Days counted: 1 day"]
+    "Build a temporary bypass at X1", "Counted for: 1 day"]
     .forEach((piece) => assert.ok(options.includes(piece), "the options show: " + piece));
   // The two bars of the first option: one piece for the count, two for the cost.
   const bars = page.mounts["view-options"].all().filter((node) => node.classList.contains("bar-part"));
@@ -263,8 +277,8 @@ test("the worked example is drawn by every view: the people cut off lead, the op
   // "Check first", the field report, the sources.
   const check = texts["view-checkfirst"];
   ["Road A - C (crossing X2)", "Checking Road A - C (crossing X2) changes the cost of the best plan",
-    "If it is closed: 0 EUR per day; 700 people cut off; 500 vehicles a day with no route",
-    "If it is open: 2,370 EUR per day; 0 people cut off; 0 vehicles a day with no route",
+    "If it is closed: 0 EUR per day of detour cost; 700 people cut off; 500 vehicles a day with no route at all",
+    "If it is open: 2,370 EUR per day of detour cost; 0 people cut off; 0 vehicles a day with no route at all",
     "Planned for closed, found open", "Confirmed open", "Confirmed closed", "Details"]
     .forEach((piece) => assert.ok(check.includes(piece), "check first shows: " + piece));
   // The two unpressed buttons say that there is no answer yet; the line is written only for a given answer.
@@ -272,7 +286,7 @@ test("the worked example is drawn by every view: the people cut off lead, the op
   const reports = texts["view-reports"];
   ["Road A - B (crossing X1)", "Simulated report", "Reported position error: 8 m", "Galileo satellites: 7",
     "Verdict of the calculation: accepted", "Position error 8 m is below half the 8053 m",
-    "Label of this report: not given in the file", "Nothing here says that a satellite signal was checked as genuine"]
+    "How we know it: not given", "Nothing here says that a satellite signal was checked as genuine"]
     .forEach((piece) => assert.ok(reports.includes(piece), "the reports show: " + piece));
   const sources = texts["view-sources"];
   ["Sources of the data", "The team", "Licence: MIT (this repository)", "Inputs of the calculation",
@@ -300,7 +314,7 @@ test("pressing the buttons redraws the page: an answer to \"check first\", takin
   let texts = page.texts();
   assert.match(texts["view-lead"], /^Detour cost per day2,370EUR per day/);
   assert.match(texts["view-lead"], /Low to high: 2,370 to 2,370 EUR per day/);
-  assert.match(texts["view-lead"], /20 minutesextra on the corridor the calculation calls main/);
+  assert.match(texts["view-lead"], /20 minutesextra on the busiest corridor/);
   assert.match(texts["view-lead"], /your answer, 'Road A - C \(crossing X2\)' confirmed open/);
   assert.ok(texts["view-options"].includes("Detour cost: 10,470 EUR"));
   assert.ok(texts["view-checkfirst"].includes("Your answer: confirmed open."));
@@ -313,7 +327,7 @@ test("pressing the buttons redraws the page: an answer to \"check first\", takin
   page.button("option:O2").click();
   noRubbish(page, "after choosing O2");
   texts = page.texts();
-  assert.ok(texts["view-options"].includes("Ranks ahead of 'X2 first' in 0 % of the repeats."));
+  assert.ok(texts["view-options"].includes("Ranks ahead of 'X2 first' in 0 % of the runs of the calculation."));
   assert.equal(page.button("option:O2").getAttribute("aria-pressed"), "true");
   assert.equal(page.button("option:O3").getAttribute("aria-pressed"), "false");
   // The scenario folder without a results file: no cost, the records, the options with their days.
@@ -322,10 +336,10 @@ test("pressing the buttons redraws the page: an answer to \"check first\", takin
   texts = page.texts();
   assert.match(texts["view-top"], /Test data: these numbers only try the page out/);
   assert.match(texts["view-lead"], /not computed/);
-  assert.match(texts["view-lead"], /No cost is shown: the page holds no results file for this scenario\./);
+  assert.match(texts["view-lead"], /No cost is shown: this scenario has not been through the calculation yet\./);
   assert.doesNotMatch(texts["view-lead"] + texts["view-options"], /EUR/);
-  ["Days counted: 12 days", "Days counted: 30 days", "Road status in this step: closed.", "Detour cost: not computed",
-    "No number of days in the data for this step."]
+  ["Counted for: 12 days", "Counted for: 30 days", "Road status in this step: closed.", "Detour cost: not computed",
+    "No number of days is given for this step."]
     .forEach((piece) => assert.ok(texts["view-options"].includes(piece), "the options of the folder show: " + piece));
   ["The main bridge of the town", "A written record, replayed", "Date or time: day-1",
     "Closed until temporary crossing: 12 days", "A further number of days: not computed"]
@@ -365,14 +379,14 @@ test("what the file leaves empty is drawn as \"not computed\", and a record or a
   const page = openPage(data);
   assert.deepEqual(page.errors, []);
   let texts = page.texts();
-  assert.ok(texts["view-options"].includes("The options are not computed."));
-  assert.ok(texts["view-reports"].includes("Field reports: not computed in this results file."));
-  assert.ok(texts["view-checkfirst"].includes("What we lose if we act on its wrong status: not computed"));
-  assert.ok(texts["view-sources"].includes("This results file holds no traffic."));
+  assert.ok(texts["view-options"].includes("Options: not computed."));
+  assert.ok(texts["view-reports"].includes("Field reports: not computed."));
+  assert.ok(texts["view-checkfirst"].includes("What we lose if we act on the wrong status: not computed"));
+  assert.ok(texts["view-sources"].includes("No traffic in the calculation."));
   page.button("Scenario:" + FOLDER_ID).click();
   assert.deepEqual(page.errors, []);
   texts = page.texts();
-  ["Label of this record: not given in the file", "Date or time: day-1",
+  ["How we know it: not given", "Date or time: day-1",
     "Closed on this date, without a place on the map: west-road."]
     .forEach((piece) => assert.ok(texts["view-records"].includes(piece), "the records show: " + piece));
   ["Notes of the scenario", "One note for the reader.", "Traffic of each corridor", "Vehicles per day: not computed",
@@ -399,7 +413,7 @@ test("many sections to check: the further ones are folded behind one line, and a
     .filter((node) => node.tagName === "details" && /check-fold/.test(node.className));
   assert.equal(folds().length, 1);
   assert.equal(folds()[0].open, false);
-  assert.match(folds()[0].textContent, /^Further unclear sectionsRoad Y5/);
+  assert.match(folds()[0].textContent, /^More unclear road sectionsRoad Y5/);
   page.button("check:Y6:closed").click();
   assert.deepEqual(page.errors, []);
   assert.equal(folds()[0].open, true);
@@ -469,7 +483,7 @@ test("the lead block of a cost: the label and the scope sentence under the range
   assert.match(lead, /^Detour cost per day/);
   const at = (words) => { const index = lead.indexOf(words); assert.ok(index !== -1, "the lead block holds: " + words); return index; };
   const order = [
-    at("Low to high"), at("Label of this number: Assumed"), at("detour cost, one part of the indirect loss"),
+    at("Low to high"), at("How we know it: Assumed"), at("detour cost, one part of the indirect loss"),
     at("Detour cost per day, date by date"), at("cut off from the main town")
   ];
   assert.deepEqual(order.slice().sort((a, b) => a - b), order, "the parts stand in this order");
@@ -480,7 +494,7 @@ test("the lead block of people cut off keeps the scope sentence at its end, and 
   const page = openPage(testData());
   const lead = page.texts()["view-lead"];
   assert.ok(lead.indexOf("detour cost, one part of the indirect loss") > lead.indexOf("500 vehicles per day"));
-  assert.match(lead, /Label of this number: /);
+  assert.match(lead, /How we know it: /);
   const check = page.texts()["view-checkfirst"];
   assert.match(check, /Road A - C \(crossing X2\)/, "the name of the section is in the row");
 });
@@ -496,7 +510,88 @@ test("check first: two equal prepared results are written as one line", () => {
   const page = openPage(data);
   noRubbish(page, "the worked example with a second section to check");
   const text = page.texts()["view-checkfirst"];
-  assert.equal(text.split("If it is closed or open: ").length, 2, "one line for the section with equal results");
+  assert.equal(text.split("Open or closed: ").length, 2, "one line for the section with equal results");
   assert.equal(text.split("If it is open: ").length, 2, "two lines only for the section whose results differ");
-  assert.ok(text.indexOf("Road A - C (crossing X2)") < text.indexOf("Further unclear sections"), "the section that changes a number stands first");
+  assert.ok(text.indexOf("Road A - C (crossing X2)") < text.indexOf("More unclear road sections"), "the section that changes a number stands first");
+});
+
+test("field reports that hold on another date are not drawn, and one sentence says so", () => {
+  const data = testData();
+  const results = data.results[WORKED];
+  results.field_reports[0].id = "R1";
+  results.scenario.dates[0].records_that_hold = [];
+  const page = openPage(data);
+  assert.deepEqual(page.errors, []);
+  const text = page.texts()["view-reports"];
+  assert.ok(text.includes("Field reports that hold on another date are not shown for this one."));
+  assert.ok(!text.includes("Simulated report"), "the card of the other date is not drawn");
+  assert.ok(!text.includes("No field report."));
+});
+
+test("traffic of the gravity estimate is folded, closed, and its rows are made only when the fold opens; it stays open over a redraw", () => {
+  const data = testData();
+  const results = data.results[WORKED];
+  results.traffic[1].kind = "gravity";
+  results.traffic[2].kind = "gravity";
+  const page = openPage(data);
+  assert.deepEqual(page.errors, []);
+  const fold = () => page.mounts["view-sources"].querySelector(".traffic-fold");
+  assert.ok(fold(), "the fold is drawn");
+  assert.notEqual(fold().open, true);
+  assert.equal(fold().textContent, "Roads with modelled traffic (the gravity estimate)", "a closed fold holds only its line");
+  assert.equal(fold().querySelectorAll(".count").length, 0);
+  // The counted row stands outside the fold.
+  assert.ok(page.texts()["view-sources"].includes("AB: A to B"));
+  fold().toggle(true);
+  assert.equal(fold().querySelectorAll(".count").length, 2);
+  assert.ok(fold().textContent.includes("200 vehicles per day"));
+  // Another click on the page redraws every view: the fold stays open with its rows.
+  page.button("option:O2").click();
+  assert.deepEqual(page.errors, []);
+  assert.equal(fold().open, true);
+  assert.equal(fold().querySelectorAll(".count").length, 2);
+});
+
+test("check first: an opened \"Details\" stays open over the redraw of a click, and taking the answer back keeps the keyboard focus on the row", () => {
+  const page = openPage(testData());
+  const details = () => page.mounts["view-checkfirst"].querySelectorAll(".check-details")
+    .filter((node) => node.getAttribute("data-section") === "X2")[0];
+  details().toggle(true);
+  page.button("check:X2:open").click();
+  assert.deepEqual(page.errors, []);
+  assert.equal(details().open, true, "the fold is open after the redraw of the answer");
+  const undo = page.button("check:X2:undo");
+  undo.focus();
+  undo.click();
+  assert.deepEqual(page.errors, []);
+  assert.equal(details().open, true, "and after the redraw of taking it back");
+  const active = page.sandbox.document.activeElement;
+  assert.ok(active && active.getAttribute("data-key"), "a button holds the focus");
+  assert.match(active.getAttribute("data-key"), /^check:X2:/, "the focus stays on the row of the answer taken back");
+});
+
+test("the modelled estimate is drawn as its own line under the lead and in the open option; a note on where an option starts is in sight", () => {
+  const data = testData();
+  const results = data.results[WORKED];
+  const block = (key) => {
+    const made = { label: "Assumed", traffic_label: "Modelled", source: "a test" };
+    made[key] = { likely: 131.2, p10: 64.6, p50: 87.5, p90: 110.9 };
+    return made;
+  };
+  results.states.find((state) => state.id === results.scenario.dates[0].state).totals.modelled = block("detour_cost_eur_per_day");
+  results.options.forEach((option) => { option.modelled = block("detour_cost_eur"); });
+  results.options[1].starts_from_note = "Starts from the state of a test day.";
+  results.scenario.dates[0].closed_but_not_placed = ["west-road"];
+  const page = openPage(data);
+  assert.deepEqual(page.errors, []);
+  noRubbish(page, "with the modelled blocks");
+  const texts = page.texts();
+  assert.ok(texts["view-lead"].includes("Modelled estimate from the gravity model: 131 EUR per day; low to high: 65 to 111 EUR per day"));
+  assert.ok(texts["view-lead"].includes("so the figures are a lower bound: west-road."));
+  // The chosen (open) option shows its modelled line; every row shows its note, open or not.
+  assert.ok(texts["view-options"].includes("Modelled estimate from the gravity model: 131 EUR; low to high: 65 to 111 EUR"));
+  assert.ok(texts["view-options"].includes("Starts from the state of a test day."));
+  // The hover text of the modelled number gives its label and its source.
+  const hovers = page.mounts["view-lead"].all().filter((node) => node.textContent === "131 EUR per day").map((node) => node.title);
+  assert.deepEqual(hovers, ["Modelled. Source: a test"]);
 });

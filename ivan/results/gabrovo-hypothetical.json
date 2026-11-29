@@ -165,6 +165,7 @@
    "kind": "transport_study",
    "provider": "AECOM, 'Gabrovo - Shipka Highway Project, Cost Benefit Analysis', May 2012, table 5.1",
    "background_model": null,
+   "range_note": "The value is the study's flow of 2008 for this stretch. Low and high: that figure and the study's own forecast for 2020 without the project (4,723). Which of the two years stands for the what-if is our own choice: to confirm. Both come from a traffic model fitted to counts, not from a count on this stretch",
    "label": "Modelled",
    "source": "docs/spec/2026-11-28-final-idea.md, the table of traffic sources, and docs/experiments/2026-11-28-forest-against-counts.md (row 'Road I-5, Gabrovo - Shipka'): the teammate's reading of tables 5.1 of the study on 28 Nov 2026. The study was opened on 28 Nov 2026 in a review of Ivan's side (its text, from the address in docs/stack.md): in table 5.1 the pass links carry 4,379 in 2008 and 4,723 in 2020 without the project, and the growth rates in the study's text agree with that reading (decision 032). To be confirmed by a person with the report open. The flows are 18 years older than this what-if: their age is stated, not scaled (decision 019, point 6)"
   },
@@ -56126,6 +56127,7 @@
     "traffic_label": "Modelled",
     "source": "Engine: the gravity line of the states of its steps x the days of each step"
    },
+   "starts_from_note": null,
    "rank": 1,
    "ranked_by": [
     "vehicle-days with no route",
@@ -56196,6 +56198,7 @@
     "traffic_label": "Modelled",
     "source": "Engine: the gravity line of the states of its steps x the days of each step"
    },
+   "starts_from_note": null,
    "rank": 1,
    "ranked_by": [
     "vehicle-days with no route",
@@ -56266,6 +56269,7 @@
     "traffic_label": "Modelled",
     "source": "Engine: the gravity line of the states of its steps x the days of each step"
    },
+   "starts_from_note": null,
    "rank": 1,
    "ranked_by": [
     "vehicle-days with no route",
@@ -56336,6 +56340,7 @@
     "traffic_label": "Modelled",
     "source": "Engine: the gravity line of the states of its steps x the days of each step"
    },
+   "starts_from_note": null,
    "rank": 1,
    "ranked_by": [
     "vehicle-days with no route",
@@ -56406,6 +56411,7 @@
     "traffic_label": "Modelled",
     "source": "Engine: the gravity line of the states of its steps x the days of each step"
    },
+   "starts_from_note": null,
    "rank": 1,
    "ranked_by": [
     "vehicle-days with no route",
@@ -56476,6 +56482,7 @@
     "traffic_label": "Modelled",
     "source": "Engine: the gravity line of the states of its steps x the days of each step"
    },
+   "starts_from_note": null,
    "rank": 1,
    "ranked_by": [
     "vehicle-days with no route",
@@ -56546,6 +56553,7 @@
     "traffic_label": "Modelled",
     "source": "Engine: the gravity line of the states of its steps x the days of each step"
    },
+   "starts_from_note": null,
    "rank": 1,
    "ranked_by": [
     "vehicle-days with no route",
@@ -56616,6 +56624,7 @@
     "traffic_label": "Modelled",
     "source": "Engine: the gravity line of the states of its steps x the days of each step"
    },
+   "starts_from_note": null,
    "rank": 8,
    "ranked_by": [
     "vehicle-days with no route",

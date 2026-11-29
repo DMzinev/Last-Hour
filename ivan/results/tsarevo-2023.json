@@ -177,6 +177,7 @@
    "kind": "unknown",
    "provider": null,
    "background_model": null,
+   "range_note": "No count and no transport study of this road was found (the block 'traffic' of tsarevo-2023.closure-records.json says where we looked). The value is empty: the corridor gets no euros. On the map of 28 Nov 2026 the fastest route between its two ends does not cross the piece of the destroyed bridge, so the corridor shows no extra minutes and no extra kilometres when the bridge is closed; the routes that do cross it are in scenario.json, 'checks'. A count of road III-9901 must not be put on these two ends without looking at that",
    "label": "Observed",
    "source": "tsarevo-2023.closure-records.json, record 'state-bridge-km-1-653' for the road and its places; no traffic source"
   },
@@ -3112,6 +3113,7 @@
     "traffic_label": "Modelled",
     "source": "Engine: the gravity line of the states of its steps x the days of each step"
    },
+   "starts_from_note": "This option starts from every road open: the closures of this date that none of its steps names (Road III-9901 Ahtopol - Sinemorets at km 18, the entrance of Sinemorets (the bridge over the Veleka)) are not in its figures.",
    "rank": 1,
    "ranked_by": [
     "vehicle-days with no route"
@@ -3153,6 +3155,7 @@
     "traffic_label": "Modelled",
     "source": "Engine: the gravity line of the states of its steps x the days of each step"
    },
+   "starts_from_note": "This option starts from every road open: the closures of this date that none of its steps names (Road III-9901 Ahtopol - Sinemorets at km 18, the entrance of Sinemorets (the bridge over the Veleka)) are not in its figures.",
    "rank": 1,
    "ranked_by": [
     "vehicle-days with no route"
@@ -3183,6 +3186,7 @@
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
    "modelled": null,
+   "starts_from_note": "This option starts from every road open: the closures of this date that none of its steps names (Road III-9901 Ahtopol - Sinemorets at km 18, the entrance of Sinemorets (the bridge over the Veleka)) are not in its figures.",
    "rank": null,
    "ranked_by": [],
    "ranks_ahead_of_share_pct": null
@@ -3227,6 +3231,7 @@
     "traffic_label": "Modelled",
     "source": "Engine: the gravity line of the states of its steps x the days of each step"
    },
+   "starts_from_note": null,
    "rank": 1,
    "ranked_by": [
     "vehicle-days with no route"
@@ -3268,6 +3273,7 @@
     "traffic_label": "Modelled",
     "source": "Engine: the gravity line of the states of its steps x the days of each step"
    },
+   "starts_from_note": null,
    "rank": 1,
    "ranked_by": [
     "vehicle-days with no route"
@@ -3298,6 +3304,7 @@
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
    "modelled": null,
+   "starts_from_note": null,
    "rank": null,
    "ranked_by": [],
    "ranks_ahead_of_share_pct": null

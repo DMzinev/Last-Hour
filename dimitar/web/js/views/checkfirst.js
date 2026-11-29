@@ -73,9 +73,14 @@
     }
 
     var facts = dom.el("div", "check-facts");
-    // The name in bold; the id of the section, where the row carries one, as
-    // a small line under it. The buttons keep the full name for a screen reader.
+    // The name in bold; a name in other letters, where the row carries one, as
+    // a small line under it. The full name, with the id of the road section
+    // where the name alone does not tell the rows apart, is the hover text: a
+    // raw id is not for the heading. The buttons keep it for a screen reader.
     var heading = dom.el("h3", "item-heading", entry.title);
+    if (entry.name && entry.name !== entry.title) {
+      heading.title = entry.name;
+    }
     if (entry.id_text) {
       heading.appendChild(dom.space());
       heading.appendChild(dom.el("span", "check-id", entry.id_text));
