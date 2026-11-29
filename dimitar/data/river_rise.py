@@ -40,7 +40,7 @@ from collections import deque
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, TiffImagePlugin
 
 M_PER_DEG = 111320.0     # plain metres per degree of latitude, as the method states (not a geodesic)
 RIVER_STEP_M = 10.0      # step 1 of the method
@@ -409,7 +409,7 @@ def picture(path, dem, depth, geo, river_lines, road_lines, scale=1):
     rgb[depth >= DEEP_FROM_M] = (20, 70, 200)
     image = Image.fromarray(rgb, "RGB")
     if scale != 1:
-        image = image.resize((image.width * scale, image.height * scale), Image.NEAREST)
+        image = image.resize((image.width * scale, image.height * scale), Image.Resampling.NEAREST)
     draw = ImageDraw.Draw(image)
     edge = 0.5 - _offset(geo)    # image pixels start at the cell edge; a PixelIsPoint tie point is a centre
 
@@ -428,7 +428,8 @@ def picture(path, dem, depth, geo, river_lines, road_lines, scale=1):
 
 def main(arguments=None):
     """Read the tile and the scenario folder, run the model for each rise, write the outputs."""
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    # __doc__ is None under python -OO; the help then has no description line.
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0] if __doc__ else None)
     parser.add_argument("scenario")
     parser.add_argument("out")
     parser.add_argument("--tiles", nargs="+", required=True,
@@ -450,6 +451,8 @@ def main(arguments=None):
     read = []
     for path in args.tiles:
         with Image.open(path) as image:
+            if not isinstance(image, TiffImagePlugin.TiffImageFile):
+                raise ValueError(f"{path} is not a GeoTIFF; its georeferencing cannot be read")
             read.append((read_georeferencing(image.tag_v2), np.asarray(image)))
     geo_tile, tile = mosaic(read)
     window = window_of(lines.values())

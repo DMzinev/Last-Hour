@@ -33,6 +33,7 @@ import numpy as np
 import pyproj
 import pytest
 import rasterio
+import rasterio.transform
 import shapely
 from shapely.geometry import LineString, Point, Polygon
 

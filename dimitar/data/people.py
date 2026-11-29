@@ -25,10 +25,13 @@ import numpy as np
 import osmnx as ox
 import pandas as pd
 import rasterio
+import rasterio.transform
 import rasterio.windows
 import shapely
 from pyproj import Transformer
-from scipy.spatial import cKDTree
+# KDTree, not cKDTree: SciPy's current name for the same tree (its query calls cKDTree's); cKDTree lives in a
+# compiled module the type checker cannot read.
+from scipy.spatial import KDTree
 
 WGS84 = "EPSG:4326"
 OBSERVED_SOURCE = "OpenStreetMap population tag"
@@ -149,7 +152,7 @@ def tie_to_junctions(places, junctions):
     if len(out) == 0:
         out["junction"], out["junction_m"] = [], []
         return out
-    distance, index = cKDTree(junctions[["x", "y"]].to_numpy()).query(out[["x", "y"]].to_numpy())
+    distance, index = KDTree(junctions[["x", "y"]].to_numpy()).query(out[["x", "y"]].to_numpy())
     out["junction"] = junctions["id"].to_numpy()[index]
     out["junction_m"] = np.round(distance, 1)
     return out
@@ -206,7 +209,7 @@ def grid_people_by_place(places, grid_path, area, metric_crs):
     inside = shapely.contains_xy(outline, x, y)
     people, x, y = people[inside], x[inside], y[inside]
     metres_x, metres_y = to_metric.transform(x, y)
-    _, nearest = cKDTree(places[["x", "y"]].to_numpy()).query(np.column_stack([metres_x, metres_y]))
+    _, nearest = KDTree(places[["x", "y"]].to_numpy()).query(np.column_stack([metres_x, metres_y]))
     share = np.bincount(nearest, weights=people, minlength=len(places))
     return share, float(people.sum()), int(len(people))
 

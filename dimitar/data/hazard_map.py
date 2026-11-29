@@ -138,7 +138,9 @@ def read_header(read):
         raise ValueError("only one band and no predictor are handled")
     if one(259) not in (1, 8, 32946):
         raise ValueError(f"compression {one(259)} is not handled")
-    dtype = DTYPES.get((one(258), one(339, 1)))
+    bits = one(258)
+    # A file that does not state its sample size has no type: it falls to the refusal just below.
+    dtype = DTYPES.get((bits, one(339, 1))) if bits is not None else None
     if dtype is None:
         raise ValueError(f"sample type {one(258)} bits, format {one(339, 1)} is not handled")
     keys = tags.get(34735, ())
@@ -149,6 +151,8 @@ def read_header(read):
         raise ValueError("only longitude and latitude (EPSG 4326) are handled")
     scale, tie = tags[33550], tags[33922]
     width, tile_w = one(256), one(322)
+    if width is None:
+        raise ValueError("the file does not state its width (tag 256)")
     nodata = tags.get(42113)
     return {"width": width, "height": one(257), "tile_w": tile_w, "tile_h": one(323),
             "tiles_across": (width + tile_w - 1) // tile_w, "dtype": order + dtype, "compression": one(259),
@@ -498,7 +502,8 @@ def build(scenario, data, out):
 
 
 def main(arguments=None):
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    # __doc__ is None under python -OO; the help then has no description line.
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0] if __doc__ else None)
     parser.add_argument("step", choices=("fetch", "build"))
     parser.add_argument("scenario", type=Path)
     parser.add_argument("data", type=Path)

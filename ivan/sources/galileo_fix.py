@@ -255,22 +255,27 @@ def _epochs(sentences):
     # The order is judged from the first readable sentence: a corrupt first line (a BAD marker) says nothing.
     first = next((i for i, s in enumerate(sentences) if s[2] != "BAD"), None)
     forward = first is not None and index[first] is None
-    timed = [i for i, e in enumerate(index) if e is not None]
+    epoch_of = {i: e for i, e in enumerate(index) if e is not None}  # timed sentence -> its epoch
+    timed = list(epoch_of)
     if not timed:
         return []
-    groups = [[] for _ in range(index[timed[-1]] + 1)]
+    groups = [[] for _ in range(epoch_of[timed[-1]] + 1)]
     for i, sentence in enumerate(sentences):
-        if index[i] is not None:
-            groups[index[i]].append(sentence)
+        if i in epoch_of:
+            groups[epoch_of[i]].append(sentence)
             continue
-        before = max((t for t in timed if t < i), default=None)
-        after = min((t for t in timed if t > i), default=None)
-        if before is None or after is None:
-            epoch = index[after if before is None else before]
-        elif index[before] == index[after]:
-            epoch = index[before]
+        # timed is not empty, so an untimed sentence has a timed one on at least one side.
+        if i < timed[0]:
+            epoch = epoch_of[timed[0]]
+        elif i > timed[-1]:
+            epoch = epoch_of[timed[-1]]
         else:
-            epoch = index[after] if forward else index[before]
+            before = max(t for t in timed if t < i)
+            after = min(t for t in timed if t > i)
+            if epoch_of[before] == epoch_of[after]:
+                epoch = epoch_of[before]
+            else:
+                epoch = epoch_of[after] if forward else epoch_of[before]
         groups[epoch].append(sentence)
     return groups
 
@@ -322,10 +327,12 @@ def _nmea_fix(group, name, fixes):
         lat, lon = _latlon(gga[1], gga[2], 2), _latlon(gga[3], gga[4], 3)
     elif rmc and rmc[1] == "A":
         lat, lon = _latlon(rmc[2], rmc[3], 2), _latlon(rmc[4], rmc[5], 3)
-    if lat is None or lon is None:
+    # The time comes from the GGA when there is one, even if the position came from the RMC.
+    timed_by = gga or rmc
+    if lat is None or lon is None or timed_by is None:
         fixes.skip("epoch without a valid position")
         return None
-    hhmmss = (gga or rmc)[0]
+    hhmmss = timed_by[0]
     time = f"{_clock(hhmmss)} UTC (no date in the log)"
     if rmc and len(rmc[8]) == 6 and rmc[0] == hhmmss:
         d = rmc[8]
@@ -340,7 +347,8 @@ def _nmea_fix(group, name, fixes):
             continue
         saw_gsa = True
         system_id = f[17] if len(f) == 18 else None
-        named = SYSTEM_IDS.get(system_id) or TALKERS.get(talker)  # None for a GN GSA without a system id
+        named = SYSTEM_IDS.get(system_id) if system_id is not None else None
+        named = named or TALKERS.get(talker)  # None for a GN GSA without a system id
         if named:
             used_named.append(named)
         if hdop_logged is None:
@@ -541,7 +549,9 @@ def read_gnsslogger(path):
             "time": time, "lat": lat, "lon": lon,
             "error_horizontal_m": _number(row["AccuracyMeters"]),  # Android's own estimate
             # A system with Status rows but none used counts 0: its rows say UsedInFix 0.
-            "satellites_used": None if used is None else _counts(used, [system for system, _ in in_view]),
+            # used and in_view are None together (no Status rows); both are checked so neither is assumed.
+            "satellites_used": None if used is None or in_view is None
+            else _counts(used, [system for system, _ in in_view]),
             "satellites_in_view": None if in_view is None else _counts(in_view),
             "galileo_used_ids": None if used is None else galileo_ids,
             "galileo_two_frequencies": two,

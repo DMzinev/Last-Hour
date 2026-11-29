@@ -88,11 +88,15 @@ class _Files(unittest.TestCase):
 class HdopTest(unittest.TestCase):
     def test_four_satellites_at_hand_positions_give_the_hand_value(self):
         sky = [(0.0, 90.0), (0.0, 0.0), (120.0, 0.0), (240.0, 0.0)]
-        self.assertAlmostEqual(galileo_fix.hdop(sky), SQRT_4_3, places=9)
+        value = galileo_fix.hdop(sky)
+        assert value is not None
+        self.assertAlmostEqual(value, SQRT_4_3, places=9)
 
     def test_a_fifth_satellite_gives_the_hand_value(self):
         sky = [(0.0, 90.0), (0.0, 0.0), (120.0, 0.0), (240.0, 0.0), (90.0, 0.0)]
-        self.assertAlmostEqual(galileo_fix.hdop(sky), SQRT_10_9, places=9)
+        value = galileo_fix.hdop(sky)
+        assert value is not None
+        self.assertAlmostEqual(value, SQRT_10_9, places=9)
 
     def test_fewer_than_four_satellites_give_none(self):
         self.assertIsNone(galileo_fix.hdop([(0.0, 90.0), (0.0, 0.0), (120.0, 0.0)]))

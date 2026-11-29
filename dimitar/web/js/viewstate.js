@@ -217,6 +217,11 @@
     reportGalileo: "galileo_satellites",
     reportVerdict: "verdict",
     reportVerdictReason: "verdict_reason",
+    reportWhat: "what",
+    // One sentence each, written by the engine (text or null): what the
+    // Galileo satellites added to the fix, and what those figures do not show.
+    reportGalileoSentence: "galileo_sentence",
+    reportGalileoLimits: "galileo_limits",
 
     // the map file
     mapSections: "sections",
@@ -2793,12 +2798,14 @@
       var time = read(report, F.reportTime);
       var section = read(report, F.reportSection);
       var known = section !== undefined && section !== null;
-      return {
+      var card = {
         section: known ? section : null,
-        section_name: known ? (isText(names[section]) ? names[section] : String(section)) : "",
+        // A section without a name is not shown by its id: an id is for the
+        // machine, and the card's "what" line says which road it is.
+        section_name: known ? (isText(names[section]) ? names[section] : capital(TEXT.stepUnnamed)) : "",
         kind: isText(kind) ? kind : "unknown",
         kind_text: V.reportKinds[kind] || (isText(kind) ? capital(kind) : capital(TEXT.notComputed)),
-        status_text: isText(status) ? "Reports the crossing as " + status : capital(TEXT.notComputed),
+        status_text: isText(status) ? "Reports the crossing as " + status.replace(/_/g, " ") : capital(TEXT.notComputed),
         // The results file gives a report a source and, so far, no label:
         // the card then says so in a line that is always in sight.
         label_text: labelOf(report) !== null ? "" : TEXT.reportNoLabel,
@@ -2826,6 +2833,30 @@
           source: sourceOf(report)
         }
       };
+      // A written closure record that is replayed never had a phone: its
+      // phone lines are left out where the record holds no value, instead of
+      // "not computed". Its kind line ("Replayed from a record") already says
+      // how we know it, so the line about a missing label is left out too;
+      // the hover of each value still says "Label not given" and the source.
+      // A measured or simulated report keeps "not computed" for a gap.
+      if (kind === "replay_of_record") {
+        card.label_text = "";
+        if (!isNumber(error)) { card.error = null; }
+        if (systems.length === 0) { card.satellites = null; }
+        if (!isNumber(galileo)) { card.galileo = null; }
+        if (interference !== true && interference !== false) { card.interference_text = ""; }
+      }
+      // The keys below are added only where the report holds the text, so a
+      // card without them is exactly as before. The engine's sentences are
+      // shown as written; a value that is not text is not shown, and nothing
+      // stands in for it.
+      var what = read(report, F.reportWhat);
+      var sentence = read(report, F.reportGalileoSentence);
+      var limits = read(report, F.reportGalileoLimits);
+      if (isText(what) && what.trim().length > 0) { card.what_text = what; }
+      if (isText(sentence) && sentence.trim().length > 0) { card.galileo_sentence = sentence; }
+      if (isText(limits) && limits.trim().length > 0) { card.galileo_limits = limits; }
+      return card;
     });
     var leftOut = ofDate.length < allReports.length;
     var emptyText = "";

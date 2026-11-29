@@ -39,12 +39,13 @@ TILE = 4                            # tiles of 4 x 4 cells; the raster is 8 x 8 
 NODATA = -9999.0
 
 
-def tiff_bytes(arrays, dtype="<f4", nodata="-9999", x0=0.0, y0=0.0, pixel_is=1):
+def tiff_bytes(arrays, dtype="<f4", nodata="-9999", x0=0.0, y0=0.0, pixel_is=1, without=()):
     """A classic little-endian tiled GeoTIFF of 2 x 2 tiles of 4 x 4 cells, as bytes.
 
     arrays: four (4, 4) arrays, tiles in row order (0 = north-west, 1 = north-east, 2 = south-west, 3 = south-east).
     The tags are those of the JRC files: size, bits, Deflate, sample format, tile size, tile offsets and byte
     counts, ModelPixelScale, ModelTiepoint, GeoKeyDirectory (EPSG 4326, raster type pixel_is) and GDAL_NODATA.
+    without: the numbers of simple tags (one short value) to leave out, to make a broken file for a test.
     """
     bits = 64 if dtype.endswith("8") else 32
     blobs = [zlib.compress(np.asarray(a, dtype=dtype).tobytes()) for a in arrays]
@@ -58,6 +59,7 @@ def tiff_bytes(arrays, dtype="<f4", nodata="-9999", x0=0.0, y0=0.0, pixel_is=1):
     fmt = {3: "H", 4: "I", 12: "d"}
     entries = [(256, 3, 1, 8), (257, 3, 1, 8), (258, 3, 1, bits), (259, 3, 1, 8), (277, 3, 1, 1),
                (284, 3, 1, 1), (322, 3, 1, TILE), (323, 3, 1, TILE), (339, 3, 1, 3)]
+    entries = [e for e in entries if e[0] not in without]
     count = len(entries) + 2 + len(extra)
     ifd_at = 8
     data_at = ifd_at + 2 + 12 * count + 4
@@ -143,6 +145,16 @@ class HeaderAndTile(unittest.TestCase):
         with self.assertRaises(ValueError):
             hm.read_header(source_of(tiff_bytes(dry_tiles(), pixel_is=2)))
 
+    def test_file_without_its_width_is_refused(self):
+        # Without tag 256 the width is unknown: refused like any file this reader does not handle,
+        # not a TypeError from adding None to the tile width.
+        with self.assertRaises(ValueError):
+            hm.read_header(source_of(tiff_bytes(dry_tiles(), without=(256,))))
+
+    def test_file_without_its_sample_size_is_refused(self):
+        with self.assertRaises(ValueError):
+            hm.read_header(source_of(tiff_bytes(dry_tiles(), without=(258,))))
+
 
 class TilesOfPlaces(unittest.TestCase):
     def setUp(self):
@@ -185,6 +197,7 @@ class RoadMetres(unittest.TestCase):
         depth = grid_of(tiles)
         channel = grid_of(dry_tiles())
         m = hm.piece_metres(along_row(1, 0, 4), depth, channel)
+        assert m is not None                            # the tiles are held, so the metres are known
         self.assertAlmostEqual(m["under_water_m"], 20.0, places=1)
         self.assertAlmostEqual(m["deep_m"], 0.0)
         self.assertAlmostEqual(m["length_m"], 40.0, places=1)
@@ -193,6 +206,7 @@ class RoadMetres(unittest.TestCase):
         tiles = dry_tiles()
         tiles[0][1, :] = 0.3
         m = hm.piece_metres(along_row(1, 0, 4), grid_of(tiles), grid_of(dry_tiles()), deep_from=0.3)
+        assert m is not None
         self.assertAlmostEqual(m["deep_m"], 40.0, places=1)
 
     def test_channel_water_is_not_flooded_road(self):
@@ -201,6 +215,7 @@ class RoadMetres(unittest.TestCase):
         water = dry_tiles()
         water[0][1, 2:4] = 1.0                          # the river channel under the east half
         m = hm.piece_metres(along_row(1, 0, 4), grid_of(tiles), grid_of(water, dtype="<f8"))
+        assert m is not None
         self.assertAlmostEqual(m["under_water_m"], 20.0, places=1)
         self.assertAlmostEqual(m["deep_m"], 20.0, places=1)
         self.assertAlmostEqual(m["river_cell_m"], 20.0, places=1)

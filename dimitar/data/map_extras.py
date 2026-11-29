@@ -49,6 +49,7 @@ from pathlib import Path
 import numpy as np
 import pyproj
 import rasterio
+import rasterio.errors
 import rasterio.features
 import rasterio.windows
 import shapely

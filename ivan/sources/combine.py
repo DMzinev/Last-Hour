@@ -129,9 +129,10 @@ def flood_rows(date_id, steps, layers, depth_limit_m, bridges, observed_min_m=OB
 
         cannot = {}
         for name, readings in by_layer.items():
-            metres = sum(l for l, x in zip(lengths, readings) if x is not None and x.get("cannot_judge"))
-            if metres > 0:
-                cannot[name] = round(metres, 1)
+            # Not named `metres`: the helper metres(mask) below has that name in this same function.
+            cannot_m = sum(l for l, x in zip(lengths, readings) if x is not None and x.get("cannot_judge"))
+            if cannot_m > 0:
+                cannot[name] = round(cannot_m, 1)
         if cannot:
             judged[piece_id] = cannot
 

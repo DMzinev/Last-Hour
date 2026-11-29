@@ -31,6 +31,7 @@ import numpy as np
 import pandas as pd
 import rasterio
 import rasterio.features
+import rasterio.transform
 import shapely
 from pyproj import Transformer
 from shapely import STRtree

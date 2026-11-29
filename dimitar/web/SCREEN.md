@@ -288,22 +288,27 @@ One card:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `section`, `section_name` | text | The section; its name comes from the section row of the date's state |
+| `section`, `section_name` | text | The section; its name comes from the section row of the date's state. A section without a name is `"An unnamed road section"`, never its id (the id stays in `section`, not drawn) |
 | `kind` | text | `measured`, `replay_of_record`, `simulated`, or `unknown` |
 | `kind_text` | text | `"Measured with a phone"`, `"Replayed from a record"`, `"Simulated report"`. Always show it |
 | `status_text` | text | `"Reports the crossing as closed"` |
-| `label_text` | text | `"How we know it: not given"` when the report carries no label (the engine's file gives a report a source and no label); `""` otherwise. Always draw it when it is not empty |
+| `what_text` | text | Only where the report holds `what` as text: what the report or record says, as written. Drawn under `status_text`. No key otherwise |
+| `label_text` | text | `"How we know it: not given"` when the report carries no label (the engine's file gives a report a source and no label); `""` otherwise, and `""` for a `replay_of_record`, whose `kind_text` already says how we know it. Always draw it when it is not empty |
 | `time` | figure | The time, as text |
 | `error`, `error_name` | figure, text | The reported position error in metres |
 | `satellites`, `satellites_name` | figure, text | The satellite systems used: `"GPS, Galileo"` |
 | `galileo`, `galileo_name` | figure, text | The number of Galileo satellites |
-| `interference_text` | text | What the phone said about signal interference |
+| `galileo_sentence` | text | Only where the report holds `galileo_sentence` as a text that is not blank: the engine's one sentence on what the Galileo satellites added to the fix, **as written**. Drawn on a line of its own right under the Galileo line. No key otherwise (null, a number, `""`): nothing stands in for it |
+| `galileo_limits` | text | The same for `galileo_limits`: what those figures do not show. Drawn directly under the sentence, in the muted style of a note (class `note`) |
+| `interference_text` | text | What the phone said about signal interference; `""` for a `replay_of_record` that says nothing about it (not drawn then) |
 | `verdict.kind` | text | `accepted`, `second_report_needed`, or `none` (for a class name) |
 | `verdict.text` | text | The engine's verdict **as written** (`"accepted"`, `"second report needed"`), or `"not computed"` |
 | `verdict.reason` | text | The engine's reason, as written, or `""` |
 | `verdict.label`, `.source` | text or null | For the hover text |
 
-Where the report carries no label, `time`, `error`, `satellites` and `galileo` have `figure: false`: they are drawn like figures, their hover text says "Label not given" and gives the source, and `label_text` is in sight.
+Where the report carries no label, `time`, `error`, `satellites` and `galileo` have `figure: false`: they are drawn like figures, their hover text says "Label not given" and gives the source, and `label_text` is in sight (except for a replayed record, as above).
+
+A `replay_of_record` is a written closure record, not a phone report: `error`, `satellites` and `galileo` are `null` where the record holds no value, and their lines are not drawn. A measured or simulated report keeps `"not computed"` for such a gap. A card whose report holds none of `what`, `galileo_sentence` and `galileo_limits` has exactly the keys it had before these were read (tests/field-report.test.js).
 
 ## 12. `map`
 
