@@ -53,7 +53,7 @@ Our check of the flood data: for 19 Feb we measure 1.59, 0.52 and 4.86 km of flo
 - **Libraries and tools:** Python 3 (the engine uses the standard library only); OSMnx, geopandas, shapely, pyproj, pyogrio, rasterio, numpy, pandas, scipy, networkx, pytest (the data work); Leaflet 1.9.4 (the map of the page; plain JavaScript, no framework, no server); Node.js (tests only). The full register with licences: `docs/stack.md`.
 - **AI:** parts of the code and the text were produced with Claude Code and reviewed by the team.
 - **Hardware:** an Android phone for the one measured position. Nothing else.
-- **Repository:** `https://github.com/DMzinev/Last-Hour` (MIT). **Private today: to be made public before the upload, at the team's word.**
+- **Repository:** `DMzinev/Last-Hour` on GitHub (MIT). **It stays private (Dimitar's decision, 29 Nov): leave the field of the form empty if the form allows it.** The code can be shown on the team's computer.
 - **Video:** none.
 - **Pitch deck:** `docs/presentation/The-Next-Hour-pitch.pdf` (the same deck as a PowerPoint file: `The-Next-Hour-pitch.pptx`). Five slides, for 3 minutes.
 - **Space data and tools, the half page for the form:** `docs/presentation/stack-summary.md`.

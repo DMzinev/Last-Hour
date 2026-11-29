@@ -49,6 +49,11 @@ Clock, if Ivan pushes by 11:45: step 1 now; steps 2 and 3 from his push to about
 
 **If Ivan has not pushed by 12:30:** the final version is `build-dimitar` as it stands, brought into `build` with Dimitar's yes: it works, it is tested (97 page tests, 221 data tests), and the deck matches it. His version then goes to a branch of its own for after the pitch. This is the cut that keeps 14:00.
 
+## Answers given after the approval
+
+- **Approved** by Dimitar at 10:52 ("одобрявам").
+- **Question 3, answered by Dimitar at about 11:15: the repository stays private.** So step 6 is only "the final version to `main`" (a plain move forward, with his yes); nobody makes the repository public, the history is not rewritten, and the upload carries no link to the code unless the form demands one (to see on the form: the rules of 2024 call the repository optional). If the jury asks for the code, it can be shown on the team's computer.
+
 ## Out of scope
 
 - Any new function, any new scenario, a relief for Gabrovo or Tsarevo, charts, a video.
