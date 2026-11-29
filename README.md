@@ -153,60 +153,21 @@ Every source, its licence and its status is in [`docs/stack.md`](docs/stack.md).
 
 ## Limits
 
-- **Detour cost is one part of the indirect loss.** Not computed, and said so: businesses that enter no figures
-  of their own, and supply-chain effects. The business calculator shows the level of its gross-profit figure
-  (Declared unless evidence is entered); it does not verify anything itself.
-- **Not built:** access to hospitals (left out of the demo by decision 009), NACH (the road-network measure of the
-  team's first plan), damage to buildings and bridges, other hazards, a trained traffic model, and planning for
-  more than one repair crew.
-- **What the ranges cover.** The 1,000 repeats draw three inputs, each between its published low and high (a
-  triangle around the most likely value): the value of time, the cost per km and the traffic of each counted
-  road. People per car (1.7) and the 20 km/h speed on a flooded section stay fixed. A range shows the spread
-  of those three inputs, not all the uncertainty.
-- **The gravity estimate is a floor.** It keeps every trip inside the study area and leaves out trips inside one
-  zone of the national model, so it counts too few: on road I-5 it gives 993 vehicles a day where the AECOM
-  study has 4,379. It is not scaled to the counted road, and it is empty in the "check first" states. It is
-  never added to the counted figures and never used for the ranking.
-- **The output exposed is an upper bound**, never a loss: what a day of full standstill would be worth in the
-  places cut off. It is not added to the detour cost.
-- **Evros prices one road.** Road 51 is counted between Didymoteicho and Thourio (4,954 vehicles a day, observed).
-  The corridor from Soufli to Didymoteicho, the main corridor of the headline, uses that count as an upper limit,
-  so its figures read "at most" (a derived figure). The counts are ten years older than the flood. The flooded
-  local roads have no traffic data: the map shows their status, with no detour and no euros. The headline of
-  the Evros dates is the extra minutes on that corridor: 2.0 (19 Feb), 28.8 (24 Feb), 21.9 (26 Feb) and
-  28.8 (27 Feb).
-- **Evros, unknown depth.** Water of unknown depth is never read as shallow: 20 m or more of it closes a section
-  (decision 033). On 27 Feb, "Keep the bypass street passable" costs at most 46,634 euros a day (most likely
-  value; about 39,458 to 57,167 over the ranges). Under "check first", a crossing found closed stays closed in
-  the first step of an option. Each "check first" sentence names the options by name and says "at most" for an
-  upper limit.
-- **Tsarevo 2023** has no traffic count on its road: it shows routes and people cut off (480 on 5 Sep 2023), no
-  euros. The vehicles with no route are "not computed" (unknown), not 0. A separate gravity-model estimate
-  (modelled, from Bulgaria's national transport model) is in the file; the ranking never uses it. Closures that
-  were reported but could not be placed on the road network are named on the page, and the figures are then a
-  lower bound. An option that starts from every road open says in words which closures of its date it leaves
-  out (for example the bridge over the Veleka at the entrance of Sinemorets); no count changes because of it.
-- **Gabrovo** is a flood that has not happened: every view says "Hypothetical scenario: modelled floods and river
-  rises, none of them a flood that happened". Every date is a **what-if**, not a forecast. It has seven dates in
-  three groups: a baseline with every bridge open; the 10-, 100- and 500-year floods of the Copernicus EMS flood
-  hazard map (CEMS-EFAS, River flood hazard maps for Europe, version 3.1.1); and river rises of +1, +2 and +3 m
-  computed from the Copernicus DEM GLO-30. The river rises are an illustration that failed its checks on two real
-  floods, so they are **not validated**. People cut off (most likely detour cost per day): baseline 0 (0 euros);
-  10-year 26,829 (1,840 euros); 100-year 26,829 (1,840); 500-year 26,829 (2,499); +1 m 128 (817); +2 m 1,384 (817);
-  +3 m 1,716 (2,499). Most of the people of the 10-year flood (24,706 of 26,829) are "in doubt": they are cut off
-  only if sections that no one has checked are closed. The traffic of road I-5 is 4,379 vehicles a day (4,379 to
-  4,723), from the study's table 5.1 (modelled, 2008; decision 032). For bridges with no counted road over them
-  the result says "not measured": their cost is unknown, not zero.
-- **A bridge over water** is "unclear" (counted as closed until someone checks it) when 20 m or more of water is
-  under it, when the whole bridge is wet, or when its length is unknown (decision 045). A short touch of water
-  does not make a long bridge unclear.
-- **The other end of the range.** Each date also holds its figures with every unclear section found open: the
-  other end of the range. The page shows both ends under "What this number rests on". A figure marked "at most" is
-  a worst case, not a proven ceiling.
-- **Pay-back.** Where a saving is only "at most" (an upper limit), the page says so and gives no pay-back
-  figure: a cost below an upper limit is not known to pay for itself.
-- The value of time is in 2016 prices; the cost per km comes from a Bulgarian report and is used for Greece.
-- The 0.3 m depth limit and the 20 km/h speed on a flooded but passable section are assumptions, named on the page.
+- **Detour cost is one part of the indirect loss.** Not built: supply-chain effects, access to hospitals, NACH,
+  damage to buildings and bridges, other hazards, and planning for more than one repair crew.
+- **Little traffic data.** Evros prices one counted road (road 51, a 2015 count); its main corridor uses that count
+  as an upper limit, so those figures read "at most". Flooded local roads and all of Tsarevo have no count: they
+  show routes and people cut off, no euros. Missing data is shown as unknown, never as 0.
+- **What the ranges cover.** The 1,000 runs vary only the value of time, the cost per km and the counted traffic.
+  The 0.3 m depth limit, the 20 km/h speed on a shallow-flooded section and 1.7 people per car are fixed
+  assumptions.
+- **Unchecked crossings count as closed.** A bridge with water under it stays "unclear" until someone checks it.
+  The page shows both ends: with every unclear section closed and with every one open.
+- **Gabrovo is hypothetical.** Its floods come from a modelled hazard map and from river rises computed from an
+  elevation model; the river rises failed their checks on two real floods and are not validated.
+- **The gravity traffic estimate is a floor** (993 vehicles a day on road I-5 against 4,379 in the AECOM study).
+  It is shown separately and never used for euros or the ranking.
+- The value of time is in 2016 prices; the cost per km comes from a Bulgarian report and is also used for Greece.
 
 ## Team
 
