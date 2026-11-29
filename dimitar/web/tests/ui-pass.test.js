@@ -146,7 +146,7 @@ test("a date without a what-if block keeps its lead sentence and gains no what_i
 // ---------------------------------------------------------------------------
 
 function withInDoubt(results) {
-  stateOf(results, "S0").lead_in_doubt = {
+  stateOf(results, "S0").totals.lead_in_doubt = {
     people_in_doubt: 500, people_firm: 200, places: [{ name: "Town", people: 500 }],
     kind: "unchecked-bridges", sections: ["X1"], reason: "Town · cut off only while 1 bridge stays unchecked"
   };
@@ -166,7 +166,8 @@ test("a state with lead_in_doubt gives the bar's two numbers, the engine's reaso
 });
 
 test("a state without lead_in_doubt gains no in_doubt and keeps every note of rests on", () => {
-  const plain = screenWith(null);
+  // The kept example now holds the block in S0's totals; remove it to get a state without one.
+  const plain = screenWith((results) => { delete stateOf(results, "S0").totals.lead_in_doubt; });
   assert.equal(plain.lead.in_doubt, undefined);
   const doubted = screenWith(withInDoubt);
   // The unclear-sections note moves out of "rests on" only when the bar stands.

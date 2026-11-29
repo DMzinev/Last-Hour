@@ -35,6 +35,8 @@ function readJson(file) {
 function freshData() {
   const data = { order: [WORKED], results: {}, maps: {} };
   data.results[WORKED] = readJson(path.join(ROOT, "contracts", "worked-example.results.json"));
+  // These tests are about water evidence and pin the screen from before the bar of the people in doubt: without the block, the unclear note stays in rests_on.
+  data.results[WORKED].states.forEach((state) => { if (state.totals) { delete state.totals.lead_in_doubt; } });
   data.maps[WORKED] = readJson(path.join(ROOT, "contracts", "worked-example", "map.json"));
   return data;
 }

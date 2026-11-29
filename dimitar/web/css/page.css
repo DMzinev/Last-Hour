@@ -1195,7 +1195,10 @@ a:focus-visible,
 .map-z-far .river-stream,
 .map-z-far .road-shield-local,
 .map-z-far .road-shield-street,
-.map-z-middle .road-shield-street {
+.map-z-middle .road-shield-street,
+/* The numbers of local roads only when near: at the middle zoom a scenario
+   with many municipal roads drew a plate over every second place name. */
+.map-z-middle .road-shield-local {
   display: none;
 }
 
@@ -2965,9 +2968,32 @@ thead th.col-chosen {
 
 .sky-plot {
   display: block;
+  flex: none;
   width: 120px;
   height: 120px;
   overflow: visible;
+}
+
+/* The plot sits beside its key, and the words below take the full width of
+   the card. Seen on 29 Nov 2026: the plot and its key share one box, which the
+   two-column grid above put into the column of the words, so the plot stood
+   in the middle and the sentence ran 30 characters wide. */
+.report-galileo {
+  display: block;
+}
+
+.report-galileo > * + * {
+  margin-top: var(--space-3);
+}
+
+.sky-plot-box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.sky-plot-box .sky-key {
+  margin: 0;
 }
 
 .sky-ring {

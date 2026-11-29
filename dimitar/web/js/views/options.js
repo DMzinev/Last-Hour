@@ -135,8 +135,14 @@
       });
       box.appendChild(dom.folded("options-sure", "How sure the choice is", sure));
 
-      box.appendChild(dom.line("more-line", row.avoided_name, row.avoided, "full"));
-      box.appendChild(dom.line("more-line", "What it saves", row.pays_for_itself, "text"));
+      // A line the file holds no figure or sentence for is left out: "not
+      // computed" under every option reads as a fault of the page.
+      if (row.avoided && row.avoided.computed !== false) {
+        box.appendChild(dom.line("more-line", row.avoided_name, row.avoided, "full"));
+      }
+      if (row.pays_for_itself && row.pays_for_itself.computed !== false) {
+        box.appendChild(dom.line("more-line", "What it saves", row.pays_for_itself, "text"));
+      }
       // The modelled estimate of the option: its own line, never part of the numbers above.
       if (row.modelled && row.modelled.show) {
         box.appendChild(dom.modelledLine("more-line", row.modelled));

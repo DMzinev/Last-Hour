@@ -120,8 +120,10 @@ test("a date without the block looks exactly as before the change (dates, lead, 
   // The fix pass of 29 Nov added the lead's figure from before an answer; it
   // is pinned here and kept out of the comparison with the older snapshot.
   const beforeText = { plain: "", "X2:open": "700 people cut off before your answer", "X2:closed": "" };
+  // The older snapshot predates the bar of the people in doubt: drop its block so the unclear note stays in rests_on.
+  const withoutInDoubt = (results) => { delete stateOf(results, "S0").totals.lead_in_doubt; };
   Object.keys(before).forEach((view) => {
-    const screen = screenWith(null, before[view].actions);
+    const screen = screenWith(withoutInDoubt, before[view].actions);
     const lead = JSON.parse(JSON.stringify(screen.lead));
     assert.equal(lead.before_text, beforeText[view], view);
     delete lead.before_text;

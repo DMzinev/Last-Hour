@@ -91,15 +91,22 @@ test("after an answer, the lead keeps the figure from before the answer beside i
 });
 
 test("on a hypothetical scenario the unclear-section note claims no satellite look", () => {
-  const screen = screenWith((results) => {
+  const toModelled = (results) => {
     results.states.forEach((state) => {
       (state.sections || []).forEach((row) => { if (row.status === "unclear") { row.evidence = "modelled"; } });
     });
     (results.sections || []).forEach((row) => { if (row.status === "unclear") { row.evidence = "modelled"; } });
-  });
-  const note = screen.rests_on.notes[0];
+  };
+  // With the bar of the people in doubt (S0 of the kept example), the note stands at the bar, not in rests_on.
+  const screen = screenWith(toModelled);
+  const note = screen.lead.in_doubt.note;
   assert.match(note, /^1 road section stands in modelled water and counts as closed until someone checks it\./);
   assert.doesNotMatch(note, /satellite/);
+  assert.ok(!screen.rests_on.notes.some((text) => /modelled water/.test(text)), "the note is said once");
+  // Without the block, the same note stands first in rests_on.
+  const plain = screenWith((results) => { toModelled(results); results.states.forEach((state) => { if (state.totals) { delete state.totals.lead_in_doubt; } }); });
+  assert.equal(plain.lead.in_doubt, undefined);
+  assert.equal(plain.rests_on.notes[0], note);
 });
 
 test("the satellite plot of a field report has a key in words", () => {

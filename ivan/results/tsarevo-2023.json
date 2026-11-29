@@ -20,6 +20,12 @@
      "brodilovo-road",
      "vasiliko-municipal-bridge"
     ],
+    "closed_but_not_placed_names": {
+     "primorsko-tsarevo-karaagach": "road II-99 Primorsko - Tsarevo at the bridge over the Karaagach river",
+     "fazanovo-road": "the road and bridge to Fazanovo",
+     "brodilovo-road": "the road to Brodilovo",
+     "vasiliko-municipal-bridge": "the municipal bridge between central Tsarevo and the Vasiliko quarter"
+    },
     "water": [
      {
       "source": "gfm",
@@ -104,6 +110,9 @@
     "closed_but_not_placed": [
      "vasiliko-municipal-bridge"
     ],
+    "closed_but_not_placed_names": {
+     "vasiliko-municipal-bridge": "the municipal bridge between central Tsarevo and the Vasiliko quarter"
+    },
     "water": [
      {
       "source": "gfm",

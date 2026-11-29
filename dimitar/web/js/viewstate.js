@@ -338,6 +338,7 @@
     scenarioRecordsSomeDates: "records_on_some_dates",
     dateRecordsThatHold: "records_that_hold",
     dateClosedNotPlaced: "closed_but_not_placed",
+    dateClosedNotPlacedNames: "closed_but_not_placed_names", // {id: the closure in words}, where the folder gives them
     dateStateNotStated: "state_not_stated",
     // the block "packed" of data.js: true when dimitar/publish.py was told
     // which scenario the page opens with
@@ -529,6 +530,7 @@
     // 28 Nov 2026: the number is right for its inputs, and the inputs are a
     // worst case that the screen must name).
     restsHeading: "What this number rests on",
+    corridorNoCount: "No traffic count exists for this road, so its detour is not priced in euros.",
     restsNotPlaced: "Closures reported for this date that could not be placed on the road network are not in these figures, so the figures are a lower bound: ",
     restsAtMost: "\"At most\": the road behind this cost has no traffic count of its own, so it is priced with the count of a neighbouring stretch of the same road. Read it as a worst case, not a proven ceiling: the range beside it follows that count's own range and can reach above it.",
     // What "check first" holds for the unclear sections, said as a count of
@@ -1700,7 +1702,9 @@
   // and the way to "check first". The two numbers size the parts (display
   // work); nothing is subtracted. Null where the state holds no block.
   function buildInDoubt(state) {
-    var block = read(state, F.stateLeadInDoubt);
+    // The engine writes the block into the totals of the date's own state
+    // (docs/SPEC.md, section 4.4).
+    var block = read(read(state, F.stateTotals), F.stateLeadInDoubt);
     if (!isObject(block)) {
       return null;
     }
@@ -1735,7 +1739,9 @@
       numbers.push(central(read(totals, F.detourPerDay)));
       return {
         id: date.id,
-        main: twoLines(date.label).main,
+        // The short name of the date where the file gives one: seven long
+        // labels with one beginning cannot be told apart in a narrow column.
+        main: date.short !== null ? date.short : twoLines(date.label).main,
         label: date.label,
         chosen: date.id === chosenId,
         value: held(totals, F.detourPerDay, TEXT.unitPerDay, formatInteger),
@@ -1999,9 +2005,15 @@
           + " minutes" + (isText(longestName) ? " (" + longestName + ")" : "") + ". Their people are not counted as cut off.");
       }
     }
-    var unplaced = list(notPlaced).filter(isText);
+    // A closure is said in the folder's own words where it gives them; its
+    // id stands only where it gives none.
+    var placedNames = read(dateEntry, F.dateClosedNotPlacedNames);
+    var unplaced = list(notPlaced).filter(isText).map(function (id) {
+      var words = read(placedNames, id);
+      return isText(words) ? words : id;
+    });
     if (unplaced.length > 0) {
-      notes.push(TEXT.restsNotPlaced + unplaced.join(", ") + ".");
+      notes.push(TEXT.restsNotPlaced + unplaced.join("; ") + ".");
     }
     // The engine's sentences on the evidence of the date, last and as written.
     // They are about the date's products, so they stand also under an answer.
@@ -2053,6 +2065,9 @@
         km: isNumber(km)
           ? figure("+" + formatTenth(km), TEXT.unitKm, by)
           : notComputed(by, why || "the calculation gives no extra kilometres for this corridor"),
+        // A road with no traffic figure: one plain line in place of three
+        // figures that would each read "not computed".
+        no_count_text: isNumber(vehicles) ? "" : TEXT.corridorNoCount,
         lost_name: "Lost time",
         lost: held(entry, F.lostTime, TEXT.unitPerDay, formatInteger, why),
         km_cost_name: "Extra kilometres",
@@ -3119,6 +3134,12 @@
     var evidence = read(dateEntry, F.dateWaterEvidence);
     var km = read(evidence, F.evidenceRoadKm);
     if (!isObject(km)) {
+      return { show: false };
+    }
+    // A pass that judged no road (0 km dry and 0 km wet in the file) gets no
+    // bar: an empty bar titled "checked from space" would read as a check
+    // that found nothing. Its sentence stays under "What this number rests on".
+    if (read(km, F.kmSeenDry) === 0 && read(km, F.kmSeenWet) === 0) {
       return { show: false };
     }
     var parts = [

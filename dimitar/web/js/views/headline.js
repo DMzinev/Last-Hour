@@ -359,7 +359,9 @@
         mount.appendChild(split);
       }
       var splitText = dom.el("p", "lead-split-text");
-      if (doubt.doubt.computed) {
+      // The engine's reason often begins with the same number ("24,706 of
+      // these people ..."): the number is then not written a second time.
+      if (doubt.doubt.computed && !(doubt.reason && doubt.reason.indexOf(doubt.doubt.text) === 0)) {
         splitText.appendChild(dom.figure(doubt.doubt, "lead-split-number", "text"));
         splitText.appendChild(dom.space());
       }
@@ -435,6 +437,18 @@
       mount.appendChild(dom.el("p", "note lead-meaning", lead.meaning));
     }
 
+    // Under a cost, in the order a reader asks: what the number counts (with
+    // the sentence that must be on the page: what the euros are and are not),
+    // then how we know it, then the second estimate. Seen on 29 Nov 2026: with
+    // the qualifiers first, six grey lines stood between the number and its
+    // meaning.
+    if (lead.kind === "cost" && lead.meaning) {
+      mount.appendChild(dom.el("p", "note lead-meaning", lead.meaning));
+    }
+    if (lead.kind === "cost") {
+      mount.appendChild(dom.el("p", "scope-line", lead.scope));
+    }
+
     // How we know the lead number: the label the file gives it, in sight
     // under a cost. Under a count of people on a what-if date the stamp
     // already says what-if, so the label is the number's hover text there.
@@ -446,26 +460,16 @@
 
     // The modelled estimate of the gravity model (decision 023), in euros: one
     // line of its own under a cost, with its range and its label as hover
-    // text. It never takes the place of the lead and is never added to it.
-    // Under a count of people it would read as a price of people, so it stands
-    // with the detour cost in the second numbers; where it is not computed it
-    // is left out.
+    // text, and what it is and is not as the hover of the line (the same
+    // words stand in "Help" and in the numbers table). It never takes the
+    // place of the lead and is never added to it. Under a count of people it
+    // would read as a price of people, so it stands with the detour cost in
+    // the second numbers; where it is not computed it is left out.
     var modelledShown = lead.modelled && lead.modelled.show && modelledComputed(lead.modelled);
     if (modelledShown && lead.kind === "cost") {
-      mount.appendChild(dom.modelledLine("lead-range", lead.modelled));
-      mount.appendChild(dom.el("p", "note", lead.modelled.note));
-    }
-
-    // The sentence that must be on the page: what the euros are and are not.
-    // Under a cost it stands with the number; under a count of people it
-    // would read as if people were a cost, so there it closes the block.
-    if (lead.kind === "cost") {
-      mount.appendChild(dom.el("p", "scope-line", lead.scope));
-    }
-
-    // What the lead cost counts, in one sentence.
-    if (lead.kind === "cost" && lead.meaning) {
-      mount.appendChild(dom.el("p", "note lead-meaning", lead.meaning));
+      var modelledLine = dom.modelledLine("lead-range lead-modelled", lead.modelled);
+      modelledLine.title = lead.modelled.note;
+      mount.appendChild(modelledLine);
     }
 
     // What the lead number rests on: said in sight, right under the number.
@@ -540,7 +544,9 @@
           var entry = dom.el("li", "corridor");
           var head = dom.el("p", "corridor-head");
           head.appendChild(dom.el("span", "corridor-name", row.name));
-          head.appendChild(dom.figure(row.vehicles, "corridor-vehicles", "full"));
+          if (!row.no_count_text) {
+            head.appendChild(dom.figure(row.vehicles, "corridor-vehicles", "full"));
+          }
           entry.appendChild(head);
           if (!row.has_route) {
             entry.appendChild(dom.el("p", "corridor-line", row.no_route_text));
@@ -550,8 +556,12 @@
             detour.appendChild(dom.el("span", "line-name", ", "));
             detour.appendChild(dom.figure(row.km, "", "full"));
             entry.appendChild(detour);
-            entry.appendChild(dom.line("corridor-line", row.lost_name, row.lost, "full"));
-            entry.appendChild(dom.line("corridor-line", row.km_cost_name, row.km_cost, "full"));
+            if (row.no_count_text) {
+              entry.appendChild(dom.el("p", "corridor-line note", row.no_count_text));
+            } else {
+              entry.appendChild(dom.line("corridor-line", row.lost_name, row.lost, "full"));
+              entry.appendChild(dom.line("corridor-line", row.km_cost_name, row.km_cost, "full"));
+            }
           }
           corridorList.appendChild(entry);
         });
