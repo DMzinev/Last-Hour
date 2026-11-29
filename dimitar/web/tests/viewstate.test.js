@@ -40,7 +40,9 @@ const WORKED = "worked-example";
 // The only places of the screen object where a bare number may stand: scaling and positions.
 // "rank" orders what is drawn (a main road over a street, a town's name before a village's); "rivers" and "border" hold lines.
 const GEOMETRY_KEYS = ["share", "from_share", "to_share", "weight", "line", "position", "bounds",
-  "deep", "shallow", "area_outline", "rank", "rivers", "border", "settled"];
+  "deep", "shallow", "area_outline", "rank", "rivers", "border", "settled",
+  // The flex sizes of the two parts of the bar of the people in doubt; the figures beside them carry label and source.
+  "grow_doubt", "grow_firm"];
 
 function readJson(file) {
   // A byte-order mark at the start of a file is not part of its data.
@@ -2509,23 +2511,35 @@ test("what the lead number rests on: the unclear sections counted as closed, by 
   const screen = vs.prepare(model, vs.initial(model));
   assert.equal(screen.rests_on.heading, "What this number rests on");
   assert.ok(unclear.length > 0, "the worked example has an unclear section, so the test tests something");
-  const note = screen.rests_on.notes.find((text) => /unclear/.test(text));
+  // The note on the unclear sections stands at the bar of the people in doubt where the state has that block,
+  // and in rests_on where it has none; never in both.
+  const unclearNote = (shown, pattern) => {
+    const inRests = shown.rests_on.notes.find((text) => pattern.test(text));
+    if (shown.lead.in_doubt) {
+      assert.equal(inRests, undefined, "the note is said once, at the bar");
+      return shown.lead.in_doubt.note;
+    }
+    return inRests;
+  };
+  assert.ok(screen.lead.in_doubt, "the kept example's S0 holds lead_in_doubt");
+  const note = unclearNote(screen, /unclear/);
+  assert.equal(unclearNote(screenWith((changed) => { delete changed.states.find((one) => one.id === state.id).totals.lead_in_doubt; }), /unclear/),
+    note, "without the block the same note stands in rests_on");
   assert.match(note, unclear.length === 1 ? /^1 road section is unclear and is counted as closed/ : new RegExp("^" + unclear.length + " sections are unclear"));
   assert.match(note, /An answer changes the numbers shown for this date: see "Check first"\.$/);
   // The evidence is the file's: on a real scenario where the satellite saw no water on any unclear section, the note says so.
   const toModelled = (changed) => {
     changed.states.forEach((one) => (one.sections || []).forEach((entry) => { if (entry.status === "unclear") { entry.evidence = "modelled"; } }));
   };
-  const modelled = screenWith((changed) => { toModelled(changed); changed.scenario.kind = "real"; })
-    .rests_on.notes.find((text) => /unclear/.test(text));
+  const modelled = unclearNote(screenWith((changed) => { toModelled(changed); changed.scenario.kind = "real"; }), /unclear/);
   assert.match(modelled, /On none of them did the satellite see water/);
   // The worked example is hypothetical: no satellite looked, so the note claims no satellite look (fix pass of 29 Nov).
-  const whatIf = screenWith(toModelled).rests_on.notes.find((text) => /modelled water/.test(text));
+  const whatIf = unclearNote(screenWith(toModelled), /modelled water/);
   assert.match(whatIf, /^1 road section stands in modelled water and counts as closed until someone checks it\./);
   assert.doesNotMatch(whatIf, /satellite/);
-  const seen = screenWith((changed) => {
+  const seen = unclearNote(screenWith((changed) => {
     changed.states.forEach((one) => (one.sections || []).forEach((entry) => { if (entry.status === "unclear") { entry.evidence = "observed"; } }));
-  }).rests_on.notes.find((text) => /unclear/.test(text));
+  }), /unclear/);
   assert.doesNotMatch(seen, /satellite/);
   // "At most" is said in sight only when the engine marks the totals so.
   assert.ok(!screen.rests_on.notes.some((text) => /^"At most"/.test(text)));
@@ -3136,7 +3150,13 @@ test("closures reported for a date that could not be placed: one sentence in wha
   assert.equal(rests.show, true);
   const last = rests.notes[rests.notes.length - 1];
   assert.equal(last, "Closures reported for this date that could not be placed on the road network are not in these figures,"
-    + " so the figures are a lower bound: vasiliko-municipal-bridge, fazanovo-road.");
+    + " so the figures are a lower bound: vasiliko-municipal-bridge; fazanovo-road.");
+  // Where the file gives a closure in words, the words stand in place of its id; one without words keeps its id.
+  const named = screenWith((results) => {
+    results.scenario.dates[0].closed_but_not_placed = ["vasiliko-municipal-bridge", "fazanovo-road"];
+    results.scenario.dates[0].closed_but_not_placed_names = { "fazanovo-road": "the road and bridge to Fazanovo" };
+  }).rests_on;
+  assert.match(named.notes[named.notes.length - 1], /a lower bound: vasiliko-municipal-bridge; the road and bridge to Fazanovo\.$/);
   // An empty list, or none: no such sentence.
   [[], undefined].forEach((value) => {
     const other = screenWith((results) => { results.scenario.dates[0].closed_but_not_placed = value; }).rests_on;

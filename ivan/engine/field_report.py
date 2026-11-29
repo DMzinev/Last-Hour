@@ -56,8 +56,7 @@ def galileo_fields(record):
         sentence = (f"None of the {len(used)} satellites the phone used at {sky['time']} were Galileo, so Galileo "
                     "added nothing to this fix's geometry.")
     else:
-        figures = f"horizontal dilution of precision {without_galileo:.2f} against {with_galileo:.2f}, computed " \
-                  "here from whole-degree angles"
+        figures = f"horizontal dilution of precision {without_galileo:.2f} against {with_galileo:.2f}"
         if sky.get("receiver_hdop") is not None:
             figures += f"; the phone itself showed {sky['receiver_hdop']}"
         # Figures that look the same at the two decimals shown get no percentage: a percentage of a difference
@@ -67,26 +66,28 @@ def galileo_fields(record):
         else:
             change = f"would be about {_two_figures(100 * (without_galileo / with_galileo - 1))} % weaker"
         verb = "was" if len(galileo) == 1 else "were"
-        sentence = (f"{len(galileo)} of the {len(used)} satellites the phone used at {sky['time']} {verb} Galileo"
-                    f"{_other_count(record, sky, len(galileo))}. "
+        sentence = (f"{len(galileo)} of the {len(used)} satellites the phone used at {sky['time']} {verb} Galileo. "
                     f"Without them the spread of the satellites across the sky {change} ({figures}).")
     return {"galileo_sentence": sentence, "galileo_limits": _limits(record, sky, galileo)}
 
 
-def _other_count(record, sky, galileo_used):
-    """The clause that says why the record's own number of Galileo satellites differs from this table's, or "".
+def _other_count_sentence(record, sky, galileo_used):
+    """The sentence that says why the record's own number of Galileo satellites differs from this table's, or "".
 
     The record's number was read off the screen of the fix; the sky is the complete table nearest in time when the
     two moments differ (the same convention as _limits). Only that case gets the reason; any other difference
-    is stated without one, because the folder says nothing more."""
+    is stated without one, because the folder says nothing more. It goes into the limits, not the sentence, to
+    keep the sentence short."""
     stated = record.get("galileo_satellites")
     if stated is None or stated == galileo_used:
         return ""
     fix_clock = (record.get("time") or "").rpartition(" ")[2]
     if sky["complete"] and fix_clock and fix_clock != sky["time"]:
-        return (f" (the complete table of {sky['time']}; the record's {stated} Galileo satellites were counted on "
-                f"the screen of the fix at {fix_clock}, whose table is cut off)")
-    return f" (the record says {stated} Galileo satellites; this count is from the table of {sky['time']})"
+        return (f"The record's {stated} Galileo satellites were counted on the screen of the fix at {fix_clock}, "
+                f"whose table is cut off; the {galileo_used} counted here are from the complete table of "
+                f"{sky['time']}.")
+    return (f"The record says {stated} Galileo satellites; the {galileo_used} counted here are from the table of "
+            f"{sky['time']}.")
 
 
 def report_fields(record, section_name):
@@ -123,6 +124,10 @@ def _limits(record, sky, galileo):
     """What the figure does not show: always geometry, not metres; the frequencies; what was not checked; and
     whether the table is the fix's own."""
     parts = ["This is geometry, not accuracy in metres."]
+    # The sentence of a fix with no Galileo satellite gives no dilution figure, so only the other form says how
+    # the figures were computed.
+    if galileo:
+        parts.append("The dilution figures are computed here from whole-degree angles.")
     frequencies = sorted({s["frequency"] for s in galileo if s.get("frequency")})
     if len(frequencies) == 1:
         parts.append(f"All Galileo signals were on one frequency ({frequencies[0]}).")
@@ -138,7 +143,9 @@ def _limits(record, sky, galileo):
     if sky["complete"] and fix_clock and fix_clock != sky["time"]:
         parts.append(f"The table is the complete one nearest in time ({sky['time']}), not the instant of the fix "
                      f"({fix_clock}).")
-    return " ".join(parts)
+    if galileo:
+        parts.append(_other_count_sentence(record, sky, len(galileo)))
+    return " ".join(p for p in parts if p)
 
 
 def _angles(satellites):

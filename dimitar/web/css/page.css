@@ -1195,7 +1195,10 @@ a:focus-visible,
 .map-z-far .river-stream,
 .map-z-far .road-shield-local,
 .map-z-far .road-shield-street,
-.map-z-middle .road-shield-street {
+.map-z-middle .road-shield-street,
+/* The numbers of local roads only when near: at the middle zoom a scenario
+   with many municipal roads drew a plate over every second place name. */
+.map-z-middle .road-shield-local {
   display: none;
 }
 
@@ -2965,9 +2968,32 @@ thead th.col-chosen {
 
 .sky-plot {
   display: block;
+  flex: none;
   width: 120px;
   height: 120px;
   overflow: visible;
+}
+
+/* The plot sits beside its key, and the words below take the full width of
+   the card. Seen on 29 Nov 2026: the plot and its key share one box, which the
+   two-column grid above put into the column of the words, so the plot stood
+   in the middle and the sentence ran 30 characters wide. */
+.report-galileo {
+  display: block;
+}
+
+.report-galileo > * + * {
+  margin-top: var(--space-3);
+}
+
+.sky-plot-box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.sky-plot-box .sky-key {
+  margin: 0;
 }
 
 .sky-ring {
@@ -3898,3 +3924,56 @@ thead th.col-chosen {
     transition: none;
   }
 }
+
+/* ---- The tabs of the panel, after the look of 29 Nov 2026 at laptop size ---- */
+
+/* What an option saves: the answer of its row, in the text's own size and colour. */
+.option-saves {
+  margin: var(--space-2) 0 var(--space-3);
+  max-width: 62ch;
+  color: var(--text);
+  font-size: var(--size-body);
+  line-height: 1.4;
+}
+
+/* The cost of a wrong guess inside "Details": its two rows under each other. */
+.check-details-body .wrong-status {
+  margin-top: var(--space-3);
+}
+
+.check-details-body .wrong-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+@media screen and (min-width: 1200px) and (min-height: 700px) {
+  /* The table of numbers has a column for every option: its tab gets a wider
+     panel, so that no column is cut and no row name breaks into four lines.
+     The map gives the room back on every other tab. */
+  html:has(.main[data-panel="numbers"]) {
+    --panel-size: clamp(520px, 52vw, 860px);
+  }
+
+  /* The names of the tabs in the size of the text: they are the way around the page. */
+  .column-side .tab-button {
+    font-size: var(--size-body);
+  }
+}
+
+/* A low window (a laptop): the box under the map keeps the chips, the legend,
+   the credit of the flood map and the dates; the two lines that explain the
+   colours stand in "Legend" and in "Help", and leave the map more room. */
+@media screen and (min-width: 1200px) and (min-height: 700px) and (max-height: 899px) {
+  .column-map .map-info {
+    display: none;
+  }
+}
+
+/* The help is read, not glanced at: its paragraphs in the colour of the text
+   (the muted colour is for a note beside a number) and a little more room
+   between the lines. */
+.help-text {
+  color: var(--text);
+  line-height: 1.5;
+}
+

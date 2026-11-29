@@ -2,7 +2,11 @@
 
 - Date and time: 29 Nov 2026, about 12:00 (EET); the exact time of Ivan's words is (to be completed).
 - Status: **taken by Ivan.** Quoted: "I agree with gpenchev rule for when the whole bridge is covered". Option 3
-  below was then built by the assistant. Dimitar has not seen this record.
+  below was then built by the assistant. Dimitar's side reviewed gpenchev's version of the rule on 29 Nov at 12:05
+  and found it sound, asking for Ivan's yes and a decision record (section 4 of
+  `docs/reviews/2026-11-29-finish-plan-and-the-mail-of-1145-checked.md`); gpenchev, after the push of 12:19, confirmed that the four Evros day
+  figures equal those of his own branch (his mail to the team of 29 Nov). The addition about the river under a
+  bridge (`river_cell_m`) is Ivan's side's and was not in the version they reviewed.
 - Context: until today rule P1 of `docs/SPEC.md` said: a bridge over the water is always "unclear" (counted as
   closed until someone checks it). Two reviews found the same case on Evros, 27 Feb 2026: the bridge section
   "Αγίας Παρασκευής" is 167.6 m long, has 6.8 m of it in the water, and carried 9,106 EUR a day of that date's

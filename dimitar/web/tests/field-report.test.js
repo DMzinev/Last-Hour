@@ -196,6 +196,8 @@ test("a replayed closure record reads as a record: no raw section id, no phone l
   const screen = screenWith((results) => {
     const report = results.field_reports[0];
     report.section = raw;
+    // The engine names the place of a report where the network has a name for its section; this section has none.
+    report.place = null;
     report.kind = "replay_of_record";
     report.what = what;
     report.position_error_m = null;

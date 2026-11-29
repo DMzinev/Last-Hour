@@ -251,12 +251,14 @@ test("the worked example is drawn by every view: the people cut off lead, the op
   ["Vehicles with no route: 500 vehicle-days", "People cut off: 700 person-days",
     "Output at risk, at most: 21,000 EUR", "Detour cost: 12,360 EUR", "over 10 days",
     "Detour cost: 14,220 EUR", "Detour cost: 2,460 EUR", "Vehicles with no route: 3,000 vehicle-days",
-    "Ranks ahead of 'X2 first' in 100 % of the runs of the calculation.", "Avoided per day: not computed",
+    "Ranks ahead of 'X2 first' in 100 % of the runs of the calculation.",
     // Changed by Ivan's side on 28 Nov 2026 (decision 034): the engine now writes the sentence of requirement O6.
     // In the example an option also changes the vehicles with no route, so it gives no euros and says why.
     "No saving in euros is given: this action also changes how many vehicles have no route at all",
     "Build a temporary bypass at X1", "Counted for: 1 day"]
     .forEach((piece) => assert.ok(options.includes(piece), "the options show: " + piece));
+  // The example gives no avoided cost per day: options.js leaves the line out instead of "not computed" under every option.
+  assert.doesNotMatch(options, /Avoided per day/);
   // The two bars of the first option: one piece for the count, two for the cost.
   const bars = page.mounts["view-options"].all().filter((node) => node.classList.contains("bar-part"));
   assert.deepEqual(bars.slice(0, 3).map((node) => [node.className, node.style.width]),
@@ -478,7 +480,7 @@ test("the map view reads only what the view state prepares for the map", () => {
 
 // ---- After the critique by outside rule sets (28 Nov 2026, 23:25) ----
 
-test("the lead block of a cost: the label and the scope sentence under the range, the cost by date before the second numbers", () => {
+test("the lead block of a cost: under the range what the euros are, then the label; the cost by date before the second numbers", () => {
   const data = testData();
   const results = data.results[WORKED];
   // A second date on state S2, which cuts nobody off: its lead number is the detour cost.
@@ -490,7 +492,8 @@ test("the lead block of a cost: the label and the scope sentence under the range
   assert.match(lead, /^Detour cost per day/);
   const at = (words) => { const index = lead.indexOf(words); assert.ok(index !== -1, "the lead block holds: " + words); return index; };
   const order = [
-    at("Low to high"), at("How we know it: Assumed"), at("detour cost, one part of the indirect loss"),
+    // What the number counts comes before how we know it (the look of 29 Nov 2026).
+    at("Low to high"), at("detour cost, one part of the indirect loss"), at("How we know it: Assumed"),
     at("Detour cost per day, date by date"), at("cut off from the main town")
   ];
   assert.deepEqual(order.slice().sort((a, b) => a - b), order, "the parts stand in this order");

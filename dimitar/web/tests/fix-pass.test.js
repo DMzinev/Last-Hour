@@ -91,15 +91,22 @@ test("after an answer, the lead keeps the figure from before the answer beside i
 });
 
 test("on a hypothetical scenario the unclear-section note claims no satellite look", () => {
-  const screen = screenWith((results) => {
+  const toModelled = (results) => {
     results.states.forEach((state) => {
       (state.sections || []).forEach((row) => { if (row.status === "unclear") { row.evidence = "modelled"; } });
     });
     (results.sections || []).forEach((row) => { if (row.status === "unclear") { row.evidence = "modelled"; } });
-  });
-  const note = screen.rests_on.notes[0];
+  };
+  // With the bar of the people in doubt (S0 of the kept example), the note stands at the bar, not in rests_on.
+  const screen = screenWith(toModelled);
+  const note = screen.lead.in_doubt.note;
   assert.match(note, /^1 road section stands in modelled water and counts as closed until someone checks it\./);
   assert.doesNotMatch(note, /satellite/);
+  assert.ok(!screen.rests_on.notes.some((text) => /modelled water/.test(text)), "the note is said once");
+  // Without the block, the same note stands first in rests_on.
+  const plain = screenWith((results) => { toModelled(results); results.states.forEach((state) => { if (state.totals) { delete state.totals.lead_in_doubt; } }); });
+  assert.equal(plain.lead.in_doubt, undefined);
+  assert.equal(plain.rests_on.notes[0], note);
 });
 
 test("the satellite plot of a field report has a key in words", () => {
@@ -115,17 +122,19 @@ test("the satellite plot of a field report has a key in words", () => {
 
 // ---- The other end of the detour cost (the engine's state_all_unclear_open; first written by gpenchev) ----
 
-function otherEnd(results, pick) {
+function otherEnd(results, lower) {
+  // The figures are set here, so that the test does not rest on which states the example happens to hold.
   const own = results.states.find((state) => state.id === results.scenario.dates[0].state);
-  const ownCost = own.totals.detour_cost_eur_per_day.likely;
-  const other = results.states.find((state) => pick(state.totals.detour_cost_eur_per_day.likely, ownCost) && state.id !== own.id);
+  const other = results.states.find((state) => state.id !== own.id);
+  own.totals.detour_cost_eur_per_day.likely = lower ? 4500 : 1200;
+  other.totals.detour_cost_eur_per_day.likely = lower ? 1200 : 4500;
   results.scenario.dates[0].state_all_unclear_open = other.id;
-  return { own: ownCost, other: other.totals.detour_cost_eur_per_day.likely };
+  return { own: own.totals.detour_cost_eur_per_day.likely, other: other.totals.detour_cost_eur_per_day.likely };
 }
 
 test("the other end of the detour cost is said from the file's two figures; the page computes neither", () => {
   let figures = null;
-  const screen = screenWith((results) => { figures = otherEnd(results, (cost, own) => Math.round(cost) !== Math.round(own)); });
+  const screen = screenWith((results) => { figures = otherEnd(results, true); });
   const note = screen.rests_on.notes.find((text) => /every unclear section turned out to be open/.test(text));
   assert.ok(note, "the note is there: " + screen.rests_on.notes.join(" | "));
   const whole = (number) => String(Math.round(number)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -133,15 +142,15 @@ test("the other end of the detour cost is said from the file's two figures; the 
   assert.match(note, /lies between the two/);
 });
 
-test("no other end is said when the file names none, when both ends are one figure, or while an answer is on show", () => {
+test("no other end is said when the file names none, when it is not the lower figure, or while an answer is on show", () => {
   const none = screenWith((results) => { delete results.scenario.dates[0].state_all_unclear_open; });
-  const same = screenWith((results) => { otherEnd(results, (cost, own) => Math.round(cost) === Math.round(own)); });
+  const same = screenWith((results) => { otherEnd(results, false); });
   const said = (screen) => screen.rests_on.notes.some((text) => /turned out to be open/.test(text));
   assert.equal(said(none), false);
   assert.equal(said(same), false);
   let section = null;
   const answered = screenWith((results) => {
-    otherEnd(results, (cost, own) => Math.round(cost) !== Math.round(own));
+    otherEnd(results, true);
     section = results.check_first[0].section;
   });
   assert.equal(said(answered), true, "before the answer it is said");
@@ -151,6 +160,25 @@ test("no other end is said when the file names none, when both ends are one figu
 
 function vsAnswered(section) {
   return screenWith((results) => {
-    otherEnd(results, (cost, own) => Math.round(cost) !== Math.round(own));
+    otherEnd(results, true);
   }, [{ type: "answer_check_first", section: section, answer: "open" }]);
 }
+
+// ---- A scenario with what-if dates opens on the first of them (a reviewer of 29 Nov 2026 opened the
+// ---- hypothetical scenario on its baseline, read 0 EUR, and took the whole scenario for zeros) ----
+
+test("a scenario opens on its first what-if date where it has one; an address that names a date still wins", () => {
+  const twoDates = (results) => {
+    results.scenario.dates.push({
+      id: "later", label: "A what-if day", state: results.scenario.dates[0].state,
+      what_if: { kind: "flood-map", premise: "A stated what-if.", label: "Assumed", source: "the test" }
+    });
+  };
+  assert.equal(screenWith(twoDates).chosen.date, "later");
+  const first = screenWith(null).chosen.date;
+  assert.equal(screenWith(twoDates, [{ type: "choose_date", id: first }]).chosen.date, first);
+  // No what-if date: the first date, as before.
+  assert.equal(screenWith((results) => {
+    results.scenario.dates.push({ id: "later", label: "Another day", state: results.scenario.dates[0].state });
+  }).chosen.date, first);
+});

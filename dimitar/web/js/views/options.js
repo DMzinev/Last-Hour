@@ -135,8 +135,14 @@
       });
       box.appendChild(dom.folded("options-sure", "How sure the choice is", sure));
 
-      box.appendChild(dom.line("more-line", row.avoided_name, row.avoided, "full"));
-      box.appendChild(dom.line("more-line", "What it saves", row.pays_for_itself, "text"));
+      // A line the file holds no figure or sentence for is left out: "not
+      // computed" under every option reads as a fault of the page.
+      // The range of what it avoids is written here only where the engine
+      // gave no sentence: the sentence under the name holds the same range.
+      var hasSentence = row.pays_for_itself && row.pays_for_itself.computed !== false;
+      if (!hasSentence && row.avoided && row.avoided.computed !== false) {
+        box.appendChild(dom.line("more-line", row.avoided_name, row.avoided, "full"));
+      }
       // The modelled estimate of the option: its own line, never part of the numbers above.
       if (row.modelled && row.modelled.show) {
         box.appendChild(dom.modelledLine("more-line", row.modelled));
@@ -207,6 +213,14 @@
     // without opening the row.
     if (row.starts_from_note) {
       box.appendChild(dom.el("p", "option-line", row.starts_from_note));
+    }
+    // What the option saves, in the engine's sentence, under its name: it is
+    // the answer the row is read for (seen on 29 Nov 2026: it was the last
+    // muted line of the block).
+    if (row.result_lines && row.pays_for_itself && row.pays_for_itself.computed !== false) {
+      var saves = dom.el("p", "option-saves");
+      saves.appendChild(dom.figure(row.pays_for_itself, "", "text"));
+      box.appendChild(saves);
     }
 
     if (row.result_lines) {
