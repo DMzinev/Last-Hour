@@ -49,7 +49,7 @@ Every number says how it is known (Observed, Derived, Modelled, Declared or Assu
 ## How space data are used
 
 - **Copernicus:** the flood maps of the Emergency Management Service (activation EMSR868, four dates) say which roads are under water and how deep. A second satellite reading (Global Flood Monitoring) is shown beside them as evidence and changes no number. The flood hazard maps and the elevation model of Copernicus make the hypothetical Gabrovo case; the river rise is an illustration, not validated.
-- **Galileo:** one field report measured on a bridge in Gabrovo with a phone (5 Galileo satellites among the 26 used, reported position error 3.6 m). It says where the person who checked a crossing stood. We do not check that a signal is genuine.
+- **Galileo:** one field report measured on a bridge in Gabrovo with a phone (6 Galileo satellites among the 29 the phone used, reported position error 3.6 m). It says where the person who checked a crossing stood. We do not check that a signal is genuine.
 
 ## What it is not
 
