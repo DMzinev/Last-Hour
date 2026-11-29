@@ -2,7 +2,8 @@
 
 - **Why:** the team's steps before submission (`/hk-stack-check`, `/hk-licenses`), done at Dimitar's word to tidy up while Ivan writes the shared changes.
 - **How:** `docs/stack.md` was compared with `requirements.txt`, with the imports and addresses in the code, and with what the page and the data folders use. The licence of each Python library was read from the library as installed on Dimitar's computer. No licence page on the internet was opened for this file, except the store page of the Copernicus elevation model (earlier today).
-- **Nothing in `docs/stack.md` was changed by this check.** Section 3 lists the changes it proposes; a row is written only after Dimitar's "да".
+- **Nothing in `docs/stack.md` was changed by the check itself.** Section 3 lists the changes it proposes.
+- **Written at 10:27 the same day, after Dimitar's "да" ("yes, write them"): changes 1 to 5 of section 3.** Twenty edits, each made only where its text stood exactly once; every row of the first table still has its nine columns (28 rows: 21 "in use", 6 "not used", 1 "checked, not used for euros"). Change 6 (owners) changes nothing by its own words. The first row of section 1 below ("a library without a row") is settled by the word on requests in the OSMnx row; rows 4, 5 and 6 of that table are settled; what is "to verify" stays so.
 
 ## 1. The check
 
