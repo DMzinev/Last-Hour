@@ -54,6 +54,32 @@
   var PANEL_HIDE = "Hide the panel";
   var PANEL_SHOW = "Show the panel";
 
+  // The words of two switches that are off when the page opens (suggestions
+  // of 29 Nov 2026): a light look, and a backdrop of relief, rivers, lakes
+  // and woods under the map. Like the hidden panel, each is how the page is
+  // drawn, not a choice of the data: a class on the root element.
+  var LOOK_LIGHT = "Light look";
+  var LOOK_DARK = "Dark look";
+  var LAND_SHOW = "Show relief, rivers, woods";
+  var LAND_HIDE = "Hide relief, rivers, woods";
+
+  function tell(name) {
+    if (typeof root.dispatchEvent === "function" && typeof root.Event === "function") {
+      root.dispatchEvent(new root.Event(name));
+    }
+  }
+
+  // An address may ask for them from the start: "?look=light" and "?land=on"
+  // before the "#" part.
+  (function () {
+    var rootNode = root.document && root.document.documentElement;
+    var asked = root.location && typeof root.location.search === "string" ? root.location.search : "";
+    if (rootNode && rootNode.classList) {
+      if (/[?&]look=light(&|$)/.test(asked)) { rootNode.classList.add("look-light"); }
+      if (/[?&]land=on(&|$)/.test(asked)) { rootNode.classList.add("backdrop-on"); }
+    }
+  }());
+
   function drawTop(screen, send) {
     var mount = dom.mount("view-top");
     if (!mount) {
@@ -95,6 +121,28 @@
       toggle.setAttribute("aria-expanded", String(!panelHidden));
       toggle.setAttribute("aria-controls", "view-side");
       bar.appendChild(toggle);
+
+      var light = rootNode.classList.contains("look-light");
+      var look = dom.button(light ? LOOK_DARK : LOOK_LIGHT, "look-toggle", null, function () {
+        rootNode.classList.toggle("look-light");
+        var nowLight = rootNode.classList.contains("look-light");
+        look.textContent = nowLight ? LOOK_DARK : LOOK_LIGHT;
+        look.setAttribute("aria-pressed", String(nowLight));
+        tell("nexthour:backdrop");   // the picture of the relief follows the look
+      }, "look:toggle", light);
+      look.title = "Light colours for the page. The dark look is the page's own.";
+      bar.appendChild(look);
+
+      var landOn = rootNode.classList.contains("backdrop-on");
+      var land = dom.button(landOn ? LAND_HIDE : LAND_SHOW, "look-toggle", null, function () {
+        rootNode.classList.toggle("backdrop-on");
+        var nowOn = rootNode.classList.contains("backdrop-on");
+        land.textContent = nowOn ? LAND_HIDE : LAND_SHOW;
+        land.setAttribute("aria-pressed", String(nowOn));
+        tell("nexthour:backdrop");
+      }, "land:toggle", landOn);
+      land.title = "A backdrop under the map: relief from the Copernicus elevation model, rivers, lakes and woods from OpenStreetMap. No number uses it.";
+      bar.appendChild(land);
     }
     mount.appendChild(bar);
 

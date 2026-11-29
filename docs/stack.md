@@ -17,6 +17,8 @@ no committed result file uses it yet), **checked, not used** (looked at, no resu
 (named in a plan, no use found), **not used**. "In use" is never written for what only a tool or a test reads. Owners and licences that the repository does not prove stay "to verify". The
 organisational platforms (section 3) are still not listed.
 
+**Update (29 Nov 2026, the stack check before submission, approved by Dimitar):** four rows that were "planned" and are used now say "in use"; five rows that nothing in the code uses say "not used"; three rows were added (the traffic counts of Egnatia Odos, the EU handbook, the Gabrovo - Shipka report); the licences of the Python libraries were read from the installed packages. The check and what is still "to verify": `docs/reviews/2026-11-29-stack-check-and-licences.md`.
+
 ## 1. Technical platforms, data and services
 
 | Category | Name and link | What we use it for | Owner | Access | License and terms | Status | Measured or modelled | Fallback |

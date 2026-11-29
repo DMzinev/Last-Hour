@@ -3526,6 +3526,10 @@ thead th.col-chosen {
     position: absolute;
     inset: 0;
     z-index: 1;
+    /* No name of its own in a glide between views here: a named part is
+       painted above the rest, and this one fills the window, so it would
+       cover the panel and the top bar while the glide runs. */
+    view-transition-name: none;
     box-sizing: border-box;
     max-height: none;
     overflow: visible;
@@ -3973,3 +3977,119 @@ thead th.col-chosen {
   line-height: 1.5;
 }
 
+/* ---- Two switches of the top bar, added on 29 Nov 2026 at Dimitar's word as
+   suggestions: a light look, and a backdrop of relief, rivers, lakes and
+   woods under the map. Both are off when the page opens; the dark look of
+   decision 022 stays the page's own. Each is a class on the root element
+   (js/views/headline.js): "look-light" and "backdrop-on". ---- */
+.look-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--size-legend);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.look-toggle:hover {
+  border-color: var(--text);
+}
+
+.look-toggle[aria-pressed="true"] {
+  border-color: var(--yellow);
+}
+
+/* Whose data the backdrop is, in one line under the map; its hover text says
+   what it is and that no number uses it. */
+.map-land-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--size-legend);
+}
+
+/* The backdrop lies under everything else that the map draws. */
+.leaflet-pane.nh-relief { z-index: 401; }
+.leaflet-pane.nh-land { z-index: 402; }
+
+@media screen {
+  /* The light look: the same tokens with light values. Yellow becomes a dark
+     gold, because a pure yellow cannot be read on a light ground. */
+  html.look-light {
+    --ground: #F4F6F8;
+    --panel: #FFFFFF;
+    --line: #D3D8E0;
+    --text: #1B1F27;
+    --muted: #586172;
+    --yellow: #A87900;
+    --water: #2F6FD8;
+    --land: #E3ECD8;
+    --urban: #CBCFD4;
+    color-scheme: light;
+  }
+
+  /* The few places where a rule above writes the dark ground itself. */
+  html.look-light .map-field,
+  html.look-light .column-side {
+    box-shadow: 0 12px 32px rgba(60, 64, 67, 0.22);
+  }
+
+  html.look-light .map-fit-button,
+  html.look-light .leaflet-container .leaflet-bar a,
+  html.look-light .leaflet-container .leaflet-bar a:hover,
+  html.look-light .leaflet-container .leaflet-bar a:focus {
+    background: rgba(255, 255, 255, 0.9);
+  }
+}
+
+@media screen and (min-width: 1200px) and (min-height: 700px) {
+  html.look-light {
+    --float: rgba(255, 255, 255, 0.92);
+  }
+
+  html.look-light #view-top > .page-heading {
+    text-shadow: 0 1px 12px rgba(255, 255, 255, 0.95), 0 0 3px rgba(255, 255, 255, 0.9);
+  }
+
+  html.look-light .column-map .map-legend-fold {
+    background: rgba(255, 255, 255, 0.95);
+  }
+
+  html.look-light .column-map .map-credits {
+    background: rgba(255, 255, 255, 0.85);
+  }
+
+  html.look-light .column-side > .tabs {
+    background: rgba(255, 255, 255, 0.97);
+  }
+
+  .look-toggle {
+    background: var(--float);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .column-map .map-land-note {
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    max-width: min(760px, calc(100vw - var(--panel-w) - 96px));
+    padding: var(--space-1) var(--space-3);
+    border-radius: 10px;
+    background: var(--float);
+    pointer-events: auto;
+  }
+}
+
+@media print {
+  .look-toggle,
+  .map-land-note {
+    display: none !important;
+  }
+}

@@ -367,6 +367,8 @@ test("6. the bars: vehicle-days with no route against the largest such number, a
   // The legend names the three colours, and one sentence says that the two bars are never added.
   assert.deepEqual(screen.options.legend.map((item) => item.id), ["no_route", "time", "km"]);
   assert.match(screen.options.scale_note, /never added/);
+  // Audit 6: routes are chosen by time, so reopening a road can cost more on paper than waiting.
+  assert.match(screen.options.scale_note, /fastest route in time/);
   // Under an answer that leaves no vehicle without a route there is nothing to scale by: no share, no width.
   const open = vs.prepare(model, vs.reduce(vs.initial(model), { type: "answer_check_first", section: "X2", answer: "open" }));
   open.options.rows.forEach((row) => {
@@ -2191,6 +2193,9 @@ test("money that rests on an upper limit reads \"at most\"; counts and unmarked 
   assert.equal(detour.value.full, "at most 0 EUR per day");
   assert.equal(detour.value.at_most, true);
   assert.match(detour.value.title, /^At most: the traffic of a corridor behind this figure is a count on a neighbouring stretch/);
+  // Audit 3: the range beside "at most" can lie above it, so the page never calls the figure a ceiling.
+  assert.match(detour.value.title, /worst case, not a proven ceiling/);
+  assert.doesNotMatch(detour.value.title, /taken as an upper limit/);
   assert.equal(secondById(plain, "detour").value.full, "0 EUR per day");
   // The counts beside the cost are not priced from the upper limit: no mark.
   assert.equal(marked.lead.value.full, "700 people");

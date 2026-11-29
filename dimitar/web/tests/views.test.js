@@ -114,7 +114,9 @@ function scriptsOfThePage() {
 }
 
 // Loads the page with the given packed data and lets js/app.js draw it.
-function openPage(data) {
+// "prepare" may add to the stand-in before the scripts run (a timer, a
+// listener of keys): what a browser has and most tests do not need.
+function openPage(data, prepare) {
   const page = scriptsOfThePage();
   const mounts = {};
   page.mounts.forEach((id) => { mounts[id] = new FakeNode("section"); });
@@ -141,6 +143,7 @@ function openPage(data) {
     }
   };
   currentDocument = sandbox.document;
+  if (typeof prepare === "function") { prepare(sandbox); }
   vm.createContext(sandbox);
   page.scripts.forEach((src) => {
     // The map tool needs a real browser; the data are handed in above.
@@ -450,6 +453,83 @@ test("every scenario of the packed data.js is drawn without a failure, on each o
       assert.deepEqual(page.errors, [], id + ", " + key);
     });
   });
+});
+
+// The first move of the demonstration. The stand-in gets what a browser has
+// and the other tests do not need: a timer that runs when the test says so,
+// and the listener of keys.
+test("the player and the keys: Space plays the dates of Evros to the last one and stops; the arrows and the digits work; a press with the pointer leaves no focus behind", { skip: !fs.existsSync(path.join(WEB, "data", "data.js")) }, () => {
+  const holder = { window: {} };
+  vm.createContext(holder);
+  vm.runInContext(fs.readFileSync(path.join(WEB, "data", "data.js"), "utf8"), holder, { filename: "data.js" });
+  const data = JSON.parse(JSON.stringify(holder.window.NEXT_HOUR_DATA));
+  if (!data.order.includes("evros-2026")) { return; }
+  const timers = [];
+  const keyListeners = [];
+  const page = openPage(data, (sandbox) => {
+    sandbox.setTimeout = (run) => { timers.push(run); return timers.length; };
+    sandbox.clearTimeout = (id) => { timers[id - 1] = null; };
+    sandbox.document.addEventListener = (type, listener) => { if (type === "keydown") { keyListeners.push(listener); } };
+  });
+  const press = (key, target) => keyListeners.forEach((listener) => listener({
+    key: key, code: key === " " ? "Space" : key, target: target || {}, preventDefault() {}
+  }));
+  // Runs the timers that wait, as the clock would: the short ones of the
+  // views first (the glide of a tab), then the one step of the player.
+  const ofPlayer = () => timers.map((run, at) => [run, at]).filter((pair) => pair[0] && pair[0].name === "playerTick");
+  const tick = () => {
+    timers.forEach((run, at) => { if (run && run.name !== "playerTick") { timers[at] = null; run(); } });
+    const waiting = ofPlayer();
+    assert.equal(waiting.length, 1, "one step of the player waits");
+    timers[waiting[0][1]] = null;
+    waiting[0][0]();
+  };
+  const lead = () => page.texts()["view-lead"];
+  const player = () => page.sandbox.NextHour.player;
+  assert.equal(keyListeners.length, 1, "the page listens to the keys");
+
+  page.button("Scenario:evros-2026").click();
+  const dates = page.sandbox.document.querySelectorAll("[data-key]")
+    .map((node) => node.getAttribute("data-key")).filter((key) => key.startsWith("Date:"));
+  assert.equal(dates.length, 4);
+  page.button(dates[0]).click();
+  assert.match(lead(), /at most 2,665/);
+
+  press(" ");
+  assert.equal(player().playing, true, "Space starts the player");
+  assert.match(lead(), /at most 2,665/, "the first date stays until the first step");
+  ["at most 46,634", "at most 36,265", "at most 46,634"].forEach((figure) => {
+    tick();
+    assert.ok(lead().includes(figure), "the next date shows " + figure);
+    assert.equal(player().playing, true);
+  });
+  tick();
+  assert.equal(player().playing, false, "the player stops after the last date");
+  assert.ok(lead().includes("at most 46,634"), "and the last date stays on show");
+  assert.equal(ofPlayer().length, 0, "no step of the player is left waiting");
+
+  press("ArrowLeft");
+  assert.ok(lead().includes("at most 36,265"), "the left arrow: the date before");
+  press("ArrowRight");
+  assert.ok(lead().includes("at most 46,634"), "the right arrow: the date after");
+  press("2");
+  assert.equal(page.mounts["view-main"].getAttribute("data-panel"), "check", "the digit 2: the second tab");
+  press(" ", { tagName: "BUTTON" });
+  assert.equal(player().playing, false, "Space on a button is the button's own, not the player's");
+
+  // A press with the pointer (a click count above 0) takes the focus off the
+  // button, so that Space does not press it a second time; a press from the
+  // keyboard (count 0) keeps the focus.
+  let blurred = 0;
+  const byKeyboard = page.button(dates[1]);
+  byKeyboard.blur = () => { blurred += 1; };
+  byKeyboard.listeners.click.forEach((listener) => listener({ detail: 0 }));
+  assert.equal(blurred, 0);
+  const byPointer = page.button(dates[2]);
+  byPointer.blur = () => { blurred += 1; };
+  byPointer.listeners.click.forEach((listener) => listener({ detail: 1 }));
+  assert.equal(blurred, 1);
+  assert.deepEqual(page.errors, []);
 });
 
 test("the map view reads only what the view state prepares for the map", () => {
