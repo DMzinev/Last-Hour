@@ -1,5 +1,6 @@
-# The Next Hour: project summary for the upload
+# Last Hour: project summary for the upload
 
+- **The name of the project is "Last Hour" on everything for the upload: Dimitar's choice in chat, 29 Nov, 13:46.** Changed here, in `stack-summary.md`, `plan.md`, `idea-one-page*.md` and in the deck (new files `Last-Hour-pitch.pptx` and `.pdf`; the old `The-Next-Hour-pitch.*` are the same deck with the old name: do not upload them). Still "The Next Hour": Ivan's page and `README.md` on `finish-final` (the list of places is in `docs/reviews/2026-11-29-submission-readiness-1345.md`, section 5), and so the small picture of the page on slide 3.
 - Written: 29 Nov 2026, 08:50 EET, by Dimitar's assistant. **A draft: nobody of the team has read it.** It follows the list of what a submission holds in the Rules of Contest of 2024 (`context/cassini12-hackathon-facts.md`; whether the 12th edition asks for the same is to verify on the upload form).
 - **Brought in line with Ivan's build `b4df351` (the final version, his push of 12:55) on 29 Nov, 13:05:** the figure of 27 Feb, the Gabrovo case, and three more uses of Copernicus data in section 3.
 - Sections 1 to 5 are the summary of up to two pages (about 600 words). Section 6 holds the short fields of the form.
@@ -11,7 +12,7 @@ A flood closes roads. People and goods then drive longer routes, and that costs 
 
 ## 2. What we built
 
-**The Next Hour** is a proof of concept, built during the hackathon. It takes a satellite flood map, finds the road sections it closes, and shows on one page:
+**Last Hour** is a proof of concept, built during the hackathon. It takes a satellite flood map, finds the road sections it closes, and shows on one page:
 
 - **the detour cost per day**, as a range in euros, split into lost time and extra kilometres (the detour cost is one part of the indirect loss, and the page says so);
 - **the people cut off**, and the places that keep a longer route;
@@ -59,5 +60,5 @@ Our check of the flood data: for 19 Feb we measure 1.59, 0.52 and 4.86 km of flo
 - **Hardware:** an Android phone for the one measured position. Nothing else.
 - **Repository:** `DMzinev/Last-Hour` on GitHub (MIT). **It stays private (Dimitar's decision, 29 Nov): leave the field of the form empty if the form allows it.** The code can be shown on the team's computer.
 - **Video:** none.
-- **Pitch deck:** `docs/presentation/The-Next-Hour-pitch.pdf` (the same deck as a PowerPoint file: `The-Next-Hour-pitch.pptx`). Five slides, for 3 minutes.
+- **Pitch deck:** `docs/presentation/Last-Hour-pitch.pdf` (the same deck as a PowerPoint file: `Last-Hour-pitch.pptx`). Five slides, for 3 minutes.
 - **Space data and tools, the half page for the form:** `docs/presentation/stack-summary.md`.

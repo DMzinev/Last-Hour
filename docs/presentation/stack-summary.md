@@ -1,4 +1,4 @@
-# The Next Hour: space data and tools, for the submission
+# Last Hour: space data and tools, for the submission
 
 Written on 29 Nov 2026 by Dimitar's assistant with the team's command `/hk-stack-summary`, from `docs/stack.md` and the code. Before it is pasted into the form: the register still has rows marked "to verify" (owners, and the terms of Eurostat, of the Egnatia Odos counts and of two reports); see `docs/reviews/2026-11-29-stack-check-and-licences.md`.
 

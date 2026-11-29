@@ -1,4 +1,4 @@
-# Presentation plan: The Next Hour
+# Presentation plan: Last Hour
 
 - Written: 29 Nov 2026, 08:45 EET, by Dimitar's assistant, with the team's command `/hk-presentation`. **A draft: nobody of the team has read it.**
 - **Brought in line with Ivan's build `b4df351` (the final version, his push of 12:55) on 29 Nov, 13:05:** 27 Feb is at most 46,634; the range of 24 Feb is 39,460 to 57,170; Gabrovo shows what-if floods with euros; the row of the demonstration is the first row; the deck was built again from that version.
@@ -16,7 +16,7 @@
 
 ## 1a. The deck as built: five slides (Dimitar's word, 29 Nov, about 09:15)
 
-Dimitar asked for five slides, a good look, and a map that reads like a common road map, on the slides only. The file is `docs/presentation/The-Next-Hour-pitch.pptx`. The seven sections of section 1 below are folded into the five slides; the words for each slide are in its speaker notes.
+Dimitar asked for five slides, a good look, and a map that reads like a common road map, on the slides only. The file is `docs/presentation/Last-Hour-pitch.pptx`. The seven sections of section 1 below are folded into the five slides; the words for each slide are in its speaker notes.
 
 | Slide | Holds | Sections of section 1 |
 |---|---|---|
@@ -32,7 +32,7 @@ Dimitar asked for five slides, a good look, and a map that reads like a common r
 
 - **The two maps are for the slides only.** They are drawn from the project's own data (roads and places of OpenStreetMap, the flood water of the Copernicus maps, the status of each road from the results file) in a light road-map style; they are not the page and not a map service. The routes were searched on the same graph that the engine builds and checked against the engine's own figures: +28.76 min and +19.72 km on 24 Feb; +21.9 min and +16.0 km on 26 Feb; +4.8 min and +0.5 km with the bridge piece confirmed open (state `S1101`, 5,675 EUR per day). The usual route is 27.7 km.
 - The script that draws them and the one that builds the deck are kept in `handoff/records-2026-11-29/deck/` (`slide_maps.py`, `build-deck5b.ps1`; local only). The earlier deck of eleven slides is kept there too.
-- Second look, 29 Nov, 09:35 (Dimitar: "a little better look", and the names of the two other members): tinted cards, the lead number on a blue card, small pictures in the cards of slide 4, the team of four with initials, the typeface Segoe UI (on every Windows computer). **A copy as PDF stands beside the deck (`The-Next-Hour-pitch.pdf`): it looks the same on any computer and is the safer file for the upload.**
+- Second look, 29 Nov, 09:35 (Dimitar: "a little better look", and the names of the two other members): tinted cards, the lead number on a blue card, small pictures in the cards of slide 4, the team of four with initials, the typeface Segoe UI (on every Windows computer). **A copy as PDF stands beside the deck (`Last-Hour-pitch.pdf`): it looks the same on any computer and is the safer file for the upload.**
 
 ## 1. The slides (5 minutes)
 
@@ -54,7 +54,7 @@ Dimitar asked for five slides, a good look, and a map that reads like a common r
 
 Speaker notes: "When a flood cuts a road, people and goods drive longer routes. That costs time and fuel every day, also in villages that never see water. The duty officer of a region, or the road agency, must decide in the next hour which crossing to send a car to and which road to reopen first. Today they decide from a flood map alone."
 
-### Slide 2. The Next Hour: what one more day of closed roads costs, and which check changes the number
+### Slide 2. Last Hour: what one more day of closed roads costs, and which check changes the number
 
 - One sentence: **from a Copernicus flood map to the detour cost per day, the people cut off, and the unclear roads worth a check in the field.**
 - Picture: the page with the Evros map on 24 Feb 2026 and the lead number "at most 46,634 EUR per day".
@@ -125,7 +125,7 @@ Before the pitch: open `dimitar/web/index.html` from disk in Chrome or Edge, ful
 - **Played step by step on Ivan's page of 12:55 (29 Nov, 13:17, by a script, with motion reduced): every step of the table gave what the table says.** Space ran the dates (at most 2,665, 46,634, 36,265, 46,634) and stopped; the answer gave at most 5,675 on the tab "Now"; "Take the answer back" gave 36,265 again; the first option of 24 Feb read "Detour cost: at most 4,717 EUR". Not watched by a person in a window.
 - Space after a click: the code review of 29 Nov found that Space pressed the clicked button a second time (after "Confirmed open" it took the answer back). **Fixed on 29 Nov; the fix is in Ivan's build.** On a copy of the page from before that fix, press Space only as the first action, or use the button "Play the dates".
 - The row for step 4 is the first row of "Check first" on 26 Feb, 'Ardaniou - Orestiadas' (Ivan's page of 29 Nov shows no raw section ids). Its two lines read "If it is closed: at most 36,265 EUR per day" and "If it is open: at most 5,675 EUR per day".
-- The deck: `docs/presentation/The-Next-Hour-pitch.pptx` (five slides, section 1a; speaker notes on every slide). Built with the installed PowerPoint; the picture of the page was taken with the page opened from disk in Edge without a window, at 1,600 by 900 pixels. Four pictures of the page for a fallback are in `handoff/records-2026-11-29/deck/shots/`.
+- The deck: `docs/presentation/Last-Hour-pitch.pptx` (five slides, section 1a; speaker notes on every slide). Built with the installed PowerPoint; the picture of the page was taken with the page opened from disk in Edge without a window, at 1,600 by 900 pixels. Four pictures of the page for a fallback are in `handoff/records-2026-11-29/deck/shots/`.
 - If there is a spare 15 seconds: the tab "Numbers and sources" (every number with its label and source), or the link "For a business: the calculator".
 
 **Backup.** The page needs no internet by design (no request leaves it; checked in the assistant's browser through a local server). **Not yet checked by a person: the page opened from disk on the demo machine since the new layout, and on the projector.** Until that is done, also start the local server before the pitch (`python -X utf8 dimitar/serve.py`, then `http://localhost:8766/`). Make six screenshots of the steps above and put them on slide 3 as the last fallback. A backup video does not exist.
