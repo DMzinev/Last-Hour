@@ -155,7 +155,7 @@ Requirement C6: three headline numbers. **The people cut off lead when there are
 | `case_line.text` | text | `"On show: <name of the state>."`, with `" A section that is unclear is counted as closed until a report arrives."` when the state has an unclear section; after an answer to "check first", what was answered |
 | `case_line.answered` | true / false | `true` while an answer to "check first" is on show |
 
-None of these numbers is added to another. `extra_minutes_main_corridor` is empty in the file also when the main corridor has no route, and no field says which of the two it is: the page shows "not computed" and says so in the hover text.
+None of these numbers is added to another. `extra_minutes_main_corridor` is empty in the file also when the main corridor has no route, and no field says which of the two it is: the page shows "not computed" and says so in the hover text. A value that is not whole is shown with one decimal ("28.8 minutes" where the file holds 28.7632), and so are the vehicles a day of the gravity estimate in the traffic list; a value that one decimal would turn into nothing reads "under 0.1". An input (0.155 EUR per km) is never rounded.
 
 ## 8. `options`
 
@@ -165,9 +165,9 @@ The rows stand in the order of the engine's `rank`: **first by fewer vehicle-day
 |---|---|---|
 | `heading` | text | `"Options: fewest vehicle-days with no route first, then lowest detour cost"`; `"Options"` when the rows carry no rank or are not computed |
 | `computed` | true / false | `false`: the file holds no options for what is on show (`options` is null or empty, no row names the chosen date, or an answer to "check first" has none). After an answer the rows then keep their names, their order and the chosen one as they were before the answer, and show "not computed" |
-| `ranked` | true / false | The rows carry the engine's rank and stand in its order |
+| `ranked` | true / false | The rows carry the engine's rank and stand in its order. True also when only some options have a rank (the engine gives none to an option it could not cost): the ranked rows then stand first, in the engine's order, and the others follow in the order of the file |
 | `calculated` | true / false | `false`: the options come from `options.json` of a scenario folder without a results file (see below) |
-| `note` | text | `""`; `"The options are not computed."`; `"The options are not computed for this answer."`; or the sentence that the file gives no rank |
+| `note` | text | `""`; `"The options are not computed."`; `"The options are not computed for this answer."`; or the sentence that the file gives no rank; or, where only some options have none, a sentence that names those options |
 | `chosen` | text or null | The id of the chosen option (the first row until the user chooses); null without a results file |
 | `scale_note` | text | One sentence on how the two bars are scaled and that they are never added; `""` when there is no bar |
 | `legend[]` | list of 3, or empty | `id` (`no_route`, `time`, `km`), `name`, `css_class` (`part-noroute`, `part-time`, `part-km`), `colour_token` (`c-cannot`, `c-time`, `c-km`). Empty when there is no bar |
@@ -205,7 +205,8 @@ One row:
 | `steps` | list of text | The names of the steps, in order |
 | `plan[]` | list | The steps of the option, in order. One step: `name`; `days_name` (`"Days counted"`: a real duration in one scenario, the unit of a per-day comparison in another; the source of the number says which); `days` (figure: `"3 days"`, or "not computed"); `sets_text`; `note`. For a results file `sets_text` is `"The roads in this step: <name of the state of the step>."` and `note` is `""`. For a scenario folder see below |
 | `sureness[]` | list of figures | How sure the choice is (requirement O3): one sentence per other option, written around the engine's number: `"Ranks ahead of 'X2 first' in 100 % of the repeats."`; or one figure "not computed" |
-| `avoided` | figure | Euros avoided per day, low to high; "not computed" while the file leaves it empty |
+| `avoided_name` | text | `"Avoided per day"`; or `"Added per day"` when the whole range of the file lies below zero (the engine's sentence then says "adds") |
+| `avoided` | figure | Euros avoided per day, low to high, with "at most" where the engine marks the option; "not computed" while the file leaves it empty. Under "Added per day" the same two numbers of the file stand without their minus signs, smaller first: a sign is how a number is written, nothing is computed. A range that crosses zero is shown as held |
 | `pays_for_itself` | figure | The engine's "pays for itself" sentence in `text`; "not computed" while the file leaves it empty |
 
 **The two bars.** The first is the vehicle-days with no route (a count); the second is the detour cost in its two parts. They have different units, each has its own scale, and they are never added. This is the only scaling of numbers on the page and it happens in the view state.

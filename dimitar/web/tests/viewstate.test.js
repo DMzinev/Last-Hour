@@ -2893,3 +2893,78 @@ test("the chips of the map: the roads on show counted by status, and a press tha
   assert.equal(vs.reduce(focused, { type: "choose_scenario", id: "another" }).focus, undefined);
   assert.equal(vs.prepare(model, vs.reduce(start, { type: "focus_status", status: "no-such-status" })).map.focus, null);
 });
+
+// ---- Found by the review of 29 Nov 2026 (the page side) ----
+
+test("a result that is not whole is shown with one decimal; one that would round to nothing says \"under 0.1\"; an input stays as held", () => {
+  const minutes = (value) => secondById(screenWith((results) => {
+    results.states.find((state) => state.id === "S0").totals.extra_minutes_main_corridor = value;
+  }), "minutes").value.full;
+  assert.equal(minutes(28.7632), "28.8 minutes");
+  assert.equal(minutes(2.0002), "2.0 minutes");
+  assert.equal(minutes(34), "34 minutes");
+  // 0.0233 is not nothing: "0" or "0.0" would say that it is.
+  assert.equal(vs.format.oneDecimal(0.0233), "under 0.1");
+  assert.equal(vs.format.oneDecimal(1234.56), "1,234.6");
+  assert.equal(vs.format.oneDecimal(9.96), "10.0");
+  assert.equal(vs.format.oneDecimal(0), "0");
+  // An input (0.155 EUR per km) is never rounded.
+  assert.equal(vs.format.plain(0.155), "0.155");
+});
+
+test("a click on the date that is on show changes nothing: the answer to \"check first\" stays", () => {
+  const data = freshData();
+  withTwoDates(data.results[WORKED]);
+  const model = modelApi.create(data);
+  // No date was pressed yet: the page shows the first one by itself.
+  const answered = vs.reduce(vs.initial(model), { type: "answer_check_first", section: "X2", answer: "open" });
+  const screen = vs.prepare(model, answered);
+  assert.equal(screen.dates.items[0].chosen, true);
+  assert.deepEqual(vs.reduce(answered, screen.dates.items[0].action).check_first, { section: "X2", answer: "open" });
+  // Another date still forgets it.
+  assert.equal(vs.reduce(answered, screen.dates.items[1].action).check_first, null);
+});
+
+test("what an option avoids per day keeps the engine's \"at most\"; a range below zero is shown as what the option adds", () => {
+  const range = (low, high) => ({ likely: (low + high) / 2, p10: low, p50: (low + high) / 2, p90: high });
+  const avoids = rowById(screenWith((results) => {
+    const option = results.options.find((one) => one.id === "O1");
+    option.avoided_eur_per_day = range(100, 300);
+    option.at_most = true;
+  }), "O1");
+  assert.equal(avoids.avoided_name, "Avoided per day");
+  assert.equal(avoids.avoided.full, "at most 100 to 300 EUR per day");
+  assert.equal(avoids.avoided.at_most, true);
+  const unmarked = rowById(screenWith((results) => {
+    results.options.find((one) => one.id === "O1").avoided_eur_per_day = range(100, 300);
+  }), "O1");
+  assert.equal(unmarked.avoided.full, "100 to 300 EUR per day");
+  // The engine's own sentence then says "adds": the row must not show minus signs beside it.
+  const adds = rowById(screenWith((results) => {
+    results.options.find((one) => one.id === "O1").avoided_eur_per_day = range(-2224, -1852);
+  }), "O1");
+  assert.equal(adds.avoided_name, "Added per day");
+  assert.equal(adds.avoided.full, "1,852 to 2,224 EUR per day");
+  // A range that crosses zero is neither: it is shown as the file holds it.
+  const crosses = rowById(screenWith((results) => {
+    results.options.find((one) => one.id === "O1").avoided_eur_per_day = range(-30, 200);
+  }), "O1");
+  assert.equal(crosses.avoided_name, "Avoided per day");
+  assert.equal(crosses.avoided.full, "-30 to 200 EUR per day");
+});
+
+test("options of which only some have a rank: the ranked ones stand first with their rank, and the note names only the others", () => {
+  const screen = screenWith((results) => {
+    delete results.options.find((option) => option.id === "O1").rank;
+  });
+  assert.equal(screen.options.ranked, true);
+  assert.deepEqual(screen.options.rows.map((row) => row.id), ["O3", "O2", "O1"], "ranked first, in the engine's order");
+  assert.deepEqual(screen.options.rows.map((row) => (row.rank ? row.rank.text : null)), ["1", "3", null]);
+  assert.match(screen.options.note, /X2 first/);
+  assert.match(screen.options.note, /no rank/);
+  assert.doesNotMatch(screen.options.note, /these options no rank/);
+  // Two options the engine ties at rank 1 both show it.
+  const tied = screenWith((results) => { results.options.forEach((option) => { option.rank = 1; }); });
+  assert.deepEqual(tied.options.rows.map((row) => row.rank.text), ["1", "1", "1"]);
+  assert.equal(tied.options.note, "");
+});

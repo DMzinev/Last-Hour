@@ -166,6 +166,7 @@
     optionStepDays: "days",
     optionDays: "days",
     optionRank: "rank",
+    rankedBy: "ranked_by",
     optionDetour: "detour_cost_eur",
     optionNoRoute: "vehicle_days_with_no_route",
     optionCutOff: "person_days_cut_off",
@@ -474,6 +475,11 @@
     optionsNoneForAnswer: "The options are not computed for this answer.",
     optionsNone: "The options are not computed.",
     optionsNoRank: "The results file gives these options no rank: they stand in the order of the file.",
+    // Some options have a rank and some have none (the engine could not cost them).
+    optionsSomeNoRank: "The results file gives no rank to: ",
+    optionsHeadingOneKey: "Options: fewest vehicle-days with no route first",
+    avoidedPerDay: "Avoided per day",
+    addedPerDay: "Added per day",
     optionsScale: "The first bar of an option is its vehicle-days with no route, drawn against the largest such "
       + "number among the options. The second bar is its detour cost (lost time, then extra kilometres), drawn "
       + "against the largest detour cost among the options. The two bars count different things and are never added. A vehicle-day is one vehicle with no route for one day.",
@@ -742,6 +748,7 @@
   }
 
   // A number that is not money: whole numbers with thousands commas, others as held.
+  // The inputs are shown with it: 0.155 EUR per km must read as the file holds it.
   function formatPlain(number) {
     if (Math.round(number) === number) {
       return formatInteger(number);
@@ -750,6 +757,23 @@
     var pieces = text.split(".");
     var whole = pieces[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     return pieces.length > 1 ? whole + "." + pieces[1] : whole;
+  }
+
+  // A result of the model that is not whole (minutes on a corridor, vehicles a
+  // day of the gravity estimate): one decimal, "28.8 minutes" where the file
+  // holds 28.7632. One decimal is a choice of the page (review of 29 Nov 2026):
+  // four read as a precision that a modelled travel time does not have. A
+  // number that one decimal would turn into nothing is not shown as "0": it
+  // says "under 0.1". Never used for an input: an input reads as the file holds it.
+  function formatOneDecimal(number) {
+    if (Math.round(number) === number) {
+      return formatInteger(number);
+    }
+    var tenths = Math.round(Math.abs(number) * 10);
+    if (tenths === 0) {
+      return number < 0 ? "above -0.1" : "under 0.1";
+    }
+    return (number < 0 ? "-" : "") + formatInteger(Math.floor(tenths / 10)) + "." + (tenths % 10);
   }
 
   function formatShareOfRepeats(number) {
@@ -861,7 +885,7 @@
   // people and days are not marked: the upper limit prices, it does not count.
   function isAtMost(parent, key) {
     return read(parent, F.atMost) === true
-      && [F.lostTime, F.extraKm, F.detourPerDay, F.optionDetour].indexOf(key) !== -1;
+      && [F.lostTime, F.extraKm, F.detourPerDay, F.optionDetour, F.avoided].indexOf(key) !== -1;
   }
 
   function atMostWords(parent, key) {
@@ -1171,20 +1195,28 @@
   // The option rows in the order of the engine's rank. The page ranks
   // nothing: rows without a rank keep the order of the file, and the screen
   // then claims no order.
+  // Where only some options have a rank (the engine gives none to an option
+  // that it could not cost), the ranked ones stand first in the engine's
+  // order and the others follow in the order of the file; "unranked" holds
+  // those others, for the note that names them.
   function inOrder(options) {
-    var ranked = options.length > 0 && options.every(function (option) {
-      return isNumber(read(option, F.optionRank));
-    });
-    if (!ranked) {
-      return { rows: options.slice(), ranked: false };
+    var hasRank = function (option) { return isNumber(read(option, F.optionRank)); };
+    var withRank = options.filter(hasRank);
+    var without = options.filter(function (option) { return !hasRank(option); });
+    if (withRank.length === 0) {
+      return { rows: options.slice(), ranked: false, unranked: without };
     }
-    var withIndex = options.map(function (option, index) { return { option: option, index: index }; });
+    var withIndex = withRank.map(function (option, index) { return { option: option, index: index }; });
     withIndex.sort(function (a, b) {
       var first = read(a.option, F.optionRank);
       var second = read(b.option, F.optionRank);
       return first === second ? a.index - b.index : (first < second ? -1 : 1);
     });
-    return { rows: withIndex.map(function (item) { return item.option; }), ranked: true };
+    return {
+      rows: withIndex.map(function (item) { return item.option; }).concat(without),
+      ranked: true,
+      unranked: without
+    };
   }
 
   // ===========================================================================
@@ -1563,7 +1595,7 @@
       minutes: {
         id: "minutes", name: TEXT.nameMinutes, note: "", label: TEXT.shortMinutes,
         hint: TEXT.nameMinutes + ". The calculation calls main the corridor with the most traffic; every corridor is listed under these numbers.",
-        value: held(totals, F.mainCorridorMinutes, TEXT.unitMinutes, formatPlain, why || TEXT.whyNoMinutes),
+        value: held(totals, F.mainCorridorMinutes, TEXT.unitMinutes, formatOneDecimal, why || TEXT.whyNoMinutes),
         range: null
       }
     };
@@ -1668,6 +1700,23 @@
     });
   }
 
+  // An option whose whole "avoided" range lies below zero avoids nothing: it
+  // adds cost, and the engine's sentence beside it says "adds". The row then
+  // names the figure "Added per day" and shows the same two numbers of the
+  // file without their minus signs, smaller first. Nothing is computed: a
+  // sign is how a number is written. A range that crosses zero stays as held.
+  function addsCost(avoided) {
+    var low = read(avoided, F.low);
+    var high = read(avoided, F.high);
+    return isNumber(low) && isNumber(high) && low < 0 && high <= 0;
+  }
+
+  function addedRange(option, avoided) {
+    var text = formatInteger(-read(avoided, F.high)) + " to " + formatInteger(-read(avoided, F.low));
+    return markedAtMost(figure(atMostWords(option, F.avoided) + text, TEXT.unitPerDay, cover(avoided, option)),
+      option, F.avoided);
+  }
+
   // "about" holds: scale (the largest detour cost), noRouteScale (the largest
   // number of vehicle-days with no route), chosenId, names (of the options, by
   // id), computed, ranked, results.
@@ -1753,8 +1802,9 @@
         text: hasLine ? formatInteger(low) + " to " + formatInteger(high) + " " + TEXT.unitEur : TEXT.notComputed
       },
       sureness: buildSureness(blank, about.names, reason),
+      avoided_name: addsCost(avoided) ? TEXT.addedPerDay : TEXT.avoidedPerDay,
       avoided: isObject(avoided)
-        ? heldRange(blank, F.avoided, TEXT.unitPerDay, formatInteger, reason)
+        ? (addsCost(avoided) ? addedRange(blank, avoided) : heldRange(blank, F.avoided, TEXT.unitPerDay, formatInteger, reason))
         : notComputed(by, reason || "the results file does not say what this option avoids per day"),
       pays_for_itself: sentenceFigure(read(blank, F.paysForItself), by,
         reason || "the results file holds no such sentence for this option")
@@ -1805,9 +1855,18 @@
       note = shown.answered !== null ? TEXT.optionsNoneForAnswer : TEXT.optionsNone;
     } else if (!ordered.ranked) {
       note = TEXT.optionsNoRank;
+    } else if (ordered.unranked.length > 0) {
+      note = TEXT.optionsSomeNoRank + ordered.unranked.map(function (option) {
+        var name = read(option, F.optionName);
+        return "'" + (isText(name) ? name : String(read(option, F.optionId))) + "'";
+      }).join(", ") + ".";
     }
+    // The heading names the keys the engine ranked by: where its first row
+    // says one key only (no detour cost to compare), the second is not claimed.
+    var keys = list(read(source[0], F.rankedBy));
+    var ordering = keys.length === 1 ? TEXT.optionsHeadingOneKey : TEXT.optionsHeading;
     return {
-      heading: (computed && ordered.ranked) ? TEXT.optionsHeading : TEXT.optionsHeadingNoOrder,
+      heading: (computed && ordered.ranked) ? ordering : TEXT.optionsHeadingNoOrder,
       computed: computed,
       ranked: computed && ordered.ranked,
       calculated: true,
@@ -1907,6 +1966,7 @@
         }),
         range_line: { computed: false, from_share: null, to_share: null, left: "0%", width: "0%", text: TEXT.notComputed },
         sureness: [notComputed(null, why)],
+        avoided_name: TEXT.avoidedPerDay,
         avoided: notComputed(null, why),
         pays_for_itself: notComputed(null, why)
       };
@@ -3435,15 +3495,15 @@
         name: name,
         vehicles_name: "Vehicles per day",
         vehicles: isNumber(value)
-          ? figure(atMost + formatPlain(value), TEXT.unitVehiclesPerDay, by)
+          ? figure(atMost + formatOneDecimal(value), TEXT.unitVehiclesPerDay, by)
           : notComputed(by, TEXT.trafficNoValue),
         range_name: "Low to high",
         range: (isNumber(low) && isNumber(high))
-          ? figure(atMost + formatPlain(low) + " to " + formatPlain(high), TEXT.unitVehiclesPerDay, by)
+          ? figure(atMost + formatOneDecimal(low) + " to " + formatOneDecimal(high), TEXT.unitVehiclesPerDay, by)
           : null,
         at_most_name: TEXT.trafficAtMost,
         at_most: (isNumber(limitLow) && isNumber(limitHigh))
-          ? figure(formatPlain(limitLow) + " to " + formatPlain(limitHigh), TEXT.unitVehiclesPerDay, cover(limit, entry))
+          ? figure(formatOneDecimal(limitLow) + " to " + formatOneDecimal(limitHigh), TEXT.unitVehiclesPerDay, cover(limit, entry))
           : null,
         kind_text: kindText,
         provider_text: isText(provider) ? "Provider: " + provider : "",
@@ -3849,7 +3909,8 @@
       // Names in Latin letters, for display (tested on its own).
       latin: latinOf,
       integer: formatInteger,
-      plain: formatPlain
+      plain: formatPlain,
+      oneDecimal: formatOneDecimal
     }
   };
 

@@ -130,7 +130,7 @@
       });
       box.appendChild(sure);
 
-      box.appendChild(dom.line("more-line", "Avoided per day", row.avoided, "full"));
+      box.appendChild(dom.line("more-line", row.avoided_name, row.avoided, "full"));
       box.appendChild(dom.line("more-line", "Pays for itself", row.pays_for_itself, "text"));
     }
     return box;
