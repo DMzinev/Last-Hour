@@ -176,6 +176,11 @@ what the demo needs:
    pressed. A picture only: the engine does not read it and no number uses it. Try it: add `?look=light&land=on`
    before the `#` of the address. On the side branch `build-dimitar-design` only, until you and Dimitar say yes.
    Files touched: `dimitar/web/js/views/headline.js`, `js/views/map.js`, the last block of `css/page.css`.
+18. **Added 29 Nov, 11:35: read `docs/FOR-IVAN.md` first; it replaces a reading of points 1 to 17.** One file with
+   every branch and what to take from it, the fastest way to the final version (two recipes, tried with the
+   tests), the traps of a final build, nine yes or no questions for one message, and what is open in your code
+   and your documents with what to skip until after the pitch. Two bugs of your calculator are already fixed with
+   tests on the branch `finish-plan` (gpenchev, commit `4f32082`): cherry-pick it.
 
 ## Rules that keep us moving
 

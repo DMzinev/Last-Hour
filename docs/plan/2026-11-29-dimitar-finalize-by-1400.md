@@ -47,7 +47,7 @@ Nothing in `ivan/`, `README.md`, `docs/SPEC.md`, `docs/design/`, `contracts/`, t
 
 Clock, if Ivan pushes by 11:45: step 1 now; steps 2 and 3 from his push to about 12:30; step 4 to 12:55; step 5 from 12:30 in parallel (people); step 6 at 13:10; step 7 at 13:30; done by 13:50.
 
-**If Ivan has not pushed by 12:30:** the final version is `build-dimitar` as it stands, brought into `build` with Dimitar's yes: it works, it is tested (97 page tests, 221 data tests), and the deck matches it. His version then goes to a branch of its own for after the pitch. This is the cut that keeps 14:00.
+**No cut by the clock.** An earlier version of this plan said: if Ivan has not pushed by 12:30, `build-dimitar` as it stands is the final version. Dimitar took that rule out at 11:27 ("remove the rule that my branch is taken if Ivan commits nothing by 12:30: Ivan will push it"). The final version is the one that Ivan pushes; steps 2 to 4 start at his push, whenever it comes.
 
 ## Answers given after the approval
 
@@ -84,8 +84,8 @@ Points from 1 (low) to 3 (high).
 | 6 `main` and public | 2 | 2 (a person, GitHub) | 1 | 3 | 8 |
 | 7 Upload | 2 (the form was not seen) | 3 (TAIKAI, the internet) | 1 | 3 | 9 |
 
-- **Total 55 of 84. The steps need 135 of the 195 minutes: 69 %.** No single step is over 50 % of the time left. Step 2 has three unknowns, the most: its smaller version is the cut of 12:30 above.
+- **Total 55 of 84. The steps need 135 of the 195 minutes: 69 %.** No single step is over 50 % of the time left. Step 2 has three unknowns, the most; no smaller version of it is set (see "No cut by the clock").
 - **The three largest risks:**
-  1. *Ivan's version comes late, or his push meets ours.* Early sign: no push by 12:00, or he reports a refused push. Fallback: the cut of 12:30 (present `build` as it stands); for a refused push, he pulls with `--rebase` and keeps his own lines, and step 4 lays the fixes on again.
+  1. *Ivan's version comes late, or his push meets ours.* Early sign: no push by 12:00, or he reports a refused push. Fallback for a late push: none is set, at Dimitar's word (Ivan will push); the later the push, the fewer of the pieces of step 4 are laid on, in their order. For a refused push: he pulls with `--rebase` and keeps his own lines, and step 4 lays the fixes on again.
   2. *His results file changes the figures of the slides.* Early sign: step 3, the first five minutes: the lead number of 24 and 26 Feb on the page. Fallback: the deck is built again by its script in about ten minutes (`handoff/records-2026-11-29/deck/`); if there is no time, the slides are presented with the older figures and the page of the older commit.
   3. *The upload or the public repository fails at the last minute.* Early sign: the form is opened at 13:00, not at 13:50, and the repository's settings are looked at then. Fallback: upload the deck and the summary without the link; the repository follows before the organisers' own deadline.
