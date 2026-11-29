@@ -80,6 +80,11 @@
     dateId: "id",
     dateLabel: "label",
     dateState: "state",          // the id of the state of the date
+    // A what-if date (docs/SPEC.md, requirement P4): its water is computed
+    // from the elevation model for a river rise that the date states, a
+    // premise with its own label and source. A date without it has no block.
+    dateWhatIf: "what_if",
+    whatIfRise: "river_rise_m",
     scenarioMainTown: "main_town",
 
     // block "inputs": an object by the id of the input
@@ -558,6 +563,27 @@
     modelledRangeName: "low to high",
     modelledNote: "An estimate from modelled traffic: never added to the counted figures and not used for the ranking.",
     modelledNone: "the calculation gives no modelled estimate here",
+    // A modelled line whose main figure lies outside its own range (the
+    // engine's main figure comes from the most likely inputs, the range from
+    // the runs; a known limit, docs/backlog.md, line T12): the two are named
+    // for what they are.
+    modelledOutsideName: "Modelled estimate from the gravity model, from the most likely inputs",
+    modelledOutsideRangeName: "in the runs of the calculation",
+    modelledOutsideWhy: "The first number is computed once from the most likely value of each input; "
+      + "the range is that of the many runs with uncertain inputs, so the first number can lie outside it.",
+    // A what-if date: the mark of its button, and the premise in sight under the lead.
+    whatIfMark: "What-if",
+    whatIfBefore: "What-if: the river stands ",
+    whatIfAfter: " above its usual level.",
+    whatIfNotComputed: "What-if: the river rise of this date: not computed.",
+    whatIfNotReal: " Not a forecast, and not a flood that happened.",
+    whatIfRests: "The water of this date is not observed: it is computed from an elevation model for a premise. ",
+    whatIfNoRise: "a river rise above 0 m is not given in a form the page reads",
+    // A road section that a state name lists by its id and that has no name.
+    stepUnnamed: "an unnamed road section",
+    // The hover text of a line that the page wrote with names: the engine's own words.
+    engineWords: "As the calculation names it: ",
+    caseSection: "Road section ",
     // The line under the map while no road is picked: a short key of the map
     // (the legend is folded on a low window) and what a press does.
     mapInfoKey: "Yellow line: a road that is slow, closed or unclear. White line: open.",
@@ -626,7 +652,8 @@
     trafficAtMost: "At most (counted on a neighbouring stretch of the same road; it prices nothing)",
     atMost: "at most",
     atMostWhy: "At most: the traffic of a corridor behind this figure is a count on a neighbouring stretch of the same road, taken as an upper limit",
-    widthsNone: "Importance of the road sections: not computed, so every section is drawn in the same width.",
+    widthsNone: "Importance of the road sections: not computed, so every road that is not open is drawn in the same width.",
+    widthNotComputed: "Importance not computed",
     mapNone: "No map for this scenario.",
     mapPositionOrder: "longitude, latitude"
   };
@@ -673,7 +700,19 @@
     // a section of the results file whose status is empty or not one of the six
     unknown: { text: "Status not computed", pattern: "solid", token: "white", colour: "#FFFFFF" }
   };
-  var WIDTH = { low: 2, medium: 4, high: 6 };
+  // The width of a section that is not open (slow, closed, unclear, confirmed
+  // closed, status not computed), by its importance. A cut road is what the
+  // map is for, so it is the widest line on it: 5 px at low importance still
+  // reads on a projector, and each step up is 2 px, a step the eye sees.
+  // (Review of 29 Nov 2026: the cut roads were drawn at 2 px, under the open ones.)
+  var WIDTH = { low: 5, medium: 7, high: 9 };
+  // An open section of the results (open, confirmed open) in one width, below
+  // every width of a cut section: an open road is context, whatever its importance.
+  var WIDTH_OPEN = 3.5;
+  // The casing under a yellow line: a line of the map's ground colour, this
+  // much wider, so that yellow reads on the coloured road map.
+  var CASING_EXTRA_STATUS = 3;
+  var CASING = { token: "land", colour: "#17231E" };   // css/page.css, --land
   var WIDTH_BASE = 1.5; // a road of the map file that the results file does not mention
   // A road map tells a main road from a street by its width. The class of a
   // road is the map file's (OpenStreetMap's "highway"); the page groups the
@@ -689,12 +728,14 @@
   var WIDTH_GROUP = { major: 3, main: 2.25, local: 1.5, street: 1 };
   // The kind of a place decides the size of its name; a place of an unknown kind is drawn as a village.
   var PLACE_RANK = { city: 1, town: 2, village: 3, hamlet: 4 };
-  // The width of a section whose importance is not computed, and of a section
-  // that a record of a scenario folder names (a folder holds no importance:
-  // that is the engine's). One width for all of them; the legend then shows
-  // no widths, so the width claims nothing.
-  var WIDTH_NOT_COMPUTED = "medium";
-  var WIDTH_OF_RECORD = WIDTH_NOT_COMPUTED;
+  // The width of a section that is not open and whose importance is not
+  // computed: a width of its own, never the width of an importance, so that
+  // it claims none. It is the thinnest of the cut widths (an unknown
+  // importance is not drawn louder than a known low one) and the legend of
+  // widths names it where other sections carry an importance.
+  var WIDTH_NOT_COMPUTED = 4;
+  // A record of a scenario folder holds no importance (that is the engine's).
+  var WIDTH_OF_RECORD = null;
   // The margin around the affected part of the map, as a share of its own
   // width and height on each side. Display work: it changes no result.
   var FIT_MARGIN = 0.08;
@@ -953,7 +994,7 @@
     var low = read(value, F.low);
     var high = read(value, F.high);
     var why = reason || TEXT.modelledNone;
-    return {
+    var made = {
       show: true,
       name: TEXT.modelledName,
       value: main === null ? notComputed(by, why) : figure(formatInteger(main), unit, by),
@@ -963,6 +1004,18 @@
         : notComputed(by, why),
       note: TEXT.modelledNote
     };
+    // The main figure outside its own range: both numbers stay as the file
+    // holds them; only their names say what each is, and the hover says why
+    // they can differ. Comparing two numbers of the file to choose words is
+    // display work. A figure inside its range leaves the line as it was.
+    if (main !== null && isNumber(low) && isNumber(high) && (main < low || main > high)) {
+      made.name = TEXT.modelledOutsideName;
+      made.range_name = TEXT.modelledOutsideRangeName;
+      [made.value, made.range].forEach(function (one) {
+        one.title += (/\.$/.test(one.title) ? " " : ". ") + TEXT.modelledOutsideWhy;
+      });
+    }
+    return made;
   }
 
   function sentenceFigure(sentence, holder, reason) {
@@ -1133,9 +1186,15 @@
         var id = read(entry, F.dateId);
         var label = read(entry, F.dateLabel);
         var state = read(entry, F.dateState);
-        return { id: id, label: isText(label) ? label : String(id), state: state === undefined ? null : state };
+        return {
+          id: id, label: isText(label) ? label : String(id), state: state === undefined ? null : state,
+          // A date that holds the block is a what-if date, also when the
+          // block cannot be read: its premise then reads "not computed".
+          hasWhatIf: hasOwn(entry, F.dateWhatIf),
+          whatIf: read(entry, F.dateWhatIf)
+        };
       }
-      return { id: entry, label: String(entry), state: null };
+      return { id: entry, label: String(entry), state: null, hasWhatIf: false, whatIf: undefined };
     });
     return dates;
   }
@@ -1418,7 +1477,7 @@
       name: TEXT.datesName,
       items: dates.map(function (date) {
         var lines = twoLines(date.label);
-        return {
+        var item = {
           id: date.id,
           label: date.label,
           main: lines.main,
@@ -1426,8 +1485,31 @@
           chosen: date.id === chosenId,
           action: dateAction(date.id, chosenId)
         };
+        // Only a what-if date gains these, so that every other date is as before.
+        if (date.hasWhatIf) {
+          item.what_if = true;
+          item.mark = TEXT.whatIfMark;
+        }
+        return item;
       })
     };
+  }
+
+  // The premise of a what-if date, in sight under the lead: one sentence
+  // around the file's own river rise, and the rise as a figure with the
+  // premise's label and source. A block without a rise above 0 m that the page
+  // reads gives "not computed", never a default rise. Null for any other date.
+  function buildWhatIf(date) {
+    if (date === null || !date.hasWhatIf) {
+      return null;
+    }
+    var block = isObject(date.whatIf) ? date.whatIf : null;
+    var rise = read(block, F.whatIfRise);
+    if (!isNumber(rise) || rise <= 0) {
+      return { text: TEXT.whatIfNotComputed + TEXT.whatIfNotReal, value: notComputed(block, TEXT.whatIfNoRise) };
+    }
+    var value = figure(formatPlain(rise), "m", block);
+    return { text: TEXT.whatIfBefore + value.full + TEXT.whatIfAfter + TEXT.whatIfNotReal, value: value };
   }
 
   // The detour cost per day of every date of the scenario, side by side: one
@@ -1470,12 +1552,81 @@
     };
   }
 
+  // The statuses as the engine writes them in the name of a state
+  // ("closed", "confirmed open").
+  var STATUS_WORDS = V.statuses.map(function (status) { return status.replace(/_/g, " "); });
+
+  // A state name in the words of the screen. The engine names a state that
+  // has no name of its own by listing its sections by id ("X1 closed, X2
+  // confirmed open"), or, for an answer to "check first" whose listing is too
+  // long, "the unnamed section <id>: confirmed closed". Where EVERY piece of
+  // such a name is the id of a section of the date followed by a status, the
+  // id gives way to the name the page has for that section (in Latin letters,
+  // as the rows of "check first" write it), or "an unnamed road section"
+  // where it has none: no name is guessed. Pieces that read the same are said
+  // once, with their count of sections. Any other name comes back as written.
+  // Until the engine names sections by their roads (said for later), this is
+  // display work on the engine's own words. "names": the names of the sections
+  // of the date, by id. Gives { text, changed }.
+  function namedState(name, names) {
+    if (!isText(name)) {
+      return { text: "", changed: false };
+    }
+    var single = /^the unnamed section (\S+): (.+)$/.exec(name);
+    var pieces = single !== null ? [{ id: single[1], status: single[2], join: ": " }]
+      : name.split(", ").map(function (piece) {
+        var at = piece.indexOf(" ");
+        return { id: at > 0 ? piece.slice(0, at) : piece, status: at > 0 ? piece.slice(at + 1) : "", join: " " };
+      });
+    // A section whose row of the date carries no name field at all is not
+    // known by name: the name is then left as written. A name field that is
+    // null or empty says the road has no name.
+    var listing = pieces.every(function (piece) {
+      return hasOwn(names, piece.id) && names[piece.id] !== undefined && STATUS_WORDS.indexOf(piece.status) !== -1;
+    });
+    if (!listing) {
+      return { text: name, changed: false };
+    }
+    var said = [];
+    var times = {};
+    pieces.forEach(function (piece) {
+      var named = names[piece.id];
+      var words = (isText(named) ? latinOf(named) : TEXT.stepUnnamed) + piece.join + piece.status;
+      if (!hasOwn(times, words)) {
+        said.push(words);
+        times[words] = 0;
+      }
+      times[words] += 1;
+    });
+    return {
+      text: said.map(function (words) {
+        return times[words] > 1 ? words + " (" + formatPlain(times[words]) + " sections)" : words;
+      }).join(", "),
+      changed: true
+    };
+  }
+
+  // True when the state on show is the engine's state of the answer alone:
+  // its name is "<name of the section, or 'the unnamed section <id>'>:
+  // confirmed open|closed" (ivan/engine/run.py, the answer states of "check
+  // first"). The line of the case says that answer, so it is not said twice.
+  function isAnswerOnly(shown, names) {
+    if (shown.answered === null || !isText(shown.name)) {
+      return false;
+    }
+    var section = read(shown.answered, F.checkSection);
+    var named = names[section];
+    var answerWords = shown.answer === "open" ? "confirmed open" : "confirmed closed";
+    return shown.name === (isText(named) ? named : "the unnamed section " + String(section)) + ": " + answerWords;
+  }
+
   // The lead number (requirement C6): the people cut off lead when there are
   // any; otherwise the detour cost per day leads. Choosing which number
   // stands first is not arithmetic: both numbers are the engine's.
   // "why" is given only for a scenario whose calculation has not run: the
-  // reason that every figure of the lead then carries.
-  function buildLead(shown, dateLabel, why) {
+  // reason that every figure of the lead then carries. "names": the names of
+  // the sections of the date, by id (for the name of the state).
+  function buildLead(shown, dateLabel, why, names) {
     var totals = shown.totals;
     var people = read(totals, F.peopleCutOff);
     var peopleLead = isNumber(people) && people > 0;
@@ -1489,8 +1640,9 @@
     if (dateLabel) { pieces.push(dateLabel + "."); }
     if (!isText(stateName)) {
       pieces.push(capital(TEXT.notComputed) + ".");
-    } else if (stateName !== dateLabel && stateName.length <= STATE_NAME_LONGEST) {
-      pieces.push(stateName + ".");
+    } else if (stateName !== dateLabel && stateName.length <= STATE_NAME_LONGEST && !isAnswerOnly(shown, names)) {
+      // Under an answer the name of a state lists its sections: with their names.
+      pieces.push(capital(namedState(stateName, names).text) + ".");
     }
     var rangeText = "";
     if (range !== null) {
@@ -1527,8 +1679,15 @@
   // "notPlaced": the closures that the date of the file lists as reported but
   // not placed on the road network ("closed_but_not_placed"), named as the
   // file names them: the figures then leave them out and are a lower bound.
-  function buildRestsOn(shown, checks, notPlaced) {
+  // "date": the date on show; a what-if date puts its premise first, with the
+  // premise's own label and source, as the file writes them.
+  function buildRestsOn(shown, checks, notPlaced, date) {
     var notes = [];
+    if (date && date.hasWhatIf) {
+      var premise = isObject(date.whatIf) ? date.whatIf : null;
+      notes.push(TEXT.whatIfRests + (labelOf(premise) || "Label not given") + ": "
+        + (sourceOf(premise) || "source not given") + ".");
+    }
     if (read(shown.totals, F.atMost) === true) {
       notes.push(TEXT.restsAtMost);
     }
@@ -1660,31 +1819,41 @@
     return order.map(function (id) { return items[id]; });
   }
 
-  // "names" are the names of the sections of the date, by id. "testData" is
-  // true when the results file is test data: the sentence then does not call
-  // its numbers a result of the calculation.
+  // "names" are the names of the sections of the date, by id, as the file
+  // gives them. "testData" is true when the results file is test data: the
+  // sentence then does not call its numbers a result of the calculation.
+  // "title" is the hover text of the line: the id of the answered section,
+  // or the engine's own name of a state that the line wrote with names.
   function buildCaseLine(shown, names, testData) {
-    // The name of the state on show; a name that is a listing of every
-    // section (see STATE_NAME_LONGEST) is left out.
-    var about = capital(TEXT.notComputed) + ".";
-    if (isText(shown.name)) {
-      about = shown.name.length <= STATE_NAME_LONGEST ? shown.name + "." : "";
-    }
     if (shown.answered === null) {
+      // The name of the state on show; a name that is a listing of every
+      // section (see STATE_NAME_LONGEST) is left out.
+      var about = capital(TEXT.notComputed) + ".";
+      var named = namedState(shown.name, names);
+      if (isText(shown.name)) {
+        about = shown.name.length <= STATE_NAME_LONGEST ? capital(named.text) + "." : "";
+      }
       var unclear = shown.sections.some(function (entry) {
         return read(entry, F.sectionStatus) === V.statusUnclear;
       });
       return {
         answered: false,
-        text: ("On show: " + about + (unclear ? TEXT.unclearCounted : "")).replace(/ {2,}/g, " ")
+        text: ("On show: " + about + (unclear ? TEXT.unclearCounted : "")).replace(/ {2,}/g, " "),
+        title: named.changed ? TEXT.engineWords + shown.name : ""
       };
     }
+    // Under an answer the line says the answer once, with the words of the
+    // heading of its row ("Unnamed road" where the section has no name); the
+    // state of the answer is named by the date sentence above it. The id of
+    // the section stays in the hover text.
     var section = read(shown.answered, F.checkSection);
+    var road = isText(names[section]) ? latinOf(names[section]) : TEXT.checkUnnamed;
     return {
       answered: true,
-      text: ("On show: your answer, '" + (isText(names[section]) ? names[section] : String(section))
-        + "' " + (shown.answer === "open" ? "confirmed open" : "confirmed closed") + ". " + about
-        + (testData ? TEXT.caseAnsweredTestData : TEXT.caseAnswered)).replace(/ {2,}/g, " ")
+      text: "On show: your answer, '" + road + "' "
+        + (shown.answer === "open" ? "confirmed open" : "confirmed closed") + "."
+        + (testData ? TEXT.caseAnsweredTestData : TEXT.caseAnswered),
+      title: TEXT.caseSection + String(section) + "."
     };
   }
 
@@ -1734,19 +1903,23 @@
   }
 
   // The steps of an option of a results file: the name of the step, its days,
-  // and the name of the state of that step (found by its id).
-  function stepsOfOption(option, results) {
+  // and the name of the state of that step (found by its id). A state name
+  // that lists sections by id is written with the names of the sections of
+  // the date ("names", by id); the engine's own words are the hover text.
+  function stepsOfOption(option, results, names) {
     return list(read(option, F.optionSteps)).filter(isObject).map(function (step) {
       var days = read(step, F.optionStepDays);
       var by = cover(step, option);
       var stateName = read(stateById(results, read(step, F.optionStepState)), F.stateName);
+      var named = namedState(stateName, names || {});
       return {
         name: textOf(read(step, F.optionStepName)),
         days_name: TEXT.stepLasts,
         days: isNumber(days)
           ? figure(formatPlain(days), unitOfDays(days), by)
           : notComputed(by, "the calculation gives no number of days for this step"),
-        sets_text: isText(stateName) ? TEXT.stepState + stateName + "." : "",
+        sets_text: isText(stateName) ? TEXT.stepState + named.text + "." : "",
+        sets_title: named.changed ? TEXT.engineWords + stateName : "",
           // A long list of roads is folded behind this line; a short one is shown.
           sets_heading: TEXT.planRoads,
           sets_folded: isText(stateName) && stateName.length > STATE_NAME_LONGEST,
@@ -1792,7 +1965,7 @@
     var noRouteShare = shareOf(central(noRoute), about.noRouteScale);
     var rank = read(blank, F.optionRank);
     var avoided = read(blank, F.avoided);
-    var plan = stepsOfOption(option, about.results);
+    var plan = stepsOfOption(option, about.results, about.sectionNames);
     return {
       id: id,
       name: isText(name) ? name : String(id),
@@ -1890,11 +2063,17 @@
       names[read(option, F.optionId)] = read(option, F.optionName);
     });
     var ids = source.map(function (option) { return read(option, F.optionId); });
+    // The names of the sections of the date, by id: a step names its roads by them.
+    var sectionNames = {};
+    shown.baseSections.forEach(function (entry) {
+      sectionNames[read(entry, F.sectionId)] = read(entry, F.sectionName);
+    });
     var about = {
       computed: computed,
       ranked: ordered.ranked,
       results: results,
       names: names,
+      sectionNames: sectionNames,
       chosenId: ids.indexOf(chosenOptionId) !== -1 ? chosenOptionId : (ids.length > 0 ? ids[0] : null),
       // The largest detour cost among the rows (its high end, where the file
       // holds one) and the largest number of vehicle-days with no route.
@@ -2675,15 +2854,46 @@
       return Math.max(4, weight * 1.5) + " " + Math.max(4, weight * 1.5);
     }
     if (pattern === "dots") {
-      return "1 " + (weight * 2 + 2);
+      // Round dots so close that the gap between two (0.6 of the width plus
+      // 1 px) is smaller than a dot: "unclear" reads as a beaded line, not as
+      // a row of specks, and its round ends keep it apart from "closed".
+      return "1 " + Math.round((weight * 1.6 + 1) * 10) / 10;
     }
     return null;
+  }
+
+  // The width of a line: a plain road of the map file is thin; an open
+  // section of the results is drawn in one width below every cut one; a cut
+  // section by its importance, or in the width of its own where none is given.
+  function widthOf(status, importance, inResults) {
+    if (!inResults) {
+      return WIDTH_BASE;
+    }
+    if (status === "open" || status === "confirmed_open") {
+      return WIDTH_OPEN;
+    }
+    return hasOwn(WIDTH, importance) ? WIDTH[importance] : WIDTH_NOT_COMPUTED;
+  }
+
+  function widthClass(status, importance) {
+    if (status === "open" || status === "confirmed_open") {
+      return "open";
+    }
+    return hasOwn(WIDTH, importance) ? importance : "not-computed";
   }
 
   function styleOf(status, importance, inResults) {
     var known = Object.prototype.hasOwnProperty.call(LINE, status) ? status : "unknown";
     var look = LINE[known];
-    var weight = inResults ? (WIDTH[importance] || WIDTH[WIDTH_NOT_COMPUTED]) : WIDTH_BASE;
+    var weight = widthOf(known, importance, inResults);
+    // A yellow line gets a casing of the ground colour; a white line and a
+    // plain road need none (a plain road's casing is the view's, by its group).
+    var casing = inResults && look.token === "sign-yellow" ? {
+      weight: weight + CASING_EXTRA_STATUS,
+      colour_token: CASING.token,
+      colour: CASING.colour,
+      css_class: "road road-casing-status"
+    } : null;
     return {
       status: known,
       pattern: look.pattern,
@@ -2692,8 +2902,9 @@
       colour_token: look.token,
       colour: look.colour,
       weight: weight,
+      casing: casing,
       css_class: "road road-" + known.replace(/_/g, "-")
-        + (inResults ? " road-w-" + (WIDTH[importance] ? importance : WIDTH_NOT_COMPUTED) : " road-base")
+        + (inResults ? " road-w-" + widthClass(known, importance) : " road-base")
     };
   }
 
@@ -2973,6 +3184,11 @@
     });
     var answeredIds = shown.answered !== null ? [read(shown.answered, F.checkSection)] : [];
     var importanceGiven = false;
+    // The widths drawn on the cut sections (by "road-w-" class), and per
+    // status the importance of its thinnest drawn line: the legend shows
+    // exactly these, so that it claims no width the map does not draw.
+    var widthsUsed = {};
+    var sampleOf = {};
     var lines = read(map, F.mapSections);
     lines = isObject(lines) ? lines : {};
     // The group of each road, by id, where the map file gives the classes.
@@ -3018,7 +3234,16 @@
         importanceGiven = true;
       }
       var marked = entry !== null || record !== null;
-      var style = styleOf(status, record !== null ? WIDTH_OF_RECORD : importance, marked);
+      var widthImportance = record !== null ? WIDTH_OF_RECORD : importance;
+      var style = styleOf(status, widthImportance, marked);
+      if (marked) {
+        if (style.status !== "open" && style.status !== "confirmed_open") {
+          widthsUsed[widthClass(style.status, widthImportance)] = true;
+        }
+        if (!hasOwn(sampleOf, style.status) || style.weight < sampleOf[style.status].weight) {
+          sampleOf[style.status] = { importance: widthImportance, weight: style.weight };
+        }
+      }
       // The group of the road, where the map file gives its class. A plain
       // road is drawn in the width of its group; a road with a status keeps
       // the width of its status.
@@ -3272,7 +3497,9 @@
     var legend;
     if (about.calculated) {
       legend = V.statuses.concat(["unknown"]).filter(function (status) { return present[status] === true; }).map(function (status) {
-        return { status: status, text: LINE[status].text, style: styleOf(status, "medium", true) };
+        // The sample in the width of the thinnest line of that status on the map.
+        var sample = hasOwn(sampleOf, status) ? sampleOf[status].importance : null;
+        return { status: status, text: LINE[status].text, style: styleOf(status, sample, true) };
       });
     } else {
       // No results file: a plain road has no status, and a status on the map
@@ -3367,12 +3594,17 @@
       places: places,
       legend: legend,
       legend_heading: TEXT.legendHeading,
-      // The width of a line shows the importance of a section. Only a results
-      // file can hold it; where it holds none, there is no legend of widths
-      // and one sentence says why.
-      widths: importanceGiven ? V.importances.map(function (importance) {
+      // The width of a cut line shows the importance of its section. Only a
+      // results file can hold it; where it holds none, there is no legend of
+      // widths and one sentence says why. The legend lists the widths drawn
+      // on the cut sections, and the width of "not computed" by name.
+      widths: importanceGiven ? V.importances.filter(function (importance) {
+        return widthsUsed[importance] === true;
+      }).map(function (importance) {
         return { importance: importance, text: capital(importance) + " importance", weight: WIDTH[importance] };
-      }) : [],
+      }).concat(widthsUsed["not-computed"] === true
+        ? [{ importance: null, text: TEXT.widthNotComputed, weight: WIDTH_NOT_COMPUTED }]
+        : []) : [],
       widths_text: (about.calculated && entries.length > 0 && !importanceGiven) ? TEXT.widthsNone : "",
       not_drawn_text: notDrawn
     };
@@ -3703,8 +3935,14 @@
     var spokenNames = {};
     Object.keys(sectionNames).forEach(function (id) { spokenNames[id] = withLatin(sectionNames[id]); });
 
-    var lead = buildLead(shown, dateLabel, why);
-    var caseLine = buildCaseLine(shown, spokenNames, testData);
+    var lead = buildLead(shown, dateLabel, why, sectionNames);
+    // A what-if date: its premise in sight under the lead (only such a date
+    // gains the field, so that every other date is as before).
+    var whatIf = buildWhatIf(date);
+    if (whatIf !== null) {
+      lead.what_if = whatIf;
+    }
+    var caseLine = buildCaseLine(shown, sectionNames, testData);
     var table = buildTable(shown, options, why);
     var checkFirst = buildCheckFirst(shown, answer, results, {
       names: sectionNames, optionNames: optionNames, dateId: dateId, testData: testData
@@ -3725,7 +3963,7 @@
       total: checkRows.length,
       changing: checkRows.filter(function (item) { return item.changes; }).length,
       all_same: checkRows.every(function (item) { return item.same_result; })
-    }, read(read(dateEntriesOf(results), dateId), F.dateClosedNotPlaced));
+    }, read(read(dateEntriesOf(results), dateId), F.dateClosedNotPlaced), date);
     var corridors = folderOnly
       ? { show: false, heading: TEXT.corridorsHeading, note: "", rows: [] }
       : buildCorridors(shown, corridorNames, why);

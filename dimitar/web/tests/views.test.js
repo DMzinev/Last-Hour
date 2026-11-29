@@ -586,12 +586,14 @@ test("the modelled estimate is drawn as its own line under the lead and in the o
   assert.deepEqual(page.errors, []);
   noRubbish(page, "with the modelled blocks");
   const texts = page.texts();
-  assert.ok(texts["view-lead"].includes("Modelled estimate from the gravity model: 131 EUR per day; low to high: 65 to 111 EUR per day"));
+  // 131 lies outside 65 to 111: the two are named for what they are (29 Nov).
+  assert.ok(texts["view-lead"].includes("Modelled estimate from the gravity model, from the most likely inputs: 131 EUR per day; in the runs of the calculation: 65 to 111 EUR per day"));
   assert.ok(texts["view-lead"].includes("so the figures are a lower bound: west-road."));
   // The chosen (open) option shows its modelled line; every row shows its note, open or not.
-  assert.ok(texts["view-options"].includes("Modelled estimate from the gravity model: 131 EUR; low to high: 65 to 111 EUR"));
+  assert.ok(texts["view-options"].includes("Modelled estimate from the gravity model, from the most likely inputs: 131 EUR; in the runs of the calculation: 65 to 111 EUR"));
   assert.ok(texts["view-options"].includes("Starts from the state of a test day."));
   // The hover text of the modelled number gives its label and its source.
   const hovers = page.mounts["view-lead"].all().filter((node) => node.textContent === "131 EUR per day").map((node) => node.title);
-  assert.deepEqual(hovers, ["Modelled. Source: a test"]);
+  assert.deepEqual(hovers.map((title) => title.split(" The first number")[0]), ["Modelled. Source: a test."]);
+  assert.match(hovers[0], /most likely value of each input/);
 });

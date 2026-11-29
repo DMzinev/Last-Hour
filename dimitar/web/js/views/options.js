@@ -99,6 +99,10 @@
       entry.appendChild(dom.line("plan-line", step.days_name, step.days, "full"));
       if (step.sets_text) {
         var sets = dom.el("p", "plan-line plan-sets", step.sets_text);
+        // The engine's own words (which name the sections by id): hover only.
+        if (step.sets_title) {
+          sets.title = step.sets_title;
+        }
         // A long list of roads sits behind one line; a short one is in sight.
         entry.appendChild(step.sets_folded ? dom.folded("plan-roads", step.sets_heading, sets) : sets);
       }

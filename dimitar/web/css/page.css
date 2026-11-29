@@ -754,6 +754,14 @@ a:focus-visible,
   stroke-opacity: 0.75;
 }
 
+/* The casing under a yellow line: the map's ground colour, a little wider,
+   so that yellow reads over the coloured road map. On paper --land is white:
+   the casing parts the ink line from the roads under it. */
+.road-casing-status {
+  stroke: var(--land);
+  stroke-opacity: 1;
+}
+
 /* ---- Surfaces (29 Nov 2026, at Dimitar's word: "modern as a user interface") ----
    Softer corners, a map that lifts off the page, controls that float over the
    map on a blurred ground, and every control answering the pointer at once.

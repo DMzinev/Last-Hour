@@ -165,6 +165,10 @@
       if (item.sub) {
         button.appendChild(dom.el("span", "date-sub", item.sub));
       }
+      // A what-if date says so on its own button, not only in the lead.
+      if (item.what_if) {
+        button.appendChild(dom.el("span", "date-sub date-what-if", item.mark));
+      }
       if (item.chosen) {
         button.classList.add("is-current");
       }
@@ -267,6 +271,14 @@
     }
     mount.appendChild(number);
 
+    // A what-if date: its premise in sight right under the number, with the
+    // rise's label and source as hover text.
+    if (lead.what_if) {
+      var premise = dom.el("p", "notice what-if-line", lead.what_if.text);
+      premise.title = lead.what_if.value.title;
+      mount.appendChild(premise);
+    }
+
     // No results file yet: one clear line, the words of the date, and no
     // number of any kind.
     if (!lead.calculated) {
@@ -289,6 +301,10 @@
     // the line closes the block.
     function drawCaseLine() {
       var caseLine = dom.el("p", "case-line", screen.case_line.text);
+      // The id of the answered section, or the engine's own words: hover only.
+      if (screen.case_line.title) {
+        caseLine.title = screen.case_line.title;
+      }
       if (screen.case_line.answered) {
         caseLine.classList.add("case-answered");
       }

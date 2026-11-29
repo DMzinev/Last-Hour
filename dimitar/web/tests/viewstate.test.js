@@ -577,9 +577,10 @@ test("the steps of an option carry their days and the name of their state, found
   assert.equal(first.expanded, true, "the chosen option is open");
   assert.deepEqual(first.steps, ["Build a temporary bypass at X1", "Repair X2", "Repair X1"]);
   assert.deepEqual(first.plan.map((step) => [step.name, step.days.full, step.sets_text]), [
-    ["Build a temporary bypass at X1", "1 day", "Roads in this step: X1 closed, X2 closed."],
-    ["Repair X2", "3 days", "Roads in this step: X1 slow, X2 closed."],
-    ["Repair X1", "6 days", "Roads in this step: X1 slow."]
+    // The engine lists the sections by id; the page writes the names of the date (task 2c, 29 Nov).
+    ["Build a temporary bypass at X1", "1 day", "Roads in this step: Road A - B (crossing X1) closed, Road A - C (crossing X2) closed."],
+    ["Repair X2", "3 days", "Roads in this step: Road A - B (crossing X1) slow, Road A - C (crossing X2) closed."],
+    ["Repair X1", "6 days", "Roads in this step: Road A - B (crossing X1) slow."]
   ]);
   assert.equal(first.plan[0].days.label, "Assumed");
   assert.equal(rowById(screen, "O1").expanded, false);
@@ -1018,7 +1019,7 @@ test("with an importance in the file the widths differ and the legend names them
   assert.equal(byId.X1.importance, "high");
   assert.equal(byId.X2.importance, "medium");
   assert.ok(byId.X1.style.weight > byId.X2.style.weight, "a high section is drawn wider than a medium one");
-  assert.deepEqual(screen.map.widths.map((width) => width.importance), ["low", "medium", "high"]);
+  assert.deepEqual(screen.map.widths.map((width) => width.importance), ["medium", "high"], "the legend lists the widths in use (map-lines, 29 Nov)");
   assert.equal(screen.map.widths_text, "");
   assert.match(byId.X1.hover, /Importance: high\./);
 });
@@ -1083,7 +1084,7 @@ test("the line style of a section comes from its status; its width from its impo
   assert.equal(x1("confirmed_open").style.pattern, "solid");
   assert.equal(x1("closed").importance, "high");
   assert.ok(x1("closed").style.weight > styles.closed.sections.find((section) => section.id === "X2").style.weight);
-  assert.equal(styles.closed.widths.length, 3);
+  assert.equal(styles.closed.widths.length, 2, "low and high: the widths in use (map-lines, 29 Nov)");
   assert.equal(styles.closed.widths_text, "");
   assert.match(x1("closed").hover, /Depth class: deep\..*Importance: high\./);
 });
@@ -2212,8 +2213,10 @@ test("a state that the engine names by listing every section: the listing is wri
   assert.doesNotMatch(long.case_line.text, / {2}/, "no double space where the name was left out");
   // A short name of a state is still written, as before.
   const short = screenWith(null, answer);
-  assert.ok(short.case_line.text.includes("confirmed open. " + shortName + ". This is a result prepared"));
-  assert.ok(short.lead.sentence.includes(shortName + "."));
+  // Since 29 Nov the line of the case says the answer once; the date sentence above it names the state.
+  assert.ok(short.case_line.text.includes("confirmed open. This is a result prepared"));
+  // The short name lists X1 and X2 by id; the lead writes them by their names (29 Nov).
+  assert.ok(short.lead.sentence.includes(shortName.replace("X1", "Road A - B (crossing X1)").replace("X2", "Road A - C (crossing X2)") + "."));
 });
 
 test("traffic of a results file: an upper limit reads \"at most\", the ends are named by their places, and only a count is \"counted\"", () => {
@@ -3061,7 +3064,8 @@ test("the modelled estimate of the gravity model is its own line under the lead 
   assert.deepEqual(screen.table, base.table);
   assert.deepEqual(screen.options.rows.map((row) => [row.id, row.total.text]), base.options.rows.map((row) => [row.id, row.total.text]));
   const row = screen.options.rows[0].modelled;
-  assert.equal(row.name, "Modelled estimate from the gravity model");
+  // 131 lies outside 65 to 111: the line names the two for what they are (29 Nov).
+  assert.equal(row.name, "Modelled estimate from the gravity model, from the most likely inputs");
   assert.equal(row.value.full, "131 EUR");
   assert.equal(row.range.full, "65 to 111 EUR");
   assert.equal(row.value.label, "Modelled");

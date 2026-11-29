@@ -51,7 +51,9 @@
     "<line class=\"hatch-line hatch-light\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"9\"></line></pattern>",
     "</defs></svg>"
   ].join("");
-  var LINE_SAMPLE_MARKUP = "<svg class=\"sample\" viewBox=\"0 0 40 12\" width=\"40\" height=\"12\" aria-hidden=\"true\" focusable=\"false\"><line x1=\"3\" y1=\"6\" x2=\"37\" y2=\"6\"></line></svg>";
+  // 48 px long, so that one long dash of "slow" and its gap fit; 14 px high,
+  // so that the widest line (9 px) with its casing (12 px) fits.
+  var LINE_SAMPLE_MARKUP = "<svg class=\"sample\" viewBox=\"0 0 48 14\" width=\"48\" height=\"14\" aria-hidden=\"true\" focusable=\"false\"><line x1=\"4\" y1=\"7\" x2=\"44\" y2=\"7\"></line></svg>";
   var WATER_SAMPLE_MARKUP = "<svg class=\"sample\" viewBox=\"0 0 24 14\" width=\"24\" height=\"14\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"0\" y=\"0\" width=\"24\" height=\"14\" rx=\"2\"></rect></svg>";
   var RING_SAMPLE_MARKUP = "<svg class=\"sample\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\" focusable=\"false\"><circle class=\"record-mark record-mark-sample\" cx=\"12\" cy=\"12\" r=\"9\"></circle></svg>";
 
@@ -608,6 +610,23 @@
       k.L.polyline(plain[key].lines, lineOptions(k, style, "roads")).addTo(k.group);
     });
 
+    // The casings of the yellow lines first, all of them, so that no casing
+    // covers the yellow of a road it meets. A casing is solid: in the gaps of
+    // a dashed or dotted line it shows the ground, so the line still reads.
+    named.forEach(function (section) {
+      var casing = section.style.casing;
+      if (!casing) {
+        return;
+      }
+      var under = lineOptions(k, section.style, "sections");
+      under.color = casing.colour;
+      under.weight = casing.weight;
+      under.dashArray = null;
+      under.lineCap = "round";
+      under.className = casing.css_class + (section.dimmed ? " is-dimmed" : "");
+      k.L.polyline(swap(section.line), under).addTo(k.group);
+    });
+
     // The line as prepared, and a wide unseen line over it that carries the hover text.
     named.forEach(function (section) {
       var line = swap(section.line);
@@ -769,6 +788,15 @@
     var holder = dom.el("span", "sample-holder");
     holder.innerHTML = LINE_SAMPLE_MARKUP;
     var line = holder.querySelector("line");
+    // The casing of a yellow line, as on the map: a copy of the line under it.
+    if (style.casing) {
+      var under = line.cloneNode(false);
+      under.setAttribute("class", style.casing.css_class);
+      under.setAttribute("stroke", style.casing.colour);
+      under.setAttribute("stroke-width", style.casing.weight);
+      under.setAttribute("stroke-linecap", "round");
+      line.parentNode.insertBefore(under, line);
+    }
     line.setAttribute("class", style.css_class);
     line.setAttribute("stroke", style.colour);
     line.setAttribute("stroke-width", style.weight);
