@@ -12,7 +12,7 @@ A flood closes roads. People and goods then drive longer routes, and that costs 
 
 ## 2. What we built
 
-**Last Hour** is a proof of concept, built during the hackathon. It takes a satellite flood map, finds the road sections it closes, and shows on one page:
+**Last Hour** is a decision-support tool for floods. It estimates one part of the indirect cost of cut roads: the cost of the detour, which is what every lost hour and every extra kilometre costs, per day; and it counts the people cut off. It is a proof of concept, built during the hackathon. It takes a satellite flood map, finds the road sections it closes, and shows on one page:
 
 - **the detour cost per day**, as a range in euros, split into lost time and extra kilometres (the detour cost is one part of the indirect loss, and the page says so);
 - **the people cut off**, and the places that keep a longer route;
@@ -39,6 +39,8 @@ Our check of the flood data: for 19 Feb we measure 1.59, 0.52 and 4.86 km of flo
 
 ## 4. What is new, and for whom
 
+**The innovation in two sentences.** A flood map shows where the water is; Last Hour turns it into what the cut roads cost per day, also in the places that stay dry. And it puts first the doubtful roads whose answer on the ground changes that cost, so that the first field check is sent where it matters.
+
 - The cost that a flood map leaves out: what cut roads cost per day where it stays dry.
 - "Check first": which unclear road changes the number when someone looks at it, so that a field check is sent where it matters.
 - No hidden model: every euro is vehicles × people per car × extra hours × value of time, plus vehicles × extra kilometres × cost per kilometre, and can be recomputed with a calculator.
@@ -53,7 +55,11 @@ Our check of the flood data: for 19 Feb we measure 1.59, 0.52 and 4.86 km of flo
 ## 6. The short fields of the form
 
 - **Challenge:** Challenge 2, space-enabled crisis response and civil resilience. Location: Gabrovo, Bulgaria.
-- **Team and roles** (as Dimitar gave them in chat on 29 Nov; the Latin spelling is the assistant's): Dimitar Mizinev: the data work, the scenario folders, the page. Ivan Bardukov: the calculation (the engine), the look, the business calculator. Simeon Andreev: the business model. Natalia Stefanova: economist, with experience in disasters. Team coordinator: Dimitar Mizinev (his word in chat, 29 Nov). University: UNWE.
+- **Team and roles** (the roles and the expertise as Nataliya Stefanova wrote them in her mail of 29 Nov, with the part each one built added; her mail says "floods and fireworks": the second word is left out until she says what was meant). University: UNWE. Team coordinator: Dimitar Mizinev (his word in chat, 29 Nov).
+  - **Nataliya Stefanova, socioeconomic analysis and business development.** She connects the socioeconomic analysis with what institutions need and with practical adoption; experience in municipal administration, economic analysis and cross-border project management in the field of crises, especially floods.
+  - **Dimitar Mizinev, application development.** The data, the scenarios and the page; experience in software development.
+  - **Ivan Bardukov, application development.** The calculation (the engine), the look and the business calculator; expertise in software engineering.
+  - **Simeon Andreev, business administration and the user's view.** Who the users are and what the practical value is; expertise in business analysis.
 - **Other data:** OpenStreetMap (roads, bridges, places; © OpenStreetMap contributors, ODbL); traffic counts of Egnatia Odos SA on road 51 (2015 and 2016); the EU handbook on the external costs of transport (value of time, people per car); the Gabrovo - Shipka transport report (cost per kilometre); Eurostat regional accounts.
 - **Libraries and tools:** Python 3 (the engine uses the standard library only); OSMnx, geopandas, shapely, pyproj, pyogrio, rasterio, numpy, pandas, scipy, networkx, pytest (the data work); requests and pillow (two data tools); Leaflet 1.9.4 (the map of the page; plain JavaScript, no framework, no server); Node.js (tests only). The full register with licences: `docs/stack.md`.
 - **AI:** parts of the code and the text were produced with Claude Code and reviewed by the team.

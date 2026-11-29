@@ -8,11 +8,12 @@
 
 ## The idea in one sentence
 
-A flood map shows where the water is. **Last Hour shows what the cut roads cost per day, and which doubtful road is worth checking first.**
+A flood closes roads, and the detours cost time and fuel every day, also in places that stay dry. The person who decides which road to check or reopen first decides without a number. A flood map shows where the water is. **Last Hour shows what the cut roads cost per day, and which doubtful road is worth checking first.** It is a decision-support tool for floods: it prices the time lost on cut roads (what every lost hour costs) and the extra kilometres, and counts the people cut off.
 
-## The problem
+## What is new
 
-A flood closes roads. People and goods drive longer routes, and that costs time and fuel every day, also in places that stay dry. The person who decides which road to check or reopen first decides without a number.
+- **The cost a flood map leaves out:** from a satellite flood map to euros per day, also for the places that stay dry.
+- **The next check, not only the damage:** the doubtful roads whose answer on the ground changes that cost come first, so that one car is sent where it matters.
 
 ## What the page does
 
@@ -53,11 +54,15 @@ Every number says how it is known (Observed, Derived, Modelled, Declared or Assu
 ## What it is not
 
 - Detour cost only: stopped business and supply-chain effects are not computed.
-- Counted traffic exists on one road, from 2015 and 2016; so only Evros has measured traffic behind its euros.
-- A proof of concept, built during the hackathon.
+- Counted traffic exists on one road, from 2015 and 2016; so only Evros has measured traffic behind its euros. A proof of concept, built during the hackathon.
 
 ## For whom
 
-Civil protection, a road agency, a municipality: where to send the field check and what to reopen first. A company: its own detour cost from its own figures, typed into a calculator that sends nothing out of its computer.
+Civil protection, a road agency, a municipality: where to send the field check and what to reopen first. A company: its own detour cost from its own figures, in a calculator that sends nothing out of its computer.
 
-**Team (UNWE):** Dimitar Mizinev, Ivan Bardukov, Simeon Andreev, Natalia Stefanova.
+## The team (UNWE)
+
+- **Nataliya Stefanova, socioeconomic analysis and business development:** municipal administration, economic analysis, cross-border project management in crises, especially floods.
+- **Dimitar Mizinev, application development (coordinator):** the data, the scenarios, the page; software development.
+- **Ivan Bardukov, application development:** the calculation, the look, the business calculator; software engineering.
+- **Simeon Andreev, business administration and the user's view:** the users and the practical value; business analysis.
