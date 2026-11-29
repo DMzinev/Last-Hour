@@ -36,8 +36,18 @@
 
   // The prepared numbers of one answer; a figure the file does not hold is
   // left out, so the line ends at the last number it has.
-  function branch(view) {
-    var figs = [view.total, view.people, view.no_route].filter(function (fig) {
+  // "other" is the other answer's numbers: a count that reads 0 under both
+  // answers (nobody cut off, no vehicle without a route, either way) is left
+  // out of both lines, so that each line says what the answer changes. The
+  // cost is always written.
+  function branch(view, other) {
+    var zeroBoth = function (fig, twin) {
+      return fig && fig.text === "0" && (!twin || twin.text === "0");
+    };
+    var figs = [view.total];
+    if (!zeroBoth(view.people, other && other.people)) { figs.push(view.people); }
+    if (!zeroBoth(view.no_route, other && other.no_route)) { figs.push(view.no_route); }
+    figs = figs.filter(function (fig) {
       return fig && fig.computed !== false;
     });
     return several("check-line", view.name, figs);
@@ -103,19 +113,19 @@
     facts.appendChild(heading);
     // Two prepared results that hold the same numbers are written once.
     if (entry.if_either) {
-      facts.appendChild(branch(entry.if_either));
+      facts.appendChild(branch(entry.if_either, null));
     } else {
-      facts.appendChild(branch(entry.if_closed));
-      facts.appendChild(branch(entry.if_open));
+      facts.appendChild(branch(entry.if_closed, entry.if_open));
+      facts.appendChild(branch(entry.if_open, entry.if_closed));
     }
     // What a wrong guess costs, in sight under the two results; where it is
     // not costed, one muted line under them says what is missing (beside the
     // name it read as "no costs here" over two lines of costs).
-    if (entry.loss.not_costed) {
-      facts.appendChild(dom.el("p", "check-line note", entry.loss.not_costed_text));
-    } else {
-      facts.appendChild(loss(entry.loss));
-    }
+    // It goes into "Details" (seen on 29 Nov 2026: in the card it stood above
+    // the name, and on most cards it says "0 more" twice).
+    var wrongGuess = entry.loss.not_costed
+      ? dom.el("p", "check-line note", entry.loss.not_costed_text)
+      : loss(entry.loss);
     box.appendChild(facts);
 
     var details = dom.el("div", "check-details-body");
@@ -124,6 +134,7 @@
     sentence.appendChild(dom.figure(entry.sentence, "", "text"));
     details.appendChild(sentence);
     details.appendChild(dom.el("p", "note", entry.shown_as_text));
+    details.appendChild(wrongGuess);
     details.appendChild(plans(entry.loss));
 
     if (entry.picked) {
