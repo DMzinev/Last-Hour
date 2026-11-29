@@ -67,7 +67,6 @@ against it. The full requirements are in [`docs/SPEC.md`](docs/SPEC.md), the dec
 |---|---|---|---|
 | Copernicus | Emergency Management Service, Rapid Mapping activation EMSR868 (Evros, Greece): the flood outlines of 19, 24, 26 and 27 Feb 2026 | Which road sections are under water, per date | Water: Observed by the satellites. Depth: Modelled by the service |
 | EU, Joint Research Centre | Global Human Settlement Layer, GHS-POP R2023A | The people of places that have no population figure in OpenStreetMap | Modelled (a population grid) |
-| EU, Joint Research Centre | European river flood hazard map, 100-year return period | The hypothetical Gabrovo scenario (in progress) | Modelled |
 | Galileo | One field report from a bridge over the Yantra in Gabrovo, measured with a phone: 5 Galileo satellites in the fix, 3.6 m position error ([record](docs/experiments/2026-11-28-galileo-report-yantra-bridge.md)) | Where the person who checked a crossing stood | Observed. Galileo gives no road or damage data, and we do not check whether a signal is genuine |
 
 ## Instruments
@@ -91,10 +90,12 @@ Every source, its licence and its status is in [`docs/stack.md`](docs/stack.md).
 - **Detour cost is one part of the indirect loss.** Not computed, and said so: businesses that enter no figures
   of their own, and supply-chain effects.
 - **Evros prices one road.** Road 51 between Soufli and Didymoteicho uses the count of the next section of the
-  same road as an upper limit, so its figures read "at most". The counts are ten years older than the flood.
+  same road (a worst case, not a proven ceiling), so its figures read "at most". The counts are ten years older than the flood.
   The flooded local roads have no traffic data: they show their detour but no euros.
 - **Tsarevo 2023** has no traffic count on its road: it shows routes and people cut off, no euros.
 - **Gabrovo** is a flood that has not happened: every view says "Hypothetical scenario".
+  Six road bridges are closed one at a time as a stated what-if; no flood map is laid over the roads (the JRC river
+  flood hazard map is not used) and there is no traffic count, so it shows no euros.
 - The value of time is in 2016 prices; the cost per km comes from a Bulgarian report and is used for Greece.
 - The 0.3 m depth limit and the 20 km/h speed on a flooded but passable section are assumptions, named on the page.
 
