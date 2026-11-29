@@ -90,6 +90,25 @@
     }
 
     for (const step of option.steps) {
+      if (!isAmount(step.days)) {
+        // A step of unknown length cannot be priced: say so, never count it as 0 days.
+        lines.push({
+          state: step.state,
+          days: null,
+          road: null,
+          route: null,
+          tripsPerDay: tripsEntered ? business.tripsPerDay : null,
+          extraMinutes: null,
+          extraKm: null,
+          costPerVehicleHourEur,
+          costPerKmEur,
+          costEur: null,
+        });
+        detourKnown = false;
+        roadKnown = false;
+        problems.push(`The length of the step in state ${step.state} is not known, so it is not priced.`);
+        continue;
+      }
       const state = stateById.get(step.state);
       const place = state ? state.places.find((p) => p.id === business.place) : undefined;
       const corridor = state ? state.corridors.find((c) => c.corridor === business.corridor) : undefined;

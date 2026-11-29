@@ -23,6 +23,9 @@
   }
 
   function days(count) {
+    if (count === null) {
+      return 'an unknown number of days';
+    }
     return `${count} ${count === 1 ? 'day' : 'days'}`;
   }
 
@@ -55,7 +58,11 @@
     const defaults = calculator.defaultsFromResults(results);
     fill(byId('place'), places.map((place) => [place.id, place.name]));
     fill(byId('corridor'), results.traffic.map((row) => [row.corridor, `${nameOf(row.from)} to ${nameOf(row.to)}`]));
-    fill(byId('option'), (results.options || []).map((option) => [option.id, option.name]));
+    // The value is the row's position: the same action has one row for each date, so the id is not enough.
+    fill(byId('option'), (results.options || []).map((option, index) => [
+      String(index),
+      option.date ? `${option.name} (${option.date})` : option.name,
+    ]));
     byId('hour-hint').textContent = `Left empty: ${euros(defaults.costPerVehicleHourEur)}, the value of the results file.`;
     byId('km-hint').textContent = `Left empty: ${euros(defaults.costPerKmEur)}, the value of the results file.`;
     byId('scenario').textContent = results.scenario.banner;
@@ -67,7 +74,7 @@
     if (!results) {
       return;
     }
-    const option = (results.options || []).find((candidate) => candidate.id === byId('option').value);
+    const option = (results.options || [])[Number(byId('option').value)];
     byId('result').hidden = !option;
     if (!option) {
       byId('scenario').textContent = `${results.scenario.banner}. This results file compares no actions yet.`;

@@ -101,3 +101,37 @@ test('every line carries the factors behind its euros (requirement B3)', () => {
   assert.equal(r.lines[0].road, false);
   assert.equal(r.lines[0].costEur, null);
 });
+
+test('a step of unknown length is not priced and not counted as 0 days (audit finding 6)', () => {
+  const unknown = { id: 'U', name: 'Unknown', steps: [{ name: 'Step', state: 'S4', days: null }] };
+  const r = businessCost(business(), unknown, results.states, defaults);
+  assert.equal(r.detourCostEur, null);
+  assert.equal(r.daysWithNoRoad, null);
+  assert.equal(r.daysAtRisk, null);
+  assert.equal(r.amountAtRiskEur, null);
+  assert.equal(r.lines[0].days, null);
+  assert.equal(r.lines[0].costEur, null);
+  assert.match(r.problems.join(' '), /not known/);
+});
+
+test('the real Evros file: one action on two dates gives two different business figures (audit finding 1)', () => {
+  const evros = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', 'results', 'evros-2026.json'), 'utf8')
+  );
+  const first = evros.options.find((o) => o.id === 'wait' && o.date === '2026-02-19');
+  const second = evros.options.find((o) => o.id === 'wait' && o.date === '2026-02-24');
+  assert.ok(first && second && first !== second);
+  const corridor = 'road-51-soufli-didymoteicho';
+  const place = evros.states[0].places[0].id;
+  const cost = (o) =>
+    businessCost({ place, corridor, tripsPerDay: 20, dailyFigureEur: null, stockDays: 0 }, o, evros.states, defaultsFromResults(evros));
+  // The audit's figures: 10.76 EUR on 19 Feb, 188.27 EUR on 24 Feb, for 20 trips a day.
+  assert.equal(cost(first).detourCostEur, 10.76);
+  assert.equal(cost(second).detourCostEur, 188.27);
+});
+
+test('the page picks the action by the position of its row, not by its id, and shows the date', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'calc', 'business-page.js'), 'utf8');
+  assert.doesNotMatch(page, /candidate\.id === byId\('option'\)/);
+  assert.match(page, /\(\$\{option\.date\}\)/);
+});
