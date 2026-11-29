@@ -65,6 +65,7 @@ The address, the licence and the checksum of each are in `sources.json` of the s
 | `rivers` | rivers and streams, grouped by name and kind, cut to the box of the map, simplified to about 10 m | saved answers of OpenStreetMap in `raw/cache/` and `raw/gabrovo/cache/` |
 | `border` | the state border inside the box | the saved outlines of Greece and Bulgaria in `raw/cache/` |
 | `backdrop_note` | what is drawn, what is not, source and licence | the recipe |
+| `backdrop_note_long` | only where the recipe has it (Evros, since 29 Nov 2026): the full note, when `backdrop_note` is a short line for the page | the recipe |
 | `settled` | closed rings of longitude and latitude: the outer lines of the areas where a 100 m cell of the population grid holds at least 5 people; touching cells are one area, areas under 20,000 m2 are left out, outlines simplified by 40 m, cut to the box | the tile of the population grid in `raw/ghsl/` (Evros: R5_C21; Gabrovo and Tsarevo: R4_C21); the three values are in the block `map_extras.settled` of the recipe |
 | `settled_note` | one sentence: what `settled` is (a model, the threshold is the team's own choice for drawing, not a map of buildings); its numbers come from the recipe and the tile | written by the step |
 

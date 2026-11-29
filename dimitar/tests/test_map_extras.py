@@ -55,10 +55,10 @@ BEFORE = {
     "gabrovo-hypothetical": "ef76b0b97ba489ca638e86b443c454e36f800e944df2c9d51d0ddf41d447fb8a",
     "tsarevo-2023": "ab4ce9d334e69068fee026987cf47addb210249138dbe3a1d2a908f35162a6d1",
 }
-# Keys written by hand beside those of the step, not by it (29 Nov 2026): the full note under the map, kept when
-# "backdrop_note" became the short line of the design plan. A new run of the step stops on a file with them
-# (text_with_extras finds the text before its keys changed) rather than dropping them.
-HAND_KEYS = ("backdrop_note_long",)
+# Keys that stand beside those of the step in some folders only (29 Nov 2026): the full note under the map, kept
+# when "backdrop_note" became the short line of the design plan. First written by hand; since 13:20 that day the
+# step writes it from the recipe where the recipe has it (map_extras.OPTIONAL_KEYS), so a new run keeps it.
+HAND_KEYS = map_extras.OPTIONAL_KEYS
 NAMES = sorted(BEFORE)
 
 # sha256 of map.json as it was with the nine keys of the first run of the step, before the keys
@@ -557,7 +557,9 @@ def test_the_step_gives_the_stored_file_again_and_touches_nothing_else(name, tmp
     for file_name in ("map.json", "network.json", "places.json"):
         shutil.copyfile(SCENARIOS / name / file_name, folder / file_name)
     before = {p.name: p.read_bytes() for p in folder.iterdir()}
-    assert map_extras.extras_for(folder) == {k: json.loads(before["map.json"])[k] for k in map_extras.EXTRA_KEYS}
+    kept = json.loads(before["map.json"])
+    owned = map_extras.EXTRA_KEYS + map_extras.OPTIONAL_KEYS
+    assert map_extras.extras_for(folder) == {k: kept[k] for k in kept if k in owned}
     map_extras.add_to_map(folder, say=lambda _text: None)
     assert {p.name: p.read_bytes() for p in folder.iterdir()} == before
 

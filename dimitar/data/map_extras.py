@@ -61,6 +61,9 @@ WGS84 = "EPSG:4326"
 # The keys this step owns. Every other key of map.json is left as it is.
 EXTRA_KEYS = ("road_classes", "road_refs", "road_refs_original", "bridges", "place_info",
               "rivers", "border", "road_labels", "backdrop_note", "settled", "settled_note")
+# A key the step writes only where the recipe has it, right after the key it explains: the full note
+# under the map, for a folder whose "backdrop_note" is a short line (Evros, 29 Nov 2026).
+OPTIONAL_KEYS = ("backdrop_note_long",)
 
 # The population grid that "settled" is drawn from. The name of the product stands here once; the
 # year of its estimate, the threshold and the tile come from the recipe, the size of a cell from the tile.
@@ -122,7 +125,7 @@ def text_with_extras(old_text, extras):
     It stops with an error when the text of the old keys would change in any byte.
     """
     stored = json.loads(old_text)
-    base = {k: v for k, v in stored.items() if k not in EXTRA_KEYS}
+    base = {k: v for k, v in stored.items() if k not in EXTRA_KEYS and k not in OPTIONAL_KEYS}
     base_text = pretty(base, LEVELS, per_key=PER_KEY)
     kept = base_text[:-len("\n}")]              # the old keys, up to the last value
     if len(base) == len(stored):
@@ -141,7 +144,7 @@ def text_with_extras(old_text, extras):
 def old_keys_text(text):
     """The part of the text of map.json that holds the keys this step does not own (for a comparison)."""
     stored = json.loads(text)
-    base = {k: v for k, v in stored.items() if k not in EXTRA_KEYS}
+    base = {k: v for k, v in stored.items() if k not in EXTRA_KEYS and k not in OPTIONAL_KEYS}
     return pretty(base, LEVELS, per_key=PER_KEY)[:-len("\n}")]
 
 
@@ -587,7 +590,7 @@ def extras_for(folder, recipe_path=None):
     if not str(spec.get("backdrop_note") or "").strip():
         raise ValueError(f"{recipe_path.name}: 'map_extras' needs a 'backdrop_note' that says what is drawn and what is not")
     settled_rings, settled_note = settled(spec.get("settled"), base, bounds, decimals)
-    return {
+    extras = {
         "road_classes": classes,
         "road_refs": refs,
         "road_refs_original": original,
@@ -598,9 +601,12 @@ def extras_for(folder, recipe_path=None):
         "road_labels": road_labels(map_file, pieces, refs, spec["label_every_km"], spec["label_min_km"],
                                    decimals, to_metric, to_lonlat),
         "backdrop_note": spec["backdrop_note"],
-        "settled": settled_rings,
-        "settled_note": settled_note,
     }
+    if str(spec.get("backdrop_note_long") or "").strip():
+        extras["backdrop_note_long"] = spec["backdrop_note_long"]
+    extras["settled"] = settled_rings
+    extras["settled_note"] = settled_note
+    return extras
 
 
 def raw_files_of(recipe_path):
@@ -659,7 +665,7 @@ def add_to_map(folder, recipe_path=None, say=print):
         f"{len({r['text'] for r in extras['road_labels']})} numbers")
     say(f"  settled: {len(extras['settled'])} rings, {sum(len(ring) for ring in extras['settled'])} points")
     say(f"  settled_note: {extras['settled_note']}")
-    for key in EXTRA_KEYS:
+    for key in extras:
         say(f"  bytes of {key}: {len(json.dumps(extras[key], ensure_ascii=False, separators=(',', ':')).encode('utf-8')):,}")
     for raw_file in raw_files_of(recipe_path):
         say(f"  read {raw_file.name}: {raw_file.stat().st_size:,} bytes, "
