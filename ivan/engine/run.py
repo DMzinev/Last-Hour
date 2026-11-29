@@ -4,8 +4,9 @@ Purpose:  the one command of requirement V4. It reads a scenario folder, decides
           (rule P1), costs every state that a date, an option step or a "check first" answer needs, repeats
           the arithmetic 1,000 times for the ranges (C5), and sums the options over their days.
 Data in:  a scenario folder in the form of agreement A (docs/SPEC.md, section 4.3), with an optional
-          repairs.json for the best order of repairs (requirement O2), and a settings file with every unit value,
-          its range, label and source.
+          repairs.json for the best order of repairs (requirement O2), an optional elevation.json for the dates that
+          state a what-if river rise (requirement P4, ivan/engine/elevation.py), and a settings file with every
+          unit value, its range, label and source.
 Data out: a results file in the form of agreement B (docs/SPEC.md, section 4.4). The example of the form is
           contracts/worked-example.results.json.
 Run:      python3 -m ivan.engine.run <scenario folder> --settings <settings file> [--out <results file>]
@@ -29,6 +30,7 @@ from pathlib import Path
 from typing import Any
 
 from ivan.engine.cost import corridor_euros, state_cost
+from ivan.engine.elevation import file_problems, flood_rows, is_number
 from ivan.engine.gravity import gravity_corridors
 from ivan.engine.repair import road_repair
 from ivan.engine.status import section_status
@@ -155,6 +157,9 @@ def read_folder(folder):
     must_be_known("place", data["scenario"]["main_town"], places, "scenario.json")
     if data["repairs"] is not None:
         problems += _repair_problems(data["repairs"], sections)
+    elevation_file = folder / "elevation.json"
+    data["elevation"] = _read_json(elevation_file) if elevation_file.exists() else None
+    problems += _what_if_problems(data)
 
     # Decision 024: a number about the world labelled Assumed is made up, and is refused. Rough but real data
     # passes; a value nobody knows is null. Only the worked example, a test fixture of toy values, is exempt.
@@ -168,7 +173,50 @@ def read_folder(folder):
                             + ", ".join(made_up))
     if problems:
         raise ValueError("The scenario folder does not fit together: " + "; ".join(problems))
+    # Requirement P4: the water of a what-if date is computed from elevation.json and the date's river rise, and
+    # joins flood.json's rows, so that rule P1, the costs, the options and the repair block treat it like any water.
+    for date in data["scenario"]["dates"]:
+        if "what_if" in date:
+            data["flood"]["rows"] = data["flood"]["rows"] + flood_rows(
+                data["elevation"], date["id"], date["what_if"]["river_rise_m"], data["flood"]["depth_limit_m"],
+                data["network"])
     return data
+
+
+def _what_if_problems(data):
+    """What does not fit in the what-if dates of scenario.json and in elevation.json (requirement P4); an empty
+    list if it fits. The rise must be one that the file can answer: above 0 and at most its max_rise_m."""
+    elevation = data["elevation"]
+    problems = []
+    if elevation is not None:
+        problems += file_problems(elevation, {piece["id"] for piece in data["network"]["pieces"]})
+        if elevation.get("label") not in LABELS:
+            problems.append(f"elevation.json has the label {elevation.get('label')!r}; it must be one of {LABELS}")
+    dated = {row["date"] for row in data["flood"]["rows"]}
+    for date in data["scenario"]["dates"]:
+        if "what_if" not in date:
+            continue
+        where = f"scenario.json, date {date['id']!r}, what_if,"
+        what_if = date["what_if"]
+        if not isinstance(what_if, dict):
+            problems.append(f"{where} is {what_if!r}; it must be an object with river_rise_m, label and source")
+            continue
+        rise = what_if.get("river_rise_m")
+        if what_if.get("label") not in LABELS:
+            problems.append(f"{where} has the label {what_if.get('label')!r}; it must be one of {LABELS}")
+        if not isinstance(what_if.get("source"), str) or not what_if["source"].strip():
+            problems.append(f"{where} has no source: the premise of the what-if must be stated")
+        if elevation is None:
+            problems.append(f"{where} states a river rise and the folder has no elevation.json")
+        elif not is_number(rise) or rise <= 0:
+            problems.append(f"{where} has river_rise_m {rise!r}; it must be a number above 0")
+        elif is_number(elevation.get("max_rise_m")) and rise > elevation["max_rise_m"]:
+            problems.append(f"{where} has river_rise_m {rise!r}, above the max_rise_m {elevation['max_rise_m']!r} "
+                            "of elevation.json: the file lists no step for that rise")
+        if date["id"] in dated:
+            problems.append(f"{where} states a river rise and flood.json has rows for the date too; a date has "
+                            "one or the other, not both")
+    return problems
 
 
 def _repair_problems(repairs, sections):
@@ -327,6 +375,17 @@ class _Run:
             self.draws.append((values, vehicles))
 
         self.flood_rows = {(row["date"], row["section"]): row for row in data["flood"]["rows"]}
+        # Requirement P4: the water of a what-if date rests on its premise (the rise) and on elevation.json. Both
+        # labels join the label of every figure of the date (H1), and the source says what the water is.
+        self.what_if = {}
+        for date in self.scenario["dates"]:
+            if "what_if" in date:
+                premise, elevation = date["what_if"], data["elevation"]
+                water = (f"the water of this date is a river rise of {premise['river_rise_m']} m computed from "
+                         f"elevation.json ({elevation['label']}); the rise is a premise ({premise['label']}): "
+                         f"{premise['source']}")
+                self.what_if[date["id"]] = {"label": weakest([premise["label"], elevation["label"]]),
+                                            "water": water, "elevation_source": elevation["source"]}
         self.records = {record["section"]: record for record in data["records"]}
         self.section_names = {}
         self.bridges = set()
@@ -553,6 +612,11 @@ class _Run:
         labels = [row["label"] for row in corridors] + [place["label"] for place in self.places]
         if self.region["label"] is not None:
             labels.append(self.region["label"])
+        source = ("Engine: the sum of the counted corridors of this state; the people of places.json; "
+                  "the output per person of the region")
+        if date in self.what_if:
+            labels.append(self.what_if[date]["label"])
+            source += "; " + self.what_if[date]["water"]
         totals = {
             "lost_time_eur": _range(lost_time) if priced else None,
             "extra_km_eur": _range(extra_km) if priced else None,
@@ -567,8 +631,7 @@ class _Run:
             "main_corridor": main["corridor"] if main else None,
             "extra_minutes_main_corridor": main["extra_minutes"] if main else None,
             "label": weakest(labels),
-            "source": "Engine: the sum of the counted corridors of this state; the people of places.json; "
-                      "the output per person of the region",
+            "source": source,
             "modelled": self.modelled_totals(state_id, modelled_sums, cost["totals"]["modelled"], changed)
             if modelled else self.no_modelled_line(state_id),
         }
@@ -645,6 +708,10 @@ class _Run:
         Its importance is _importance's, from returns_if_reopened."""
         returns = self.returns_if_reopened(date, statuses, state_id)
         importance = _importance(returns)
+        label, source = self.data["flood"]["label"], self.data["flood"]["source"]
+        if date in self.what_if:
+            label = self.what_if[date]["label"]
+            source = f"Engine: {self.what_if[date]['water']}. elevation.json: {self.what_if[date]['elevation_source']}"
         rows = []
         for section in self.touched(date):
             flood_row = self.flood_rows.get((date, section))
@@ -657,8 +724,8 @@ class _Run:
                 "bridge": section in self.bridges,
                 "importance": importance[section],
                 "returns_if_reopened": returns[section],
-                "label": self.data["flood"]["label"],
-                "source": self.data["flood"]["source"],
+                "label": label,
+                "source": source,
             })
         return rows
 
@@ -1366,6 +1433,15 @@ def run(folder, settings):
             state = {**state, "sections": None, "places": None}
         states.append(state)
 
+    repair = road_repair(data["network"], data["flood"], [date["id"] for date in scenario["dates"]],
+                         weakest([data["flood"]["label"], "Modelled"]))
+    for entry in repair or []:
+        # A what-if date's flooded metres are those of its river rise (requirement P4), not of flood.json's map.
+        if entry["date"] in engine.what_if:
+            what_if = engine.what_if[entry["date"]]
+            entry["label"] = weakest([entry["label"], what_if["label"]])
+            entry["source"] = f"{entry['source']}. On this date {what_if['water']}"
+
     return _tidy({
         "contract_version": CONTRACT_VERSION,
         "scenario": {
@@ -1413,8 +1489,7 @@ def run(folder, settings):
         "field_reports": engine.field_reports,
         "repair_order": repair_order,
         # Direct damage, a ceiling: its own block, never added to the detour cost (requirement C13).
-        "road_repair": road_repair(data["network"], data["flood"], [date["id"] for date in scenario["dates"]],
-                                   weakest([data["flood"]["label"], "Modelled"])),
+        "road_repair": repair,
     })
 
 

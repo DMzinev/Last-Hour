@@ -80,6 +80,7 @@ Priority: **Must** (no demo without it), **Should**, **If time**. "Source" names
 | P1 | Decide the status of a section in this order: (1) a field report or a closure record decides; (2) a bridge over the water is `unclear`, and so is water that only the model shows in a scenario of kind `real`; (3) at least 20 m under water 0.3 m deep or more: `closed`; also `closed` if at least 20 m are under water and no depth is known, where the metres of unknown depth (water with no depth in the map package) count with the deep ones, never as shallow (decision 033); (4) at least 20 m under water, but less than 20 m of it that deep: `slow`; otherwise `open` | A small test with one section for each rule | Must | Plan 2 |
 | P2 | Compute an `unclear` section both ways, open and closed. Show the "closed" result until a report arrives, and say so | Both results are in the results file | Must | Plan 2 |
 | P3 | Use 20 km/h on a `slow` section and 0.3 m as the depth limit. Both stay Assumed and are said so | Each value is one setting, with its label | Must | FI 6 |
+| P4 | For a what-if date (a date of `scenario.json` with `what_if.river_rise_m`), compute the water and its depth from `elevation.json` (heights of the Copernicus DEM GLO-30 above the nearest river, Modelled) and the stated river rise R (a premise, Assumed): a step is under water when it is reached at a rise below R, its depth is R minus its height above the river. These metres become the flood rows of the date (evidence `modelled`; a bridge reached by the water is a bridge over the water), and rule P1 and everything after it is unchanged. Every figure of the date takes the weaker of the two labels (H1) and its source names the rise. Refuse a rise without `elevation.json`, a rise not above 0 or above the file's `max_rise_m`, and a date with both flood rows and a rise | `ivan/tests/test_engine_elevation.py`: a step reached at exactly R is dry, a depth of exactly the limit is deep, a rise that closes X1 gives the state of a flood row that closes X1, a higher rise never opens what a lower rise closed, each refusal. A folder without `elevation.json` gives the same results file as before | Should | Owner's instruction, 29 Nov 2026 |
 
 ### 3.3 The cost
 
@@ -245,8 +246,24 @@ The folders carry names of people, not of jobs, because each person has two jobs
 | `sources.json` | For every raw input of the folder: provider, address, licence, date of download and a checksum of the downloaded file | Engine, copied into the results file |
 | `map.json` | The line of each section by id; the water areas per date in two depth classes; the positions of place names, by place id | Page |
 | `repairs.json` (optional) | The repair actions to order (requirement O2): id, name, section, the status after it (`open` or `slow`), days, temporary yes or no; label and source. Without the file nothing is ordered | Engine |
+| `elevation.json` (optional) | Per road piece, the height of each step of about 5 m above the nearest river and the river rise at which water joined to the river reaches it (requirement P4). Read only for a date that states a river rise; without the file such a date is refused | Engine |
 
 - The data work reports what was measured: metres under water. **The engine alone decides the status** (rule P1), so the rule lives in one place.
+- **`elevation.json`** (requirement P4), in this form:
+  ```
+  {
+    "label": "Modelled",
+    "source": "<text: the Copernicus DEM GLO-30 tiles, the river lines, the tool that made the file>",
+    "what": "<text: what the two heights mean and what the method leaves out>",
+    "step_m": 5,
+    "max_rise_m": 5,
+    "pieces": {
+      "<road piece id>": [[length_m, height_above_river_m, reached_at_rise_m], ...]
+    }
+  }
+  ```
+  One entry per step of about 5 m along a road piece, in order along the piece; only steps with `reached_at_rise_m` at or below `max_rise_m` are listed, so a piece that no rise up to `max_rise_m` reaches is not in the file at all. `height_above_river_m`: the ground height of the step's cell minus the level of the nearest river cell (it can be below 0). `reached_at_rise_m`: the smallest river rise at which water joined to the river reaches the step (never below `height_above_river_m`). For a river rise of R metres the step is under water exactly when `reached_at_rise_m` < R, and its depth is then R - `height_above_river_m`. The heights are of a surface model (buildings, trees and bridge decks included), so a bridge deck cannot be told from the water under it: a bridge piece the water reaches is a bridge over the water (rule P1: `unclear`).
+- **A what-if date** of `scenario.json` may state a river rise: `"what_if": { "river_rise_m": 2.0, "label": "Assumed", "source": "<text: the premise of the what-if>" }`. The engine then computes that date's flood rows from `elevation.json` (requirement P4); `flood.json` must have no rows for the date, and the rise must be above 0 and at most `max_rise_m`.
 - "Unknown" is written as an empty value (`null`), never as 0 (requirement D8).
 
 ### 4.4 Agreement B: the results file `ivan/results/<scenario>.json`
@@ -254,7 +271,7 @@ The folders carry names of people, not of jobs, because each person has two jobs
 | Block | What it holds |
 |---|---|
 | `contract_version` | A number that rises when a field is added |
-| `scenario` | id, name, kind, banner text, dates, sources |
+| `scenario` | id, name, kind, banner text, dates, sources. Each date is copied from `scenario.json`, its `what_if` block included (P4); for a what-if date the label of every state's totals, of its `sections` rows and of its `road_repair` entry is the weakest of its inputs, the premise among them, and their source says "the water of this date is a river rise of R m computed from elevation.json" |
 | `inputs` | Each uncertain input: low / most likely / high, label, source |
 | `sources` | The `sources.json` of the scenario folder, unchanged |
 | `traffic` | Per corridor: the vehicles per day used, low and high, label, provider and year, and which kind of value it is (C4); `range_note`, the folder's note on that count as `traffic.json` gives it (for Tsarevo, why the road gets no euros), or `null`; for a counted corridor the gravity estimate's flow on it as a check; the `gravity` block: trip rate, fitted distance parameter, mean trip length reached; if time, the forest's value and range as background (D11) |
