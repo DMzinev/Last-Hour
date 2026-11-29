@@ -237,6 +237,32 @@ what the demo needs:
    tests), the traps of a final build, nine yes or no questions for one message, and what is open in your code
    and your documents with what to skip until after the pitch. Two bugs of your calculator are already fixed with
    tests on the branch `finish-plan` (gpenchev, commit `4f32082`): cherry-pick it.
+19. **Added 29 Nov, 12:50: your push `d77873b` is taken as the final version, and `build-dimitar` now stands on
+    it.**
+    - **Checked on it (Dimitar's computer, Windows):** the engine and its readers 368 pass, 2 skipped; the
+      calculator 41 pass; the data work 239 pass, 3 skipped; the page opens from disk in about two seconds
+      (`data.js` is 43.7 MB). The figures of the pitch equal your results file: 27 Feb is at most 46,634; the range
+      of 24 Feb is now 39,460 to 57,170.
+    - **For you, in this order:**
+      1. **8 of the 193 page tests fail** (`node --test dimitar/web/tests/`): 6 in `water-evidence.test.js`, 1 in
+         `what-if.test.js`, 1 in `field-report.test.js`. Six of them compare a screen with its form "before the
+         change" and now meet the new sentence "If every unclear section turned out to be open ..."; the one in
+         `field-report.test.js` expects "An unnamed road section" and gets "Road A - B (crossing X1)"; the eighth we
+         did not read. They look stale after your commit `c020ce2`, not wrong in the page: your call.
+      2. `dimitar/tests/test_elevation_file.py` and `test_river_rise.py` do not load without the library pillow,
+         which `requirements.txt` does not name yet (your README says so).
+      3. In a window of 1600 by 900 px the dock, now taller, lies over the south of the Evros map: Soufli and the
+         cut road are behind it. Seen in pictures taken without a window: to verify on the projector.
+    - **On top of your version on `build-dimitar` (four commits; of your files one declaration changed):**
+      `docs/presentation/` (the deck built again from your results, its PDF, the plan, the summary and the half
+      page on space data, all brought in line with your Gabrovo and your figures); one declaration in
+      `dimitar/web/css/page.css` (finding 3 of the code review: in the wide layout the map column took part in a
+      glide and covered the panel for 180 ms); this message; `docs/FOR-IVAN.md`, overtaken and kept as a record.
+    - **Left out:** the two switches of point 17 (your page has none). Their record is now decision 046 (it was
+      031 on our side; your 031 keeps its number); the code is at commit `5326e10`. The test of the player and the
+      keys is not carried over either.
+    - **Yours and Dimitar's to decide:** whether `build-dimitar` is brought into `build`: it is `build` plus those
+      four commits.
 
 ## Rules that keep us moving
 

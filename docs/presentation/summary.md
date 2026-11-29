@@ -1,6 +1,7 @@
 # The Next Hour: project summary for the upload
 
 - Written: 29 Nov 2026, 08:50 EET, by Dimitar's assistant. **A draft: nobody of the team has read it.** It follows the list of what a submission holds in the Rules of Contest of 2024 (`context/cassini12-hackathon-facts.md`; whether the 12th edition asks for the same is to verify on the upload form).
+- **Brought in line with Ivan's build `d77873b` (the final version) on 29 Nov, 12:50:** the figure of 27 Feb, the Gabrovo case, and three more uses of Copernicus data in section 3.
 - Sections 1 to 5 are the summary of up to two pages (about 600 words). Section 6 holds the short fields of the form.
 - Nothing is left "to complete" since 29 Nov, 10:55: the team, its roles and the coordinator are as Dimitar gave them. Still to do by a person: read it once, and check the fields against the upload form itself.
 
@@ -20,13 +21,16 @@ A flood closes roads. People and goods then drive longer routes, and that costs 
 
 Every number says how it is known (Observed, Derived, Modelled, Declared or Assumed) and names its source. A value with nothing behind it stays empty.
 
-**Three cases.** Evros 2026 (a real flood in Greece, four dates, with the calculation in full): at most 2,665, 46,634, 36,265 and 55,740 EUR per day on 19, 24, 26 and 27 February 2026. Each figure is an upper case: every unclear road is counted as closed, and the traffic count is borrowed from the next stretch of the same road. On 26 February one field check of one bridge piece takes the figure from at most 36,265 to at most 5,675 EUR per day. Tsarevo 2023 (a real flood in Bulgaria): the map and dated closure records, each with its source; no euros, because no traffic count exists there. Gabrovo (a hypothetical scenario): six road bridges closed one at a time as a stated what-if, and one field report measured on a bridge over the Yantra.
+**Three cases.** Evros 2026 (a real flood in Greece, four dates, with the calculation in full): at most 2,665, 46,634, 36,265 and 46,634 EUR per day on 19, 24, 26 and 27 February 2026. Each figure is an upper case: every unclear road is counted as closed, and the traffic count is borrowed from the next stretch of the same road. On 26 February one field check of one bridge piece takes the figure from at most 36,265 to at most 5,675 EUR per day. Tsarevo 2023 (a real flood in Bulgaria): the map and dated closure records, each with its source; no euros, because no traffic count exists there. Gabrovo (a hypothetical scenario): what-if floods from the Copernicus flood hazard maps (the 10-, 100- and 500-year flood) and from a river rise of 1, 2 and 3 m, priced with the traffic figure of a study of 2012 (817 to 2,499 EUR per day), none of them a flood that happened; and one field report measured on a bridge over the Yantra.
 
 ## 3. How space data, services and signals are used
 
 | Programme | What we use | For | How it is known |
 |---|---|---|---|
 | Copernicus | Emergency Management Service, rapid mapping, activation EMSR868 (Evros, area Orestiada): the products of 19, 24, 26 and 27 Feb 2026 | Which road sections are under water on each date, and how deep | The water the satellite saw: Observed. The depth and the water added by the service's flood model: Modelled |
+| Copernicus | Emergency Management Service, European flood hazard maps: the 10-, 100- and 500-year flood | The hypothetical Gabrovo case: where a flood of that size would stand, and which roads it would cut | Modelled (a hazard map, not an event) |
+| Copernicus | Copernicus DEM GLO-30 (elevation model, 30 m) | The hypothetical Gabrovo case: the water and its depth from a stated river rise of 1, 2 and 3 m. Also the relief under the maps of the pitch slides | Modelled; an illustration, not validated |
+| Copernicus | Global Flood Monitoring (Sentinel-1) | Shown on the page as evidence: how much road the satellite judged dry or wet on a date. It changes no figure | Observed by the satellite; shown, not counted |
 | Galileo | One field report from a bridge over the Yantra in Gabrovo, measured with an Android phone on 28 Nov 2026: 5 Galileo satellites among the 26 used in the fix, reported position error 3.6 m | Where the person who checked a crossing stood | Observed (the phone's own fix). We do not check that a signal is genuine, and Galileo gives no road or damage data |
 | European Commission, Joint Research Centre | Population grid GHS-POP R2023A, estimate for 2025 | The people of places with no population figure in OpenStreetMap | Modelled |
 
@@ -50,7 +54,7 @@ Our check of the flood data: for 19 Feb we measure 1.59, 0.52 and 4.86 km of flo
 - **Challenge:** Challenge 2, space-enabled crisis response and civil resilience. Location: Gabrovo, Bulgaria.
 - **Team and roles** (as Dimitar gave them in chat on 29 Nov; the Latin spelling is the assistant's): Dimitar Mizinev: the data work, the scenario folders, the page. Ivan Bardukov: the calculation (the engine), the look, the business calculator. Simeon Andreev: the business model. Natalia Stefanova: economist, with experience in disasters. Team coordinator: Dimitar Mizinev (his word in chat, 29 Nov). University: UNWE.
 - **Other data:** OpenStreetMap (roads, bridges, places; © OpenStreetMap contributors, ODbL); traffic counts of Egnatia Odos SA on road 51 (2015 and 2016); the EU handbook on the external costs of transport (value of time, people per car); the Gabrovo - Shipka transport report (cost per kilometre); Eurostat regional accounts.
-- **Libraries and tools:** Python 3 (the engine uses the standard library only); OSMnx, geopandas, shapely, pyproj, pyogrio, rasterio, numpy, pandas, scipy, networkx, pytest (the data work); Leaflet 1.9.4 (the map of the page; plain JavaScript, no framework, no server); Node.js (tests only). The full register with licences: `docs/stack.md`.
+- **Libraries and tools:** Python 3 (the engine uses the standard library only); OSMnx, geopandas, shapely, pyproj, pyogrio, rasterio, numpy, pandas, scipy, networkx, pytest (the data work); requests and pillow (two data tools); Leaflet 1.9.4 (the map of the page; plain JavaScript, no framework, no server); Node.js (tests only). The full register with licences: `docs/stack.md`.
 - **AI:** parts of the code and the text were produced with Claude Code and reviewed by the team.
 - **Hardware:** an Android phone for the one measured position. Nothing else.
 - **Repository:** `DMzinev/Last-Hour` on GitHub (MIT). **It stays private (Dimitar's decision, 29 Nov): leave the field of the form empty if the form allows it.** The code can be shown on the team's computer.

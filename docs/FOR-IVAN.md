@@ -1,5 +1,7 @@
 # For Ivan: everything that is open, in one place, and the fastest way to the final version
 
+> **29 Nov 2026, 12:50: overtaken.** Ivan pushed his full version to `build` at 12:19 (`d77873b`), and it is the final version; `build-dimitar` now stands on it. What we found in it and what stands on top: point 19 of the message to Ivan in `docs/TASKS.md`. The rest of this file is kept as the record of what was asked and offered that morning: its recipes and its figures (27 Feb = 55,740) are no longer current.
+
 - Written: 29 Nov 2026, 11:30 EET, by Dimitar's assistant, at Dimitar's word: "analyse the repository and make one file for Ivan that ties together the loose ends, the comments in the code, all the branches and all the documents, so that he can build the final version smarter and faster until 2".
 - How: every branch on GitHub was read at 11:24; the boards, the specification, the reviews and the decision records were searched for what is open; the code of every branch was searched for open notes; three recipes below were tried in a throwaway copy with the tests. Where something was only read and not run, it says so.
 - This file is on the branch `build-dimitar` only. Nothing of Dimitar's side goes into `build` until your version is there.
