@@ -118,7 +118,9 @@ flowchart LR
 
 The folder `contracts/worked-example` and the files `contracts/worked-example.results.json` and
 `contracts/worked-example.settings.json` hold a tiny example worked out by hand; the tests check the engine
-against it. The decisions are in [`docs/decisions/`](docs/decisions/).
+against it. The decisions are in [`docs/decisions/`](docs/decisions/). A code such as "requirement C7"
+or "rule P1" in a comment, a test or a decision names a row of the team's internal specification, which is
+kept off this repository.
 
 ## Space data
 
