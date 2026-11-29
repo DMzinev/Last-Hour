@@ -1,6 +1,6 @@
 """Facts the page shows beside the figures, stated by the engine because the page may not compare numbers.
 
-Purpose:  the page computes nothing (docs/SPEC.md, section 4.5): it may not subtract, compare or read a number
+Purpose:  the page computes nothing (our requirements, section 4.5): it may not subtract, compare or read a number
           out of a sentence. So the engine states (1) which kind of what-if a date is, (2) whether a bridge's only
           water is the river in its channel ("over_channel") and (3) which option costs exactly what an earlier
           one costs ("same_as"), and the page only reads these fields.

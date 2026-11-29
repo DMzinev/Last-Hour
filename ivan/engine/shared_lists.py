@@ -4,7 +4,7 @@ Purpose:  a scenario with many dates repeats the same lists in thousands of stat
           3,092 states hold 56 distinct lists of places, 7 of corridors, 441 of sections; the file is 43.8 MB
           against the limit of 20 MB per file, requirement X6). Storing each repeated value once loses nothing.
           This runs AFTER the engine, on a results file; the engine itself is unchanged.
-Data in:  a results file as ivan/engine/run.py writes it (docs/SPEC.md section 4.4), or one in the shared form.
+Data in:  a results file as ivan/engine/run.py writes it (our requirements section 4.4), or one in the shared form.
 Data out: the shared form, or the plain form back.
 
 The shared form (fixed with the readers, do not change it alone):
@@ -35,7 +35,7 @@ def _slots(results):
     """Every place in "states" that may hold a reference, as (container, key) pairs, in file order.
 
     Input: a results dict. Output: a list of (dict, key) with the key present in the dict. Assumes "states" is a
-    list of objects (docs/SPEC.md 4.4); anything else holds no slot.
+    list of objects (our requirements 4.4); anything else holds no slot.
     """
     slots = []
     states = results.get("states")
@@ -130,7 +130,7 @@ def expand(results):
 def main(arguments=None):
     """The command line: share a results file, or with --expand write the plain form back."""
     parser = argparse.ArgumentParser(description="Store repeated lists of a results file once, or put them back.")
-    parser.add_argument("file", type=Path, help="a results file (docs/SPEC.md, section 4.4)")
+    parser.add_argument("file", type=Path, help="a results file (our requirements, section 4.4)")
     parser.add_argument("--out", type=Path, required=True, help="the file to write")
     parser.add_argument("--expand", action="store_true", help="write the plain form, as the engine writes it")
     chosen = parser.parse_args(arguments)

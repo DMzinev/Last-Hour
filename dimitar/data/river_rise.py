@@ -45,7 +45,7 @@ from PIL import Image, ImageDraw, TiffImagePlugin
 M_PER_DEG = 111320.0     # plain metres per degree of latitude, as the method states (not a geodesic)
 RIVER_STEP_M = 10.0      # step 1 of the method
 ROAD_STEP_M = 5.0        # step 6 of the method
-DEEP_FROM_M = 0.3        # depth from which a metre counts as deep (docs/SPEC.md, P3; depth_limit_m)
+DEEP_FROM_M = 0.3        # depth from which a metre counts as deep (our requirement P3; depth_limit_m)
 KEEP_FROM_M = 0.1        # a piece gets a row from 0.1 m under water (after rounding)
 WINDOW_PAD_DEG = 0.01    # the window: the box of all road pieces widened by this on each side
 RASTER_TYPE_KEY = 1025   # GTRasterTypeGeoKey: 1 PixelIsArea (tie point at a cell corner), 2 PixelIsPoint (centre)

@@ -1,4 +1,4 @@
-"""Build a scenario folder (agreement A, docs/SPEC.md, section 4.3) from a recipe.
+"""Build a scenario folder (agreement A, our requirements, section 4.3) from a recipe.
 
     python -X utf8 dimitar/data/build_scenario.py dimitar/data/recipes/evros-2026.json
 
@@ -376,7 +376,7 @@ def fastest_route(pieces, start, end, without=()):
       None when there is no route.
     The time of a piece is its length at its speed. Kilometres are measured
     along the fastest route, not along the shortest one (requirement C3 of
-    docs/SPEC.md does the same).
+    our requirements does the same).
     """
     without = set(without)
     near = {}
@@ -585,7 +585,7 @@ def place_records(spec, listed, facts, pieces, places, dates):
             measured_from = "the middle of the piece"
             check.update({"stated_point": None, "placed_m_from_point": None, "allowed_m": limit})
         # The other bridges that the record could be confused with: the nearest other bridge piece of the
-        # same named road, and the nearest other bridge piece of any road (requirement O5 of docs/SPEC.md
+        # same named road, and the nearest other bridge piece of any road (requirement O5
         # speaks of the nearest other crossing, whatever its road).
         same_m, _ = next_bridge_piece(on_road, nearest, point)
         any_m, any_id = next_bridge_piece(bridges, nearest, point)

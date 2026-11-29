@@ -2,7 +2,7 @@
 
 - Only Dimitar and his assistant write in the folder `dimitar/`. Everything may be read.
 - This first version was written in Ivan's working folder on 28 Nov 2026 (decision 017). **From now on the file is Dimitar's:** change anything in it.
-- What to build: `docs/SPEC.md`, section 3. The folders and the two agreements: section 4. How a slice gets built, with the guide's commands for each step: section 8. Joint tasks and the cut order: `docs/TASKS.md`.
+- What to build: our requirements, section 3. The folders and the two agreements: section 4. How a slice gets built, with the guide's commands for each step: section 8. Joint tasks and the cut order: `docs/TASKS.md`.
 - Last update: 28 Nov 2026, 17:37 EET.
 
 ## Now
@@ -203,11 +203,11 @@
   - Tsarevo: the closure records read so far are in `dimitar/data/recipes/tsarevo-2023.closure-records.json`. A search for dated sources of each closure and repair is running. No duration is assumed.
   - Gabrovo: the measured position is in `dimitar/data/recipes/gabrovo-measurement.json`. The folder is built on Sunday morning, after Evros.
 
-- **Question Q10** (`docs/SPEC.md`, section 6): Dimitar said in chat at 14:05 to work by the latest version of the specification. The seven points were not answered one by one. One reservation was raised at 14:00: three options to compare in Tsarevo and Gabrovo too, not one comparison (point 4 of Q10).
+- **Question Q10** (our requirements, section 6): Dimitar said in chat at 14:05 to work by the latest version of the specification. The seven points were not answered one by one. One reservation was raised at 14:00: three options to compare in Tsarevo and Gabrovo too, not one comparison (point 4 of Q10).
 - **T1a is done** (14:07) and on `build` (commit `f914cac`, 14:10). **Next: T1c** with Ivan (he reads `contracts/worked-example/`; Dimitar reads `contracts/worked-example.results.json` when it exists). After that: T2a.
 - **Branch:** from 15:18 Dimitar's work goes to **`build-dimitar`** (made from `build` at Dimitar's request) and is merged into `build` when a task is done and checked. T1a is already on `build`.
 - **The plan of slice D1 is in execution since 15:18:** `docs/plan/2026-11-28-dimitar-evros-data.md`. Its section 5 holds six choices that Ivan must see; its section 9 the open questions.
-- **Prompt for the next session:** `Read docs/SPEC.md and dimitar/TASKS.md and continue with task T1c.`
+- **Prompt for the next session:** `Read our requirements and dimitar/TASKS.md and continue with task T1c.`
 
 ## Folder
 
@@ -215,7 +215,7 @@
 |---|---|
 | `dimitar/data/` | The code that prepares the data |
 | `dimitar/tests/` | The tests of that code |
-| `dimitar/scenarios/` | One folder per scenario, in the form of `docs/SPEC.md`, section 4.3 |
+| `dimitar/scenarios/` | One folder per scenario, in the form, section 4.3 |
 | `dimitar/web/` | The page: `index.html`, `js/` (model, view state, views), `tests/`, `vendor/` (the map tool), `data/` (packed by the tool below) |
 | `dimitar/publish.py` | Copies each results file and map file into `dimitar/web/data/` as a script file |
 
@@ -225,7 +225,7 @@ Status: `to do`, `in progress`, `blocked`, `done`. Time boxes are from plan revi
 
 | Slice | # | Task | Serves | Minutes | Needs first | Done when | Status |
 |---|---|---|---|---|---|---|---|
-| 0 | T1a | Write the worked example as a scenario folder: `contracts/worked-example/`, with every file of `docs/SPEC.md`, section 4.3, the map file included. The network and the trips are in `docs/spec/2026-11-28-technical-proposal-refined.md`, section 6 | X1, D1 | 30 | Q10 | The folder holds towns A, B and C, the crossings X1 and X2, and the three trip flows; every value has a label | **done** 14:07: 9 files; 15 tests pass (`dimitar/tests/test_worked_example_folder.py`) |
+| 0 | T1a | Write the worked example as a scenario folder: `contracts/worked-example/`, with every file, section 4.3, the map file included. The network and the trips are in `docs/spec/2026-11-28-technical-proposal-refined.md`, section 6 | X1, D1 | 30 | Q10 | The folder holds towns A, B and C, the crossings X1 and X2, and the three trip flows; every value has a label | **done** 14:07: 9 files; 15 tests pass (`dimitar/tests/test_worked_example_folder.py`) |
 | D1 | T2a | Evros 2026 scenario folder for 19 Feb: sections, bridges, water, people, the two traffic counts on road 51, the map file | D1-D3, D6-D8 | 80 | T1c | Our flooded kilometres are compared with the service's figures (1.6 / 4.6 / 0.5 km) and the difference is written down | **built and checked** 16:36, waiting for Ivan's reading (T1c) and a person's look at one picture. 77 tests pass; ours 1.59 / 4.86 / 0.52 km. Review: `docs/reviews/2026-11-28-dimitar-evros-data.md`. The population grid (step 5 of the plan) is left for step S8 |
 | D1 | T2b | Evros 2026 for 24 Feb, then 26 and 27 Feb | D3 | 40 | T2a | The bypass street is dry on 24 Feb | **built and checked** 16:36: all four dates are in the folder. On 24 Feb the bypass street has 0.0 m in water the satellite saw (92.9 m in modelled water). Open: which depth source is right on 24 and 27 Feb |
 | D2 | T5a | The page on the example file, in three layers: model, view state with its tests, views for layout, map, headline, chart and table. **First ten minutes: check that the page and its data open from disk** | S1-S4, S7 | 120 | T1c; the stylesheet (T5c) | It opens with the network off; the view-state tests pass; one person outside the team passes the ten-second test | to do |

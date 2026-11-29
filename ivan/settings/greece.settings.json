@@ -26,14 +26,14 @@
   "likely": 20,
   "high": 20,
   "label": "Assumed",
-  "source": "docs/SPEC.md, requirement P3: the speed on a slow section, an assumption said on the page"
+  "source": "our assumption: the speed on a slow section, an assumption said on the page"
  },
  "depth_limit_m": {
   "low": 0.3,
   "likely": 0.3,
   "high": 0.3,
   "label": "Assumed",
-  "source": "docs/SPEC.md, requirement P3; the limit of Pregnolato et al. 2017 (found through a search summary, not opened)"
+  "source": "our assumption; the limit of Pregnolato et al. 2017 (found through a search summary, not opened)"
  },
  "car_trips_per_resident_per_day": {
   "low": 0.2715,

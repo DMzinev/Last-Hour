@@ -7,7 +7,7 @@ Data in:  contracts/worked-example/ (agreement A, written by Dimitar), contracts
           test_c7_... below and into test_engine_core.py, so they do not depend on the kept file.
 Run:      python3 -m unittest ivan/tests/test_engine_run.py     (from the repository root)
 
-The example folder was written before agreement A gained traffic.json and sources.json (docs/SPEC.md,
+The example folder was written before agreement A gained traffic.json and sources.json (our requirements,
 version 5). Until its owner updates it, `folder_in_todays_form` copies it and adds the two files from its
 trips.json. Nothing else is changed, so the engine still reads the owner's own network, flood, options,
 places and records.

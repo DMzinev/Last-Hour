@@ -1,4 +1,4 @@
-"""The water of a date read by the engine itself from Copernicus products (docs/SPEC.md, section 4.3, "water").
+"""The water of a date read by the engine itself from Copernicus products (our requirements, section 4.3, "water").
 
 Purpose:  let a date of scenario.json name its water products instead of bringing finished rows in flood.json:
           the engine cuts the road pieces into steps (ivan/sources/steps.py), reads each product into a layer
@@ -9,7 +9,7 @@ Data in:  the scenario folder (scenario.json dates with "water", network.json, m
 Data out: flood rows per date in the form of flood.json, and per date a label and a source text that name the
           products and say what they could and could not judge.
 
-A product entry says how it is used ("use", docs/SPEC.md 4.3). "water" (the default): its layer becomes the date's
+A product entry says how it is used ("use", our requirements 4.3). "water" (the default): its layer becomes the date's
 rows, as above. "evidence" (owner's decision 1 of 29 Nov 2026): its layer is read and measured per road section,
 and NEVER turned into rows, so it changes no status and no figure; the engine only writes sentences about it (the
 date's "water_evidence", the rows' "evidence_note", section 4.4). Why: on Evros the Global Flood Monitoring pass is
@@ -37,7 +37,7 @@ GEO_LIBRARIES = ("numpy", "rasterio", "pyproj", "shapely", "geopandas")
 class Reader(NamedTuple):
     """What the engine needs to know about one product.
 
-    label          the label of the water it gives (docs/SPEC.md, section 2), for the date's figures
+    label          the label of the water it gives (our requirements, section 2), for the date's figures
     libraries      the import names it needs, checked before it runs
     files          entry -> the paths, relative to the data folder, that the entry names
     form_problems  entry -> what does not fit in the entry's own keys (an empty list if it fits)
@@ -157,7 +157,7 @@ def _under(data_folder, path):
 
 
 def problems(folder, data, data_folder):
-    """What does not fit in the "water" blocks of scenario.json; an empty list if it fits (docs/SPEC.md 4.3).
+    """What does not fit in the "water" blocks of scenario.json; an empty list if it fits (our requirements 4.3).
 
     In:  folder  the scenario folder; data  read_folder's data so far (flood rows of flood.json only);
          data_folder  the command's --data, or None
@@ -420,7 +420,7 @@ def _sections_named(sections, names):
 
 
 def evidence_block(evidence, about, statuses, names):
-    """The sentences of one date's "water_evidence" (docs/SPEC.md 4.4), or None when there is nothing to say.
+    """The sentences of one date's "water_evidence" (our requirements 4.4), or None when there is nothing to say.
 
     In:  evidence  the date's entry of date_evidence(), or None; about  the date's entry of date_rows()'s about, or
          None (a date whose water does not come from products); statuses  {section: status} of the date, by rule
@@ -491,7 +491,7 @@ def _road_km(one, lined_m):
 
 
 def evidence_figures(evidence):
-    """The figures beside the sentences of one date's "water_evidence" (docs/SPEC.md 4.4), as numbers.
+    """The figures beside the sentences of one date's "water_evidence" (our requirements 4.4), as numbers.
 
     In:  evidence  the date's entry of date_evidence(), or None
     Out: {} when no pass was read; else {"road_km": of the first pass}, and with several passes also "passes":

@@ -17,7 +17,7 @@
   two parts that are not computed.
 - Why one more file: the specification says what to build. It does not hold the business model, a checked list
   of the space data, or the two models written out once. This file adds those three. Everything else points to
-  `docs/SPEC.md`, `docs/TASKS.md` and decisions 001-013.
+  our requirements, `docs/TASKS.md` and decisions 001-013.
 - Built from: all files under `docs/`, the team's two August documents, the 28 Nov summary, the two trial runs,
   and the public sources of section 9.
 - Labels: **Observed**, **Derived**, **Modelled**, **Assumed**, as in the specification. **Checked** means the
@@ -316,7 +316,7 @@ roads.
 | Optional: read today's state of the Tsarevo roads on `traffic.api.bg` | A person who does not write code | 30 |
 | Measure one position on a Yantra bridge with GPSTest or GnssLogger (T6d) | Anyone with an Android phone | 20 |
 | Ask the organisers: pitch language; whether code written before the event is allowed | The coordinator | 5 |
-| Bring decision 014 into `docs/SPEC.md` (requirements C4, D4, O1; questions Q1-Q8) and `docs/TASKS.md` | The manager of the specification | 15 |
+| Bring decision 014 into our requirements (requirements C4, D4, O1; questions Q1-Q8) and `docs/TASKS.md` | The manager of the specification | 15 |
 
 ## 8b. Closing the four remaining gaps with our own methods
 
@@ -408,6 +408,6 @@ Search summaries, not opened:
 - Tsarevo: `https://www.dnevnik.bg/bulgaria/2023/09/05/4525374_jujnoto_chernomorie_bedstva_osnovni_putishta_sa/`
 - Other products: `https://www.floodmapp.com/post/the-100-billion-flood-risk-blind-spot`; `https://previsico.com/answers`; `https://www.zurich.co.uk/municipal/resources/previsico`; `https://talks.osgeo.org/foss4g-uk-2025/talk/FPW8XL/`
 
-Inside the repository: `docs/SPEC.md`, `docs/TASKS.md`, `docs/plan/2026-11-28-plan-revision-4.md`, decisions
+Inside the repository: our requirements, `docs/TASKS.md`, `docs/plan/2026-11-28-plan-revision-4.md`, decisions
 001-014, `docs/reviews/`, `docs/experiments/2026-11-28-ab-robustness-results.md`,
 `docs/spec/2026-11-28-model-input-sources.md`.

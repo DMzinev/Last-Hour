@@ -4,11 +4,11 @@ Purpose:  a jury asks "what did Galileo do here?". This module answers from the 
           small as the answer is: how many of the satellites used were Galileo, and how much weaker the spread
           of the satellites across the sky (the horizontal dilution of precision, HDOP) would have been without
           them. It never changes a verdict or a status; it only writes two sentences.
-Data in:  one record of records.json (docs/SPEC.md section 4.3). Only a record with a "sky" is described:
+Data in:  one record of records.json (our requirements section 4.3). Only a record with a "sky" is described:
           {"time": text, "complete": bool, "satellites": [{"system", "id", "used", "elevation_deg",
           "azimuth_deg", "frequency"}], "receiver_hdop": number or None, "label", "source"}.
 Data out: galileo_fields: {"galileo_sentence": text or None, "galileo_limits": text or None}, always both or
-          neither; report_fields: the figures and the heading of the page's card (docs/SPEC.md section 4.4).
+          neither; report_fields: the figures and the heading of the page's card (our requirements section 4.4).
 
 The figures are Derived from an Observed table: computed here from angles the phone shows in whole degrees, in
 the single-clock form of ivan/sources/galileo_fix.hdop (one clock unknown for all systems; read its header).
@@ -134,7 +134,7 @@ def _limits(record, sky, galileo):
     elif frequencies:
         parts.append(f"The Galileo signals were on {len(frequencies)} frequencies ({', '.join(frequencies)}).")
     # The phone's screen shows neither: Galileo's message authentication is not exposed, and the high-accuracy
-    # service was not used (docs/SPEC.md, requirement H3).
+    # service was not used (our requirement H3).
     parts.append("Nothing here checks that a signal was genuine, and the high-accuracy service was not used.")
     if not sky["complete"]:
         parts.append("The satellite table on the screen was cut off: it does not show every satellite the phone "

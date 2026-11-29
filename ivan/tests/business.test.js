@@ -1,4 +1,4 @@
-// Tests of the business calculator (docs/SPEC.md, requirement B2; decision 021).
+// Tests of the business calculator (our requirement B2; decision 021).
 //
 // Data in:  contracts/worked-example.results.json, the example of the results file. Its numbers are the
 //           team's worked example: illustrative, all Assumed.

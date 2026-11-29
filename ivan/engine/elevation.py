@@ -1,6 +1,6 @@
-"""The water of a what-if river rise, computed from elevation.json: requirement P4 of docs/SPEC.md.
+"""The water of a what-if river rise, computed from elevation.json: requirement P4.
 
-Purpose:  turn the heights of elevation.json (agreement A, docs/SPEC.md section 4.3) and a stated river rise into
+Purpose:  turn the heights of elevation.json (agreement A, our requirements section 4.3) and a stated river rise into
           the same figures that a row of flood.json holds, so that rule P1 (ivan/engine/status.py) and everything
           after it work on a what-if date exactly as on a date with a flood map.
 Data in:  elevation.json: per road piece, one step of about step_m metres after another, each

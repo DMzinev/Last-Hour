@@ -3,7 +3,7 @@
 Purpose:  the core arithmetic of decision 019 (traffic per road times its detour) and decision 020 (people cut
           off and the output exposed).
 Data in:  the road network, the status of each section, the traffic of each corridor, the places and the
-          settings, in the shapes of agreement A (docs/SPEC.md, section 4.3).
+          settings, in the shapes of agreement A (our requirements, section 4.3).
 Data out: one row per corridor with every factor behind its euros (requirement C10), and the totals.
 
 No trained model is used here. A corridor flagged "modelled" (the gravity estimate, ivan/engine/gravity.py) is

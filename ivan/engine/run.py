@@ -3,13 +3,13 @@
 Purpose:  the one command of requirement V4. It reads a scenario folder, decides the status of each section
           (rule P1), costs every state that a date, an option step or a "check first" answer needs, repeats
           the arithmetic 1,000 times for the ranges (C5), and sums the options over their days.
-Data in:  a scenario folder in the form of agreement A (docs/SPEC.md, section 4.3), with an optional
+Data in:  a scenario folder in the form of agreement A (our requirements, section 4.3), with an optional
           repairs.json for the best order of repairs (requirement O2), an optional elevation.json for the dates that
           state a what-if river rise (requirement P4, ivan/engine/elevation.py), and a settings file with every
           unit value, its range, label and source. A date may instead name its Copernicus water products
           ("water" in scenario.json, requirement P5): the engine then reads them itself from the data folder
           (ivan/engine/products.py, ivan/sources/); only that path needs the readers' libraries.
-Data out: a results file in the form of agreement B (docs/SPEC.md, section 4.4). The example of the form is
+Data out: a results file in the form of agreement B (our requirements, section 4.4). The example of the form is
           contracts/worked-example.results.json.
 Run:      python3 -m ivan.engine.run <scenario folder> --settings <settings file> [--data <data folder>]
           [--out <results file>] (from the repository root; the default output is ivan/results/<scenario id>.json;
@@ -50,7 +50,7 @@ CONTRACT_VERSION = 6  # 2: the gravity estimate (`gravity`, `modelled` lines; re
                       # 5: the best order of repairs from an optional repairs.json (requirement O2)
                       # 6: a ceiling for the repair cost of flooded roads (requirement C13, decision 036)
 
-# From the strongest to the weakest way of knowing a number (docs/SPEC.md, section 2).
+# From the strongest to the weakest way of knowing a number (our requirements, section 2).
 LABELS = ["Observed", "Derived", "Modelled", "Declared", "Assumed"]
 
 # Scenario folders whose numbers are toy values on purpose, so that the arithmetic can be checked by hand.
@@ -117,7 +117,7 @@ def read_folder(folder, data_folder=None):
     Out: {"scenario": ..., "network": ..., ..., "sources": ...}, each as it stands in its file, plus "products":
          {date id: {"labels", "water"}} for the dates whose rows the engine read from products.
     A missing sources.json gives None: the origin of the raw files is a goal for the proof of concept, not a
-    gate (docs/SPEC.md, section 3.8, V1). A missing repairs.json gives None too (requirement O2). Every other file
+    gate (our requirements, section 3.8, V1). A missing repairs.json gives None too (requirement O2). Every other file
     must be there.
     """
     folder = Path(folder)
@@ -435,7 +435,7 @@ class _Run:
             date: {"label": weakest(about["labels"] + [data["flood"]["label"]]), "water": about["water"]}
             for date, about in (data.get("products") or {}).items()
         }
-        # What the date's sentences say about the products (docs/SPEC.md 4.4, "water_evidence"): the measures of
+        # What the date's sentences say about the products (our requirements 4.4, "water_evidence"): the measures of
         # the evidence passes, and for a date read from products the road that none of them could judge.
         self.product_about = data.get("products") or {}
         self.evidence = data.get("evidence") or {}
@@ -620,7 +620,7 @@ class _Run:
                     every place for each of Evros's ~1,300 such states takes hours, and the line is never
                     used for the ranking or for "check first" (requirement C4)
         The routes are searched once, with the most likely values. The repeats only redo the arithmetic
-        (docs/SPEC.md, section 4.4).
+        (our requirements, section 4.4).
         """
         not_open = tuple(sorted((section, status) for section, status in statuses.items() if status != "open"))
         key = (date, not_open)
@@ -749,7 +749,7 @@ class _Run:
                 "people_cut_off": totals["people_cut_off"]}
 
     def returns_if_reopened(self, date, statuses, state_id):
-        """What returns when each section of a date alone is reopened (docs/SPEC.md, section 4.4; requirement S3).
+        """What returns when each section of a date alone is reopened (our requirements, section 4.4; requirement S3).
 
         In:  statuses  the statuses of the date; state_id  the state of the date, whose label the figures take
         Out: {section: {figure: the date's figure minus the same figure with only this section set to "open",
@@ -1126,7 +1126,7 @@ def _pays_for_itself_sentence(avoided, days, at_most, vehicles_differ_by=None, f
 
 
 def _importance(returns):
-    """The importance of each section of one date (docs/SPEC.md, section 4.4; requirement S3).
+    """The importance of each section of one date (our requirements, section 4.4; requirement S3).
 
     In:  returns  {section: the figures of RETURN_FIGURES that return when it alone is reopened, or None}
     Out: {section: "high" | "medium" | "low" | None}
@@ -1626,7 +1626,7 @@ def run(folder, settings, data_folder=None):
 def main(arguments=None):
     """The one command: read a scenario folder and a settings file, write the results file."""
     parser = argparse.ArgumentParser(description="Compute the results file of one scenario folder.")
-    parser.add_argument("folder", type=Path, help="a scenario folder (docs/SPEC.md, section 4.3)")
+    parser.add_argument("folder", type=Path, help="a scenario folder (our requirements, section 4.3)")
     parser.add_argument("--settings", type=Path, required=True, help="the settings file with the unit values")
     parser.add_argument("--data", type=Path, help="the folder that holds the Copernicus products that dates name "
                                                   "in scenario.json ('water'); needed only then")

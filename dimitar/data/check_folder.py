@@ -1,4 +1,4 @@
-"""Check a scenario folder against agreement A (docs/SPEC.md, section 4.3).
+"""Check a scenario folder against agreement A (our requirements, section 4.3).
 
 The data work writes a scenario folder; the engine reads it. This check says
 in plain words what is wrong with a folder, so that a mistake in the data is
@@ -19,7 +19,7 @@ from pathlib import Path
 REQUIRED = ["scenario.json", "network.json", "places.json", "flood.json", "options.json",
             "records.json", "counts.json", "map.json"]
 OPTIONAL = ["trips.json", "traffic.json", "sources.json"]   # the last two: specification version 5 and later
-LABELS = {"Observed", "Derived", "Modelled", "Declared", "Assumed"}   # the five labels of docs/SPEC.md, section 2
+LABELS = {"Observed", "Derived", "Modelled", "Declared", "Assumed"}   # the five labels, section 2
 # What a traffic value is. The same list as KINDS of agreement_files.py, which writes the file (a test compares
 # the two); it is repeated here so that this check needs no other file of the data work.
 TRAFFIC_KINDS = ["count", "transport_study", "upper_limit", "unknown", "given"]
@@ -30,7 +30,7 @@ COUNT_USES = {"fit", "upper_limit", "check_range"}
 STEP_STARTS = {"all_open"}    # what the sections do that a step of an option does not set (an added field)
 SCENARIO_FIELDS = ["id", "name", "kind", "banner", "country", "dates", "main_town", "sources"]
 PIECE_FIELDS = ["id", "from", "to", "length_m", "speed_kmh", "section", "road_type", "bridge"]
-PART_M = 20     # the 20 m of rule P1 (docs/SPEC.md): from so many metres of water a section changes its status
+PART_M = 20     # the 20 m of rule P1 (our requirements): from so many metres of water a section changes its status
 
 
 def read(folder, name):

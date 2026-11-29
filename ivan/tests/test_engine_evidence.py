@@ -6,7 +6,7 @@ Data in:  contracts/worked-example/ (toy values, Assumed), copied and changed in
 Data out: none (assertions only).
 Run:      python3 -m unittest ivan/tests/test_engine_evidence.py     (from the repository root)
 
-What is checked (owner's decisions 1 and 3 of 29 Nov 2026, docs/SPEC.md sections 4.3 and 4.4): a product with
+What is checked (owner's decisions 1 and 3 of 29 Nov 2026, our requirements sections 4.3 and 4.4): a product with
 "use": "evidence" changes no status, no total and no option; its sentences go to the date's "water_evidence"
 and its notes to the section rows' "evidence_note"; what it cannot judge is counted in kilometres and never
 called dry; the same-image sentence appears only when the folder states it; a road without a name is "an

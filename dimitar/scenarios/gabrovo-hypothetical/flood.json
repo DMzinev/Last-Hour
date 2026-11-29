@@ -29,7 +29,7 @@
     },
     "depth_limit_m": {
       "label": "Assumed",
-      "what": "The depth from which a metre counts as deep (docs/SPEC.md, requirement P3)"
+      "what": "The depth from which a metre counts as deep (our assumption)"
     },
     "unknown_pieces": {
       "label": "Derived",

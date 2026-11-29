@@ -5,7 +5,7 @@ Data in:  contracts/worked-example/ (toy values, Assumed), copied and changed in
 Data out: none (assertions only).
 Run:      python3 -m unittest ivan/tests/test_engine_page_fields_a.py     (from the repository root)
 
-What is checked (docs/SPEC.md sections 4.3 and 4.4): a what-if date of kind "flood-map" takes its water from
+What is checked (our requirements sections 4.3 and 4.4): a what-if date of kind "flood-map" takes its water from
 flood.json and its premise into the label; scenario.date_groups is copied from the folder; a section row says
 "over_channel" where the only water of a bridge is the river in its channel; water_evidence gives its figures as
 numbers; an option that costs exactly what an earlier one costs names it in "same_as"; "check first" with no

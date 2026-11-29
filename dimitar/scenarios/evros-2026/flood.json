@@ -9,7 +9,7 @@
     "depth_known_m": {"label": "Modelled", "what": "Metres of the piece's water for which the depth is known: the depth picture has a value, or a depth class says 'at least the limit'. The depth of the other under_water_m - depth_known_m metres is unknown, not shallow. Proposed reading for rule P1, to agree with the engine's author: 20 m or more of water without a known depth count as 'no depth is known'. Not in the worked example: an added field"},
     "evidence": {"label": "Derived", "what": "'observed' if observed_water_m is 20 m or more, otherwise 'modelled'"},
     "bridge_over_water": {"label": "Derived", "what": "True when the piece is a bridge and any of it lies in water. Whether the water reaches the deck is not known"},
-    "depth_limit_m": {"label": "Assumed", "what": "The depth from which a metre counts as deep (docs/SPEC.md, requirement P3)"}
+    "depth_limit_m": {"label": "Assumed", "what": "The depth from which a metre counts as deep (our assumption)"}
   },
   "rows": [
     {"date": "2026-02-19", "section": "5195554039-5195552841-0", "under_water_m": 202.9, "observed_water_m": 112.4, "deep_m": 35.0, "depth_known_m": 202.9, "evidence": "observed", "bridge_over_water": false},

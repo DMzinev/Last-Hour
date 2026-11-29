@@ -21,7 +21,7 @@
         },
         "days": 204,
         "label": "Derived",
-        "source": "27 Sep 2023 to 18 Apr 2024 (F09, F11, F13). Status 'slow' stands for the temporary ford. The 20 km/h is Observed: the road bulletins give it (F11). The speed that the engine uses on a slow section is the engine's own setting (docs/SPEC.md, requirement P3)."
+        "source": "27 Sep 2023 to 18 Apr 2024 (F09, F11, F13). Status 'slow' stands for the temporary ford. The 20 km/h is Observed: the road bulletins give it (F11). The speed that the engine uses on a slow section is the engine's own setting (our assumption)."
       }
     ]
   },

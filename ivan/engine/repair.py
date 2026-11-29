@@ -1,4 +1,4 @@
-"""The repair cost of flooded roads: requirement C13 of docs/SPEC.md, the block road_repair of agreement B.
+"""The repair cost of flooded roads: requirement C13, the block road_repair of agreement B.
 
 Purpose:  a ceiling for the direct damage to the roads under water on each date, with the published tables of
           van Ginkel, K. C. H., Dottori, F., Alfieri, L., Feyen, L., Koks, E. E. (2021), "Flood risk assessment of

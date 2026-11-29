@@ -7,7 +7,7 @@ Run:      python3 -m unittest ivan/tests/test_sources_wiring.py     (from the re
 
 What is checked: a date whose water comes from products gives the same results as a folder whose flood.json
 holds the same rows (every number; only source texts may differ, since they name the products); the refusals of
-docs/SPEC.md section 4.3 ("water" of a date); the source text names the product and what it could not judge;
+our requirements section 4.3 ("water" of a date); the source text names the product and what it could not judge;
 the core imports without the readers' libraries.
 """
 import json

@@ -1,7 +1,7 @@
 # The published traffic forest against our own counts
 
 - Date: 28 Nov 2026, afternoon. Run by an AI assistant at Ivan's request ("verify the data").
-- Question (Q16 of `docs/SPEC.md`): can the published random forest give the traffic of a road that has no
+- Question (Q16): can the published random forest give the traffic of a road that has no
   count, well enough to price its detour?
 - **Answer: no.** It holds our roads and its licence is open, but for a single road its range is too wide and
   its middle value is often several times off. It is not used for euros (requirement D9).

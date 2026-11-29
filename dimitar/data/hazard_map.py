@@ -8,7 +8,7 @@ Data in:  byte ranges of the tiled GeoTIFFs Europe_RP<N>_filled_depth.tif (float
           Europe_permanent_water_bodies.tif (float64, 1 = river channel), read over HTTP or from the ranges saved
           by "fetch"; the road pieces of network.json and their drawn lines under "sections" of map.json.
 Data out: "fetch": the ranges and a manifest.json in a data folder. "build": flood_rows.json (rows in the form
-          of flood.json, docs/SPEC.md section 4.3, with river_cell_m added, and unknown_pieces) and water.json
+          of flood.json, our requirements section 4.3, with river_cell_m added, and unknown_pieces) and water.json
           (per date {"deep", "shallow", "river_channel"} rings in the form of the "water" block of map.json).
 
 Why no GDAL: the files are classic TIFFs with Deflate tiles of 256 x 256 cells and no predictor, so the header,
@@ -47,7 +47,7 @@ USER_AGENT = "generic-client/1.0"   # a generic client name: no person or projec
 
 M_PER_DEG = 111320.0     # plain metres per degree, as dimitar/data/river_rise.py, so both what-ifs measure alike
 ROAD_STEP_M = 5.0        # a road is read every 5 m; a step's depth is that of the cell holding its middle
-DEEP_FROM_M = 0.3        # depth from which a metre counts as deep (docs/SPEC.md, P3; depth_limit_m of the folder)
+DEEP_FROM_M = 0.3        # depth from which a metre counts as deep (our requirement P3; depth_limit_m of the folder)
 KEEP_FROM_M = 0.1        # a piece gets a row from 0.1 m in water (after rounding), as the Evros rows
 EDGE_TOL = 1e-9          # a point within this many cells of a cell edge is on the edge (floating-point noise)
 HEADER_BYTES = 16384     # the first read of a file: the IFD and most tag values of these files lie in it
@@ -85,7 +85,7 @@ FIELDS = {
     "bridge_over_water": {"label": "Derived", "what": "True when the piece is a bridge (network.json) and any of it "
                           "lies in a wet cell, channel or not. The map cannot tell the deck from the river, so the "
                           "engine calls such a bridge unclear, to be checked first"},
-    "depth_limit_m": {"label": "Assumed", "what": "The depth from which a metre counts as deep (docs/SPEC.md, "
+    "depth_limit_m": {"label": "Assumed", "what": "The depth from which a metre counts as deep (our requirements, "
                       "requirement P3)"},
     "unknown_pieces": {"label": "Derived", "what": "Per date, the pieces with a step outside the tiles read: their "
                        "water is unknown (no row), never dry"},

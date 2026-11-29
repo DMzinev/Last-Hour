@@ -33,7 +33,7 @@ const ROOT = path.join(WEB, "..", "..");
 const modelApi = require(path.join(WEB, "js", "model.js"));
 const vs = require(path.join(WEB, "js", "viewstate.js"));
 
-// The five labels of docs/SPEC.md, section 2.
+// The five labels, section 2.
 const FIVE_LABELS = ["Observed", "Derived", "Modelled", "Declared", "Assumed"];
 const NOT_COMPUTED = "not computed";
 const WORKED = "worked-example";

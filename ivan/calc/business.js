@@ -1,12 +1,12 @@
 /*
- * The business calculator (docs/SPEC.md, section 3.9; decisions 021 and 027).
+ * The business calculator (our requirements, section 3.9; decisions 021 and 027).
  *
  * Purpose:  a business types in its own figures and sees what each action of a day costs that business:
  *           the detour cost of its own trips, and the days and the amount at risk while its place has no road.
  *           The flood, the cut roads, the detours and the days come from the project's results file; the
  *           business's own figures are private and stay in the page (that is why this is not done in the engine).
  * Data in:  what the business typed (label: Declared, or the level its evidence reaches), and a results file
- *           (agreement B, docs/SPEC.md section 4.4), whose shared lists expandShared puts back first.
+ *           (agreement B, our requirements section 4.4), whose shared lists expandShared puts back first.
  * Data out: per action, the two amounts, the day counts, and one line per step with the factors behind it,
  *           so that a person can recompute every line with a calculator (requirement B3); and the text the page
  *           shows for them (actionRows: one table row per action).
@@ -526,7 +526,7 @@
    * What the calculation notes about the chosen road, as one line, or '' when it notes nothing.
    *
    * In:  a results file and the chosen road's id. Its traffic row may carry `range_note`, the folder's own words
-   *      on that road's count (docs/SPEC.md, section 4.4).
+   *      on that road's count (our requirements, section 4.4).
    * Why: on Tsarevo the only road gives 0 EUR over a 226-day closure, and the reason (no count, and the fastest
    *      route between its ends does not cross the bridge) is only in that note (review of 29 Nov 2026). It is
    *      shown as written, never reworded into a reason of our own.

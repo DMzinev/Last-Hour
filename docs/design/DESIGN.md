@@ -2,9 +2,9 @@
 
 - Date: 28 Nov 2026, night
 - Status: the look was confirmed by one team member (decisions 010 and 014, point 2). **Updated on 28 Nov 2026
-  (task T5d) to `docs/SPEC.md` version 4: one screen and a print view, and a component for every screen
+  (task T5d) to our requirements version 4: one screen and a print view, and a component for every screen
   requirement.** The look itself did not change. Nobody has yet reviewed how the screens render.
-  **Updated again the same evening to `docs/SPEC.md` version 8 (decisions 019-021): two cost parts, the people
+  **Updated again the same evening to our requirements version 8 (decisions 019-021): two cost parts, the people
   cut off and the output exposed, three readers on one switch, and the business calculator.**
 - Follows: decision 009 and `docs/spec/2026-11-28-interface-concept.md` (the map for the picture, charts and
   tables for the numbers, by cost type; no hospital access in the demo).
@@ -142,7 +142,7 @@ The class names are where the stylesheet (`ivan/design/`) and the views (`dimita
 | **Print view** | `.print` | One A4 page: the map as ink lines on white inside the sign's outline, the same three headline numbers, "check first", the table (no chart), the labels, the credits | S9, S12 |
 
 **The page computes nothing.** Every screen is a template over one results file from the engine
-(`ivan/results/<scenario>.json`, `docs/SPEC.md`, section 4.4): totals, ranks, labels and both results of
+(`ivan/results/<scenario>.json`, our requirements, section 4.4): totals, ranks, labels and both results of
 "check first" come from the data, and the page only formats numbers and scales the bars. Missing values are
 shown as "Not computed" or "unknown".
 

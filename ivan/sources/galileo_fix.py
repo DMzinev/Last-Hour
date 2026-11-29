@@ -12,7 +12,7 @@ Data out: a FixList (a list) of dicts, one per position fix, with exactly these 
           The list also carries `bad_checksums` (NMEA sentences dropped for a wrong or missing checksum) and
           `skipped` ({reason: count} for lines that were not used).
 
-What this reader never claims (requirement H3 in docs/SPEC.md): that a signal was checked as genuine (a phone's
+What this reader never claims (requirement H3 in our requirements): that a signal was checked as genuine (a phone's
 log does not expose Galileo's message authentication) or that Galileo's high-accuracy service was used.
 Anything the log does not state is None (unknown), never False and never 0. `interference` is None for both
 formats: neither an NMEA log nor GnssLogger's Fix and Status lines state it. A system the log names with no

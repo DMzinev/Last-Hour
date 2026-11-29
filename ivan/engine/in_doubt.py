@@ -1,4 +1,4 @@
-"""Two fields the page reads from a date and must not compute itself (docs/SPEC.md section 4.4).
+"""Two fields the page reads from a date and must not compute itself (our requirements section 4.4).
 
 Purpose:  1. "lead_in_doubt": the rule of the project counts an "unclear" road section as closed until a report
              arrives (requirement P2). So part of a date's "people cut off" may hold only because of unclear

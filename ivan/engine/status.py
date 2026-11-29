@@ -1,7 +1,7 @@
-"""The status of a road section: rule P1 of docs/SPEC.md.
+"""The status of a road section: rule P1.
 
 Purpose:  decide in one place whether a section is open, slow, closed or unclear.
-Data in:  one row of flood.json for the section and date (agreement A, docs/SPEC.md section 4.3), the kind of
+Data in:  one row of flood.json for the section and date (agreement A, our requirements section 4.3), the kind of
           the scenario, and a field report or closure record if there is one.
 Data out: one of "open", "slow", "closed", "unclear", "confirmed_open", "confirmed_closed".
 

@@ -68,7 +68,7 @@ CONTRACTS_DIR = ROOT / "contracts"
 SCENARIOS_DIR = HERE / "scenarios"
 FIXTURES_DIR = HERE / "web" / "fixtures"
 OUT_FILE = HERE / "web" / "data" / "data.js"
-# bytes. Requirement X6 of docs/SPEC.md no longer holds the packed file to 20 MB (the owner's word of 29 Nov 2026:
+# bytes. Requirement X6 no longer holds the packed file to 20 MB (the owner's word of 29 Nov 2026:
 # the Gabrovo results make it 43.7 MB). The guard stays against a pack that grows unnoticed: GitHub warns at 50 MB and
 # refuses a file over 100 MB.
 SIZE_LIMIT = 60_000_000
@@ -135,7 +135,7 @@ def find_results(fixtures):
             found.append((scenario_id, results_file, SCENARIOS_DIR / scenario_id / "map.json"))
             taken.add(scenario_id)
         # The example of agreement B is the engine's own output for the worked example. It is
-        # shown beside the real scenarios (docs/SPEC.md, section 3.10, line 1); its banner says
+        # shown beside the real scenarios (our requirements, section 3.10, line 1); its banner says
         # that it is hypothetical. A results file of the engine with the same id wins.
         for results_file in sorted(CONTRACTS_DIR.glob("*" + RESULTS_ENDING)):
             scenario_id = results_file.name[: -len(RESULTS_ENDING)]

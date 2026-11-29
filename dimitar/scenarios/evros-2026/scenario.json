@@ -166,13 +166,13 @@
     {
       "what": "The options to compare",
       "label": "Assumed",
-      "source": "Our own (docs/SPEC.md, requirement O1)"
+      "source": "Our own (our requirement O1)"
     }
   ],
   "notes": [
-    "The data only measure. Whether a section is open, slow, closed or unclear is decided by the engine (docs/SPEC.md, rule P1).",
+    "The data only measure. Whether a section is open, slow, closed or unclear is decided by the engine (our requirements, rule P1).",
     "One piece of road is one section. A bridge is a piece of its own.",
-    "contract_version is 4. Version 2: flood.json has two fields more than the worked example (version 1), both waiting for the yes of the engine's author. observed_water_m: the metres of the piece in water that the satellite saw (under_water_m counts seen and modelled water together). depth_known_m: the metres of the piece's water for which the depth is known. counts.json has two optional fields more: use_note and range_vehicles_per_day. Version 3 (used by the Tsarevo folder): a record names the dates it holds on (holds_on). Version 4, the form of docs/SPEC.md version 5 and later: traffic.json (the daily traffic of each corridor), sources.json (where each raw input came from, with a checksum) and the block region of this file.",
+    "contract_version is 4. Version 2: flood.json has two fields more than the worked example (version 1), both waiting for the yes of the engine's author. observed_water_m: the metres of the piece in water that the satellite saw (under_water_m counts seen and modelled water together). depth_known_m: the metres of the piece's water for which the depth is known. counts.json has two optional fields more: use_note and range_vehicles_per_day. Version 3 (used by the Tsarevo folder): a record names the dates it holds on (holds_on). Version 4, the form version 5 and later: traffic.json (the daily traffic of each corridor), sources.json (where each raw input came from, with a checksum) and the block region of this file.",
     "TO VERIFY, people: the numbers of people are of two kinds that do not add up cleanly. A place with a population tag keeps the tag (Observed; the year of a tag is not stated in OpenStreetMap). A place without one takes the cells of the population grid nearest to its point (Modelled, estimate for 2025). A place without a tag that lies at the edge of a town therefore takes cells whose people the town's tag also counts: the largest case is the hamlet 'Σ.Ο.Α. Στρατοπέδου Σταθάτου'. So the total of places.json is above the grid's own total for the study area; both totals are in 'checks' (the entry that begins 'People of the study area by the population grid'). The other way to read requirement D6 is the grid for every place, with the tags only as a comparison: for the two developers to decide.",
     "counts.json is kept beside traffic.json for now: it says on which road piece each counting station was placed, and the page still reads it. Its fields 'use' and 'use_note' speak of fitting a trip estimate; decision 019 removed that step, so nothing is fitted and those two fields are history.",
     "TO AGREE BEFORE THE ENGINE READS deep_m: a number in deep_m (also 0.0) does not mean that the depth of all the piece's water is known. Where under_water_m - depth_known_m is 20 m or more, at least 20 m of water have no known depth, and rule P1 has no case for 'depth known for a part'. Our proposal: such metres count as 'no depth is known'. check_folder.py lists these rows as a warning.",
@@ -303,6 +303,6 @@
     "population_thousand": 144.79,
     "days_per_year": 365,
     "label": "Derived",
-    "source": "Eurostat regional accounts, NUTS 3 region EL511 (Evros), 2023: gross value added at basic prices, current prices, 1,825.03 million euros (table nama_10r_3gva) divided by the average annual population, 144.79 thousand persons (table nama_10r_3popgdp), divided by 365 days. Both tables were downloaded by the teammate on 28 Nov 2026 and are kept in docs/experiments/data/; the two figures were read from those files by us on 28 Nov 2026. docs/SPEC.md, requirement D10, states 34.5 euros for the same year. Eurostat flags both figures as provisional in the downloaded files (tables last updated on 23 Mar 2026 and 10 Feb 2026)"
+    "source": "Eurostat regional accounts, NUTS 3 region EL511 (Evros), 2023: gross value added at basic prices, current prices, 1,825.03 million euros (table nama_10r_3gva) divided by the average annual population, 144.79 thousand persons (table nama_10r_3popgdp), divided by 365 days. Both tables were downloaded by the teammate on 28 Nov 2026 and are kept in docs/experiments/data/; the two figures were read from those files by us on 28 Nov 2026. Our first specification states 34.5 euros for the same year. Eurostat flags both figures as provisional in the downloaded files (tables last updated on 23 Mar 2026 and 10 Feb 2026)"
   }
 }

@@ -40,7 +40,7 @@
     return value !== null && typeof value === "object" && !Array.isArray(value);
   }
 
-  // The fields of a state that may stand in "shared" (docs/SPEC.md, the form of a
+  // The fields of a state that may stand in "shared" (our requirements, the form of a
   // results file with shared lists); "modelled" of a state's "totals" may too.
   var SHARED_STATE_FIELDS = ["sections", "places", "corridors"];
 

@@ -1,4 +1,4 @@
-"""Task T1a: the worked example as a scenario folder (agreement A, docs/SPEC.md, section 4.3).
+"""Task T1a: the worked example as a scenario folder (agreement A, our requirements, section 4.3).
 
 Checks that contracts/worked-example/ has the agreed files, that its ids fit
 together, that every value carries a label and a source, and that the folder

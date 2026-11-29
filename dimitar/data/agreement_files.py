@@ -1,4 +1,4 @@
-"""The three things that agreement A gained on 28 Nov 2026 (docs/SPEC.md, version 5 and later).
+"""The three things that agreement A gained on 28 Nov 2026 (our requirements, version 5 and later).
 
 What it does: writes traffic.json (the daily traffic of each corridor), sources.json
 (where every raw input came from, with a checksum of the downloaded file) and the
@@ -22,10 +22,10 @@ from pathlib import Path
 
 LABELS = ["Observed", "Derived", "Modelled", "Declared", "Assumed"]
 
-# What a traffic value is (docs/SPEC.md, requirement C4). "given" is for the worked example only.
+# What a traffic value is (our requirement C4). "given" is for the worked example only.
 # "unknown": no count and no study of that road; the value is empty and the corridor gets no euros.
 # "upper_limit": the stretch itself was not counted; the value is a count on a neighbouring stretch of the
-# same road, and the engine prices it and marks every figure from it "at most" (docs/SPEC.md, C4). The row
+# same road, and the engine prices it and marks every figure from it "at most" (our requirement C4). The row
 # says in `upper_limit` why that count is a ceiling here.
 KINDS = ["count", "transport_study", "upper_limit", "unknown", "given"]
 
@@ -67,7 +67,7 @@ def checksum_of_folder(folder):
 # ---------------------------------------------------------------- sources.json
 
 def sources_rows(entries, base):
-    """The rows of sources.json: one per raw input (docs/SPEC.md, requirement V1).
+    """The rows of sources.json: one per raw input (our requirement V1).
 
     Input:  entries  the recipe's list; each has provider, address, licence, downloaded (a date
                      or None) and one of: `file` or `folder` (a path relative to `base`), or
@@ -119,7 +119,7 @@ def sources_rows(entries, base):
 # ---------------------------------------------------------------- region
 
 def region_block(entry):
-    """The block `region` of scenario.json (docs/SPEC.md, requirement D10).
+    """The block `region` of scenario.json (our requirement D10).
 
     Input:  the recipe's block: code, name, year, gross_value_added_million_eur,
             population_thousand, label, source.
@@ -148,7 +148,7 @@ def region_block(entry):
 # ---------------------------------------------------------------- traffic.json
 
 def traffic_rows(entries, places):
-    """The rows of traffic.json: one per corridor (docs/SPEC.md, requirement D7).
+    """The rows of traffic.json: one per corridor (our requirement D7).
 
     Input:  entries  the recipe's list. Each names its two ends by place name or place id
                      (`from`, `to`), and gives vehicles_per_day as value, low and high

@@ -65,7 +65,7 @@
       "depth_known_m": {"label": "Modelled", "what": "Metres of the piece's water for which the depth is known: the depth picture has a value, or a depth class says 'at least the limit'. The depth of the other under_water_m - depth_known_m metres is unknown, not shallow. Proposed reading for rule P1, to agree with the engine's author: 20 m or more of water without a known depth count as 'no depth is known'. Not in the worked example: an added field"},
       "evidence": {"label": "Derived", "what": "'observed' if observed_water_m is 20 m or more, otherwise 'modelled'"},
       "bridge_over_water": {"label": "Derived", "what": "True when the piece is a bridge and any of it lies in water. Whether the water reaches the deck is not known"},
-      "depth_limit_m": {"label": "Assumed", "what": "The depth from which a metre counts as deep (docs/SPEC.md, requirement P3)"}
+      "depth_limit_m": {"label": "Assumed", "what": "The depth from which a metre counts as deep (our assumption)"}
     }
   },
 
@@ -96,21 +96,21 @@
      "steps": [
        {"name": "No action: every section keeps the status that the water map gives it", "set": [], "days": 1,
         "label": "Assumed",
-        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets nothing. The step is costed for one day of the date: the unit of the comparison (what one more day of this state costs), not a statement of how long the water stays"}
+        "source": "Our own option to compare (our requirement O1). It sets nothing. The step is costed for one day of the date: the unit of the comparison (what one more day of this state costs), not a statement of how long the water stays"}
      ]},
     {"id": "keep-bypass", "name": "Keep the bypass street passable",
      "steps": [
        {"name": "Keep Agias Paraskevis street in Didymoteicho passable",
         "set": [{"status": "open", "where": {"name": "Αγίας Παρασκευής"}}], "days": 1,
         "label": "Assumed",
-        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets to open every piece named 'Αγίας Παρασκευής' in OpenStreetMap that touches water on any of the dates. Whether the street can be kept passable, and what that takes, is not known. The step is costed for one day of the date: the unit of the comparison (what one more day of this state costs), not a statement of how long the water stays"}
+        "source": "Our own option to compare (our requirement O1). It sets to open every piece named 'Αγίας Παρασκευής' in OpenStreetMap that touches water on any of the dates. Whether the street can be kept passable, and what that takes, is not known. The step is costed for one day of the date: the unit of the comparison (what one more day of this state costs), not a statement of how long the water stays"}
      ]},
     {"id": "reopen-main-road", "name": "Reopen the main road",
      "steps": [
        {"name": "Reopen road 51 if its bridge is found passable",
         "set": [{"status": "open", "where": {"ref": "ΕΟ51"}}], "days": 1,
         "label": "Assumed",
-        "source": "Our own option to compare (docs/SPEC.md, requirement O1). It sets to open every piece with the road number 'ΕΟ51' in OpenStreetMap that touches water on any of the dates, bridges included. Whether the bridge is passable is not known: it is the crossing to check in the field. The step is costed for one day of the date: the unit of the comparison (what one more day of this state costs), not a statement of how long the water stays"}
+        "source": "Our own option to compare (our requirement O1). It sets to open every piece with the road number 'ΕΟ51' in OpenStreetMap that touches water on any of the dates, bridges included. Whether the bridge is passable is not known: it is the crossing to check in the field. The step is costed for one day of the date: the unit of the comparison (what one more day of this state costs), not a statement of how long the water stays"}
      ]}
   ],
 
@@ -150,13 +150,13 @@
      "source": "The OpenStreetMap population tag where there is one (Observed, label of the place); otherwise the people of the cells of the population grid GHS-POP R2023A (estimate for 2025) that lie nearest to the place (Modelled, label of the place); empty (unknown) where the grid has no people there. No default is filled in (decision 024)"},
     {"what": "Traffic counts on road 51", "label": "Observed",
      "source": "Egnatia Odos SA, Monthly mean daily traffic at the new counting stations, 2016 (observatory.egnatia.gr); read by the teammate on 28 Nov 2026. The place of each station on the road is Derived and to verify"},
-    {"what": "The options to compare", "label": "Assumed", "source": "Our own (docs/SPEC.md, requirement O1)"}
+    {"what": "The options to compare", "label": "Assumed", "source": "Our own (our requirement O1)"}
   ],
 
   "notes": [
-    "The data only measure. Whether a section is open, slow, closed or unclear is decided by the engine (docs/SPEC.md, rule P1).",
+    "The data only measure. Whether a section is open, slow, closed or unclear is decided by the engine (our requirements, rule P1).",
     "One piece of road is one section. A bridge is a piece of its own.",
-    "contract_version is 4. Version 2: flood.json has two fields more than the worked example (version 1), both waiting for the yes of the engine's author. observed_water_m: the metres of the piece in water that the satellite saw (under_water_m counts seen and modelled water together). depth_known_m: the metres of the piece's water for which the depth is known. counts.json has two optional fields more: use_note and range_vehicles_per_day. Version 3 (used by the Tsarevo folder): a record names the dates it holds on (holds_on). Version 4, the form of docs/SPEC.md version 5 and later: traffic.json (the daily traffic of each corridor), sources.json (where each raw input came from, with a checksum) and the block region of this file.",
+    "contract_version is 4. Version 2: flood.json has two fields more than the worked example (version 1), both waiting for the yes of the engine's author. observed_water_m: the metres of the piece in water that the satellite saw (under_water_m counts seen and modelled water together). depth_known_m: the metres of the piece's water for which the depth is known. counts.json has two optional fields more: use_note and range_vehicles_per_day. Version 3 (used by the Tsarevo folder): a record names the dates it holds on (holds_on). Version 4, the form version 5 and later: traffic.json (the daily traffic of each corridor), sources.json (where each raw input came from, with a checksum) and the block region of this file.",
     "TO VERIFY, people: the numbers of people are of two kinds that do not add up cleanly. A place with a population tag keeps the tag (Observed; the year of a tag is not stated in OpenStreetMap). A place without one takes the cells of the population grid nearest to its point (Modelled, estimate for 2025). A place without a tag that lies at the edge of a town therefore takes cells whose people the town's tag also counts: the largest case is the hamlet 'Σ.Ο.Α. Στρατοπέδου Σταθάτου'. So the total of places.json is above the grid's own total for the study area; both totals are in 'checks' (the entry that begins 'People of the study area by the population grid'). The other way to read requirement D6 is the grid for every place, with the tags only as a comparison: for the two developers to decide.",
     "counts.json is kept beside traffic.json for now: it says on which road piece each counting station was placed, and the page still reads it. Its fields 'use' and 'use_note' speak of fitting a trip estimate; decision 019 removed that step, so nothing is fitted and those two fields are history.",
     "TO AGREE BEFORE THE ENGINE READS deep_m: a number in deep_m (also 0.0) does not mean that the depth of all the piece's water is known. Where under_water_m - depth_known_m is 20 m or more, at least 20 m of water have no known depth, and rule P1 has no case for 'depth known for a part'. Our proposal: such metres count as 'no depth is known'. check_folder.py lists these rows as a warning.",

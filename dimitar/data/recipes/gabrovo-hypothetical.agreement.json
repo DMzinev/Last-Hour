@@ -1,5 +1,5 @@
 {
- "about": "Gabrovo (hypothetical): the traffic of each corridor, the origin of every raw input and the region's output per person per day, for agreement A in the form of docs/SPEC.md version 5 and later. Read by dimitar/data/build_scenario.py through dimitar/data/agreement_files.py. Paths are relative to this file's folder. A corridor is listed only when a source gives its traffic and names its two ends (decision 024).",
+ "about": "Gabrovo (hypothetical): the traffic of each corridor, the origin of every raw input and the region's output per person per day, for agreement A in the form version 5 and later. Read by dimitar/data/build_scenario.py through dimitar/data/agreement_files.py. Paths are relative to this file's folder. A corridor is listed only when a source gives its traffic and names its two ends (decision 024).",
  "scenario": "gabrovo-hypothetical",
  "region": {
   "code": "BG322",
@@ -8,7 +8,7 @@
   "gross_value_added_million_eur": 1039.27,
   "population_thousand": 95.41,
   "label": "Derived",
-  "source": "Eurostat regional accounts, NUTS 3 region BG322 (Gabrovo), 2023: gross value added at basic prices, current prices, 1,039.27 million euros (table nama_10r_3gva) divided by the average annual population, 95.41 thousand persons (table nama_10r_3popgdp), divided by 365 (one year). Both tables were downloaded by the teammate on 28 Nov 2026 and are kept in docs/experiments/data/; the two figures were read from those files by us on 28 Nov 2026 and carry no flag there. docs/SPEC.md, requirement D10, states 29.8 euros for the same year"
+  "source": "Eurostat regional accounts, NUTS 3 region BG322 (Gabrovo), 2023: gross value added at basic prices, current prices, 1,039.27 million euros (table nama_10r_3gva) divided by the average annual population, 95.41 thousand persons (table nama_10r_3popgdp), divided by 365 (one year). Both tables were downloaded by the teammate on 28 Nov 2026 and are kept in docs/experiments/data/; the two figures were read from those files by us on 28 Nov 2026 and carry no flag there. Our first specification states 29.8 euros for the same year"
  },
  "traffic": [
   {

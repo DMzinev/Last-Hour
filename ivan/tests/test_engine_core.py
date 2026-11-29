@@ -53,7 +53,7 @@ def by_corridor(result):
 
 
 class SectionStatus(unittest.TestCase):
-    """Rule P1 of docs/SPEC.md, one test for each step."""
+    """Rule P1, one test for each step."""
 
     def water(self, **changes):
         row = {"under_water_m": 0, "deep_m": 0, "evidence": "observed", "bridge_over_water": False}

@@ -80,7 +80,7 @@ flowchart LR
   K --> L[Options compared; the crossing to check first]
 ```
 
-Every box is a file or a requirement in `docs/SPEC.md`; none is hidden.
+Every box is a file or a requirement in our requirements; none is hidden.
 
 ## 6. Tests that make it checkable
 

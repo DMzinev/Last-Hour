@@ -81,7 +81,7 @@
     dateLabel: "label",
     dateState: "state",          // the id of the state of the date
     dateAllUnclearOpen: "state_all_unclear_open", // the state of the date with every unclear section open: the other end of its figures
-    // A what-if date (docs/SPEC.md, requirement P4): its water is computed
+    // A what-if date (our requirement P4): its water is computed
     // from the elevation model for a river rise that the date states, a
     // premise with its own label and source. A date without it has no block.
     dateWhatIf: "what_if",
@@ -310,7 +310,7 @@
     storyFacts: "facts",
     factText: "text",
 
-    // a scenario folder without a results file (docs/SPEC.md, section 4.3)
+    // a scenario folder without a results file (our requirements, section 4.3)
     folderScenario: "scenario",
     folderRecords: "records",
     folderOptions: "options",
@@ -774,7 +774,7 @@
     mapPositionOrder: "longitude, latitude"
   };
 
-  // The two parts of the detour cost (docs/SPEC.md, requirement C1), in the
+  // The two parts of the detour cost (our requirement C1), in the
   // order of the bar and of its legend. The same field names serve a state's
   // totals (per day) and an option (over its days).
   var PARTS = [
@@ -1707,7 +1707,7 @@
   // work); nothing is subtracted. Null where the state holds no block.
   function buildInDoubt(state) {
     // The engine writes the block into the totals of the date's own state
-    // (docs/SPEC.md, section 4.4).
+    // (our requirements, section 4.4).
     var block = read(read(state, F.stateTotals), F.stateLeadInDoubt);
     if (!isObject(block)) {
       return null;

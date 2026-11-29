@@ -1,4 +1,4 @@
-"""The elevation.json of a scenario folder: heights of road steps above the river (requirement P4, docs/SPEC.md 4.3).
+"""The elevation.json of a scenario folder: heights of road steps above the river (requirement P4, our requirements 4.3).
 
 Purpose:  give the engine (ivan/engine/elevation.py) the heights it needs to compute the water of a what-if river
           rise itself: per road piece, one entry per step of about 5 m with the step's height above the nearest
@@ -7,7 +7,7 @@ Data in:  Copernicus DEM GLO-30 tiles (1 arc-second float32 GeoTIFFs; a SURFACE 
           bridge decks stand in it as high ground); the lines under "rivers" and "sections" of the folder's
           map.json (OpenStreetMap; network.json holds only the two junctions of a piece, not its line);
           network.json for the list of pieces.
-Data out: elevation.json in the form of docs/SPEC.md section 4.3; optionally water.json, the wet cells of chosen
+Data out: elevation.json in the form section 4.3; optionally water.json, the wet cells of chosen
           rises as rectangles in the form of the "water" block of map.json.
 
 The method (stated by the team on 29 Nov 2026; followed to the letter, its simplifications kept):
@@ -301,7 +301,7 @@ def elevation_pieces(lines, geo, height, reached, max_rise=MAX_RISE_M):
 
 
 def elevation_document(pieces, source, what, max_rise=MAX_RISE_M):
-    """The content of elevation.json (docs/SPEC.md 4.3). Every figure is Modelled: heights of a surface model."""
+    """The content of elevation.json (our requirements 4.3). Every figure is Modelled: heights of a surface model."""
     whole = int(max_rise) if float(max_rise).is_integer() else max_rise
     return {"label": "Modelled", "source": source, "what": what, "step_m": int(ROAD_STEP_M),
             "max_rise_m": whole, "pieces": pieces}

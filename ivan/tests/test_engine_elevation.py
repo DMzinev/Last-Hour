@@ -1,4 +1,4 @@
-"""Tests of the what-if river rise: water computed from elevation.json (requirement P4 of docs/SPEC.md).
+"""Tests of the what-if river rise: water computed from elevation.json (requirement P4).
 
 Data in:  hand-written step lists (made up for these tests, so that each figure can be checked by hand) and a
           copy of the worked example (contracts/worked-example/, all numbers illustrative and Assumed) with an

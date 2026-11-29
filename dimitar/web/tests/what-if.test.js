@@ -1,6 +1,6 @@
 // What it does: tests what the view state prepares for a what-if date (a date
 //   of the results file that states a river rise, requirement P4 of
-//   docs/SPEC.md) and the last raw ids and loose wording of the screen: the
+//   our requirements) and the last raw ids and loose wording of the screen: the
 //   line of the case under an answer, a modelled line whose main figure lies
 //   outside its own range, and the roads of a step of an option.
 // What it reads: contracts/worked-example.results.json and its map (copies,

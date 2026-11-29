@@ -1,5 +1,5 @@
 {
- "about": "Tsarevo 2023: the traffic of each corridor, the origin of every raw input and the region's output per person per day, for agreement A in the form of docs/SPEC.md version 5 and later. Read by dimitar/data/build_scenario.py through dimitar/data/agreement_files.py. Paths are relative to this file's folder. No traffic count exists on the roads of this scenario: its one corridor has an empty value, so it gets no euros. Nothing is filled in.",
+ "about": "Tsarevo 2023: the traffic of each corridor, the origin of every raw input and the region's output per person per day, for agreement A in the form version 5 and later. Read by dimitar/data/build_scenario.py through dimitar/data/agreement_files.py. Paths are relative to this file's folder. No traffic count exists on the roads of this scenario: its one corridor has an empty value, so it gets no euros. Nothing is filled in.",
  "scenario": "tsarevo-2023",
  "region": {
   "code": "BG341",
@@ -8,7 +8,7 @@
   "gross_value_added_million_eur": 3791.8,
   "population_thousand": 381.52,
   "label": "Derived",
-  "source": "Eurostat regional accounts, NUTS 3 region BG341 (Burgas), 2023: gross value added at basic prices, current prices, 3,791.8 million euros (table nama_10r_3gva) divided by the average annual population, 381.52 thousand persons (table nama_10r_3popgdp), divided by 365 (one year). Both tables were downloaded by the teammate on 28 Nov 2026 and are kept in docs/experiments/data/; the two figures were read from those files by us on 28 Nov 2026. docs/SPEC.md, requirement D10, states 27.2 euros for the same year. The flood was in 2023, the year of the figures"
+  "source": "Eurostat regional accounts, NUTS 3 region BG341 (Burgas), 2023: gross value added at basic prices, current prices, 3,791.8 million euros (table nama_10r_3gva) divided by the average annual population, 381.52 thousand persons (table nama_10r_3popgdp), divided by 365 (one year). Both tables were downloaded by the teammate on 28 Nov 2026 and are kept in docs/experiments/data/; the two figures were read from those files by us on 28 Nov 2026. Our first specification states 27.2 euros for the same year. The flood was in 2023, the year of the figures"
  },
  "traffic": [
   {

@@ -1,5 +1,5 @@
 {
-  "about": "Recipe of the scenario Gabrovo (hypothetical): everything that is special to this scenario. The code in dimitar/data/ is the same for every scenario. Paths are relative to the folder of this file. The scenario is a stated what-if, not an event: no flood map puts water on the roads of the city, so the folder has no flood rows. Each option closes one road bridge of the centre for one day; the engine ranks them. The folder also holds the one field report whose position was measured with a phone that used Galileo satellites (docs/SPEC.md, requirement X7).",
+  "about": "Recipe of the scenario Gabrovo (hypothetical): everything that is special to this scenario. The code in dimitar/data/ is the same for every scenario. Paths are relative to the folder of this file. The scenario is a stated what-if, not an event: no flood map puts water on the roads of the city, so the folder has no flood rows. Each option closes one road bridge of the centre for one day; the engine ranks them. The folder also holds the one field report whose position was measured with a phone that used Galileo satellites (our requirement X7).",
   "scenario": {
     "contract_version": 4,
     "id": "gabrovo-hypothetical",
@@ -47,7 +47,7 @@
         "name": "Къдравият мост",
         "speed_kmh": 5,
         "speed_label": "Assumed",
-        "why": "The bridge is 'Къдравият мост', a bridge for people on foot over the Yantra (the name is the measuring person's; OpenStreetMap gives the way no name). The one measured Galileo report of the team was taken on it. Dimitar, in chat on 28 Nov 2026: use the footbridge as if it were a road bridge, so that the report has a section. The specification says a footbridge is not a section (docs/SPEC.md, question Q5): Ivan has not agreed to this yet. The speed of 5 km/h is a walking pace, written only because every piece needs a speed; it prices nothing"
+        "why": "The bridge is 'Къдравият мост', a bridge for people on foot over the Yantra (the name is the measuring person's; OpenStreetMap gives the way no name). The one measured Galileo report of the team was taken on it. Dimitar, in chat on 28 Nov 2026: use the footbridge as if it were a road bridge, so that the report has a section. The specification says a footbridge is not a section (our requirements, question Q5): Ivan has not agreed to this yet. The speed of 5 km/h is a walking pace, written only because every piece needs a speed; it prices nothing"
       }
     ]
   },
@@ -74,7 +74,7 @@
     "fields": {
       "depth_limit_m": {
         "label": "Assumed",
-        "what": "The depth from which a metre counts as deep (docs/SPEC.md, requirement P3). Kept so that the file has the agreed keys; this file has no rows"
+        "what": "The depth from which a metre counts as deep (our assumption). Kept so that the file has the agreed keys; this file has no rows"
       }
     }
   },
@@ -352,11 +352,11 @@
     }
   ],
   "notes": [
-    "The data only measure and report. Whether a section is open, slow, closed or unclear is decided by the engine (docs/SPEC.md, rule P1).",
+    "The data only measure and report. Whether a section is open, slow, closed or unclear is decided by the engine (our requirements, rule P1).",
     "HYPOTHETICAL: nothing in this folder says that a flood happened or will happen in Gabrovo. The question it serves is: which road bridge of the centre is worth most to keep passable. Say 'the bridge worth most to keep passable', never 'the most fragile bridge': nothing here is known about the strength of any bridge.",
     "The six bridges are the road bridges that Dimitar named on 28 Nov 2026 (Otets Paisiy, Dr Nikola Vasiliadi, Yuriy Venelin, Skobelevska, Aprilovska, Sazaklyatie). In the network they are the bridge pieces with that street name nearest to the measured point; Dr Nikola Vasiliadi has two bridge pieces (the two sides of the street), closed together. Whether each of them crosses the Yantra or another stream was not checked.",
     "The field report is real: a person stood on 'Къдравият мост' on 28 Nov 2026 with a phone that used Galileo satellites among others. It says that this bridge was passable on that day. It is not part of the what-if and changes no cost.",
-    "contract_version is 4, the form of docs/SPEC.md version 5 and later (traffic.json, sources.json, the block region), as in the Evros and Tsarevo folders. A record names the dates it holds on (holds_on).",
+    "contract_version is 4, the form version 5 and later (traffic.json, sources.json, the block region), as in the Evros and Tsarevo folders. A record names the dates it holds on (holds_on).",
     "Each step of an option has days 1: the unit of a per-day comparison, because the engine multiplies by it. It is not a duration."
   ],
   "checks": {
