@@ -3,180 +3,304 @@
   The business section (docs/SPEC.md, section 3.9, requirements B1 to B5).
 
   Purpose:  a business types in its own figures and sees its own detour cost and its gross profit at risk for
-            one option of one flood.
-  Data in:  a results file of the engine (agreement B), chosen by the person from their own disk; the figures
-            the person types (label: Declared, or for the gross profit the level its evidence reaches, B5).
+            one action of one flood.
+  Data in:  the results files that the map page shows, read from ../../dimitar/web/data/data.js (packed by
+            dimitar/publish.py), or one results file chosen from the person's own disk; the figures the person
+            types (label: Declared, or for the gross profit the level its evidence reaches, B5).
   Data out: what is shown on the screen. Nothing is sent or stored (requirement B4, decision 027): the document
             chosen as evidence is read in memory for its checksum and never leaves the page.
 
-  It is a page of its own until the main page exists; there it becomes the "For a business" view. The class
-  names are those of docs/design/DESIGN.md, section 7, and the colours those of its section 0, so that the
-  styles can move to the shared stylesheet (task T5c) unchanged.
+  Laid out on 29 Nov 2026 as three steps on the left and the result, always in sight, on the right: the order
+  in which a person answers (which flood, who are you, your own costs) is a real sequence, so it is numbered.
+  The colours and the typeface are those of the "Signpost" look (docs/design/DESIGN.md, ivan/design/).
 
-  It opens from disk with the network off: two plain scripts, no web font, nothing loaded from elsewhere.
+  It opens from disk with the network off: plain scripts, the typeface from ivan/design/fonts, nothing loaded
+  from elsewhere. Where data.js is not there, the page asks for a results file instead.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Next Hour: what a closure costs your business</title>
+<meta name="color-scheme" content="dark">
+<title>The Next Hour: what a closed road costs your business</title>
 <style>
+  @font-face {
+    font-family: "Sofia Sans";
+    src: url("../design/fonts/SofiaSans-wght.ttf") format("truetype");
+    font-weight: 100 900;
+    font-display: swap;
+  }
   :root {
     color-scheme: dark;
     --ground: #15171C; --panel: #1C1F26; --line: #2C313B;
-    --text: #E9ECF1; --muted: #9BA5B5; --yellow: #FFD500;
+    --text: #E9ECF1; --muted: #A3ADBC; --yellow: #FFD500;
+    --step: 8px;
   }
   * { box-sizing: border-box; }
+  html { scrollbar-color: var(--line) var(--ground); }
+  ::selection { background: var(--yellow); color: var(--ground); }
   body {
-    margin: 0; padding: 32px 24px 40px; background: var(--ground); color: var(--text);
-    font: 17px/1.45 "Sofia Sans", "DIN Next", "Helvetica Neue", Arial, sans-serif;
+    margin: 0; background: var(--ground); color: var(--text);
+    font: 17px/1.5 "Sofia Sans", "DIN Next", "Helvetica Neue", Arial, sans-serif;
     font-variant-numeric: tabular-nums;
+    caret-color: var(--yellow);
   }
-  main { max-width: 1240px; margin: 0 auto; }
-  h1 { margin: 0 0 8px; font-size: 44px; font-weight: 500; line-height: 1.1; }
-  h2 { margin: 40px 0 12px; font-size: 22px; font-weight: 500; }
-  p { margin: 0 0 12px; max-width: 70ch; }
-  .muted, .calc__hint { color: var(--muted); font-size: 15px; }
-  .plate { display: inline-block; margin: 16px 0 0; padding: 4px 12px; border: 2px solid var(--text); font-size: 15px; }
-  .calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 32px; margin-top: 24px; }
-  .calc__field label { display: block; margin-bottom: 4px; }
-  .calc__field input, .calc__field select {
-    width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px;
+  a { color: var(--text); text-underline-offset: 3px; }
+  a:hover { color: var(--yellow); }
+  :focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+
+  /* The bar at the top: the mark, the name, and the way back to the map. */
+  .bar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 32px; border-bottom: 1px solid var(--line);
+  }
+  .bar__mark { width: 32px; height: 32px; flex: none; }
+  .bar__name { font-weight: 700; letter-spacing: 0.01em; }
+  .bar__here { color: var(--muted); }
+  .bar__back { margin-left: auto; }
+
+  .sheet { max-width: 1240px; margin: 0 auto; padding: 48px 32px 96px; }
+  h1 { margin: 0 0 16px; max-width: 22ch; font-size: clamp(34px, 4.4vw, 54px); font-weight: 600; line-height: 1.06; text-wrap: balance; }
+  .lead { margin: 0 0 8px; max-width: 62ch; font-size: 19px; }
+  .quiet { margin: 0; max-width: 62ch; color: var(--muted); font-size: 15px; }
+
+  .work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 440px); gap: 64px; align-items: start; margin-top: 56px; }
+
+  /* A step of the form. The number is information: the steps are answered in this order. */
+  .step { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .step + .step { margin-top: 56px; }
+  .step > legend { display: flex; align-items: baseline; gap: 14px; padding: 0; margin-bottom: 20px; font-size: 26px; font-weight: 600; line-height: 1.2; }
+  .step__number { color: var(--yellow); font-weight: 700; }
+  .step__optional { color: var(--muted); font-size: 15px; font-weight: 400; }
+  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 28px; }
+  .field--wide { grid-column: 1 / -1; }
+
+  .field label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .field input, .field select {
+    width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px;
     background: var(--panel); color: var(--text); font: inherit;
   }
-  .calc__field input:focus-visible, .calc__field select:focus-visible { outline: 2px solid var(--yellow); outline-offset: 1px; }
-  .calc__hint { margin: 4px 0 0; }
-  .calc__totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 32px; }
-  .calc__total { border-top: 2px solid var(--text); padding-top: 12px; }
-  .calc__total strong { display: block; font-size: 44px; font-weight: 500; line-height: 1.15; }
-  .calc__line { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .calc__line span { display: block; }
-  .problems { color: var(--yellow); }
-  .level { margin: 4px 0 0; font-size: 15px; font-weight: 600; }
-  .level:empty { display: none; }
-  .calc__note { margin: 4px 0 0; color: var(--yellow); font-size: 15px; }
-  .calc__note:empty { display: none; }
-  .calc__evidence { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
-  .calc__evidence legend { padding: 0 4px; }
-  .calc__evidence .calc__field + .calc__field { margin-top: 8px; }
+  .field input[type="file"] { padding: 8px; }
+  .field select:disabled { color: var(--muted); }
+  .field input:hover, .field select:hover:not(:disabled) { border-color: var(--muted); }
+  .field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--yellow); outline-offset: 1px; border-color: var(--yellow); }
+  .hint { margin: 6px 0 0; color: var(--muted); font-size: 15px; line-height: 1.4; }
+  .level { margin: 6px 0 0; font-size: 15px; font-weight: 600; }
+  .level:empty, .warn:empty { display: none; }
+  .warn { margin: 6px 0 0; color: var(--yellow); font-size: 15px; }
+
+  /* The parts that most people skip: folded, and said to be optional. */
+  .more { margin-top: 20px; border-top: 1px solid var(--line); }
+  .more > summary { padding: 14px 0; cursor: pointer; color: var(--text); }
+  .more > summary:hover { color: var(--yellow); }
+  .more[open] { padding-bottom: 8px; }
+  .more .fields { margin-top: 4px; }
+
+  /* The result stays in sight while the person types. */
+  .result { position: sticky; top: 24px; padding: 28px; background: var(--panel); border-radius: 10px; }
+  .result h2 { margin: 0 0 4px; font-size: 22px; font-weight: 600; }
+  .plate { display: inline-block; margin: 8px 0 0; padding: 3px 10px; border: 1.5px solid var(--text); border-radius: 4px; font-size: 14px; }
+  .start { margin: 20px 0 0; color: var(--muted); }
+  .figure { margin-top: 28px; }
+  .figure__name { display: block; font-weight: 600; }
+  .figure strong { display: block; margin: 2px 0 4px; font-size: clamp(34px, 3.6vw, 48px); font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
+  .figure span.how { display: block; color: var(--muted); font-size: 15px; line-height: 1.4; }
+  .made { margin-top: 32px; border-top: 1px solid var(--line); }
+  .made > summary { padding: 14px 0 6px; cursor: pointer; font-weight: 600; }
+  .made > summary:hover { color: var(--yellow); }
+  .line { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.45; }
+  .line span { display: block; }
+  .line span:first-child { font-weight: 600; }
+  .line span + span { margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; }
+  .problems { margin: 16px 0 0; color: var(--yellow); font-size: 15px; }
+  .problems:empty { display: none; }
+  .labels { margin: 16px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+
+  @media (max-width: 960px) {
+    .bar { padding: 12px 20px; }
+    .sheet { padding: 32px 20px 64px; }
+    .work { grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 40px; }
+    .result { position: static; padding: 20px; }
+  }
+  @media (max-width: 560px) {
+    .fields { grid-template-columns: minmax(0, 1fr); }
+    .bar__here { display: none; }
+  }
+  @media print {
+    :root { --ground: #fff; --panel: #fff; --line: #999; --text: #000; --muted: #333; --yellow: #000; }
+    .bar__back { display: none; }
+    .result { position: static; border: 1px solid #999; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>What this costs your business</h1>
-  <p>You bring your figures. We bring the days your road was cut and the detour. Nothing you type leaves this
-    page, and nothing is kept when you close it.</p>
-  <p class="muted">This is the detour cost and the gross profit at risk of one business: one part of the
-    indirect loss of a flood. It is an estimate from your own figures, not a claim and not a valuation.</p>
+<header class="bar">
+  <!-- The mark: the same drawing as ivan/design/logo.svg. -->
+  <svg class="bar__mark" viewBox="0 0 64 64" aria-hidden="true">
+    <rect width="64" height="64" rx="13" fill="#FFD500"/>
+    <path fill="#15171C" d="M7 43c7 0 9-9 13-17 4-9 12-14 21-13 9 1 15 8 15 16 0 7-5 12-11 12-4 0-7-3-7-6 0-3 2-5 5-5-1-4-5-6-9-5-6 2-8 9-11 18z"/>
+    <path fill="#15171C" d="M7 47h23v7H7z"/>
+    <path fill="#15171C" d="M36.5 47.6l20.4 5.5-1.8 6.7-20.4-5.5z"/>
+    <path fill="#FFD500" d="M10 49.7h6v1.6h-6zM20 49.7h6v1.6h-6z"/>
+  </svg>
+  <span class="bar__name">The Next Hour</span>
+  <span class="bar__here">For a business</span>
+  <a class="bar__back" id="back" href="../../dimitar/web/index.html">Back to the map</a>
+</header>
 
-  <form id="business" class="calc" autocomplete="off">
-    <div class="calc__field">
-      <label for="results-file">The results file of the flood</label>
-      <input id="results-file" type="file" accept=".json,application/json">
-      <p class="calc__hint">A file written by the engine, for example
-        <code>contracts/worked-example.results.json</code>. It is read on this computer only.</p>
-    </div>
-    <div class="calc__field">
-      <label for="place">Where you are</label>
-      <select id="place" disabled></select>
-      <p class="calc__hint">The place whose road to the main town decides whether you can work.</p>
-    </div>
-    <div class="calc__field">
-      <label for="corridor">The road your vehicles use</label>
-      <select id="corridor" disabled></select>
-    </div>
-    <div class="calc__field" id="date-field" hidden>
-      <label for="date">The date</label>
-      <select id="date" disabled></select>
-      <p class="calc__hint">The day of the flood map the actions start from. The actions are listed for this date.</p>
-    </div>
-    <div class="calc__field">
-      <label for="option">The action to look at</label>
-      <select id="option" disabled></select>
-      <p class="calc__hint">In the order the engine ranks them: fewest vehicle-days with no route first.</p>
-    </div>
-    <div class="calc__field">
-      <label for="trips">Your vehicle trips a day on that road</label>
-      <input id="trips" type="number" min="0" step="any" inputmode="decimal">
-      <p class="level" id="trips-level"></p>
-      <p class="calc__note" id="trips-note"></p>
-      <p class="calc__hint">From your own delivery or dispatch records. One way counts as one trip.</p>
-    </div>
-    <div class="calc__field">
-      <label for="profit">Your gross profit a day, in euros</label>
-      <input id="profit" type="number" min="0" step="any" inputmode="decimal">
-      <p class="level" id="profit-level"></p>
-      <p class="calc__note" id="profit-note"></p>
-      <p class="calc__hint">Gross profit of last year from your income statement (turnover minus the costs
-        that stop when you stop), divided by the days you work.</p>
-      <fieldset class="calc__evidence">
-        <legend>How far is this figure verified?</legend>
-        <p class="calc__hint">Declared: you typed it. Documented: the document and page are named and the
-          file's checksum is recorded. Confirmed: also signed off by a named third party. Nothing here is kept.</p>
-        <div class="calc__field">
-          <label for="evidence-document">The name of the document</label>
-          <input id="evidence-document" type="text">
+<main class="sheet">
+  <h1>What a closed road costs your business</h1>
+  <p class="lead">Pick the flood, say where you are, and type two numbers from your own records. You get the extra
+    cost of driving round the closure, and the profit at risk on the days with no road at all.</p>
+  <p class="quiet">Nothing you type leaves this page, and nothing is kept when you close it. The result is an
+    estimate from your own figures: one part of what a flood costs, not a claim and not a valuation.</p>
+
+  <div class="work">
+    <form id="business" autocomplete="off">
+      <fieldset class="step">
+        <legend><span class="step__number">1</span> The flood</legend>
+        <div class="fields">
+          <div class="field field--wide" id="flood-field">
+            <label for="flood">Which flood</label>
+            <select id="flood" disabled></select>
+            <p class="hint" id="flood-hint">The same floods as on the map.</p>
+          </div>
+          <div class="field" id="date-field" hidden>
+            <label for="date">Which day</label>
+            <select id="date" disabled></select>
+            <p class="hint">The day of the flood map. The roads start as they were on that day.</p>
+          </div>
+          <div class="field">
+            <label for="option">What is done about the roads</label>
+            <select id="option" disabled></select>
+            <p class="hint">The actions the map compares, the best one first.</p>
+          </div>
         </div>
-        <div class="calc__field">
-          <label for="evidence-page">The page</label>
-          <input id="evidence-page" type="text">
+        <details class="more" id="other-file">
+          <summary>Use a results file from your own disk instead</summary>
+          <div class="fields">
+            <div class="field field--wide">
+              <label for="results-file">Results file</label>
+              <input id="results-file" type="file" accept=".json,application/json">
+              <p class="hint">A file written by the calculation, such as
+                <code>contracts/worked-example.results.json</code>. It is read on this computer only.</p>
+              <p class="warn" id="file-problem" role="alert"></p>
+            </div>
+          </div>
+        </details>
+      </fieldset>
+
+      <fieldset class="step">
+        <legend><span class="step__number">2</span> Your business</legend>
+        <div class="fields">
+          <div class="field">
+            <label for="place">Where you are</label>
+            <select id="place" disabled></select>
+            <p class="hint">If this place is cut off from the main town, you cannot work.</p>
+          </div>
+          <div class="field">
+            <label for="corridor">The road your vehicles use</label>
+            <select id="corridor" disabled></select>
+            <p class="hint">Only roads with a traffic figure are listed.</p>
+          </div>
+          <div class="field">
+            <label for="trips">Trips a day on that road</label>
+            <input id="trips" type="number" min="0" step="any" inputmode="decimal">
+            <p class="level" id="trips-level"></p>
+            <p class="warn" id="trips-note"></p>
+            <p class="hint">One way counts as one trip. Take it from your delivery or dispatch records.</p>
+          </div>
+          <div class="field">
+            <label for="profit">Gross profit a day, in euros</label>
+            <input id="profit" type="number" min="0" step="any" inputmode="decimal">
+            <p class="level" id="profit-level"></p>
+            <p class="warn" id="profit-note"></p>
+            <p class="hint">Last year's turnover minus the costs that stop when you stop, divided by the days
+              you work.</p>
+          </div>
+          <div class="field">
+            <label for="stock">Days you can work with no road</label>
+            <input id="stock" type="number" min="0" step="any" inputmode="decimal">
+            <p class="level" id="stock-level"></p>
+            <p class="warn" id="stock-note"></p>
+            <p class="hint">Your stock. Left empty, it counts as none.</p>
+          </div>
         </div>
-        <div class="calc__field">
-          <label for="evidence-file">The document file, for its checksum</label>
-          <input id="evidence-file" type="file">
-          <p class="calc__hint" id="evidence-checksum">No file chosen. The file is read on this computer only.</p>
-        </div>
-        <div class="calc__field">
-          <label for="evidence-confirmed">Signed off by (name and organisation)</label>
-          <input id="evidence-confirmed" type="text">
+        <details class="more">
+          <summary>Add proof for the profit figure <span class="step__optional">optional</span></summary>
+          <p class="hint">A figure you only type is "declared". Name the document and its page and choose the
+            file, and it becomes "documented". Add who signed it off, and it becomes "confirmed". The file is
+            read on this computer only, for a checksum; nothing is kept.</p>
+          <div class="fields">
+            <div class="field">
+              <label for="evidence-document">Name of the document</label>
+              <input id="evidence-document" type="text">
+            </div>
+            <div class="field">
+              <label for="evidence-page">Page</label>
+              <input id="evidence-page" type="text">
+            </div>
+            <div class="field">
+              <label for="evidence-file">The document file</label>
+              <input id="evidence-file" type="file">
+              <p class="hint" id="evidence-checksum">No file chosen.</p>
+            </div>
+            <div class="field">
+              <label for="evidence-confirmed">Signed off by (name and organisation)</label>
+              <input id="evidence-confirmed" type="text">
+            </div>
+          </div>
+        </details>
+      </fieldset>
+
+      <fieldset class="step">
+        <legend><span class="step__number">3</span> Your own vehicle costs <span class="step__optional">optional</span></legend>
+        <div class="fields">
+          <div class="field">
+            <label for="hour">Cost per vehicle-hour, in euros</label>
+            <input id="hour" type="number" min="0" step="any" inputmode="decimal">
+            <p class="level" id="hour-level"></p>
+            <p class="warn" id="hour-note"></p>
+            <p class="hint" id="hour-hint">Left empty, the value of the calculation is used.</p>
+          </div>
+          <div class="field">
+            <label for="km">Cost per kilometre, in euros</label>
+            <input id="km" type="number" min="0" step="any" inputmode="decimal">
+            <p class="level" id="km-level"></p>
+            <p class="warn" id="km-note"></p>
+            <p class="hint" id="km-hint">Left empty, the value of the calculation is used.</p>
+          </div>
         </div>
       </fieldset>
-    </div>
-    <div class="calc__field">
-      <label for="stock">Days of stock</label>
-      <input id="stock" type="number" min="0" step="any" inputmode="decimal">
-      <p class="level" id="stock-level"></p>
-      <p class="calc__note" id="stock-note"></p>
-      <p class="calc__hint">How many days you can keep working with no road. Left empty, it counts as none.</p>
-    </div>
-    <div class="calc__field">
-      <label for="hour">Your cost per vehicle-hour, in euros (optional)</label>
-      <input id="hour" type="number" min="0" step="any" inputmode="decimal">
-      <p class="level" id="hour-level"></p>
-      <p class="calc__note" id="hour-note"></p>
-      <p class="calc__hint" id="hour-hint"></p>
-    </div>
-    <div class="calc__field">
-      <label for="km">Your cost per kilometre, in euros (optional)</label>
-      <input id="km" type="number" min="0" step="any" inputmode="decimal">
-      <p class="level" id="km-level"></p>
-      <p class="calc__note" id="km-note"></p>
-      <p class="calc__hint" id="km-hint"></p>
-    </div>
-  </form>
+    </form>
 
-  <p id="scenario" class="plate" hidden></p>
-
-  <section id="result" hidden aria-live="polite">
-    <h2>Your result for this action</h2>
-    <div class="calc__totals">
-      <div class="calc__total">
-        Extra cost of working
-        <strong id="detour"></strong>
-        <span class="muted">The detour cost of your own trips on the days with a road.</span>
-      </div>
-      <div class="calc__total">
-        Gross profit at risk
-        <strong id="at-risk"></strong>
-        <span class="muted" id="at-risk-how"></span>
-      </div>
-    </div>
-    <h2>How each figure is made</h2>
-    <div id="lines"></div>
-    <p id="problems" class="problems"></p>
-    <p class="muted" id="labels"></p>
-  </section>
+    <aside class="result" aria-live="polite">
+      <h2>Your result</h2>
+      <p id="scenario" class="plate" hidden></p>
+      <p class="start" id="start">Choose a flood in step 1 to begin.</p>
+      <section id="result" hidden>
+        <div class="figure">
+          <span class="figure__name">Extra cost of driving round</span>
+          <strong id="detour"></strong>
+          <span class="how">Your own trips, on the days your road is open but longer.</span>
+        </div>
+        <div class="figure">
+          <span class="figure__name">Gross profit at risk</span>
+          <strong id="at-risk"></strong>
+          <span class="how" id="at-risk-how"></span>
+        </div>
+        <details class="made" open>
+          <summary>How each figure is made</summary>
+          <div id="lines"></div>
+          <p id="problems" class="problems"></p>
+          <p class="labels" id="labels"></p>
+        </details>
+      </section>
+    </aside>
+  </div>
 </main>
+<!-- The floods of the map page. A page that cannot find the file still works: it asks for a results file. -->
+<script src="../../dimitar/web/data/data.js"></script>
 <script src="business.js"></script>
 <script src="business-page.js"></script>
 </body>

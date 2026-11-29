@@ -1,0 +1,20 @@
+<!--
+  The mark of The Next Hour: a wave breaking over a road and cutting it.
+  Purpose:  the logo of the page and of the business calculator (drawn 29 Nov 2026).
+  Data in:  none. Data out: a 64 x 64 mark in the two colours of the "Signpost" look
+            (docs/design/DESIGN.md): sign yellow #FFD500 for the plate, the dark ground #15171C for the wave
+            and the road. It reads as a warning sign: a yellow plate with one dark picture on it.
+  The same drawing is written into dimitar/web/js/views/headline.js and ivan/calc/business.html, because a
+  page opened from disk draws an inline picture without loading a second file. Change all three together.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="nh-logo-title">
+  <title id="nh-logo-title">The Next Hour: a wave cutting a road</title>
+  <rect width="64" height="64" rx="13" fill="#FFD500"/>
+  <!-- The wave: it rises from the left, curls over and comes down on the road. -->
+  <path fill="#15171C" d="M7 43c7 0 9-9 13-17 4-9 12-14 21-13 9 1 15 8 15 16 0 7-5 12-11 12-4 0-7-3-7-6 0-3 2-5 5-5-1-4-5-6-9-5-6 2-8 9-11 18z"/>
+  <!-- The road: whole on the left; where the wave lands, its other half is broken off and tips away. -->
+  <path fill="#15171C" d="M7 47h23v7H7z"/>
+  <path fill="#15171C" d="M36.5 47.6l20.4 5.5-1.8 6.7-20.4-5.5z"/>
+  <!-- The centre line of the road, in the plate's yellow. -->
+  <path fill="#FFD500" d="M10 49.7h6v1.6h-6zM20 49.7h6v1.6h-6z"/>
+</svg>

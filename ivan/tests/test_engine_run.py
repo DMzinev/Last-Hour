@@ -359,11 +359,11 @@ class WorkedExampleRun(unittest.TestCase):
         166.67 - 500 = -333; O2: 3,000 over 9 days, 333.33 - 500 = -167. Vehicles with no route are counted, not
         priced, so no euro figure is given (case e)."""
         self.assertEqual(self.option("O3")["pays_for_itself_sentence"],
-                         "Not computed in euros: this action also changes the vehicles with no route (-450 a day "
-                         "on average against leaving the roads as they are on this date), and those are counted, "
-                         "not priced.")
-        for option_id, difference in (("O1", "-333"), ("O2", "-167")):
-            self.assertIn(f"({difference} a day on average", self.option(option_id)["pays_for_itself_sentence"])
+                         "No saving in euros is given: this action also changes how many vehicles have no route "
+                         "at all (450 fewer a day on average against leaving the roads as they are on this date), "
+                         "and those are counted, not priced.")
+        for option_id, difference in (("O1", "333"), ("O2", "167")):
+            self.assertIn(f"({difference} fewer a day on average", self.option(option_id)["pays_for_itself_sentence"])
         for option in self.result["options"]:
             self.assertIsNone(option["avoided_eur_per_day"])
 
@@ -376,11 +376,11 @@ class WorkedExampleRun(unittest.TestCase):
         self.assertEqual({key: round(value, 6) for key, value in avoided.items()},
                          {"likely": 1323, "p10": 1323, "p50": 1323, "p90": 1323})
         self.assertEqual(options["O3"]["pays_for_itself_sentence"],
-                         "This action avoids 1,323-1,323 euros per day (most likely 1,323) against leaving the roads "
-                         "as they are on this date, so a measure that costs less than 10 x 1,323 = 13,230 euros "
-                         "pays for itself within the 10 days of this option.")
+                         "Saves 1,323 to 1,323 euros a day (most likely 1,323) against leaving the roads as they "
+                         "are on this date. Over the 10 days of this option, a measure that costs less than "
+                         "10 x 1,323 = 13,230 euros pays for itself.")
         self.assertEqual(options["O1"]["pays_for_itself_sentence"],
-                         "This action changes no detour cost against leaving the roads as they are on this date.")
+                         "Changes no detour cost against leaving the roads as they are on this date.")
 
     def test_o6_an_option_with_the_same_vehicles_with_no_route_avoids_euros(self):
         """A copy without the water on X2: X2 is open on day-0 and only the record keeps X1 closed, so the state of
@@ -400,9 +400,9 @@ class WorkedExampleRun(unittest.TestCase):
         option = next(option for option in run(folder, self.settings)["options"] if option["id"] == "O4")
         self.assertEqual(option["avoided_eur_per_day"], {"likely": 1470, "p10": 1470, "p50": 1470, "p90": 1470})
         self.assertEqual(option["pays_for_itself_sentence"],
-                         "This action avoids 1,470-1,470 euros per day (most likely 1,470) against leaving the roads "
-                         "as they are on this date, so a measure that costs less than 2 x 1,470 = 2,940 euros pays "
-                         "for itself within the 2 days of this option.")
+                         "Saves 1,470 to 1,470 euros a day (most likely 1,470) against leaving the roads as they "
+                         "are on this date. Over the 2 days of this option, a measure that costs less than "
+                         "2 x 1,470 = 2,940 euros pays for itself.")
 
     def test_s3_what_returns_when_one_section_alone_is_reopened(self):
         """Day 0: X1 confirmed closed, X2 unclear; the state of the day (S0) has 500 vehicles a day with no route,
@@ -717,44 +717,58 @@ class PaysForItselfSentence(unittest.TestCase):
 
     AGAINST = "against leaving the roads as they are on this date"
 
-    def test_one_day_gives_k_days(self):
+    def test_one_day_gives_a_cost_per_day(self):
         self.assertEqual(_pays_for_itself_sentence(money(1500, 1200.4, 1800.6), 1, False),
-                         f"This action avoids 1,200-1,801 euros per day (most likely 1,500) {self.AGAINST}, so a "
-                         "measure that costs less than K x 1,200 euros pays for itself in K days, for as long as "
-                         "the roads stay as on this date.")
+                         f"Saves 1,200 to 1,801 euros a day (most likely 1,500) {self.AGAINST}. A measure that "
+                         "costs less than 1,200 euros for each day the roads stay like this pays for itself.")
 
-    def test_several_days_give_the_sum_over_them_and_at_most(self):
+    def test_several_days_give_the_sum_over_them(self):
         """D x p10 uses the p10 as the sentence writes it, so the sentence's own product holds: 3 x 1,200."""
-        self.assertEqual(_pays_for_itself_sentence(money(1500, 1200.4, 1800.6), 3, True),
-                         f"This action avoids at most 1,200-1,801 euros per day (most likely 1,500) {self.AGAINST}, "
-                         "so a measure that costs less than 3 x 1,200 = 3,600 euros pays for itself within the 3 "
-                         "days of this option.")
+        self.assertEqual(_pays_for_itself_sentence(money(1500, 1200.4, 1800.6), 3, False),
+                         f"Saves 1,200 to 1,801 euros a day (most likely 1,500) {self.AGAINST}. Over the 3 days of "
+                         "this option, a measure that costs less than 3 x 1,200 = 3,600 euros pays for itself.")
+
+    def test_an_upper_limit_gives_no_pay_back(self):
+        """Review of 29 Nov 2026: a cost below an upper limit of the saving is not known to pay for itself."""
+        for days in (1, 3):
+            self.assertEqual(_pays_for_itself_sentence(money(1500, 1200.4, 1800.6), days, True),
+                             f"Saves at most 1,200 to 1,801 euros a day (most likely 1,500) {self.AGAINST}. The "
+                             "saving is an upper limit, so no pay-back figure is given.")
 
     def test_a_low_p10_gives_no_pay_back(self):
         self.assertEqual(_pays_for_itself_sentence(money(500, -20, 900), 3, False),
-                         f"This action avoids about 500 euros per day in the most likely case {self.AGAINST}, but "
-                         "not in every repeat (-20 to 900); no pay-back figure is given.")
+                         f"Saves about 500 euros a day in the most likely case {self.AGAINST}, but not in every "
+                         "run of the calculation (-20 to 900), so no pay-back figure is given.")
 
     def test_under_one_euro_either_way_changes_nothing(self):
         for likely in (0.999, 0, -0.999):
             self.assertEqual(_pays_for_itself_sentence(money(likely, -5, 5), 3, False),
-                             f"This action changes no detour cost {self.AGAINST}.")
-        self.assertTrue(_pays_for_itself_sentence(money(1, 1, 1), 3, False).startswith("This action avoids 1-1"))
-        self.assertTrue(_pays_for_itself_sentence(money(-1, -1, -1), 3, False).startswith("This action avoids no"))
+                             f"Changes no detour cost {self.AGAINST}.")
+        self.assertTrue(_pays_for_itself_sentence(money(1, 1, 1), 3, False).startswith("Saves 1 to 1"))
+        self.assertTrue(_pays_for_itself_sentence(money(-1, -1, -1), 3, False).startswith("Saves nothing"))
+
+    def test_zero_says_why_it_is_zero(self):
+        """Review of 29 Nov 2026: "wait" changes no road; a bridge off every counted road is not measured."""
+        self.assertEqual(_pays_for_itself_sentence(money(0, 0, 0), 1, False, roads_unchanged=True),
+                         "This leaves the roads as they are on this date, so the detour cost stays the same.")
+        self.assertEqual(_pays_for_itself_sentence(money(0, 0, 0), 1, False, not_measured=True),
+                         "Not measured here: no road with a traffic count runs over what this action changes, so "
+                         "its detour cost is unknown, not zero.")
+        # A real saving is said as a saving whatever the flags.
+        self.assertTrue(_pays_for_itself_sentence(money(50, 40, 60), 1, False, not_measured=True).startswith("Saves"))
 
     def test_a_cost_that_rises_is_said_as_added(self):
-        added = (f"This action avoids no detour cost: {self.AGAINST} it adds 250-400 euros per day (most likely "
-                 "300).")
+        added = f"Saves nothing: {self.AGAINST} it adds 250 to 400 euros a day (most likely 300)."
         self.assertEqual(_pays_for_itself_sentence(money(-300, -400, -250), 3, False), added)
         self.assertEqual(_pays_for_itself_sentence(money(-300, -400, -250), 3, False, faster_but_longer=True),
-                         added + " The cost is measured on the fastest route (requirement C3); here that route saves "
-                         "time and is longer in kilometres.")
+                         added + " The cost follows the fastest route; here that route saves time but is longer in "
+                         "kilometres.")
 
     def test_different_vehicles_with_no_route_are_not_priced(self):
         self.assertEqual(_pays_for_itself_sentence(None, 10, False, vehicles_differ_by=-450.0),
-                         "Not computed in euros: this action also changes the vehicles with no route (-450 a day on "
-                         f"average {self.AGAINST}), and those are counted, not priced.")
-        self.assertIn("(+1,234 a day", _pays_for_itself_sentence(None, 10, False, vehicles_differ_by=1234.4))
+                         "No saving in euros is given: this action also changes how many vehicles have no route at "
+                         f"all (450 fewer a day on average {self.AGAINST}), and those are counted, not priced.")
+        self.assertIn("(1,234 more a day", _pays_for_itself_sentence(None, 10, False, vehicles_differ_by=1234.4))
 
     def test_an_unknown_part_gives_no_sentence(self):
         self.assertIsNone(_pays_for_itself_sentence(None, None, False))
@@ -777,8 +791,12 @@ class SectionImportance(unittest.TestCase):
             "unknown": returned(None, None, None),
             "open": None,
         })
+        # "partly known": 0 euros return and the two counts are unknown. "Low" would claim what the file cannot
+        # know (review of 29 Nov 2026: Tsarevo's state bridge), so it has no class.
         self.assertEqual(classes, {"tie a": "high", "tie b": "high", "less": "medium", "rises": "low",
-                                   "partly known": "low", "unknown": None, "open": None})
+                                   "partly known": None, "unknown": None, "open": None})
+        # A known return in a partly known row still counts.
+        self.assertEqual(_importance({"a": returned(None, 5.0, None)}), {"a": "high"})
 
     def test_high_is_the_largest_of_the_sections_that_return_something(self):
         """A section that returns nothing is "low" even where its 0 euros order before a return of -5 euros: the

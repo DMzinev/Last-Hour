@@ -56110,7 +56110,7 @@
     "p50": 0.0,
     "p90": 0.0
    },
-   "pays_for_itself_sentence": "This action changes no detour cost against leaving the roads as they are on this date.",
+   "pays_for_itself_sentence": "This leaves the roads as they are on this date, so the detour cost stays the same.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
@@ -56180,7 +56180,7 @@
     "p50": 0.0,
     "p90": 0.0
    },
-   "pays_for_itself_sentence": "This action changes no detour cost against leaving the roads as they are on this date.",
+   "pays_for_itself_sentence": "Not measured here: no road with a traffic count runs over what this action changes, so its detour cost is unknown, not zero.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
@@ -56250,7 +56250,7 @@
     "p50": 0.0,
     "p90": 0.0
    },
-   "pays_for_itself_sentence": "This action changes no detour cost against leaving the roads as they are on this date.",
+   "pays_for_itself_sentence": "Not measured here: no road with a traffic count runs over what this action changes, so its detour cost is unknown, not zero.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
@@ -56320,7 +56320,7 @@
     "p50": 0.0,
     "p90": 0.0
    },
-   "pays_for_itself_sentence": "This action changes no detour cost against leaving the roads as they are on this date.",
+   "pays_for_itself_sentence": "Not measured here: no road with a traffic count runs over what this action changes, so its detour cost is unknown, not zero.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
@@ -56390,7 +56390,7 @@
     "p50": 0.0,
     "p90": 0.0
    },
-   "pays_for_itself_sentence": "This action changes no detour cost against leaving the roads as they are on this date.",
+   "pays_for_itself_sentence": "Not measured here: no road with a traffic count runs over what this action changes, so its detour cost is unknown, not zero.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
@@ -56460,7 +56460,7 @@
     "p50": 0.0,
     "p90": 0.0
    },
-   "pays_for_itself_sentence": "This action changes no detour cost against leaving the roads as they are on this date.",
+   "pays_for_itself_sentence": "Not measured here: no road with a traffic count runs over what this action changes, so its detour cost is unknown, not zero.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
@@ -56530,7 +56530,7 @@
     "p50": 0.0,
     "p90": 0.0
    },
-   "pays_for_itself_sentence": "This action changes no detour cost against leaving the roads as they are on this date.",
+   "pays_for_itself_sentence": "Not measured here: no road with a traffic count runs over what this action changes, so its detour cost is unknown, not zero.",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",
@@ -56600,7 +56600,7 @@
     "p50": -262.606873,
     "p90": -225.903353
    },
-   "pays_for_itself_sentence": "This action avoids no detour cost: against leaving the roads as they are on this date it adds 226-304 euros per day (most likely 266).",
+   "pays_for_itself_sentence": "Saves nothing: against leaving the roads as they are on this date it adds 226 to 304 euros a day (most likely 266).",
    "at_most": false,
    "label": "Assumed",
    "source": "Engine: the totals of the states of its steps x the days of each step",

@@ -757,6 +757,15 @@ class _Run:
                 and round(extra_km[0] / total_days, 6) > round(base_km[0], 6)
             )
             at_most = any(self.states[step["state"]]["totals"]["at_most"] for step in steps)
+            # Does the option change the roads at all? And where it does: is any counted corridor off its usual
+            # route in the baseline or in a step? Where the roads change and every counted corridor keeps its
+            # usual route throughout, the 0 euros are "not measured", not "no cost": no counted road runs there.
+            def on_usual_routes(state_id):
+                return all(row["route"] and not row["extra_minutes"] and not row["extra_km"]
+                           for row in self.states[state_id]["corridors"])
+            roads_unchanged = all(step["state"] == baseline for step in steps)
+            not_measured = not roads_unchanged and all(
+                on_usual_routes(state_id) for state_id in [baseline] + [step["state"] for step in steps])
 
             rows.append({
                 "id": option["id"],
@@ -777,7 +786,8 @@ class _Run:
                 # all the euros). Revisit when a scenario mixes a counted and an upper-limit corridor that move
                 # in opposite directions.
                 "pays_for_itself_sentence": _pays_for_itself_sentence(
-                    avoided, total_days, at_most or base_totals["at_most"], vehicles_differ_by, faster_but_longer),
+                    avoided, total_days, at_most or base_totals["at_most"], vehicles_differ_by, faster_but_longer,
+                    roads_unchanged, not_measured),
                 "at_most": at_most,
                 "label": weakest(labels),
                 "source": "Engine: the totals of the states of its steps x the days of each step",
@@ -861,43 +871,56 @@ def _avoided(base_lost, base_km, base_vehicles, detour, days, vehicle_days):
     return [lost + km - cost / days for lost, km, cost in zip(base_lost, base_km, detour)], None
 
 
-def _pays_for_itself_sentence(avoided, days, at_most, vehicles_differ_by=None, faster_but_longer=False):
-    """The sentence of requirement O6, from the range of what an option avoids per day.
+def _pays_for_itself_sentence(avoided, days, at_most, vehicles_differ_by=None, faster_but_longer=False,
+                              roads_unchanged=False, not_measured=False):
+    """The sentence of requirement O6, from the range of what an option avoids per day, in plain words.
 
     In:  avoided             {"likely", "p10", "p50", "p90"} from _avoided, or None
          days                the days of the option's steps together
          at_most             True when the option's or the baseline's figures use an upper limit
          vehicles_differ_by  the difference per day when the vehicles with no route differ (avoided is None)
          faster_but_longer   the option's route loses no more time but costs more in kilometres (requirement C3)
+         roads_unchanged     every step of the option is the baseline state itself ("wait")
+         not_measured        the option changes roads, but no counted corridor's route moves: its detour cost is
+                             unknown, not zero (review of 29 Nov 2026: Gabrovo's bridges off the counted road)
     Out: the sentence, or None when a part is unknown. Euros as whole numbers. A pay-back figure is given only
-         when the euros are avoided in nine repeats of ten (p10 of at least 1 euro); "K x p10" is then a cost
-         that pays for itself in at least nine repeats of ten.
+         when the euros are avoided in nine repeats of ten (p10 of at least 1 euro) AND the saving is not an upper
+         limit: a cost "below an upper limit of the saving" is not known to pay for itself (review of 29 Nov
+         2026; the cautious reading of O6, taken by the assistant and waiting for Ivan's read).
     """
     if avoided is None:
         if vehicles_differ_by is None:
             return None
-        return (f"Not computed in euros: this action also changes the vehicles with no route "
-                f"({vehicles_differ_by:+,.0f} a day on average {AGAINST}), and those are counted, not priced.")
+        fewer_or_more = "fewer" if vehicles_differ_by < 0 else "more"
+        return (f"No saving in euros is given: this action also changes how many vehicles have no route at all "
+                f"({abs(vehicles_differ_by):,.0f} {fewer_or_more} a day on average {AGAINST}), and those are "
+                "counted, not priced.")
     up_to = "at most " if at_most else ""
     likely, p10, p90 = avoided["likely"], avoided["p10"], avoided["p90"]
     if likely >= 1 and p10 >= 1:
-        avoids = f"This action avoids {up_to}{p10:,.0f}-{p90:,.0f} euros per day (most likely {likely:,.0f}) {AGAINST}"
+        saves = f"Saves {up_to}{p10:,.0f} to {p90:,.0f} euros a day (most likely {likely:,.0f}) {AGAINST}."
+        if at_most:
+            return f"{saves} The saving is an upper limit, so no pay-back figure is given."
         if days == 1:
-            return (f"{avoids}, so a measure that costs less than K x {p10:,.0f} euros pays for itself in K days, "
-                    "for as long as the roads stay as on this date.")
+            return (f"{saves} A measure that costs less than {p10:,.0f} euros for each day the roads stay like "
+                    "this pays for itself.")
         # The product of the figures as the sentence writes them, so that a reader's own product agrees.
-        return (f"{avoids}, so a measure that costs less than {days:g} x {p10:,.0f} = {days * round(p10):,.0f} "
-                f"euros pays for itself within the {days:g} days of this option.")
+        return (f"{saves} Over the {days:g} days of this option, a measure that costs less than "
+                f"{days:g} x {p10:,.0f} = {days * round(p10):,.0f} euros pays for itself.")
     if likely >= 1:
-        return (f"This action avoids about {up_to}{likely:,.0f} euros per day in the most likely case {AGAINST}, "
-                f"but not in every repeat ({p10:,.0f} to {p90:,.0f}); no pay-back figure is given.")
+        return (f"Saves about {up_to}{likely:,.0f} euros a day in the most likely case {AGAINST}, but not in every "
+                f"run of the calculation ({p10:,.0f} to {p90:,.0f}), so no pay-back figure is given.")
     if likely > -1:
-        return f"This action changes no detour cost {AGAINST}."
-    sentence = (f"This action avoids no detour cost: {AGAINST} it adds {up_to}{-p90:,.0f}-{-p10:,.0f} euros per day "
+        if roads_unchanged:
+            return "This leaves the roads as they are on this date, so the detour cost stays the same."
+        if not_measured:
+            return ("Not measured here: no road with a traffic count runs over what this action changes, so its "
+                    "detour cost is unknown, not zero.")
+        return f"Changes no detour cost {AGAINST}."
+    sentence = (f"Saves nothing: {AGAINST} it adds {up_to}{-p90:,.0f} to {-p10:,.0f} euros a day "
                 f"(most likely {-likely:,.0f}).")
     if faster_but_longer:
-        sentence += (" The cost is measured on the fastest route (requirement C3); here that route saves time and "
-                     "is longer in kilometres.")
+        sentence += " The cost follows the fastest route; here that route saves time but is longer in kilometres."
     return sentence
 
 
@@ -911,9 +934,11 @@ def _importance(returns):
       - "high": the section or sections with the largest return of those that return something, ordered by
         RETURN_FIGURES in turn (an unknown figure counts as 0 for the ordering only);
       - "medium": every other section that returns something: at least one figure above 0;
-      - "low": a section whose reopening alone returns nothing (a detour cost that rises returns nothing). A
-        section in a row of several closed pieces is one: the others still cut the road;
-      - None: an open section (returns None), or one whose three figures are all unknown.
+      - "low": a section whose reopening alone returns nothing, with all three figures known (a detour cost
+        that rises returns nothing). A section in a row of several closed pieces is one: the others still cut
+        the road;
+      - None: an open section (returns None), or one that returns nothing in the figures that are known while
+        another figure is unknown: "low" would claim what the file cannot know (review of 29 Nov 2026).
     Figures are compared rounded to six places, as in the file (_tidy).
     """
     def order(figures):
@@ -922,15 +947,15 @@ def _importance(returns):
     def returns_something(figures):
         return any(figures[field] is not None and round(figures[field], 6) > 0 for field in RETURN_FIGURES)
 
-    known = {section: figures for section, figures in returns.items()
-             if figures is not None and any(figures[field] is not None for field in RETURN_FIGURES)}
+    known = {section: figures for section, figures in returns.items() if figures is not None}
     largest = max((order(figures) for figures in known.values() if returns_something(figures)), default=None)
     classes = {}
     for section, figures in returns.items():
         if section not in known:
             classes[section] = None
         elif not returns_something(figures):
-            classes[section] = "low"
+            all_known = all(figures[field] is not None for field in RETURN_FIGURES)
+            classes[section] = "low" if all_known else None
         else:
             classes[section] = "high" if order(figures) == largest else "medium"
     return classes

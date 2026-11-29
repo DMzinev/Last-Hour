@@ -1222,7 +1222,7 @@
    "depth_class": null,
    "flooded_m": null,
    "bridge": true,
-   "importance": "low",
+   "importance": null,
    "returns_if_reopened": {
     "vehicles_per_day_with_no_route": null,
     "detour_cost_eur_per_day": null,
@@ -1240,7 +1240,7 @@
    "depth_class": null,
    "flooded_m": null,
    "bridge": true,
-   "importance": "low",
+   "importance": null,
    "returns_if_reopened": {
     "vehicles_per_day_with_no_route": 0,
     "detour_cost_eur_per_day": null,
@@ -1556,7 +1556,7 @@
      "depth_class": null,
      "flooded_m": null,
      "bridge": true,
-     "importance": "low",
+     "importance": null,
      "returns_if_reopened": {
       "vehicles_per_day_with_no_route": null,
       "detour_cost_eur_per_day": null,
@@ -2392,7 +2392,7 @@
      "depth_class": null,
      "flooded_m": null,
      "bridge": true,
-     "importance": "low",
+     "importance": null,
      "returns_if_reopened": {
       "vehicles_per_day_with_no_route": 0,
       "detour_cost_eur_per_day": null,

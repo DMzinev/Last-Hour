@@ -238,7 +238,7 @@ test("the worked example is drawn by every view: the people cut off lead, the op
     "Ranks ahead of 'X2 first' in 100 % of the repeats.", "Avoided per day: not computed",
     // Changed by Ivan's side on 28 Nov 2026 (decision 034): the engine now writes the sentence of requirement O6.
     // In the example an option also changes the vehicles with no route, so it gives no euros and says why.
-    "Not computed in euros: this action also changes the vehicles with no route",
+    "No saving in euros is given: this action also changes how many vehicles have no route at all",
     "Build a temporary bypass at X1", "Days counted: 1 day"]
     .forEach((piece) => assert.ok(options.includes(piece), "the options show: " + piece));
   // The two bars of the first option: one piece for the count, two for the cost.
