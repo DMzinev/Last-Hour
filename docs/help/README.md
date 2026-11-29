@@ -31,6 +31,24 @@ kilometres of the traffic on the roads that are cut. It is not "the loss". Secti
 (to be completed): the team has not yet checked on a second, clean computer that the page opens from disk with
 the network off. It is built to do so.
 
+A person who builds the page on a computer can also run a small local server (section 11); it makes the browser
+keep no old copy. You do not need it to read the page.
+
+### The menu bar
+
+The bar at the very top, above the map, holds, from the left:
+
+- the mark and the name **The Next Hour**;
+- the **Scenario** buttons (section 3);
+- the link **For a business: the calculator**, which opens the business calculator (section 8) in the same
+  window. It works when the page is opened from the project folder, because the calculator is a file of the same
+  project;
+- on a wide window, the button **Hide the panel** (it then reads **Show the panel**). The map then fills the
+  window, and the tabs come back when you press the button again;
+- on a second line, the name of the scenario on show.
+
+The bar stands above the map. It never covers it.
+
 What is open on the page is read only: you cannot change a result. The main page computes nothing; it shows the
 results file that the engine wrote. (The business calculator, section 8, is the one place that does arithmetic.)
 
@@ -42,7 +60,7 @@ your date, your option and your answers.
 | Button | What it is | Banner |
 |---|---|---|
 | Evros 2026 | A real flood in Greece. The flood input is the flood maps of the Copernicus Emergency Management Service, activation EMSR868, at four dates | "Real event" |
-| Gabrovo (hypothetical) | A what-if in Bulgaria. No flood has happened here | "Hypothetical scenario: no flood has happened here; each option closes one bridge as a what-if" |
+| Gabrovo (hypothetical) | A what-if in Bulgaria. No flood has happened here. Today it compares closing one bridge of the centre at a time | "Hypothetical scenario: no flood has happened here; each option closes one bridge as a what-if" |
 | Tsarevo 2023 | A real flood in Bulgaria, in September 2023 | "Real event" |
 | Worked example | A tiny example worked out by hand, used to test the page. It is not a place | "Hypothetical scenario: worked example, all numbers are illustrative" |
 
@@ -66,6 +84,9 @@ Under the map, the row **Date** has one button per date, in two lines: for examp
   crossing opened on 27 Sep 2023".
 - Gabrovo and the worked example have one date each, so the row is not drawn. The Gabrovo date is "What-if: every
   bridge open; each option closes one bridge": a day that did not happen.
+- A date that is a what-if of a river rise carries the mark **What-if** on its button, and a line under the lead
+  number says what the premise is. (to be completed): no scenario of the packed data has such a date yet, so this
+  help does not describe one.
 
 A new date forgets an answer you gave in "Check first".
 
@@ -107,7 +128,7 @@ a road". For Evros the outline of the water comes from the Copernicus Emergency 
 water the satellites saw together with water added by the service's model. The split into deep and shallow is
 modelled by the service. The shallow hatch also holds water with no depth value, and the calculation counts a
 section with enough such water as closed, not slowed (decision 033). The page notes "Water as mapped for <date>." When the map holds no water for the date
-it says so. Gabrovo has no flood water at all: it is a what-if.
+it says so. Gabrovo, as packed today, has no flood water at all: it is a what-if of closed bridges.
 
 **Places.** Small dots with names, the main town first. Where two names would meet, the earlier one is written.
 Where the file gives no name, you see an unnamed dot, or "Main town".
@@ -137,6 +158,12 @@ drawn.
 | Options | The actions that are compared, ranked |
 | Records | Only for a scenario that has data but no calculation yet. None in the packed data today |
 | Numbers and sources | The table of all numbers, the sources, the inputs and the traffic |
+| Help | The help of the page, in short (the words of this file, shortened) |
+
+The page keeps the scenario, the date and the tab in its address, so a reload or a copied address opens the
+same view. **Play the dates** shows the dates one after another; the slider beside it is the same choice as the
+date buttons. The space bar starts and stops it, the left and right arrows go one date back or forward, and the
+keys 1 to 6 open the tabs.
 
 ### 6.1 Now
 
@@ -152,6 +179,24 @@ drawn.
   Put the pointer on the words to read the full sentence.
 - **The case line**, for example "On show: <name of the state>." It adds "A section that is unclear is counted as
   closed until a report arrives." when that applies.
+
+- **The modelled line.** Under the label of the lead number there can be one line of its own, "Modelled estimate
+  from the gravity model", with its value and a range ("low to high"). It is an estimate from modelled traffic
+  (the trips between places that the calculation estimates), not from counts. It is **never added to
+  the counted figures and not used for the ranking.** Read it as a scenario, not a measurement. When its first
+  number lies outside its own range, the line says so: the first number is computed once from the most likely
+  value of each input, and the range comes from the many runs with uncertain inputs, so the two can differ; both
+  are shown as the calculation gives them. The line says "the calculation gives no modelled estimate here" where
+  it has none.
+- **"What this number rests on".** A few plain sentences under the lead number: how many roads are unclear and
+  counted as closed, whether the satellite saw water on them, how many places keep a longer route to the main
+  town, and where an "at most" comes from. Where the results name closures of that date that could not be placed
+  on the road network (Tsarevo), a sentence says that these are **not in the figures, so the figures are a lower
+  bound ("at least")**, and names them. Closures that you cannot see on the map are therefore not an error of the
+  map: they are named here.
+- **"The corridors behind this cost"** lists each counted corridor with its extra minutes and kilometres.
+- **The strip of dates** (a scenario with several dates): the detour cost per day of each date as a bar. Press a
+  date to choose it.
 
 What the numbers mean:
 
@@ -222,6 +267,13 @@ Click the name of an option to open it. You then read: the days counted ("Days c
 "Roads in this step", "How sure the choice is" (for example "Ranks ahead of 'X' in 100 % of the repeats"),
 "Avoided per day" and "Pays for itself".
 
+**What an option leaves out.** An option may start from "every road open" and then close only the roads its steps
+name. A line in sight under the name of such an option then says: "This option starts from every road open: the
+closures of this date that none of its steps names (...) are not in its figures." Read it as: the closures it
+names are not part of this option's numbers, so the option is not comparable with one that starts from the
+roads as they are. On Tsarevo, for example, it names the bridge over the Veleka at the entrance of Sinemorets.
+The note changes no count: it only says what is left out.
+
 **What an option avoids per day.** "Avoided per day" compares the option with **no action**: the roads staying as
 they are on that date (under a "check first" answer, as that answer has them). It is the detour cost of no
 action minus the detour cost of the option, spread over the option's days, with a range. The sentence under
@@ -238,18 +290,25 @@ action minus the detour cost of the option, spread over the option's days, with 
   comparable: those vehicles are counted, not priced. The row then reads "not computed" and the sentence says
   why and gives the change in vehicles with no route (as in the worked example).
 
-"At most" is kept: where the euros rest on an upper limit, the sentence says "at most".
+"At most" is kept: where the euros rest on an upper limit, the sentence says "at most". **Then it gives no
+pay-back figure**: a cost below an upper limit of the saving is not known to pay for itself. (This is the cautious
+reading the team's assistant took on 29 Nov 2026; the owner has not yet read it, so it may change.) A saving that
+holds in nine runs of ten, and does not rest on an upper limit, does come with a pay-back figure.
+- "Not measured here": no road with a traffic count runs over what the action changes. The detour cost is
+  then **unknown, not zero**.
 
 Limits:
 
 - An option with a low detour cost may strand the most vehicles and stand last. No option is called "the least
   costly".
-- In Gabrovo most options tie at rank 1 with no cost, because the closed bridge is not on the priced road. Only
-  the closure of the Hemus boulevard bridge shows a cost above zero, about 266 EUR a day (about 226 to 304), and it
-  ranks last. The traffic on that road, I-5, is 4,379 vehicles a day (4,379 to 4,723), a modelled count of a
-  transport study. (A tie is not a mistake.)
+- In Gabrovo most options tie at rank 1, because the closed bridge is not on the one road that has a traffic
+  count. For them the sentence reads "Not measured here" (unknown, not zero). Only the closure of the Hemus
+  boulevard bridge shows a cost, about 266 EUR a day (about 226 to 304), and it ranks last. The traffic on that
+  road, I-5, is 4,379 vehicles a day (4,379 to 4,723), a modelled count of a transport study. (A tie is not a
+  mistake, and it does not say the other bridges cost nothing.)
 - In Tsarevo no option has a euro cost, and the option "The temporary metal bridge that was announced" is "not
-  computed". See section 9.
+  computed". Its figures are a lower bound ("at least"), because reported closures that could not be placed are
+  left out (see "What this number rests on", section 6.1). See section 9.
 - "Days counted" is sometimes a real duration and sometimes a unit of comparison. The source of the number,
   under the pointer, says which.
 
@@ -264,6 +323,9 @@ Limits:
   each with its range, its label and its note) and **"Traffic of each corridor"**.
 - In the traffic list, a row marked "at most" is a count on a neighbouring stretch of the same road, taken as an
   upper limit. The euros that rest on it read "at most" as well.
+- The line **"Roads with modelled traffic (the gravity estimate)"** is folded: press it to open the list. On a big
+  road network it holds thousands of roads whose traffic is an estimate of a model, not a count. They are kept
+  apart from the counted roads, so that a modelled road is never read as a counted one.
 
 ## 7. The five labels on numbers
 
@@ -286,35 +348,40 @@ of its own.
 
 ## 8. The business calculator
 
-A page of its own: open `ivan/calc/business.html`. (The main page has no link to it yet.) It shows what a closure
-costs one business, from the business's own figures. It is an estimate from your own figures, not a claim and not
-a valuation.
+A page of its own: open `ivan/calc/business.html`, or press **For a business: the calculator** in the menu bar of
+the main page. It shows what a closure costs one business, from the business's own figures. It is an estimate
+from your own figures, not a claim and not a valuation.
 
 **Nothing you type is stored, saved or sent anywhere.** The page uses no storage, no cookies and no network.
-When you close it or reload it, the form is empty. It is built to work with the network off: no web font, and nothing is loaded from elsewhere. (to be completed): this has not been tried yet.
+When you close it or reload it, the form is empty. It is built to work with the network off: nothing is loaded
+from elsewhere. (to be completed): this has not been tried with the network off.
+
+The page has **three numbered steps** on the left and **"Your result"** always in sight on the right.
 
 ### What to do
 
-1. **The results file of the flood.** Choose a results file from your own disk, for example
-   `contracts/worked-example.results.json`. It is read on your computer only. The page then shows a plate with the
-   banner of that scenario. If the file cannot be read, the plate says so.
-2. **Where you are.** The place whose road to the main town decides whether you can work.
-3. **The road your vehicles use.** A corridor between two named places. Only the roads that the calculation
-   counts are listed.
-4. **The date.** Shown when the file has dates. With several (Evros, Tsarevo) you choose one, and the actions
-   below are those of that date; the action you had chosen stays if the new date has it. With one date it is
-   shown so that you know which day the actions start from, and there is nothing to choose.
-5. **The action to look at.** In the order the engine ranks them: fewest vehicle-days with no route first. If the
-   file compares no actions (for a date), you read "This results file compares no actions yet." (or "for this
-   date") and no result.
-6. **Your vehicle trips a day on that road.** From your own delivery or dispatch records. One way counts as one
-   trip.
-7. **Your gross profit a day, in euros.** Last year's gross profit from your income statement (turnover minus the
-   costs that stop when you stop), divided by the days you work. Beside it, a box asks "How far is this figure
-   verified?" (see below).
-8. **Days of stock.** How many days you can keep working with no road. Left empty, it counts as none.
-9. **Your cost per vehicle-hour, in euros (optional)** and **Your cost per kilometre, in euros (optional)**. Left
-   empty, the value of the results file is used, and the hint under the field says which.
+**Step 1. The flood.**
+1. **Which flood.** The same floods as on the map. (The page reads them from the file the map reads. Where that
+   file is not there, it asks you to choose a results file instead; see the line "Use a results file from your
+   own disk instead", for example `contracts/worked-example.results.json`. A file is read on your computer only.)
+   The result shows a plate with the banner of that scenario.
+2. **Which day.** Shown when the flood has several dates (Evros, Tsarevo): you choose one, and the actions below
+   are those of that date. With one date nothing is asked.
+3. **What is done about the roads.** The actions the map compares, the best one first (fewest vehicle-days with
+   no route first). If the file compares no actions, you read "No actions are compared for this flood yet" (or "for this
+   day"), "so there is nothing to cost.", and no result.
+
+**Step 2. Your business.**
+4. **Where you are.** The place whose road to the main town decides whether you can work.
+5. **The road your vehicles use.** A corridor between two named places. Only the roads with a traffic figure
+   are listed.
+6. **Trips a day on that road.** From your own delivery or dispatch records. One way counts as one trip.
+7. **Gross profit a day, in euros.** Last year's turnover minus the costs that stop when you stop, divided by
+   the days you work. An optional part, **Add proof for the profit figure**, raises its level (see below).
+8. **Days you can work with no road.** Your stock. Left empty, it counts as none.
+
+**Step 3. Your own vehicle costs (optional).** **Cost per vehicle-hour, in euros** and **Cost per kilometre, in
+euros**. Left empty, the value of the results file is used, and the hint under the field says which.
 
 An empty field is **"not entered"**, never zero. An entry that is a negative number, or not a number, is
 left out and the field says **"not a valid figure (left out)"**. The result is then worked out without it, as if
@@ -328,8 +395,8 @@ three levels, and the calculator gives the highest that your entries reach, neve
 | Level | What you must fill |
 |---|---|
 | Declared | Only the figure. |
-| Documented | The figure, plus **the name of the document**, **the page**, and **the document file**, chosen from your disk. The calculator records the first 16 characters of the file's SHA-256 checksum, so that the same document can be recognised later. |
-| Confirmed | Everything for Documented, plus **Signed off by** (name and organisation) of a third party. A sign-off without the document behind it does not count: the level stays Declared. |
+| Documented | The figure, plus **Name of the document**, **Page**, and **The document file**, chosen from your disk. The calculator records the first 16 characters of the file's SHA-256 checksum, so that the same document can be recognised later. |
+| Confirmed | Everything for Documented, plus **Signed off by (name and organisation)** of a third party. A sign-off without the document behind it does not count: the level stays Declared. |
 
 The calculator does not read the document's content and cannot tell whether the sign-off is true. The level says
 what is recorded, not that it was checked by us. The file is read in memory on your computer for its checksum
@@ -337,7 +404,7 @@ and is not kept.
 
 ### The result
 
-- **Extra cost of working**: the detour cost of your own trips on the days with a road.
+- **Extra cost of driving round**: the detour cost of your own trips, on the days your road is open but longer.
 - **Gross profit at risk**: the days with no road, less your days of stock (never below zero), times your gross
   profit a day.
 - **How each figure is made**: one line for each step of the option, with its days. Each line shows your trips a
@@ -346,7 +413,8 @@ and is not kept.
   each line starts with the name of the step and its days. Under the figures, "Our detour" gives the label of our detour (how we know its extra minutes and kilometres), then the state of the roads in that step.
 - A line that reads "Your place has no road to the main town. Your trips do not run and are not priced; these
   days count as days with no road." is not an error: those days go to "days at risk" instead.
-- A line that reads "Extra cost: not entered." means a figure it needs was left empty.
+- A line that starts "Extra cost:" and gives a reason (for example "not entered") means a figure it needs was
+  left empty or could not be used.
 - Problems the calculator found are listed in yellow below the lines.
 
 **Limits.** Declared figures are yours and are not checked. A level of Documented or Confirmed shows what you
@@ -370,15 +438,22 @@ through a local server with the worked example and with Tsarevo; it was not trie
   local roads have no traffic count. The results file also holds a modelled estimate of the trips between places, listed under "Traffic of each corridor", but the page puts no euros and no detour on it.
 - **Tsarevo 2023** has no traffic count on its road: it shows routes and people cut off, no euros ("not
   computed").
-- **Gabrovo** is a flood that has not happened. Its closures are a stated what-if of bridges. It shows no depth
-  and no flood water.
+- **Gabrovo** is a flood that has not happened. As packed today, its closures are a stated what-if of bridges.
+  It shows no depth and no flood water. A bridge with no counted road over it reads "Not measured here": its cost
+  is unknown, not zero.
+- **Closures that could not be placed** on the road network are named on the page, and the figures of that date
+  are then a lower bound ("at least"). **An option that starts from every road open** says which closures of its
+  date it leaves out.
+- **A "pays for itself" sentence** gives no pay-back figure for a saving that is only "at most".
+- **The modelled gravity line** is an estimate. It is never added to the counted figures.
 - The value of time is in 2016 prices. The cost per km comes from a Bulgarian report and is used for Greece. The
   0.3 m depth limit and the 20 km/h speed on a flooded but passable section are assumptions.
 - The roads are those of OpenStreetMap on the day of download. A road changed since is not in them.
 - Currency is EUR.
 - Not built: hospital access, damage to buildings and bridges, other hazards, a trained traffic model, planning
   for more than one repair crew. There is no "For residents" view and no export for spreadsheets yet.
-- Galileo adds one thing: the position of one phone report in Gabrovo. It adds no road or damage data.
+- Galileo adds one thing: the position of one phone report in Gabrovo. It adds no road or damage data. A reader
+  for raw receiver logs exists in the project, but it has read no real log yet and the page does not use it.
 
 ## 10. The print view
 
@@ -391,7 +466,7 @@ paper.
 
 ## 11. For the team
 
-Compute the results file of Evros 2026 (about a minute: decision 034 records about 70 seconds), then pack the results for the page:
+Compute the results file of Evros 2026 (about 75 to 90 seconds), then pack the results for the page:
 
 ```sh
 python3 -m ivan.engine.run dimitar/scenarios/evros-2026 --settings ivan/settings/greece.settings.json
@@ -399,6 +474,9 @@ python3 -X utf8 dimitar/publish.py
 ```
 
 The first command writes `ivan/results/evros-2026.json`; the same inputs always give the same file. The second
-writes `dimitar/web/data/data.js`. Then open `dimitar/web/index.html`. More on the data work, and what to do when
-a map server does not answer, is in `dimitar/data/README.md`; the screen's field list is in
+writes `dimitar/web/data/data.js`. Then open `dimitar/web/index.html`. For development, `python3 -X utf8 dimitar/serve.py`
+(top folder of the repository) serves the page at `http://localhost:8766/dimitar/web/` and tells the browser to
+keep no copy. The calculation core needs only Python's standard library; the data work and the readers of
+Copernicus products need the libraries of a virtual environment (the commands are in `README.md`, "Try it").
+More on the data work, and what to do when a map server does not answer, is in `dimitar/data/README.md`; the screen's field list is in
 `dimitar/web/SCREEN.md`.
